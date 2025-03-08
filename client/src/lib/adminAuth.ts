@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { useEffect } from "react";
-import { useLocation } from "wouter";
 import { apiRequest } from "./queryClient";
 import type { ComponentType, ReactElement } from "react";
+import { useEffect } from "react";
+import { useLocation } from "wouter";
 
 interface AdminAuthState {
   isAuthenticated: boolean;
@@ -18,7 +18,9 @@ export const useAdminAuth = create<AdminAuthState>()(
       login: async (username: string, password: string) => {
         try {
           const credentials = btoa(`${username}:${password}`);
-          const response = await apiRequest("POST", "/api/admin/login", undefined);
+          const response = await apiRequest("POST", "/api/admin/login", undefined, {
+            headers: { Authorization: `Basic ${credentials}` },
+          });
           if (response.ok) {
             set({ isAuthenticated: true });
           } else {

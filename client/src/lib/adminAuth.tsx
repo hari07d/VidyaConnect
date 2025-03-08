@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { type AdminUser } from "@shared/schema";
+import type { AdminUser } from "@shared/schema";
 
 // Higher-order component for admin route protection
 export function withAdminAuth<P extends object>(
