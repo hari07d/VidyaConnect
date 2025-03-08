@@ -19,14 +19,23 @@ import { withAdminAuth } from "@/lib/adminAuth";
 function Router() {
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Public Routes */}
       <Switch>
+        {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
-        <Route path="/admin/*">
-          <AdminRouter />
+        <Route path="/admin">
+          {(params) => (
+            <AdminLayout>
+              <Switch>
+                <Route path="/admin" component={withAdminAuth(AdminDashboard)} />
+                <Route path="/admin/schedules" component={withAdminAuth(SchedulesManager)} />
+                <Route component={NotFound} />
+              </Switch>
+            </AdminLayout>
+          )}
         </Route>
+
+        {/* Public Routes */}
         <Route>
-          {/* Public Layout */}
           <>
             <Navbar />
             <main className="flex-1">
@@ -44,18 +53,6 @@ function Router() {
         </Route>
       </Switch>
     </div>
-  );
-}
-
-function AdminRouter() {
-  return (
-    <AdminLayout>
-      <Switch>
-        <Route path="/admin" component={withAdminAuth(AdminDashboard)} />
-        <Route path="/admin/schedules" component={withAdminAuth(SchedulesManager)} />
-        <Route component={NotFound} />
-      </Switch>
-    </AdminLayout>
   );
 }
 
