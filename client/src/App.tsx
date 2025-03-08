@@ -9,24 +9,53 @@ import TemplePage from "@/pages/TemplePage";
 import EducationPage from "@/pages/EducationPage";
 import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
 import ContactPage from "@/pages/ContactPage";
+import AdminLoginPage from "@/pages/admin/LoginPage";
+import AdminDashboard from "@/pages/admin/Dashboard";
+import SchedulesManager from "@/pages/admin/SchedulesManager";
 import NotFound from "@/pages/not-found";
+import AdminLayout from "@/components/admin/AdminLayout";
+import { withAdminAuth } from "@/lib/adminAuth";
 
 function Router() {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1">
-        <Switch>
-          <Route path="/" component={HomePage} />
-          <Route path="/temple" component={TemplePage} />
-          <Route path="/education" component={EducationPage} />
-          <Route path="/activities" component={SocialActivitiesPage} />
-          <Route path="/contact" component={ContactPage} />
-          <Route component={NotFound} />
-        </Switch>
-      </main>
-      <Footer />
+      {/* Public Routes */}
+      <Switch>
+        <Route path="/admin/login" component={AdminLoginPage} />
+        <Route path="/admin/*">
+          <AdminRouter />
+        </Route>
+        <Route>
+          {/* Public Layout */}
+          <>
+            <Navbar />
+            <main className="flex-1">
+              <Switch>
+                <Route path="/" component={HomePage} />
+                <Route path="/temple" component={TemplePage} />
+                <Route path="/education" component={EducationPage} />
+                <Route path="/activities" component={SocialActivitiesPage} />
+                <Route path="/contact" component={ContactPage} />
+                <Route component={NotFound} />
+              </Switch>
+            </main>
+            <Footer />
+          </>
+        </Route>
+      </Switch>
     </div>
+  );
+}
+
+function AdminRouter() {
+  return (
+    <AdminLayout>
+      <Switch>
+        <Route path="/admin" component={withAdminAuth(AdminDashboard)} />
+        <Route path="/admin/schedules" component={withAdminAuth(SchedulesManager)} />
+        <Route component={NotFound} />
+      </Switch>
+    </AdminLayout>
   );
 }
 

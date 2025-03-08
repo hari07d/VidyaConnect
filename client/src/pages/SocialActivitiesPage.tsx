@@ -6,9 +6,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import type { Activity } from "@shared/schema";
 
 export default function SocialActivitiesPage() {
-  const { data: activities, isLoading } = useQuery({
+  const { data: activities = [] } = useQuery<Activity[]>({
     queryKey: ["/api/activities"],
   });
 
@@ -24,27 +25,23 @@ export default function SocialActivitiesPage() {
 
       <section className="space-y-8">
         <h2 className="text-2xl font-semibold">Current Programs</h2>
-        {isLoading ? (
-          <div>Loading activities...</div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {activities?.map((activity) => (
-              <Card key={activity.id}>
-                <CardHeader>
-                  <CardTitle>{activity.title}</CardTitle>
-                  <CardDescription>{activity.date}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="mb-4">{activity.description}</p>
-                  <div className="bg-primary/10 p-4 rounded-lg">
-                    <h4 className="font-medium mb-2">Impact</h4>
-                    <p className="text-sm">{activity.impact}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {activities.map((activity) => (
+            <Card key={activity.id}>
+              <CardHeader>
+                <CardTitle>{activity.title}</CardTitle>
+                <CardDescription>{activity.date}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="mb-4">{activity.description}</p>
+                <div className="bg-primary/10 p-4 rounded-lg">
+                  <h4 className="font-medium mb-2">Impact</h4>
+                  <p className="text-sm">{activity.impact}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </section>
 
       <section className="space-y-8">
