@@ -13,6 +13,7 @@ import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
 import SchedulesManager from "@/pages/admin/SchedulesManager";
 import ProgramsManager from "@/pages/admin/ProgramsManager";
+import ActivitiesManager from "@/pages/admin/ActivitiesManager";
 import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { withAdminAuth } from "@/lib/adminAuth";
@@ -34,6 +35,13 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(ProgramsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        <Route path="/admin/activities">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ActivitiesManager)} />
             </Switch>
           </AdminLayout>
         </Route>
