@@ -23,13 +23,24 @@ function Router() {
       <Switch>
         {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
+        <Route path="/admin/schedules">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SchedulesManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        <Route path="/admin/programs">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ProgramsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
         <Route path="/admin">
           <AdminLayout>
             <Switch>
-              <Route path="/admin" component={withAdminAuth(AdminDashboard)} />
-              <Route path="/admin/schedules" component={withAdminAuth(SchedulesManager)} />
-              <Route path="/admin/programs" component={withAdminAuth(ProgramsManager)} />
-              <Route component={NotFound} />
+              <Route component={withAdminAuth(AdminDashboard)} />
             </Switch>
           </AdminLayout>
         </Route>
