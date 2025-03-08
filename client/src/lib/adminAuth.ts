@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { apiRequest } from "./queryClient";
-import type { ComponentType, ReactElement } from "react";
+import React, { type ComponentType } from "react";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 
@@ -18,14 +18,10 @@ export const useAdminAuth = create<AdminAuthState>()(
       login: async (username: string, password: string) => {
         try {
           const credentials = btoa(`${username}:${password}`);
-          const response = await apiRequest("POST", "/api/admin/login", undefined, {
+          await apiRequest("POST", "/api/admin/login", undefined, {
             headers: { Authorization: `Basic ${credentials}` },
           });
-          if (response.ok) {
-            set({ isAuthenticated: true });
-          } else {
-            throw new Error("Authentication failed");
-          }
+          set({ isAuthenticated: true });
         } catch (error) {
           throw error;
         }
@@ -40,6 +36,7 @@ export const useAdminAuth = create<AdminAuthState>()(
   )
 );
 
+// Higher-order component for admin route protection
 export function withAdminAuth<P extends object>(
   Component: ComponentType<P>
 ): ComponentType<P> {
@@ -57,6 +54,6 @@ export function withAdminAuth<P extends object>(
       return null;
     }
 
-    return <Component {...props} />;
+    return React.createElement(Component, props);
   };
 }
