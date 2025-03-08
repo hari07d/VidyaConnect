@@ -37,7 +37,7 @@ export default function SchedulesManager() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: schedules = [] } = useQuery<Schedule[]>({
+  const { data: schedules = [], isLoading } = useQuery<Schedule[]>({
     queryKey: ["/api/schedules"],
   });
 
@@ -105,7 +105,7 @@ export default function SchedulesManager() {
                   <FormItem>
                     <FormLabel>Title</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input placeholder="e.g., Morning Aarti" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -118,7 +118,7 @@ export default function SchedulesManager() {
                   <FormItem>
                     <FormLabel>Time</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input placeholder="e.g., 6:00 AM" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -131,7 +131,10 @@ export default function SchedulesManager() {
                   <FormItem>
                     <FormLabel>Description</FormLabel>
                     <FormControl>
-                      <Textarea {...field} />
+                      <Textarea 
+                        placeholder="Enter schedule description" 
+                        {...field} 
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -140,6 +143,7 @@ export default function SchedulesManager() {
               <Button
                 type="submit"
                 disabled={createMutation.isPending}
+                className="w-full"
               >
                 {createMutation.isPending ? "Adding..." : "Add Schedule"}
               </Button>
@@ -153,35 +157,43 @@ export default function SchedulesManager() {
           <CardTitle>Existing Schedules</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {schedules.map((schedule: Schedule) => (
-                <TableRow key={schedule.id}>
-                  <TableCell>{schedule.title}</TableCell>
-                  <TableCell>{schedule.time}</TableCell>
-                  <TableCell>{schedule.description}</TableCell>
-                  <TableCell>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => deleteMutation.mutate(schedule.id)}
-                      disabled={deleteMutation.isPending}
-                    >
-                      Delete
-                    </Button>
-                  </TableCell>
+          {isLoading ? (
+            <div>Loading schedules...</div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {schedules.map((schedule) => (
+                  <TableRow key={schedule.id}>
+                    <TableCell>{schedule.title}</TableCell>
+                    <TableCell>{schedule.time}</TableCell>
+                    <TableCell>{schedule.description}</TableCell>
+                    <TableCell>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => {
+                          if (confirm("Are you sure you want to delete this schedule?")) {
+                            deleteMutation.mutate(schedule.id);
+                          }
+                        }}
+                        disabled={deleteMutation.isPending}
+                      >
+                        Delete
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>
