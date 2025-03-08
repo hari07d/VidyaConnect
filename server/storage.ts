@@ -1,8 +1,11 @@
+import * as bcrypt from "bcryptjs";
 import {
+  type AdminUser,
   type Schedule,
   type Program,
   type Activity,
   type ContactMessage,
+  type InsertAdmin,
   type InsertSchedule,
   type InsertProgram,
   type InsertActivity,
@@ -10,18 +13,39 @@ import {
 } from "@shared/schema";
 
 export interface IStorage {
+  // Admin user management
+  createAdmin(admin: InsertAdmin): Promise<AdminUser>;
+  getAdminByUsername(username: string): Promise<AdminUser | null>;
+  verifyAdmin(username: string, password: string): Promise<AdminUser | null>;
+
+  // Content management
   getAllSchedules(): Promise<Schedule[]>;
+  createSchedule(schedule: InsertSchedule, adminId: number): Promise<Schedule>;
+  updateSchedule(id: number, schedule: InsertSchedule): Promise<Schedule>;
+  deleteSchedule(id: number): Promise<void>;
+
   getAllPrograms(): Promise<Program[]>;
+  createProgram(program: InsertProgram, adminId: number): Promise<Program>;
+  updateProgram(id: number, program: InsertProgram): Promise<Program>;
+  deleteProgram(id: number): Promise<void>;
+
   getAllActivities(): Promise<Activity[]>;
+  createActivity(activity: InsertActivity, adminId: number): Promise<Activity>;
+  updateActivity(id: number, activity: InsertActivity): Promise<Activity>;
+  deleteActivity(id: number): Promise<void>;
+
+  // Contact form
   createContactMessage(message: InsertContact): Promise<ContactMessage>;
 }
 
 export class MemStorage implements IStorage {
+  private admins: Map<number, AdminUser>;
   private schedules: Map<number, Schedule>;
   private programs: Map<number, Program>;
   private activities: Map<number, Activity>;
   private messages: Map<number, ContactMessage>;
   private currentIds: {
+    admin: number;
     schedule: number;
     program: number;
     activity: number;
@@ -29,11 +53,13 @@ export class MemStorage implements IStorage {
   };
 
   constructor() {
+    this.admins = new Map();
     this.schedules = new Map();
     this.programs = new Map();
     this.activities = new Map();
     this.messages = new Map();
     this.currentIds = {
+      admin: 1,
       schedule: 1,
       program: 1,
       activity: 1,
@@ -44,8 +70,14 @@ export class MemStorage implements IStorage {
     this.initializeData();
   }
 
-  private initializeData() {
-    // Sample temple schedules
+  private async initializeData() {
+    // Create default admin
+    await this.createAdmin({
+      username: "admin",
+      password: "admin123", // This will be hashed in createAdmin
+    });
+
+    // Sample schedules
     const sampleSchedules: InsertSchedule[] = [
       {
         title: "Morning Aarti",
@@ -59,7 +91,11 @@ export class MemStorage implements IStorage {
       },
     ];
 
-    // Sample educational programs
+    for (const schedule of sampleSchedules) {
+      await this.createSchedule(schedule, 1);
+    }
+
+    // Sample programs
     const samplePrograms: InsertProgram[] = [
       {
         name: "Vedic Studies",
@@ -75,7 +111,11 @@ export class MemStorage implements IStorage {
       },
     ];
 
-    // Sample social activities
+    for (const program of samplePrograms) {
+      await this.createProgram(program, 1);
+    }
+
+    // Sample activities
     const sampleActivities: InsertActivity[] = [
       {
         title: "Community Food Distribution",
@@ -91,37 +131,162 @@ export class MemStorage implements IStorage {
       },
     ];
 
-    sampleSchedules.forEach((schedule) => {
-      const id = this.currentIds.schedule++;
-      this.schedules.set(id, { ...schedule, id });
-    });
-
-    samplePrograms.forEach((program) => {
-      const id = this.currentIds.program++;
-      this.programs.set(id, { ...program, id });
-    });
-
-    sampleActivities.forEach((activity) => {
-      const id = this.currentIds.activity++;
-      this.activities.set(id, { ...activity, id });
-    });
+    for (const activity of sampleActivities) {
+      await this.createActivity(activity, 1);
+    }
   }
 
+  // Admin user management
+  async createAdmin(admin: InsertAdmin): Promise<AdminUser> {
+    const hashedPassword = await bcrypt.hash(admin.password, 10);
+    const id = this.currentIds.admin++;
+    const now = new Date();
+    const newAdmin: AdminUser = {
+      id,
+      username: admin.username,
+      password: hashedPassword,
+      createdAt: now,
+    };
+    this.admins.set(id, newAdmin);
+    return newAdmin;
+  }
+
+  async getAdminByUsername(username: string): Promise<AdminUser | null> {
+    return Array.from(this.admins.values()).find(
+      (admin) => admin.username === username
+    ) || null;
+  }
+
+  async verifyAdmin(
+    username: string,
+    password: string
+  ): Promise<AdminUser | null> {
+    const admin = await this.getAdminByUsername(username);
+    if (!admin) return null;
+    const isValid = await bcrypt.compare(password, admin.password);
+    return isValid ? admin : null;
+  }
+
+  // Content management
   async getAllSchedules(): Promise<Schedule[]> {
     return Array.from(this.schedules.values());
+  }
+
+  async createSchedule(
+    schedule: InsertSchedule,
+    adminId: number
+  ): Promise<Schedule> {
+    const id = this.currentIds.schedule++;
+    const now = new Date();
+    const newSchedule: Schedule = {
+      ...schedule,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.schedules.set(id, newSchedule);
+    return newSchedule;
+  }
+
+  async updateSchedule(id: number, schedule: InsertSchedule): Promise<Schedule> {
+    const existing = this.schedules.get(id);
+    if (!existing) throw new Error("Schedule not found");
+    const updated: Schedule = {
+      ...existing,
+      ...schedule,
+      updatedAt: new Date(),
+    };
+    this.schedules.set(id, updated);
+    return updated;
+  }
+
+  async deleteSchedule(id: number): Promise<void> {
+    if (!this.schedules.has(id)) throw new Error("Schedule not found");
+    this.schedules.delete(id);
   }
 
   async getAllPrograms(): Promise<Program[]> {
     return Array.from(this.programs.values());
   }
 
+  async createProgram(program: InsertProgram, adminId: number): Promise<Program> {
+    const id = this.currentIds.program++;
+    const now = new Date();
+    const newProgram: Program = {
+      ...program,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.programs.set(id, newProgram);
+    return newProgram;
+  }
+
+  async updateProgram(id: number, program: InsertProgram): Promise<Program> {
+    const existing = this.programs.get(id);
+    if (!existing) throw new Error("Program not found");
+    const updated: Program = {
+      ...existing,
+      ...program,
+      updatedAt: new Date(),
+    };
+    this.programs.set(id, updated);
+    return updated;
+  }
+
+  async deleteProgram(id: number): Promise<void> {
+    if (!this.programs.has(id)) throw new Error("Program not found");
+    this.programs.delete(id);
+  }
+
   async getAllActivities(): Promise<Activity[]> {
     return Array.from(this.activities.values());
   }
 
+  async createActivity(
+    activity: InsertActivity,
+    adminId: number
+  ): Promise<Activity> {
+    const id = this.currentIds.activity++;
+    const now = new Date();
+    const newActivity: Activity = {
+      ...activity,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.activities.set(id, newActivity);
+    return newActivity;
+  }
+
+  async updateActivity(id: number, activity: InsertActivity): Promise<Activity> {
+    const existing = this.activities.get(id);
+    if (!existing) throw new Error("Activity not found");
+    const updated: Activity = {
+      ...existing,
+      ...activity,
+      updatedAt: new Date(),
+    };
+    this.activities.set(id, updated);
+    return updated;
+  }
+
+  async deleteActivity(id: number): Promise<void> {
+    if (!this.activities.has(id)) throw new Error("Activity not found");
+    this.activities.delete(id);
+  }
+
+  // Contact form
   async createContactMessage(message: InsertContact): Promise<ContactMessage> {
     const id = this.currentIds.message++;
-    const newMessage = { ...message, id };
+    const newMessage: ContactMessage = {
+      ...message,
+      id,
+      createdAt: new Date(),
+    };
     this.messages.set(id, newMessage);
     return newMessage;
   }
