@@ -27,10 +27,23 @@ export default function AdminDashboard() {
   const generateContentSuggestions = async () => {
     setGenerating(true);
     try {
-      // This would integrate with your AI service
+      const res = await apiRequest("POST", "/api/admin/suggestions", {
+        type: "activities" // We can make this dynamic based on selected type
+      });
+      const data = await res.json();
+
       toast({
-        title: "Feature Coming Soon",
-        description: "AI-powered content suggestions will be available soon!",
+        title: "Suggestions Generated",
+        description: "Check out these content ideas for your activities!",
+      });
+
+      // Display suggestions in a more detailed toast
+      data.suggestions.forEach((suggestion: any) => {
+        toast({
+          title: suggestion.title || suggestion.name,
+          description: suggestion.description,
+          duration: 5000,
+        });
       });
     } catch (error) {
       toast({
@@ -106,7 +119,7 @@ export default function AdminDashboard() {
             <p className="text-sm text-muted-foreground">
               Get AI-powered suggestions for schedules, programs, and activities. The assistant can help you create engaging content aligned with your institution's values.
             </p>
-            <Button 
+            <Button
               className="w-full"
               onClick={generateContentSuggestions}
               disabled={generating}

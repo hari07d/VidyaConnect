@@ -177,6 +177,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(message);
   });
 
+  // Content Suggestions
+  app.post("/api/admin/suggestions", authenticateAdmin, async (req, res) => {
+    try {
+      const { type } = req.body;
+      let suggestions = [];
+
+      switch (type) {
+        case "schedules":
+          suggestions = [
+            {
+              title: "Evening Bhajan Session",
+              time: "6:30 PM",
+              description: "Devotional singing and spiritual discourse session focusing on bhakti traditions"
+            },
+            {
+              title: "Weekly Sanskrit Chanting",
+              time: "9:00 AM",
+              description: "Group recitation of ancient Sanskrit texts with explanation of meanings"
+            }
+          ];
+          break;
+        case "programs":
+          suggestions = [
+            {
+              name: "Advanced Vedanta Studies",
+              duration: "6 months",
+              description: "In-depth study of major Upanishads and their philosophical implications",
+              eligibility: "Basic Sanskrit knowledge required"
+            },
+            {
+              name: "Youth Spiritual Workshop",
+              duration: "3 months",
+              description: "Interactive sessions on applying ancient wisdom in modern life",
+              eligibility: "Age 16-25 years"
+            }
+          ];
+          break;
+        case "activities":
+          suggestions = [
+            {
+              title: "Environmental Awareness Drive",
+              date: "Monthly",
+              description: "Tree plantation and environmental conservation activities",
+              impact: "Contributing to local ecosystem preservation"
+            },
+            {
+              title: "Senior Citizens Support Program",
+              date: "Weekly",
+              description: "Providing companionship and assistance to elderly community members",
+              impact: "Supporting 50+ senior citizens"
+            }
+          ];
+          break;
+      }
+
+      res.json({ suggestions });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate suggestions" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
