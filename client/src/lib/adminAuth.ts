@@ -17,10 +17,8 @@ export const useAdminAuth = create<AdminAuthState>()(
       isAuthenticated: false,
       login: async (username: string, password: string) => {
         try {
-          const credentials = btoa(`${username}:${password}`);
-          await apiRequest("POST", "/api/admin/login", undefined, {
-            headers: { Authorization: `Basic ${credentials}` },
-          });
+          // Send credentials in request body instead of header
+          await apiRequest("POST", "/api/admin/login", { username, password });
           set({ isAuthenticated: true });
         } catch (error) {
           throw error;

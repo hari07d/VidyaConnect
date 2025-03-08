@@ -10,15 +10,12 @@ const authenticateAdmin = async (
   res: Response,
   next: NextFunction
 ) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith("Basic ")) {
-    return res.status(401).json({ message: "Unauthorized" });
+  const { username, password } = req.body;
+  if (!username || !password) {
+    return res.status(401).json({ message: "Credentials required" });
   }
 
   try {
-    const [username, password] = Buffer.from(authHeader.slice(6), "base64")
-      .toString()
-      .split(":");
     const admin = await storage.verifyAdmin(username, password);
     if (!admin) {
       return res.status(401).json({ message: "Invalid credentials" });
