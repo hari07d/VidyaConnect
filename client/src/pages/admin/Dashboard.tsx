@@ -2,10 +2,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Calendar, Bookmark, Users } from "lucide-react";
+import { Calendar, Bookmark, Users, Sparkles } from "lucide-react";
 import type { Schedule, Program, Activity } from "@shared/schema";
+import { useState } from "react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminDashboard() {
+  const { toast } = useToast();
+  const [generating, setGenerating] = useState(false);
+
   const { data: schedules = [] } = useQuery<Schedule[]>({
     queryKey: ["/api/schedules"],
   });
@@ -17,6 +23,24 @@ export default function AdminDashboard() {
   const { data: activities = [] } = useQuery<Activity[]>({
     queryKey: ["/api/activities"],
   });
+
+  const generateContentSuggestions = async () => {
+    setGenerating(true);
+    try {
+      // This would integrate with your AI service
+      toast({
+        title: "Feature Coming Soon",
+        description: "AI-powered content suggestions will be available soon!",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to generate suggestions. Please try again.",
+      });
+    }
+    setGenerating(false);
+  };
 
   return (
     <div className="space-y-8">
@@ -74,6 +98,26 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
+        <Card>
+          <CardHeader>
+            <CardTitle>AI Content Assistant</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Get AI-powered suggestions for schedules, programs, and activities. The assistant can help you create engaging content aligned with your institution's values.
+            </p>
+            <Button 
+              className="w-full"
+              onClick={generateContentSuggestions}
+              disabled={generating}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              {generating ? "Generating..." : "Generate Suggestions"}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
