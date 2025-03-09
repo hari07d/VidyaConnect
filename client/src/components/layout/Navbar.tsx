@@ -14,18 +14,18 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      <div className="w-full border-b overflow-hidden">
+    <header className="sticky top-0 z-50 w-full border-b">
+      <div className="w-full h-[120px] overflow-hidden relative">
         <div 
-          className="w-full h-[120px] relative transition-transform duration-300 ease-out"
+          className="absolute inset-0 w-full h-[160px] transition-transform duration-300 ease-out"
           style={{
-            transform: `translateY(${Math.min(scrollY * 0.2, 30)}px)`,
+            transform: `translateY(${Math.min(0, scrollY * 0.2)}px)`
           }}
         >
           <img 
             src="../../../attached_assets/Screenshot (292).png" 
             alt="Temple Banner"
-            className="w-full h-[160px] object-cover absolute top-[-20px]"
+            className="w-full h-full object-cover"
           />
         </div>
       </div>
