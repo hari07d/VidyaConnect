@@ -7,6 +7,7 @@ import type { Schedule, Program, Activity } from "@shared/schema";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import AnimatedWelcome from "@/components/admin/AnimatedWelcome";
 
 export default function AdminDashboard() {
   const { toast } = useToast();
@@ -28,7 +29,7 @@ export default function AdminDashboard() {
     setGenerating(true);
     try {
       const res = await apiRequest("POST", "/api/admin/suggestions", {
-        type: "activities" // We can make this dynamic based on selected type
+        type: "activities"
       });
       const data = await res.json();
 
@@ -37,7 +38,6 @@ export default function AdminDashboard() {
         description: "Check out these content ideas for your activities!",
       });
 
-      // Display suggestions in a more detailed toast
       data.suggestions.forEach((suggestion: any) => {
         toast({
           title: suggestion.title || suggestion.name,
@@ -57,8 +57,9 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-8">
+      <AnimatedWelcome />
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+        <h1 className="text-3xl font-bold">Quick Overview</h1>
         <Button asChild>
           <Link href="/admin/schedules">Manage Content</Link>
         </Button>
@@ -130,6 +131,7 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
