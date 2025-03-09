@@ -48,6 +48,8 @@ export default function Navbar() {
     { href: "/seva", label: "Seva", icon: <Users className="h-4 w-4" /> },
   ];
 
+  const imageUrl = "/images/WhatsApp%20Image%202025-03-08%20at%208.35.52%20PM.jpeg";
+
   return (
     <>
       {/* Banner Section */}
@@ -56,7 +58,7 @@ export default function Navbar() {
           <div className="flex items-center gap-4">
             <div className="relative h-20 w-20">
               <img 
-                src="/images/krishna-deity.jpeg" 
+                src={imageUrl}
                 alt="Sri Pejawara Adhokshaja Matha Logo" 
                 className="h-full w-full object-cover rounded-full border-2 border-white/50"
                 onError={(e) => console.error("Image failed to load:", e)}
@@ -82,7 +84,7 @@ export default function Navbar() {
         <div className="container flex justify-between items-center">
           <div className="flex items-center gap-2">
             <img 
-              src="/images/krishna-deity.jpeg" 
+              src={imageUrl}
               alt="Logo" 
               className="h-8 w-8 rounded-full"
               onError={(e) => console.error("Image failed to load:", e)} 
