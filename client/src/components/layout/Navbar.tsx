@@ -129,9 +129,9 @@ export default function Navbar() {
       {/* Main Navigation */}
       <div className="w-full bg-white">
         <div className="container">
-          <div className="flex flex-col md:flex-row items-center">
+          <div className="flex flex-col md:flex-row items-center justify-between">
             {/* Logo Section */}
-            <div className="py-2 md:py-4 flex-shrink-0">
+            <div className="py-2 md:py-4">
               <Link href="/">
                 <a className="flex items-center gap-3 group">
                   <div className="flex items-center gap-2">
@@ -152,32 +152,23 @@ export default function Navbar() {
                       <path d="M18,2 L32,12 L32,34 L4,34 L4,12 L18,2 Z M18,4.83 L6,13.415 L6,32 L30,32 L30,13.415 L18,4.83 Z M16,16 L20,16 L20,34 L16,34 L16,16 Z"/>
                     </svg>
                   </div>
-                  <div>
-                    <div className="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
-                      Poornaprajna Vidyapeetha
-                    </div>
-                    <div className="text-xs md:text-sm text-muted-foreground">
-                      Center for Vedic Learning & Wellness
-                    </div>
+                  <div className="text-xs md:text-sm text-muted-foreground">
+                    Center for Vedic Learning & Wellness
                   </div>
                 </a>
               </Link>
             </div>
 
             {/* Navigation and Actions */}
-            <div className="flex-1 flex items-center justify-between md:justify-end w-full md:pl-8">
+            <div className="flex-1 flex items-center justify-between md:justify-end gap-4 w-full md:pl-8">
+              {/* Temple Name - Moved to right side */}
+              <div className="hidden md:block text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+                Poornaprajna Vidyapeetha
+              </div>
+
               {/* Desktop Navigation */}
               <NavigationMenu className="hidden md:flex">
                 <NavigationMenuList className="gap-1">
-                  <NavigationMenuItem>
-                    <Link href="/">
-                      <NavigationMenuLink className={navigationMenuTriggerStyle() + " h-11 bg-primary/5 hover:bg-primary/10"}>
-                        <Home className="h-4 w-4 mr-2" />
-                        Home
-                      </NavigationMenuLink>
-                    </Link>
-                  </NavigationMenuItem>
-
                   {menuItems.map((section) => (
                     <NavigationMenuItem key={section.trigger}>
                       <NavigationMenuTrigger className="h-11 bg-primary/5 hover:bg-primary/10">
@@ -207,7 +198,7 @@ export default function Navbar() {
               </NavigationMenu>
 
               {/* User Actions */}
-              <div className="flex items-center gap-3 md:gap-4 md:ml-4">
+              <div className="flex items-center gap-3 md:gap-4">
                 <Link href="/history">
                   <Button 
                     variant="outline" 
