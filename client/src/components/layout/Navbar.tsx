@@ -16,7 +16,7 @@ export default function Navbar() {
         <div className="container mx-auto flex items-center justify-between py-4">
           <div className="flex items-center gap-4">
             <img 
-              src="/attached_assets/WhatsApp Image 2025-03-09 at 12.10.15 PM.jpeg"
+              src="./attached_assets/WhatsApp Image 2025-03-09 at 12.10.15 PM.jpeg"
               alt="Temple Logo"
               className="h-12 w-12 rounded-full"
             />
