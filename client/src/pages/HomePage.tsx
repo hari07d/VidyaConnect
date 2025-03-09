@@ -60,9 +60,6 @@ export default function HomePage() {
             <h1 className="text-3xl sm:text-4xl font-bold">
               Poornaprajna Vidyapeetha
             </h1>
-            <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-              A center of excellence in Vedic education and spiritual guidance
-            </p>
           </div>
         </div>
       </section>
