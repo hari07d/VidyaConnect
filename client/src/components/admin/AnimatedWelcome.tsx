@@ -1,57 +1,49 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Sun, Moon, Sunrise, Sunset } from "lucide-react";
+import { Clock, Activity, ChevronRight } from "lucide-react";
 
 export default function AnimatedWelcome() {
-  const [greeting, setGreeting] = useState("Good morning");
-  const [timeIcon, setTimeIcon] = useState(<Sun />);
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour >= 12 && hour < 17) {
-      setGreeting("Good afternoon");
-      setTimeIcon(<Sun />);
-    } else if (hour >= 17 && hour < 20) {
-      setGreeting("Good evening");
-      setTimeIcon(<Sunset />);
-    } else if (hour >= 20 || hour < 5) {
-      setGreeting("Good night");
-      setTimeIcon(<Moon />);
-    } else {
-      setGreeting("Good morning");
-      setTimeIcon(<Sunrise />);
-    }
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    // Animate progress on mount
+    setProgress(100);
+
+    return () => clearInterval(timer);
   }, []);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
+  const slideVariants = {
+    hidden: { x: -20, opacity: 0 },
+    visible: {
+      x: 0,
       opacity: 1,
       transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    show: { 
-      opacity: 1, 
-      y: 0,
-      transition: {
         type: "spring",
-        stiffness: 100,
-        damping: 10
+        stiffness: 50,
+        damping: 20
       }
-    },
+    }
   };
 
-  const floatingVariants = {
-    animate: {
-      y: [0, -10, 0],
+  const progressVariants = {
+    empty: { width: "0%" },
+    full: { 
+      width: "100%",
+      transition: { duration: 1.5, ease: "easeOut" }
+    }
+  };
+
+  const pulseVariants = {
+    initial: { scale: 1 },
+    pulse: {
+      scale: [1, 1.05, 1],
       transition: {
-        duration: 3,
+        duration: 2,
         repeat: Infinity,
         ease: "easeInOut"
       }
@@ -59,63 +51,90 @@ export default function AnimatedWelcome() {
   };
 
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="show"
-      className="relative overflow-hidden rounded-lg bg-gradient-to-br from-primary/20 via-primary/10 to-background p-8 mb-8"
-    >
-      {/* Background decorative elements */}
+    <div className="relative overflow-hidden rounded-xl bg-card p-6 shadow-lg">
+      {/* Animated progress bar */}
       <motion.div
-        variants={itemVariants}
-        className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full -mr-32 -mt-32 blur-3xl"
-      />
-      <motion.div
-        variants={itemVariants}
-        className="absolute bottom-0 left-0 w-48 h-48 bg-primary/5 rounded-full -ml-24 -mb-24 blur-2xl"
+        initial="empty"
+        animate="full"
+        variants={progressVariants}
+        className="absolute top-0 left-0 h-1 bg-gradient-to-r from-primary via-primary/60 to-primary"
       />
 
-      <div className="relative z-10">
-        <motion.div 
-          variants={itemVariants}
-          className="flex items-center gap-3 mb-4"
+      <div className="space-y-6">
+        {/* Welcome message */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={slideVariants}
+          className="flex items-center justify-between"
         >
+          <div className="space-y-1">
+            <h2 className="text-2xl font-bold tracking-tight">
+              Welcome back, Admin
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {currentTime.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+              })}
+            </p>
+          </div>
           <motion.div
-            variants={floatingVariants}
-            animate="animate"
-            className="text-primary"
+            variants={pulseVariants}
+            initial="initial"
+            animate="pulse"
+            className="p-3 rounded-full bg-primary/10"
           >
-            {timeIcon}
+            <Clock className="h-5 w-5 text-primary" />
           </motion.div>
-          <h2 className="text-4xl font-bold bg-gradient-to-r from-primary/80 to-primary bg-clip-text text-transparent">
-            {greeting}
-          </h2>
         </motion.div>
 
-        <motion.p 
-          variants={itemVariants}
-          className="text-xl text-muted-foreground mb-6"
+        {/* Quick stats */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={slideVariants}
+          className="grid grid-cols-1 md:grid-cols-3 gap-4"
         >
-          Welcome to your dashboard at Poornaprajna Vidyapeetha
-        </motion.p>
+          {[
+            { label: "Temple Schedules", value: "Active" },
+            { label: "Educational Programs", value: "Running" },
+            { label: "Social Activities", value: "Ongoing" }
+          ].map((stat, index) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="flex items-center gap-2 p-3 rounded-lg bg-muted/50"
+            >
+              <Activity className="h-4 w-4 text-primary" />
+              <div>
+                <p className="text-sm font-medium">{stat.label}</p>
+                <p className="text-xs text-muted-foreground">{stat.value}</p>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
 
-        <motion.div 
-          variants={itemVariants}
-          className="flex flex-col gap-1"
+        {/* Quick action */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={slideVariants}
+          className="flex items-center justify-between p-4 rounded-lg bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group"
         >
-          <div className="text-sm text-muted-foreground">
-            {new Date().toLocaleDateString('en-US', { 
-              weekday: 'long', 
-              year: 'numeric', 
-              month: 'long', 
-              day: 'numeric' 
-            })}
+          <div className="space-y-1">
+            <h3 className="font-medium">Start Managing</h3>
+            <p className="text-sm text-muted-foreground">
+              Update schedules, programs, and activities
+            </p>
           </div>
-          <div className="text-sm text-muted-foreground/80">
-            Your gateway to managing temple schedules, educational programs, and social activities
-          </div>
+          <ChevronRight className="h-5 w-5 text-primary transition-transform group-hover:translate-x-1" />
         </motion.div>
       </div>
-    </motion.div>
+    </div>
   );
 }
