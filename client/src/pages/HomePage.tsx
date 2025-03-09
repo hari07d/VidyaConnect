@@ -58,10 +58,10 @@ export default function HomePage() {
         <div className="container max-w-[1400px] mx-auto">
           <div className="text-center space-y-4">
             <h1 className="text-3xl sm:text-4xl font-bold">
-              Poornaprajna Vidyapeetha
+              Sri Pejawara Adhokshaja Matha
             </h1>
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-              A center of excellence in Vedic education and spiritual guidance
+              A center of excellence in Vedic education, spiritual guidance, and Sanskrit studies
             </p>
           </div>
         </div>

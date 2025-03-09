@@ -40,11 +40,11 @@ export default function Navbar() {
   } = useAccessibility();
 
   const menuItems = [
-    { href: "/about", label: "About TTD", icon: <Home className="h-4 w-4" /> },
+    { href: "/about", label: "About Matha", icon: <Home className="h-4 w-4" /> },
     { href: "/services", label: "Online Services", icon: <FileText className="h-4 w-4" /> },
     { href: "/ebooks", label: "eBooks", icon: <BookOpen className="h-4 w-4" /> },
     { href: "/news", label: "News", icon: <Bell className="h-4 w-4" /> },
-    { href: "/seva", label: "Srivari Seva", icon: <Users className="h-4 w-4" /> },
+    { href: "/seva", label: "Seva", icon: <Users className="h-4 w-4" /> },
   ];
 
   return (
@@ -53,17 +53,17 @@ export default function Navbar() {
       <div className="w-full bg-gradient-to-r from-[#5f2599] via-[#7b2f99] to-[#5f2599] text-white py-4">
         <div className="container flex justify-between items-center">
           <div className="flex items-center gap-4">
-            <img src="/temple-logo.png" alt="Temple Logo" className="h-16" />
+            <img src="/temple-logo.png" alt="Matha Logo" className="h-16" />
             <div className="flex flex-col">
-              <h1 className="text-2xl font-semibold">तिरुमला तिरुपति देवस्थानम्</h1>
-              <p className="text-lg">Tirumala Tirupati Devasthanams</p>
+              <h1 className="text-2xl font-semibold">श्री पेजावर अधोक्षज मठ</h1>
+              <p className="text-lg">Sri Pejawara Adhokshaja Matha</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
             <img src="/om-symbol.png" alt="Om Symbol" className="h-12" />
             <div className="flex flex-col items-end">
-              <h2 className="text-xl">॥ ॐ नमो वेङ्कटेशाय ॥</h2>
-              <p>Om Namo Venkatesaya</p>
+              <h2 className="text-xl">॥ श्री कृष्णाय नमः ॥</h2>
+              <p>Sri Krishnaya Namaha</p>
             </div>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default function Navbar() {
         <div className="container flex justify-between items-center">
           <div className="flex items-center gap-2">
             <img src="/temple-logo.png" alt="Logo" className="h-8" />
-            <span className="text-lg font-semibold">Namaskaram Pilgrim</span>
+            <span className="text-lg font-semibold">Namaskaram Bhakta</span>
           </div>
           <div className="flex items-center gap-2">
             <Button
