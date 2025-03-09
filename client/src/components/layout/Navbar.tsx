@@ -9,17 +9,20 @@ import {
 export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      {/* Logo and Auth Section */}
       <div 
         className="relative"
         style={{
           backgroundImage: "url('/attached_assets/Screenshot (290).png')",
           backgroundSize: "cover",
-          backgroundPosition: "center"
+          backgroundPosition: "top",
+          height: "140px"
         }}
       >
+        {/* Dark overlay for better text visibility */}
         <div className="absolute inset-0 bg-purple-900/80"></div>
-        <div className="container py-4 flex justify-between items-center relative">
+
+        {/* Content */}
+        <div className="container py-4 flex justify-between items-center relative h-full">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer">
               <div className="flex items-center gap-2">
