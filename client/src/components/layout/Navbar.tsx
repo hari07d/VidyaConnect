@@ -12,7 +12,7 @@ export default function Navbar() {
       <div className="w-full bg-gradient-to-r from-purple-700 via-purple-600 to-purple-800 text-white">
         <div className="container mx-auto flex items-center justify-between py-3">
           <div className="flex items-center gap-6">
-            <div className="relative">
+            <div className="relative -ml-4 -my-2">
               <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 opacity-20"></div>
               <img 
                 src="/images/temple-logo.jpeg"
