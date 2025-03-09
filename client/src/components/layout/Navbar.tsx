@@ -14,7 +14,10 @@ import {
   Building,
   Heart,
   History,
-  LogIn
+  LogIn,
+  Activity,
+  Timer,
+  Dumbbell
 } from "lucide-react";
 import {
   Sheet,
@@ -36,66 +39,75 @@ export default function Navbar() {
 
   const menuItems = [
     {
-      trigger: "About TTD",
+      trigger: "About Us",
       icon: <Info className="h-4 w-4" />,
       items: [
         { href: "/about/overview", label: "Overview" },
-        { href: "/about/history", label: "History" },
-        { href: "/about/management", label: "Management" },
+        { href: "/about/history", label: "Heritage & History" },
+        { href: "/about/management", label: "Administration" },
       ]
     },
     {
-      trigger: "Online Services",
+      trigger: "Temple Services",
       icon: <FileText className="h-4 w-4" />,
       items: [
-        { href: "/services/sevas", label: "Sevas" },
-        { href: "/services/tickets", label: "Ticket Booking" },
-        { href: "/services/donations", label: "Donations" },
+        { href: "/services/sevas", label: "Sevas & Rituals" },
+        { href: "/services/darshan", label: "Darshan Booking" },
+        { href: "/services/donations", label: "Donations & Offerings" },
       ]
     },
     {
-      trigger: "eBooks",
+      trigger: "Education",
       icon: <BookOpen className="h-4 w-4" />,
       items: [
-        { href: "/books/publications", label: "Publications" },
-        { href: "/books/magazines", label: "Magazines" },
-        { href: "/books/spiritual", label: "Spiritual" },
+        { href: "/books/vedic", label: "Vedic Studies" },
+        { href: "/books/sanskrit", label: "Sanskrit Learning" },
+        { href: "/books/spiritual", label: "Spiritual Texts" },
       ]
     },
     {
-      trigger: "News",
+      trigger: "Updates",
       icon: <Bell className="h-4 w-4" />,
       items: [
         { href: "/news/announcements", label: "Announcements" },
-        { href: "/news/events", label: "Events" },
+        { href: "/news/events", label: "Upcoming Events" },
         { href: "/news/press", label: "Press Releases" },
       ]
     },
     {
-      trigger: "SVBC",
+      trigger: "Live Stream",
       icon: <Video className="h-4 w-4" />,
       items: [
-        { href: "/svbc/live", label: "Live Darshan" },
-        { href: "/svbc/programs", label: "Programs" },
-        { href: "/svbc/schedule", label: "Schedule" },
+        { href: "/live/darshan", label: "Live Darshan" },
+        { href: "/live/programs", label: "Cultural Programs" },
+        { href: "/live/schedule", label: "Broadcast Schedule" },
       ]
     },
     {
-      trigger: "Temples",
+      trigger: "Temple Info",
       icon: <Building className="h-4 w-4" />,
       items: [
-        { href: "/temples/main", label: "Main Temple" },
-        { href: "/temples/branches", label: "Branch Temples" },
-        { href: "/temples/timings", label: "Darshan Timings" },
+        { href: "/temple/main", label: "Main Temple" },
+        { href: "/temple/timing", label: "Visit & Timings" },
+        { href: "/temple/contact", label: "Contact Us" },
       ]
     },
     {
-      trigger: "Social Service",
+      trigger: "Wellness",
+      icon: <Activity className="h-4 w-4" />,
+      items: [
+        { href: "/wellness/yoga", label: "Yoga & Meditation" },
+        { href: "/wellness/fitness", label: "Fitness Programs" },
+        { href: "/wellness/diet", label: "Sattvic Diet Guide" },
+      ]
+    },
+    {
+      trigger: "Community",
       icon: <Heart className="h-4 w-4" />,
       items: [
         { href: "/social/activities", label: "Activities" },
         { href: "/social/volunteer", label: "Volunteer" },
-        { href: "/social/donate", label: "Support Us" },
+        { href: "/social/support", label: "Support Us" },
       ]
     }
   ];
@@ -106,9 +118,9 @@ export default function Navbar() {
       <div className="w-full bg-gradient-to-r from-primary/20 via-primary/10 to-transparent border-b border-primary/10">
         <div className="container py-2">
           <div className="flex justify-between items-center text-sm">
-            <div className="text-primary font-medium">Namaskaram Pilgrim</div>
+            <div className="text-primary font-medium">Welcome, Devotee</div>
             <div className="font-semibold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
-              Om Namo Venkatesaya 🕉
+              ॐ नमो नारायणाय 🕉
             </div>
           </div>
         </div>
@@ -145,7 +157,7 @@ export default function Navbar() {
                       Poornaprajna Vidyapeetha
                     </div>
                     <div className="text-xs md:text-sm text-muted-foreground">
-                      Temple Management System
+                      Center for Vedic Learning & Wellness
                     </div>
                   </div>
                 </a>
@@ -203,7 +215,7 @@ export default function Navbar() {
                     className="hidden md:flex h-11 bg-primary/5 hover:bg-primary/10 border-primary/20"
                   >
                     <History className="h-4 w-4 mr-2" />
-                    Booking History
+                    My Activities
                   </Button>
                 </Link>
                 <Link href="/login">
@@ -212,7 +224,7 @@ export default function Navbar() {
                     className="h-11 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                   >
                     <LogIn className="h-4 w-4 mr-2" />
-                    <span className="hidden sm:inline">Log Out</span>
+                    <span className="hidden sm:inline">Login</span>
                   </Button>
                 </Link>
 
@@ -261,7 +273,7 @@ export default function Navbar() {
                               className="w-full h-8 mb-2 bg-primary/5 hover:bg-primary/10 border-primary/20"
                             >
                               <History className="h-4 w-4 mr-2" />
-                              Booking History
+                              My Activities
                             </Button>
                           </Link>
                           <Link href="/login">
@@ -270,7 +282,7 @@ export default function Navbar() {
                               className="w-full h-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                             >
                               <LogIn className="h-4 w-4 mr-2" />
-                              Log Out
+                              Login
                             </Button>
                           </Link>
                         </div>
