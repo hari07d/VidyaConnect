@@ -11,7 +11,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       {/* Logo and Auth Section */}
       <div 
-        className="relative border-b border-primary/10"
+        className="relative"
         style={{
           backgroundImage: "url('/attached_assets/Screenshot (290).png')",
           backgroundSize: "cover",
