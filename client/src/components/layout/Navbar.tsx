@@ -152,9 +152,6 @@ export default function Navbar() {
                       <path d="M18,2 L32,12 L32,34 L4,34 L4,12 L18,2 Z M18,4.83 L6,13.415 L6,32 L30,32 L30,13.415 L18,4.83 Z M16,16 L20,16 L20,34 L16,34 L16,16 Z"/>
                     </svg>
                   </div>
-                  <div className="text-xs md:text-sm text-muted-foreground">
-                    Center for Vedic Learning & Wellness
-                  </div>
                 </a>
               </Link>
             </div>
