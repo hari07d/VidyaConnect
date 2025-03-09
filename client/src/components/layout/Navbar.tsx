@@ -68,6 +68,11 @@ export default function Navbar() {
                     <Button variant="ghost" className="font-medium">Fitness</Button>
                   </Link>
                 </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <Link href="/wellness">
+                    <Button variant="ghost" className="font-medium">Wellness</Button>
+                  </Link>
+                </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
 

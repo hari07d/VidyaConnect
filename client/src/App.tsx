@@ -23,6 +23,7 @@ import { withAdminAuth } from "@/lib/adminAuth";
 import { JourneyProvider } from "@/components/JourneyTracker";
 import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
+import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
@@ -85,6 +86,7 @@ function Router() {
                 <Route path="/contact" component={ContactPage} />
                 <Route path="/preferences" component={UserPreferencesPage} />
                 <Route path="/fitness" component={FitnessPage} />
+                <Route path="/wellness" component={WellnessDashboardPage} />
                 <Route component={NotFound} />
               </Switch>
             </main>
