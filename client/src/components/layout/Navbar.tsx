@@ -1,9 +1,9 @@
 import { Link } from "wouter";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Menu,
-  X,
+import { 
+  Menu, 
+  X, 
   Home,
   Info,
   FileText,
@@ -130,39 +130,33 @@ export default function Navbar() {
       <div className="w-full bg-white">
         <div className="container">
           <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="flex items-center gap-4">
-              {/* Home Button */}
+            {/* Logo Section */}
+            <div className="py-2 md:py-4">
               <Link href="/">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-11 px-2 text-primary hover:bg-primary/10"
-                >
-                  <Home className="h-5 w-5" />
-                </Button>
+                <a className="flex items-center gap-3 group">
+                  <div className="flex items-center gap-2">
+                    {/* Om Symbol */}
+                    <svg
+                      viewBox="0 0 36 36"
+                      className="h-8 w-8 md:h-10 md:w-10 text-primary transition-transform group-hover:scale-110"
+                      fill="currentColor"
+                    >
+                      <path d="M18,0 C27.9411255,0 36,8.0588745 36,18 C36,27.9411255 27.9411255,36 18,36 C8.0588745,36 0,27.9411255 0,18 C0,8.0588745 8.0588745,0 18,0 Z M18,2 C9.163444,2 2,9.163444 2,18 C2,26.836556 9.163444,34 18,34 C26.836556,34 34,26.836556 34,18 C34,9.163444 26.836556,2 18,2 Z M24.9950771,15.8830717 C24.9983921,15.9219455 25,15.9611111 25,16 C25,17.6568542 23.6568542,19 22,19 C20.3431458,19 19,17.6568542 19,16 C19,14.3431458 20.3431458,13 22,13 C22.0388889,13 22.0780545,13.0016079 22.1169283,13.0049229 C20.9500923,11.7704118 19.0655589,11 17,11 C12.581722,11 9,14.581722 9,19 C9,23.418278 12.581722,27 17,27 C21.418278,27 25,23.418278 25,19 C25,17.9344411 24.7295882,16.9500923 24.9950771,15.8830717 Z"/>
+                    </svg>
+                    {/* Temple Icon */}
+                    <svg
+                      viewBox="0 0 36 36"
+                      className="h-8 w-8 md:h-10 md:w-10 text-primary transition-transform group-hover:scale-110"
+                      fill="currentColor"
+                    >
+                      <path d="M18,2 L32,12 L32,34 L4,34 L4,12 L18,2 Z M18,4.83 L6,13.415 L6,32 L30,32 L30,13.415 L18,4.83 Z M16,16 L20,16 L20,34 L16,34 L16,16 Z"/>
+                    </svg>
+                  </div>
+                  <div className="text-xs md:text-sm text-muted-foreground">
+                    Center for Vedic Learning & Wellness
+                  </div>
+                </a>
               </Link>
-
-              {/* Logo and Title Section */}
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  {/* Om Symbol */}
-                  <svg
-                    viewBox="0 0 36 36"
-                    className="h-8 w-8 md:h-10 md:w-10 text-primary transition-transform group-hover:scale-110"
-                    fill="currentColor"
-                  >
-                    <path d="M18,0 C27.9411255,0 36,8.0588745 36,18 C36,27.9411255 27.9411255,36 18,36 C8.0588745,36 0,27.9411255 0,18 C0,8.0588745 8.0588745,0 18,0 Z M18,2 C9.163444,2 2,9.163444 2,18 C2,26.836556 9.163444,34 18,34 C26.836556,34 34,26.836556 34,18 C34,9.163444 26.836556,2 18,2 Z M24.9950771,15.8830717 C24.9983921,15.9219455 25,15.9611111 25,16 C25,17.6568542 23.6568542,19 22,19 C20.3431458,19 19,17.6568542 19,16 C19,14.3431458 20.3431458,13 22,13 C22.0388889,13 22.0780545,13.0016079 22.1169283,13.0049229 C20.9500923,11.7704118 19.0655589,11 17,11 C12.581722,11 9,14.581722 9,19 C9,23.418278 12.581722,27 17,27 C21.418278,27 25,23.418278 25,19 C25,17.9344411 24.7295882,16.9500923 24.9950771,15.8830717 Z"/>
-                  </svg>
-                  {/* Temple Icon */}
-                  <svg
-                    viewBox="0 0 36 36"
-                    className="h-8 w-8 md:h-10 md:w-10 text-primary transition-transform group-hover:scale-110"
-                    fill="currentColor"
-                  >
-                    <path d="M18,2 L32,12 L32,34 L4,34 L4,12 L18,2 Z M18,4.83 L6,13.415 L6,32 L30,32 L30,13.415 L18,4.83 Z M16,16 L20,16 L20,34 L16,34 L16,16 Z"/>
-                  </svg>
-                </div>
-              </div>
             </div>
 
             {/* Navigation and Actions */}
@@ -201,9 +195,9 @@ export default function Navbar() {
               {/* User Actions */}
               <div className="flex items-center gap-3 md:gap-4">
                 <Link href="/history">
-                  <Button
-                    variant="outline"
-                    size="sm"
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
                     className="hidden md:flex h-11 bg-primary/5 hover:bg-primary/10 border-primary/20"
                   >
                     <History className="h-4 w-4 mr-2" />
@@ -211,7 +205,7 @@ export default function Navbar() {
                   </Button>
                 </Link>
                 <Link href="/login">
-                  <Button
+                  <Button 
                     size="sm"
                     className="h-11 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                   >
@@ -224,7 +218,7 @@ export default function Navbar() {
                 <div className="md:hidden">
                   <Sheet open={isOpen} onOpenChange={setIsOpen}>
                     <SheetTrigger asChild>
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-primary">
                         <Menu className="h-5 w-5" />
                         <span className="sr-only">Toggle menu</span>
                       </Button>
@@ -259,8 +253,8 @@ export default function Navbar() {
                         ))}
                         <div className="border-t border-primary/10 pt-4 mt-2">
                           <Link href="/history">
-                            <Button
-                              variant="outline"
+                            <Button 
+                              variant="outline" 
                               size="sm"
                               className="w-full h-8 mb-2 bg-primary/5 hover:bg-primary/10 border-primary/20"
                             >
@@ -269,7 +263,7 @@ export default function Navbar() {
                             </Button>
                           </Link>
                           <Link href="/login">
-                            <Button
+                            <Button 
                               size="sm"
                               className="w-full h-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                             >
