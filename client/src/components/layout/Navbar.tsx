@@ -19,13 +19,13 @@ export default function Navbar() {
         <div 
           className="w-full h-[120px] relative transition-transform duration-300 ease-out"
           style={{
-            transform: `translateY(${scrollY * 0.3}px)`,
+            transform: `translateY(${Math.min(scrollY * 0.2, 30)}px)`,
           }}
         >
           <img 
             src="../../../attached_assets/Screenshot (292).png" 
             alt="Temple Banner"
-            className="w-full h-[140px] object-cover absolute top-[-10px]"
+            className="w-full h-[160px] object-cover absolute top-[-20px]"
           />
         </div>
       </div>
