@@ -10,12 +10,13 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div 
-        className="relative"
+        className="relative w-full"
         style={{
-          backgroundImage: "url('/attached_assets/Screenshot (292).png')",
+          backgroundImage: "url('attached_assets/Screenshot (292).png')",
           backgroundSize: "cover",
-          backgroundPosition: "top",
-          height: "140px"
+          backgroundPosition: "center",
+          height: "140px",
+          width: "100%"
         }}
       >
         {/* Dark overlay for better text visibility */}
