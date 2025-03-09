@@ -12,7 +12,7 @@ export default function Navbar() {
       <div 
         className="relative"
         style={{
-          backgroundImage: "url('/attached_assets/Screenshot (290).png')",
+          backgroundImage: "url('/attached_assets/Screenshot (292).png')",
           backgroundSize: "cover",
           backgroundPosition: "top",
           height: "140px"
