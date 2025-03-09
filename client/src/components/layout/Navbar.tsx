@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Settings } from "lucide-react";
+import { Menu, X, Settings, Shield } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -52,6 +52,14 @@ export default function Navbar() {
                 <Button variant="secondary">Contact Us</Button>
               </Link>
             </NavigationMenuItem>
+            <NavigationMenuItem>
+              <Link href="/admin">
+                <Button variant="outline" className="ml-2">
+                  <Shield className="h-4 w-4 mr-2" />
+                  Admin Portal
+                </Button>
+              </Link>
+            </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
 
@@ -83,6 +91,16 @@ export default function Navbar() {
                     onClick={() => setIsOpen(false)}
                   >
                     Contact Us
+                  </Button>
+                </Link>
+                <Link href="/admin">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <Shield className="h-4 w-4 mr-2" />
+                    Admin Portal
                   </Button>
                 </Link>
               </nav>
