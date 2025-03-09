@@ -29,6 +29,7 @@ import {
   NavigationMenuLink,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
+import { GuidedTooltip } from "@/components/ui/tooltip-guide";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -83,24 +84,37 @@ export default function Navbar() {
             <span className="text-lg font-semibold">Namaskaram Bhakta</span>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleHighContrast}
-              aria-label={highContrastMode ? "Disable high contrast" : "Enable high contrast"}
-              title="Toggle high contrast mode"
+            <GuidedTooltip
+              id="accessibility-contrast"
+              content="Toggle high contrast mode for better visibility"
+              side="bottom"
             >
-              <Eye className="h-5 w-5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleLargeText}
-              aria-label={largeText ? "Normal text size" : "Large text size"}
-              title="Toggle large text mode"
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleHighContrast}
+                aria-label={highContrastMode ? "Disable high contrast" : "Enable high contrast"}
+                title="Toggle high contrast mode"
+              >
+                <Eye className="h-5 w-5" />
+              </Button>
+            </GuidedTooltip>
+
+            <GuidedTooltip
+              id="accessibility-text"
+              content="Adjust text size for easier reading"
+              side="bottom"
             >
-              <Type className="h-5 w-5" />
-            </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleLargeText}
+                aria-label={largeText ? "Normal text size" : "Large text size"}
+                title="Toggle large text mode"
+              >
+                <Type className="h-5 w-5" />
+              </Button>
+            </GuidedTooltip>
             <Button variant="ghost" size="icon">
               <User className="h-5 w-5" />
             </Button>
@@ -117,19 +131,25 @@ export default function Navbar() {
             <NavigationMenuList className="gap-1">
               {menuItems.map((item) => (
                 <NavigationMenuItem key={item.href}>
-                  <Link href={item.href}>
-                    <NavigationMenuLink 
-                      className={navigationMenuTriggerStyle() + " text-white hover:text-white hover:bg-[#4a1d7a] focus-ring"}
-                      role="menuitem"
-                    >
-                      {item.icon && (
-                        <span className="mr-2" aria-hidden="true">
-                          {item.icon}
-                        </span>
-                      )}
-                      {item.label}
-                    </NavigationMenuLink>
-                  </Link>
+                  <GuidedTooltip
+                    id={`nav-${item.href}`}
+                    content={`Explore ${item.label} section`}
+                    side="bottom"
+                  >
+                    <Link href={item.href}>
+                      <NavigationMenuLink 
+                        className={navigationMenuTriggerStyle() + " text-white hover:text-white hover:bg-[#4a1d7a] focus-ring"}
+                        role="menuitem"
+                      >
+                        {item.icon && (
+                          <span className="mr-2" aria-hidden="true">
+                            {item.icon}
+                          </span>
+                        )}
+                        {item.label}
+                      </NavigationMenuLink>
+                    </Link>
+                  </GuidedTooltip>
                 </NavigationMenuItem>
               ))}
             </NavigationMenuList>

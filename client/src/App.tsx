@@ -23,6 +23,7 @@ import { withAdminAuth } from "@/lib/adminAuth";
 import { JourneyProvider } from "@/components/JourneyTracker";
 import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
+import { TooltipGuideProvider } from "@/components/ui/tooltip-guide";
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
@@ -103,10 +104,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AccessibilityProvider>
-        <JourneyProvider userId={tempUserId}>
-          <Router />
-          <Toaster />
-        </JourneyProvider>
+        <TooltipGuideProvider>
+          <JourneyProvider userId={tempUserId}>
+            <Router />
+            <Toaster />
+          </JourneyProvider>
+        </TooltipGuideProvider>
       </AccessibilityProvider>
     </QueryClientProvider>
   );
