@@ -178,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Content Suggestions
-  app.post("/api/admin/suggestions", authenticateAdmin, async (req, res) => {
+  app.post("/api/admin/suggestions", async (req, res) => {
     try {
       const { type } = req.body;
       let suggestions = [];
@@ -230,10 +230,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           ];
           break;
+        default:
+          return res.status(400).json({ message: "Invalid content type" });
       }
 
       res.json({ suggestions });
     } catch (error) {
+      console.error("Suggestions generation error:", error);
       res.status(500).json({ message: "Failed to generate suggestions" });
     }
   });

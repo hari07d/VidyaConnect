@@ -30,19 +30,19 @@ export default function AdminDashboard() {
     try {
       const res = await apiRequest("POST", "/api/admin/suggestions", {
         type: "activities"
-      }, {
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json"
-        }
       });
       const data = await res.json();
+
+      if (!data.suggestions || !data.suggestions.length) {
+        throw new Error("No suggestions received");
+      }
 
       toast({
         title: "Suggestions Generated",
         description: "Check out these content ideas for your activities!",
       });
 
+      // Display each suggestion in a separate toast
       data.suggestions.forEach((suggestion: any) => {
         toast({
           title: suggestion.title || suggestion.name,
@@ -51,13 +51,15 @@ export default function AdminDashboard() {
         });
       });
     } catch (error) {
+      console.error("Error generating suggestions:", error);
       toast({
         variant: "destructive",
         title: "Error",
         description: "Failed to generate suggestions. Please try again.",
       });
+    } finally {
+      setGenerating(false);
     }
-    setGenerating(false);
   };
 
   return (
