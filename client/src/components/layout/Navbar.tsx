@@ -113,15 +113,15 @@ export default function Navbar() {
       </div>
 
       <div className="container py-2 md:py-0">
-        <div className="flex flex-col md:flex-row md:h-20 items-center">
+        <div className="flex flex-col md:flex-row md:h-16 items-center">
           {/* Logo and Name */}
           <Link href="/">
-            <a className="flex items-center gap-2 md:gap-4 group">
+            <a className="flex items-center gap-2 md:gap-3 group">
               <div className="flex items-center gap-1 md:gap-2">
                 {/* Om Symbol */}
                 <svg
                   viewBox="0 0 36 36"
-                  className="h-8 w-8 md:h-10 md:w-10 text-primary transition-transform group-hover:scale-110"
+                  className="h-7 w-7 md:h-9 md:w-9 text-primary transition-transform group-hover:scale-110"
                   fill="currentColor"
                 >
                   <path d="M18,0 C27.9411255,0 36,8.0588745 36,18 C36,27.9411255 27.9411255,36 18,36 C8.0588745,36 0,27.9411255 0,18 C0,8.0588745 8.0588745,0 18,0 Z M18,2 C9.163444,2 2,9.163444 2,18 C2,26.836556 9.163444,34 18,34 C26.836556,34 34,26.836556 34,18 C34,9.163444 26.836556,2 18,2 Z M24.9950771,15.8830717 C24.9983921,15.9219455 25,15.9611111 25,16 C25,17.6568542 23.6568542,19 22,19 C20.3431458,19 19,17.6568542 19,16 C19,14.3431458 20.3431458,13 22,13 C22.0388889,13 22.0780545,13.0016079 22.1169283,13.0049229 C20.9500923,11.7704118 19.0655589,11 17,11 C12.581722,11 9,14.581722 9,19 C9,23.418278 12.581722,27 17,27 C21.418278,27 25,23.418278 25,19 C25,17.9344411 24.7295882,16.9500923 24.9950771,15.8830717 Z"/>
@@ -129,30 +129,30 @@ export default function Navbar() {
                 {/* Temple Icon */}
                 <svg
                   viewBox="0 0 36 36"
-                  className="h-8 w-8 md:h-10 md:w-10 text-primary transition-transform group-hover:scale-110"
+                  className="h-7 w-7 md:h-9 md:w-9 text-primary transition-transform group-hover:scale-110"
                   fill="currentColor"
                 >
                   <path d="M18,2 L32,12 L32,34 L4,34 L4,12 L18,2 Z M18,4.83 L6,13.415 L6,32 L30,32 L30,13.415 L18,4.83 Z M16,16 L20,16 L20,34 L16,34 L16,16 Z"/>
                 </svg>
               </div>
               <div>
-                <div className="text-lg md:text-2xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+                <div className="text-base md:text-xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
                   Poornaprajna Vidyapeetha
                 </div>
-                <div className="text-xs md:text-sm text-muted-foreground">
+                <div className="text-[10px] md:text-xs text-muted-foreground">
                   Temple Management System
                 </div>
               </div>
             </a>
           </Link>
 
-          <div className="flex items-center justify-between w-full md:justify-end mt-4 md:mt-0">
+          <div className="flex items-center justify-between w-full md:justify-end mt-3 md:mt-0">
             {/* Desktop Navigation */}
-            <NavigationMenu className="hidden md:flex mx-8">
-              <NavigationMenuList className="gap-1">
+            <NavigationMenu className="hidden md:flex mx-6">
+              <NavigationMenuList className="gap-0.5">
                 <NavigationMenuItem>
                   <Link href="/">
-                    <NavigationMenuLink className={navigationMenuTriggerStyle() + " bg-primary/5 hover:bg-primary/10"}>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle() + " h-9 px-3 py-2 bg-primary/5 hover:bg-primary/10"}>
                       <Home className="h-4 w-4 mr-2" />
                       Home
                     </NavigationMenuLink>
@@ -161,23 +161,21 @@ export default function Navbar() {
 
                 {menuItems.map((section) => (
                   <NavigationMenuItem key={section.trigger}>
-                    <NavigationMenuTrigger className="bg-primary/5 hover:bg-primary/10">
+                    <NavigationMenuTrigger className="h-9 px-3 py-2 bg-primary/5 hover:bg-primary/10">
                       <span className="flex items-center">
                         {section.icon}
                         <span className="ml-2">{section.trigger}</span>
                       </span>
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <ul className="grid w-[220px] gap-1 p-3">
+                      <ul className="grid w-[200px] gap-0.5 p-2">
                         {section.items.map((item) => (
                           <li key={item.href}>
                             <Link href={item.href}>
                               <NavigationMenuLink
-                                className="block select-none rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary"
+                                className="block select-none rounded-md px-2 py-2 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary"
                               >
-                                <div className="text-sm font-medium leading-none">
-                                  {item.label}
-                                </div>
+                                {item.label}
                               </NavigationMenuLink>
                             </Link>
                           </li>
@@ -190,12 +188,12 @@ export default function Navbar() {
             </NavigationMenu>
 
             {/* User Actions */}
-            <div className="flex items-center gap-2 md:gap-4">
+            <div className="flex items-center gap-2 md:gap-3">
               <Link href="/history">
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="hidden md:flex bg-primary/5 hover:bg-primary/10 border-primary/20"
+                  className="hidden md:flex h-8 px-3 bg-primary/5 hover:bg-primary/10 border-primary/20"
                 >
                   <History className="h-4 w-4 mr-2" />
                   Booking History
@@ -204,9 +202,9 @@ export default function Navbar() {
               <Link href="/login">
                 <Button 
                   size="sm"
-                  className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
+                  className="h-8 px-3 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                 >
-                  <LogIn className="h-4 w-4 mr-2" />
+                  <LogIn className="h-4 w-4 mr-1.5" />
                   <span className="hidden sm:inline">Log Out</span>
                 </Button>
               </Link>
@@ -215,30 +213,30 @@ export default function Navbar() {
               <div className="md:hidden">
                 <Sheet open={isOpen} onOpenChange={setIsOpen}>
                   <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-primary ml-2">
-                      <Menu className="h-6 w-6" />
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-primary">
+                      <Menu className="h-5 w-5" />
                       <span className="sr-only">Toggle menu</span>
                     </Button>
                   </SheetTrigger>
-                  <SheetContent side="right" className="w-[85vw] sm:w-[400px] bg-gradient-to-b from-background to-primary/5">
-                    <nav className="flex flex-col gap-4">
+                  <SheetContent side="right" className="w-[85vw] sm:w-[360px] bg-gradient-to-b from-background to-primary/5">
+                    <nav className="flex flex-col gap-3">
                       <Link href="/">
-                        <a className="flex items-center gap-2 py-2 text-lg font-semibold text-primary">
-                          <Home className="h-5 w-5" />
+                        <a className="flex items-center gap-2 py-2 text-base font-semibold text-primary">
+                          <Home className="h-4 w-4" />
                           Home
                         </a>
                       </Link>
                       {menuItems.map((section) => (
-                        <div key={section.trigger} className="space-y-3">
-                          <div className="flex items-center gap-2 py-2 text-lg font-semibold text-primary">
+                        <div key={section.trigger} className="space-y-2">
+                          <div className="flex items-center gap-2 py-1.5 text-base font-semibold text-primary">
                             {section.icon}
                             {section.trigger}
                           </div>
-                          <div className="pl-4 space-y-2">
+                          <div className="pl-6 space-y-1.5">
                             {section.items.map((item) => (
                               <Link key={item.href} href={item.href}>
                                 <a
-                                  className="block py-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                                  className="block py-1.5 text-sm text-muted-foreground hover:text-primary transition-colors"
                                   onClick={() => setIsOpen(false)}
                                 >
                                   {item.label}
@@ -248,11 +246,12 @@ export default function Navbar() {
                           </div>
                         </div>
                       ))}
-                      <div className="border-t border-primary/10 pt-4 mt-4">
+                      <div className="border-t border-primary/10 pt-4 mt-2">
                         <Link href="/history">
                           <Button 
                             variant="outline" 
-                            className="w-full mb-2 bg-primary/5 hover:bg-primary/10 border-primary/20"
+                            size="sm"
+                            className="w-full h-8 mb-2 bg-primary/5 hover:bg-primary/10 border-primary/20"
                           >
                             <History className="h-4 w-4 mr-2" />
                             Booking History
@@ -260,7 +259,8 @@ export default function Navbar() {
                         </Link>
                         <Link href="/login">
                           <Button 
-                            className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
+                            size="sm"
+                            className="w-full h-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                           >
                             <LogIn className="h-4 w-4 mr-2" />
                             Log Out
