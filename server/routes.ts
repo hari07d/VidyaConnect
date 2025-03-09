@@ -241,6 +241,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User Journey Mapping Routes
+  app.get("/api/preferences/:userId", async (req, res) => {
+    try {
+      const preferences = await storage.getUserPreferences(req.params.userId);
+      res.json(preferences);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch preferences" });
+    }
+  });
+
+  app.post("/api/preferences/:userId", async (req, res) => {
+    try {
+      const preferences = await storage.updateUserPreferences(
+        req.params.userId,
+        req.body
+      );
+      res.json(preferences);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update preferences" });
+    }
+  });
+
+  app.get("/api/personalized-content/:userId", async (req, res) => {
+    try {
+      const content = await storage.getPersonalizedContent(req.params.userId);
+      res.json(content);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch personalized content" });
+    }
+  });
+
+  app.post("/api/journey/:userId/track", async (req, res) => {
+    try {
+      const { type, data } = req.body;
+      await storage.trackUserJourney(req.params.userId, type, data);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to track journey" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
