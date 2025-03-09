@@ -12,12 +12,23 @@ import { Button } from "@/components/ui/button";
 export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full">
-      <div className="w-full h-[120px]">
-        <img 
-          src="../attached_assets/Screenshot (290).png"
-          alt="Temple Banner"
-          className="w-full h-full object-cover"
-        />
+      <div className="w-full bg-gradient-to-r from-purple-600 to-purple-800 text-white">
+        <div className="container mx-auto flex items-center justify-between py-4">
+          <div className="flex items-center gap-4">
+            <img 
+              src="/client/src/assets/temple-logo.png"
+              alt="Temple Logo"
+              className="h-12 w-12"
+            />
+            <div className="flex flex-col">
+              <span className="text-xl font-semibold">Namaskaram Pilgrim</span>
+              <span className="text-lg">Om Namo Venkatesaya</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" className="text-white">Log Out</Button>
+          </div>
+        </div>
       </div>
       <div className="border-b bg-background">
         <div className="container mx-auto">
