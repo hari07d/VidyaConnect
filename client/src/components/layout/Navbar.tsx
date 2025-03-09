@@ -12,11 +12,14 @@ export default function Navbar() {
       <div className="w-full bg-gradient-to-r from-purple-700 via-purple-600 to-purple-800 text-white">
         <div className="container mx-auto flex items-center justify-between py-3">
           <div className="flex items-center gap-6">
-            <img 
-              src="/images/temple-logo.jpeg"
-              alt="Temple Logo"
-              className="h-14 w-14 object-cover rounded-full border-2 border-white/20 shadow-lg"
-            />
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full opacity-20"></div>
+              <img 
+                src="/images/temple-logo.jpeg"
+                alt="Temple Logo"
+                className="h-16 w-16 object-cover rounded-full border-[3px] border-white shadow-[0_0_15px_rgba(255,255,255,0.3)] relative z-10"
+              />
+            </div>
             <div className="flex flex-col">
               <span className="text-2xl font-bold tracking-wide text-white/95">Namaskaram Pilgrim</span>
               <span className="text-lg font-medium text-white/85">Om Namo Venkatesaya</span>
