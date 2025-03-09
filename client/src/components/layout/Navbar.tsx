@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Settings } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -22,6 +22,7 @@ export default function Navbar() {
     { href: "/temple", label: "Temple" },
     { href: "/education", label: "Education" },
     { href: "/activities", label: "Activities" },
+    { href: "/preferences", label: "Preferences", icon: <Settings className="h-4 w-4" /> },
   ];
 
   return (
@@ -40,6 +41,7 @@ export default function Navbar() {
               <NavigationMenuItem key={item.href}>
                 <Link href={item.href}>
                   <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                    {item.icon && <span className="mr-2">{item.icon}</span>}
                     {item.label}
                   </NavigationMenuLink>
                 </Link>
@@ -67,9 +69,10 @@ export default function Navbar() {
                 {menuItems.map((item) => (
                   <Link key={item.href} href={item.href}>
                     <a
-                      className="block px-2 py-3 text-lg hover:bg-accent rounded-md"
+                      className="flex items-center px-2 py-3 text-lg hover:bg-accent rounded-md"
                       onClick={() => setIsOpen(false)}
                     >
+                      {item.icon && <span className="mr-2">{item.icon}</span>}
                       {item.label}
                     </a>
                   </Link>

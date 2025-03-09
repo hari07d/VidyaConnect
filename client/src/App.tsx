@@ -14,9 +14,14 @@ import AdminDashboard from "@/pages/admin/Dashboard";
 import SchedulesManager from "@/pages/admin/SchedulesManager";
 import ProgramsManager from "@/pages/admin/ProgramsManager";
 import ActivitiesManager from "@/pages/admin/ActivitiesManager";
+import UserPreferencesPage from "@/pages/UserPreferencesPage";
 import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { withAdminAuth } from "@/lib/adminAuth";
+import { JourneyProvider } from "@/components/JourneyTracker";
+
+// Generate a temporary user ID for demo purposes
+const tempUserId = Math.random().toString(36).substring(7);
 
 function Router() {
   return (
@@ -64,6 +69,7 @@ function Router() {
                 <Route path="/education" component={EducationPage} />
                 <Route path="/activities" component={SocialActivitiesPage} />
                 <Route path="/contact" component={ContactPage} />
+                <Route path="/preferences" component={UserPreferencesPage} />
                 <Route component={NotFound} />
               </Switch>
             </main>
@@ -78,8 +84,10 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
-      <Toaster />
+      <JourneyProvider userId={tempUserId}>
+        <Router />
+        <Toaster />
+      </JourneyProvider>
     </QueryClientProvider>
   );
 }
