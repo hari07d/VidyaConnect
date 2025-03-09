@@ -2,6 +2,7 @@ import { Switch, Route } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
+import { AccessibilityProvider } from "./lib/accessibility-context";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import HomePage from "@/pages/HomePage";
@@ -29,6 +30,9 @@ const tempUserId = Math.random().toString(36).substring(7);
 function Router() {
   return (
     <div className="min-h-screen flex flex-col">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Switch>
         {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
@@ -75,7 +79,7 @@ function Router() {
         <Route>
           <>
             <Navbar />
-            <main className="flex-1">
+            <main id="main-content" className="flex-1" tabIndex={-1}>
               <Switch>
                 <Route path="/" component={HomePage} />
                 <Route path="/temple" component={TemplePage} />
@@ -98,10 +102,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <JourneyProvider userId={tempUserId}>
-        <Router />
-        <Toaster />
-      </JourneyProvider>
+      <AccessibilityProvider>
+        <JourneyProvider userId={tempUserId}>
+          <Router />
+          <Toaster />
+        </JourneyProvider>
+      </AccessibilityProvider>
     </QueryClientProvider>
   );
 }

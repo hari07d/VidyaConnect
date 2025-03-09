@@ -39,12 +39,61 @@
   p {
     @apply leading-relaxed lg:leading-relaxed;
   }
+
+  /* High Contrast Mode */
+  html.high-contrast {
+    filter: contrast(150%);
+  }
+
+  html.high-contrast body {
+    @apply bg-black text-white;
+  }
+
+  html.high-contrast a {
+    @apply text-yellow-400 underline;
+  }
+
+  html.high-contrast button {
+    @apply border-2 border-white;
+  }
+
+  /* Large Text Mode */
+  html.large-text {
+    font-size: 20px;
+  }
+
+  html.large-text body {
+    @apply text-[18px] sm:text-[20px] lg:text-[20px];
+  }
+
+  html.large-text h1 {
+    @apply text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl;
+  }
+
+  html.large-text h2 {
+    @apply text-2xl sm:text-3xl md:text-4xl lg:text-5xl;
+  }
+
+  html.large-text h3 {
+    @apply text-xl sm:text-2xl md:text-3xl lg:text-4xl;
+  }
 }
 
 @layer components {
   .container {
     @apply px-4 sm:px-6 lg:px-8 xl:px-12 mx-auto;
     max-width: min(100%, theme('maxWidth.7xl'));
+  }
+
+  /* Accessibility Focus Styles */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary;
+  }
+
+  /* Skip Link for Screen Readers */
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-50 
+           focus:bg-background focus:px-4 focus:py-2 focus:text-foreground;
   }
 }
 
