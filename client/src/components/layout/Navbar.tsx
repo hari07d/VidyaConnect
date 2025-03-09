@@ -1,9 +1,9 @@
 import { Link } from "wouter";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { 
-  Menu, 
-  X, 
+import {
+  Menu,
+  X,
   Home,
   Info,
   FileText,
@@ -161,6 +161,15 @@ export default function Navbar() {
               {/* Desktop Navigation */}
               <NavigationMenu className="hidden md:flex">
                 <NavigationMenuList className="gap-1">
+                  <NavigationMenuItem>
+                    <Link href="/">
+                      <NavigationMenuLink className={navigationMenuTriggerStyle() + " h-11 bg-primary/5 hover:bg-primary/10"}>
+                        <Home className="h-4 w-4 mr-2" />
+                        Home
+                      </NavigationMenuLink>
+                    </Link>
+                  </NavigationMenuItem>
+
                   {menuItems.map((section) => (
                     <NavigationMenuItem key={section.trigger}>
                       <NavigationMenuTrigger className="h-11 bg-primary/5 hover:bg-primary/10">
@@ -192,9 +201,9 @@ export default function Navbar() {
               {/* User Actions */}
               <div className="flex items-center gap-3 md:gap-4">
                 <Link href="/history">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     className="hidden md:flex h-11 bg-primary/5 hover:bg-primary/10 border-primary/20"
                   >
                     <History className="h-4 w-4 mr-2" />
@@ -202,7 +211,7 @@ export default function Navbar() {
                   </Button>
                 </Link>
                 <Link href="/login">
-                  <Button 
+                  <Button
                     size="sm"
                     className="h-11 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                   >
@@ -250,8 +259,8 @@ export default function Navbar() {
                         ))}
                         <div className="border-t border-primary/10 pt-4 mt-2">
                           <Link href="/history">
-                            <Button 
-                              variant="outline" 
+                            <Button
+                              variant="outline"
                               size="sm"
                               className="w-full h-8 mb-2 bg-primary/5 hover:bg-primary/10 border-primary/20"
                             >
@@ -260,7 +269,7 @@ export default function Navbar() {
                             </Button>
                           </Link>
                           <Link href="/login">
-                            <Button 
+                            <Button
                               size="sm"
                               className="w-full h-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
                             >
