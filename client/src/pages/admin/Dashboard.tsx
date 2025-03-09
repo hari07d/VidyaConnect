@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Calendar, Bookmark, Users, Sparkles } from "lucide-react";
@@ -8,10 +8,20 @@ import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import AnimatedWelcome from "@/components/admin/AnimatedWelcome";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+type ContentType = "schedules" | "programs" | "activities";
 
 export default function AdminDashboard() {
   const { toast } = useToast();
   const [generating, setGenerating] = useState(false);
+  const [contentType, setContentType] = useState<ContentType>("activities");
 
   const { data: schedules = [] } = useQuery<Schedule[]>({
     queryKey: ["/api/schedules"],
@@ -29,7 +39,7 @@ export default function AdminDashboard() {
     setGenerating(true);
     try {
       const res = await apiRequest("POST", "/api/admin/suggestions", {
-        type: "activities"
+        type: contentType
       });
       const data = await res.json();
 
@@ -38,17 +48,39 @@ export default function AdminDashboard() {
       }
 
       toast({
-        title: "Suggestions Generated",
-        description: "Check out these content ideas for your activities!",
+        title: "✨ Content Suggestions Ready",
+        description: `Here are some ideas for your ${contentType}`,
+        duration: 3000,
       });
 
-      // Display each suggestion in a separate toast
-      data.suggestions.forEach((suggestion: any) => {
-        toast({
-          title: suggestion.title || suggestion.name,
-          description: suggestion.description,
-          duration: 5000,
-        });
+      // Stagger the suggestions toasts
+      data.suggestions.forEach((suggestion: any, index: number) => {
+        setTimeout(() => {
+          toast({
+            title: suggestion.title || suggestion.name,
+            description: (
+              <div className="space-y-2">
+                <p>{suggestion.description}</p>
+                {suggestion.time && (
+                  <p className="text-sm text-muted-foreground">
+                    Time: {suggestion.time}
+                  </p>
+                )}
+                {suggestion.duration && (
+                  <p className="text-sm text-muted-foreground">
+                    Duration: {suggestion.duration}
+                  </p>
+                )}
+                {suggestion.impact && (
+                  <p className="text-sm text-muted-foreground">
+                    Impact: {suggestion.impact}
+                  </p>
+                )}
+              </div>
+            ),
+            duration: 5000,
+          });
+        }, index * 1000); // Delay each toast by 1 second
       });
     } catch (error) {
       console.error("Error generating suggestions:", error);
@@ -125,16 +157,31 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Get AI-powered suggestions for schedules, programs, and activities. The assistant can help you create engaging content aligned with your institution's values.
+              Get AI-powered suggestions for your content. Select a type and click generate to receive creative ideas aligned with your institution's values.
             </p>
-            <Button
-              className="w-full"
-              onClick={generateContentSuggestions}
-              disabled={generating}
-            >
-              <Sparkles className="mr-2 h-4 w-4" />
-              {generating ? "Generating..." : "Generate Suggestions"}
-            </Button>
+            <div className="space-y-4">
+              <Select
+                value={contentType}
+                onValueChange={(value) => setContentType(value as ContentType)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select content type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="schedules">Temple Schedules</SelectItem>
+                  <SelectItem value="programs">Educational Programs</SelectItem>
+                  <SelectItem value="activities">Social Activities</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                className="w-full"
+                onClick={generateContentSuggestions}
+                disabled={generating}
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                {generating ? "Generating Ideas..." : "Generate Suggestions"}
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
