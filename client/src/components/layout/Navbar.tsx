@@ -10,7 +10,6 @@ import {
   BookOpen,
   Users,
   Globe,
-  Calendar,
   Bell,
   Video,
   Building,
@@ -38,7 +37,7 @@ export default function Navbar() {
 
   const menuItems = [
     {
-      trigger: "About Temple",
+      trigger: "About TTD",
       icon: <Info className="h-4 w-4" />,
       items: [
         { href: "/about/overview", label: "Overview" },
@@ -56,12 +55,12 @@ export default function Navbar() {
       ]
     },
     {
-      trigger: "Education",
+      trigger: "eBooks",
       icon: <BookOpen className="h-4 w-4" />,
       items: [
-        { href: "/education/vedic", label: "Vedic Studies" },
-        { href: "/education/sanskrit", label: "Sanskrit" },
-        { href: "/education/courses", label: "Other Courses" },
+        { href: "/books/publications", label: "Publications" },
+        { href: "/books/magazines", label: "Magazines" },
+        { href: "/books/spiritual", label: "Spiritual" },
       ]
     },
     {
@@ -74,12 +73,12 @@ export default function Navbar() {
       ]
     },
     {
-      trigger: "Media",
+      trigger: "SVBC",
       icon: <Video className="h-4 w-4" />,
       items: [
-        { href: "/media/live", label: "Live Darshan" },
-        { href: "/media/gallery", label: "Photo Gallery" },
-        { href: "/media/videos", label: "Video Gallery" },
+        { href: "/svbc/live", label: "Live Darshan" },
+        { href: "/svbc/programs", label: "Programs" },
+        { href: "/svbc/schedule", label: "Schedule" },
       ]
     },
     {
@@ -97,18 +96,47 @@ export default function Navbar() {
       items: [
         { href: "/social/activities", label: "Activities" },
         { href: "/social/volunteer", label: "Volunteer" },
-        { href: "/social/donations", label: "Support Us" },
+        { href: "/social/donate", label: "Support Us" },
       ]
     }
   ];
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      {/* Top Banner */}
+      <div className="bg-primary/10 py-1 px-4">
+        <div className="container flex justify-between items-center text-sm">
+          <div className="text-primary">Namaskaram Pilgrim</div>
+          <div className="font-semibold">Om Namo Venkatesaya 🕉</div>
+        </div>
+      </div>
+
       <div className="container flex h-16 items-center">
+        {/* Logo and Name */}
         <Link href="/">
-          <a className="flex items-center gap-2 text-xl font-bold text-primary">
-            <Globe className="h-6 w-6" />
-            Poornaprajna
+          <a className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              {/* Om Symbol */}
+              <svg
+                viewBox="0 0 36 36"
+                className="h-8 w-8 text-primary"
+                fill="currentColor"
+              >
+                <path d="M18,0 C27.9411255,0 36,8.0588745 36,18 C36,27.9411255 27.9411255,36 18,36 C8.0588745,36 0,27.9411255 0,18 C0,8.0588745 8.0588745,0 18,0 Z M18,2 C9.163444,2 2,9.163444 2,18 C2,26.836556 9.163444,34 18,34 C26.836556,34 34,26.836556 34,18 C34,9.163444 26.836556,2 18,2 Z M24.9950771,15.8830717 C24.9983921,15.9219455 25,15.9611111 25,16 C25,17.6568542 23.6568542,19 22,19 C20.3431458,19 19,17.6568542 19,16 C19,14.3431458 20.3431458,13 22,13 C22.0388889,13 22.0780545,13.0016079 22.1169283,13.0049229 C20.9500923,11.7704118 19.0655589,11 17,11 C12.581722,11 9,14.581722 9,19 C9,23.418278 12.581722,27 17,27 C21.418278,27 25,23.418278 25,19 C25,17.9344411 24.7295882,16.9500923 24.9950771,15.8830717 Z"/>
+              </svg>
+              {/* Temple Icon */}
+              <svg
+                viewBox="0 0 36 36"
+                className="h-8 w-8 text-primary"
+                fill="currentColor"
+              >
+                <path d="M18,2 L32,12 L32,34 L4,34 L4,12 L18,2 Z M18,4.83 L6,13.415 L6,32 L30,32 L30,13.415 L18,4.83 Z M16,16 L20,16 L20,34 L16,34 L16,16 Z"/>
+              </svg>
+            </div>
+            <div>
+              <div className="text-xl font-bold text-primary">Poornaprajna Vidyapeetha</div>
+              <div className="text-xs text-muted-foreground">Temple Management System</div>
+            </div>
           </a>
         </Link>
 
