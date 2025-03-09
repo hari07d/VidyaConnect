@@ -8,7 +8,7 @@ export default function Navbar() {
       <div 
         className="relative w-full h-[120px] bg-gradient-to-r from-purple-900/90 to-purple-800/90"
         style={{
-          backgroundImage: "url('../../../attached_assets/Screenshot (290).png')",
+          backgroundImage: "url('../../../attached_assets/Screenshot (292).png')",
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
