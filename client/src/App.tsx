@@ -14,12 +14,14 @@ import AdminDashboard from "@/pages/admin/Dashboard";
 import SchedulesManager from "@/pages/admin/SchedulesManager";
 import ProgramsManager from "@/pages/admin/ProgramsManager";
 import ActivitiesManager from "@/pages/admin/ActivitiesManager";
+import SurveyManager from "@/pages/admin/SurveyManager";
 import UserPreferencesPage from "@/pages/UserPreferencesPage";
 import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { withAdminAuth } from "@/lib/adminAuth";
 import { JourneyProvider } from "@/components/JourneyTracker";
 import OnboardingPage from "@/pages/OnboardingPage";
+import { SurveyModal } from "@/components/feedback/SurveyModal";
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
@@ -51,6 +53,13 @@ function Router() {
             </Switch>
           </AdminLayout>
         </Route>
+        <Route path="/admin/surveys">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SurveyManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
         <Route path="/admin">
           <AdminLayout>
             <Switch>
@@ -78,6 +87,7 @@ function Router() {
               </Switch>
             </main>
             <Footer />
+            <SurveyModal />
           </>
         </Route>
       </Switch>

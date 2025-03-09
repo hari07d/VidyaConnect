@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertScheduleSchema, insertProgramSchema, insertActivitySchema } from "@shared/schema";
+import { insertScheduleSchema, insertProgramSchema, insertActivitySchema, insertSurveySchema, insertQuestionSchema, insertResponseSchema } from "@shared/schema";
 import { z } from "zod";
 
 // Authentication middleware
@@ -279,6 +279,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to track journey" });
+    }
+  });
+
+  // Feedback Survey Routes
+  app.get("/api/surveys/active", async (_req, res) => {
+    try {
+      const surveys = await storage.getActiveSurveys();
+      res.json(surveys);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch active surveys" });
+    }
+  });
+
+  app.get("/api/surveys/:id", async (req, res) => {
+    try {
+      const survey = await storage.getSurvey(Number(req.params.id));
+      if (!survey) {
+        return res.status(404).json({ message: "Survey not found" });
+      }
+      res.json(survey);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch survey" });
+    }
+  });
+
+  app.get("/api/surveys/:id/questions", async (req, res) => {
+    try {
+      const questions = await storage.getSurveyQuestions(Number(req.params.id));
+      res.json(questions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch survey questions" });
+    }
+  });
+
+  app.post("/api/admin/surveys", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertSurveySchema.parse(req.body);
+      const survey = await storage.createSurvey(data, (req as any).admin.id);
+      res.json(survey);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create survey" });
+      }
+    }
+  });
+
+  app.post("/api/admin/surveys/:id/questions", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertQuestionSchema.parse({
+        ...req.body,
+        surveyId: Number(req.params.id),
+      });
+      const question = await storage.createSurveyQuestion(data);
+      res.json(question);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create survey question" });
+      }
+    }
+  });
+
+  app.post("/api/surveys/:id/respond", async (req, res) => {
+    try {
+      const data = insertResponseSchema.parse({
+        ...req.body,
+        surveyId: Number(req.params.id),
+      });
+      const response = await storage.submitSurveyResponse(data);
+      res.json(response);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to submit survey response" });
+      }
+    }
+  });
+
+  app.get("/api/admin/surveys/:id/responses", authenticateAdmin, async (req, res) => {
+    try {
+      const responses = await storage.getSurveyResponses(Number(req.params.id));
+      res.json(responses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch survey responses" });
     }
   });
 

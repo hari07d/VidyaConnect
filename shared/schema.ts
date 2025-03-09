@@ -80,6 +80,36 @@ export const personalizedContent = pgTable("personalized_content", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// New tables for feedback survey
+export const feedbackSurveys = pgTable("feedback_surveys", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+export const surveyQuestions = pgTable("survey_questions", {
+  id: serial("id").primaryKey(),
+  surveyId: serial("survey_id").references(() => feedbackSurveys.id),
+  question: text("question").notNull(),
+  type: text("type").notNull(), // rating, text, multiple-choice
+  options: jsonb("options"), // For multiple choice questions
+  required: boolean("required").notNull().default(true),
+  order: integer("order").notNull(),
+});
+
+export const surveyResponses = pgTable("survey_responses", {
+  id: serial("id").primaryKey(),
+  surveyId: serial("survey_id").references(() => feedbackSurveys.id),
+  questionId: serial("question_id").references(() => surveyQuestions.id),
+  userId: varchar("user_id", { length: 255 }).notNull(),
+  response: jsonb("response").notNull(), // Store rating/text/selection
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Admin user schema
 export const insertAdminSchema = createInsertSchema(adminUsers).pick({
   username: true,
@@ -133,6 +163,29 @@ export const insertPersonalizedContentSchema = createInsertSchema(personalizedCo
   customization: true,
 });
 
+// Survey schemas
+export const insertSurveySchema = createInsertSchema(feedbackSurveys).pick({
+  title: true,
+  description: true,
+  isActive: true,
+});
+
+export const insertQuestionSchema = createInsertSchema(surveyQuestions).pick({
+  surveyId: true,
+  question: true,
+  type: true,
+  options: true,
+  required: true,
+  order: true,
+});
+
+export const insertResponseSchema = createInsertSchema(surveyResponses).pick({
+  surveyId: true,
+  questionId: true,
+  userId: true,
+  response: true,
+});
+
 // Export types
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type Schedule = typeof templeSchedules.$inferSelect;
@@ -144,6 +197,9 @@ export type ContactMessage = typeof contactMessages.$inferSelect;
 export type UserPreference = typeof userPreferences.$inferSelect;
 export type JourneyTracking = typeof journeyTracking.$inferSelect;
 export type PersonalizedContent = typeof personalizedContent.$inferSelect;
+export type FeedbackSurvey = typeof feedbackSurveys.$inferSelect;
+export type SurveyQuestion = typeof surveyQuestions.$inferSelect;
+export type SurveyResponse = typeof surveyResponses.$inferSelect;
 
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
 export type InsertSchedule = z.infer<typeof insertScheduleSchema>;
@@ -153,3 +209,6 @@ export type InsertContact = z.infer<typeof insertContactSchema>;
 export type InsertPreference = z.infer<typeof insertPreferencesSchema>;
 export type InsertJourney = z.infer<typeof insertJourneySchema>;
 export type InsertPersonalizedContent = z.infer<typeof insertPersonalizedContentSchema>;
+export type InsertSurvey = z.infer<typeof insertSurveySchema>;
+export type InsertQuestion = z.infer<typeof insertQuestionSchema>;
+export type InsertResponse = z.infer<typeof insertResponseSchema>;

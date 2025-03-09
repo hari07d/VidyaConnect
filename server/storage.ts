@@ -8,11 +8,17 @@ import {
   type UserPreference,
   type JourneyTracking,
   type PersonalizedContent,
+  type FeedbackSurvey,
+  type SurveyQuestion,
+  type SurveyResponse,
   type InsertAdmin,
   type InsertSchedule,
   type InsertProgram,
   type InsertActivity,
   type InsertContact,
+  type InsertSurvey,
+  type InsertQuestion,
+  type InsertResponse,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -45,6 +51,15 @@ export interface IStorage {
   updateUserPreferences(userId: string, preferences: any): Promise<UserPreference>;
   getPersonalizedContent(userId: string): Promise<PersonalizedContent[]>;
   trackUserJourney(userId: string, type: string, data: any): Promise<void>;
+
+  // Feedback Survey Methods
+  createSurvey(survey: InsertSurvey, adminId: number): Promise<FeedbackSurvey>;
+  getSurvey(id: number): Promise<FeedbackSurvey | null>;
+  getActiveSurveys(): Promise<FeedbackSurvey[]>;
+  getSurveyQuestions(surveyId: number): Promise<SurveyQuestion[]>;
+  createSurveyQuestion(question: InsertQuestion): Promise<SurveyQuestion>;
+  submitSurveyResponse(response: InsertResponse): Promise<SurveyResponse>;
+  getSurveyResponses(surveyId: number): Promise<SurveyResponse[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -56,6 +71,10 @@ export class MemStorage implements IStorage {
   private userPreferences: Map<string, UserPreference>;
   private journeyTracking: Map<string, JourneyTracking[]>;
   private personalizedContent: Map<string, PersonalizedContent[]>;
+  private surveys: Map<number, FeedbackSurvey>;
+  private questions: Map<number, SurveyQuestion[]>;
+  private responses: Map<number, SurveyResponse[]>;
+
   private currentIds: {
     admin: number;
     schedule: number;
@@ -65,6 +84,9 @@ export class MemStorage implements IStorage {
     preference: number;
     journey: number;
     content: number;
+    survey: number;
+    question: number;
+    response: number;
   };
 
   constructor() {
@@ -76,6 +98,9 @@ export class MemStorage implements IStorage {
     this.userPreferences = new Map();
     this.journeyTracking = new Map();
     this.personalizedContent = new Map();
+    this.surveys = new Map();
+    this.questions = new Map();
+    this.responses = new Map();
     this.currentIds = {
       admin: 1,
       schedule: 1,
@@ -85,6 +110,9 @@ export class MemStorage implements IStorage {
       preference: 1,
       journey: 1,
       content: 1,
+      survey: 1,
+      question: 1,
+      response: 1,
     };
 
     // Initialize with sample data
@@ -349,6 +377,67 @@ export class MemStorage implements IStorage {
     const userJourneys = this.journeyTracking.get(userId) || [];
     userJourneys.push(journey);
     this.journeyTracking.set(userId, userJourneys);
+  }
+
+  // Feedback Survey Methods
+  async createSurvey(survey: InsertSurvey, adminId: number): Promise<FeedbackSurvey> {
+    const id = this.currentIds.survey++;
+    const now = new Date();
+    const newSurvey: FeedbackSurvey = {
+      ...survey,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.surveys.set(id, newSurvey);
+    return newSurvey;
+  }
+
+  async getSurvey(id: number): Promise<FeedbackSurvey | null> {
+    return this.surveys.get(id) || null;
+  }
+
+  async getActiveSurveys(): Promise<FeedbackSurvey[]> {
+    return Array.from(this.surveys.values()).filter(survey => survey.isActive);
+  }
+
+  async getSurveyQuestions(surveyId: number): Promise<SurveyQuestion[]> {
+    return this.questions.get(surveyId) || [];
+  }
+
+  async createSurveyQuestion(question: InsertQuestion): Promise<SurveyQuestion> {
+    const id = this.currentIds.question++;
+    const newQuestion: SurveyQuestion = {
+      ...question,
+      id,
+    };
+
+    const surveyQuestions = this.questions.get(question.surveyId) || [];
+    surveyQuestions.push(newQuestion);
+    this.questions.set(question.surveyId, surveyQuestions);
+
+    return newQuestion;
+  }
+
+  async submitSurveyResponse(response: InsertResponse): Promise<SurveyResponse> {
+    const id = this.currentIds.response++;
+    const now = new Date();
+    const newResponse: SurveyResponse = {
+      ...response,
+      id,
+      createdAt: now,
+    };
+
+    const surveyResponses = this.responses.get(response.surveyId) || [];
+    surveyResponses.push(newResponse);
+    this.responses.set(response.surveyId, surveyResponses);
+
+    return newResponse;
+  }
+
+  async getSurveyResponses(surveyId: number): Promise<SurveyResponse[]> {
+    return this.responses.get(surveyId) || [];
   }
 }
 
