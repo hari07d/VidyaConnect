@@ -17,9 +17,9 @@ export default function Navbar() {
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-24 w-24 object-cover border-[3px] border-white/90 shadow-[0_0_15px_rgba(255,255,255,0.3)] relative z-10"
+                className="h-24 w-24 object-cover border-[3px] border-white/90 shadow-[0_0_15px_rgba(255,255,255,0.3)] relative z-10 transform rotate-45"
                 style={{
-                  clipPath: "polygon(50% 0%, 83% 12%, 100% 43%, 94% 78%, 68% 100%, 32% 100%, 6% 78%, 0% 43%, 17% 12%)"
+                  clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)"
                 }}
               />
             </div>
