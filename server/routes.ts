@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertScheduleSchema, insertProgramSchema, insertActivitySchema, insertSurveySchema, insertQuestionSchema, insertResponseSchema } from "@shared/schema";
+import { insertScheduleSchema, insertProgramSchema, insertActivitySchema, insertSurveySchema, insertQuestionSchema, insertResponseSchema, insertFitnessProgramSchema, insertFitnessPreferenceSchema } from "@shared/schema";
 import { z } from "zod";
 
 // Authentication middleware
@@ -367,6 +367,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(responses);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch survey responses" });
+    }
+  });
+
+  // Fitness Programs Routes
+  app.get("/api/fitness/programs", async (_req, res) => {
+    try {
+      const programs = await storage.getAllFitnessPrograms();
+      res.json(programs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch fitness programs" });
+    }
+  });
+
+  app.post("/api/admin/fitness/programs", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertFitnessProgramSchema.parse(req.body);
+      const program = await storage.createFitnessProgram(data, (req as any).admin.id);
+      res.json(program);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create fitness program" });
+      }
+    }
+  });
+
+  app.get("/api/fitness/preferences/:userId", async (req, res) => {
+    try {
+      const preferences = await storage.getFitnessPreferences(req.params.userId);
+      res.json(preferences);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch fitness preferences" });
+    }
+  });
+
+  app.post("/api/fitness/preferences/:userId", async (req, res) => {
+    try {
+      const data = insertFitnessPreferenceSchema.parse(req.body);
+      const preferences = await storage.updateFitnessPreferences(
+        req.params.userId,
+        data
+      );
+      res.json(preferences);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update fitness preferences" });
+      }
+    }
+  });
+
+  app.get("/api/fitness/recommendations/:userId", async (req, res) => {
+    try {
+      // Generate new recommendations based on current preferences
+      const recommendations = await storage.generateFitnessRecommendations(req.params.userId);
+      res.json(recommendations);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate recommendations" });
     }
   });
 

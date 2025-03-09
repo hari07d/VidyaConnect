@@ -19,6 +19,12 @@ import {
   type InsertSurvey,
   type InsertQuestion,
   type InsertResponse,
+  type FitnessProgram,
+  type FitnessPreference,
+  type FitnessRecommendation,
+  type InsertFitnessProgram,
+  type InsertFitnessPreference,
+  type InsertFitnessRecommendation,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -60,6 +66,21 @@ export interface IStorage {
   createSurveyQuestion(question: InsertQuestion): Promise<SurveyQuestion>;
   submitSurveyResponse(response: InsertResponse): Promise<SurveyResponse>;
   getSurveyResponses(surveyId: number): Promise<SurveyResponse[]>;
+
+  // Fitness Program Management
+  getAllFitnessPrograms(): Promise<FitnessProgram[]>;
+  getFitnessProgram(id: number): Promise<FitnessProgram | null>;
+  createFitnessProgram(program: InsertFitnessProgram, adminId: number): Promise<FitnessProgram>;
+  updateFitnessProgram(id: number, program: InsertFitnessProgram): Promise<FitnessProgram>;
+  deleteFitnessProgram(id: number): Promise<void>;
+
+  // Fitness Preferences
+  getFitnessPreferences(userId: string): Promise<FitnessPreference | null>;
+  updateFitnessPreferences(userId: string, preferences: InsertFitnessPreference): Promise<FitnessPreference>;
+
+  // Fitness Recommendations
+  getFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
+  generateFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -74,6 +95,9 @@ export class MemStorage implements IStorage {
   private surveys: Map<number, FeedbackSurvey>;
   private questions: Map<number, SurveyQuestion[]>;
   private responses: Map<number, SurveyResponse[]>;
+  private fitnessPrograms: Map<number, FitnessProgram>;
+  private fitnessPreferences: Map<string, FitnessPreference>;
+  private fitnessRecommendations: Map<string, FitnessRecommendation[]>;
 
   private currentIds: {
     admin: number;
@@ -87,6 +111,9 @@ export class MemStorage implements IStorage {
     survey: number;
     question: number;
     response: number;
+    fitnessProgram: number;
+    fitnessPreference: number;
+    fitnessRecommendation: number;
   };
 
   constructor() {
@@ -101,6 +128,9 @@ export class MemStorage implements IStorage {
     this.surveys = new Map();
     this.questions = new Map();
     this.responses = new Map();
+    this.fitnessPrograms = new Map();
+    this.fitnessPreferences = new Map();
+    this.fitnessRecommendations = new Map();
     this.currentIds = {
       admin: 1,
       schedule: 1,
@@ -113,6 +143,9 @@ export class MemStorage implements IStorage {
       survey: 1,
       question: 1,
       response: 1,
+      fitnessProgram: 1,
+      fitnessPreference: 1,
+      fitnessRecommendation: 1,
     };
 
     // Initialize with sample data
@@ -438,6 +471,109 @@ export class MemStorage implements IStorage {
 
   async getSurveyResponses(surveyId: number): Promise<SurveyResponse[]> {
     return this.responses.get(surveyId) || [];
+  }
+
+
+  // Fitness Program Management
+  async getAllFitnessPrograms(): Promise<FitnessProgram[]> {
+    return Array.from(this.fitnessPrograms.values());
+  }
+
+  async getFitnessProgram(id: number): Promise<FitnessProgram | null> {
+    return this.fitnessPrograms.get(id) || null;
+  }
+
+  async createFitnessProgram(program: InsertFitnessProgram, adminId: number): Promise<FitnessProgram> {
+    const id = this.currentIds.fitnessProgram++;
+    const now = new Date();
+    const newProgram: FitnessProgram = {
+      ...program,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.fitnessPrograms.set(id, newProgram);
+    return newProgram;
+  }
+
+  async updateFitnessProgram(id: number, program: InsertFitnessProgram): Promise<FitnessProgram> {
+    const existing = this.fitnessPrograms.get(id);
+    if (!existing) throw new Error("Fitness program not found");
+    const updated: FitnessProgram = {
+      ...existing,
+      ...program,
+      updatedAt: new Date(),
+    };
+    this.fitnessPrograms.set(id, updated);
+    return updated;
+  }
+
+  async deleteFitnessProgram(id: number): Promise<void> {
+    if (!this.fitnessPrograms.has(id)) throw new Error("Fitness program not found");
+    this.fitnessPrograms.delete(id);
+  }
+
+  // Fitness Preferences
+  async getFitnessPreferences(userId: string): Promise<FitnessPreference | null> {
+    return this.fitnessPreferences.get(userId) || null;
+  }
+
+  async updateFitnessPreferences(userId: string, preferences: InsertFitnessPreference): Promise<FitnessPreference> {
+    const id = this.currentIds.fitnessPreference++;
+    const now = new Date();
+    const userPreference: FitnessPreference = {
+      ...preferences,
+      id,
+      userId,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.fitnessPreferences.set(userId, userPreference);
+    return userPreference;
+  }
+
+  // Fitness Recommendations
+  async getFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]> {
+    return this.fitnessRecommendations.get(userId) || [];
+  }
+
+  async generateFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]> {
+    const preferences = await this.getFitnessPreferences(userId);
+    if (!preferences) return [];
+
+    const allPrograms = await this.getAllFitnessPrograms();
+    const recommendations: FitnessRecommendation[] = [];
+
+    for (const program of allPrograms) {
+      // Simple matching algorithm
+      let score = 0;
+
+      // Match difficulty level
+      if (program.difficulty === preferences.fitnessLevel) score += 30;
+
+      // Match category preferences
+      const preferredCategories = preferences.preferredCategories as string[];
+      if (preferredCategories.includes(program.category)) score += 30;
+
+      // If score is above threshold, add to recommendations
+      if (score >= 30) {
+        const recommendation: FitnessRecommendation = {
+          id: this.currentIds.fitnessRecommendation++,
+          userId,
+          programId: program.id,
+          matchScore: score,
+          createdAt: new Date(),
+        };
+        recommendations.push(recommendation);
+      }
+    }
+
+    // Sort by match score and store
+    recommendations.sort((a, b) => b.matchScore - a.matchScore);
+    this.fitnessRecommendations.set(userId, recommendations);
+
+    return recommendations;
   }
 }
 
