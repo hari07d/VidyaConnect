@@ -40,6 +40,26 @@ export default function Navbar() {
 
   return (
     <>
+      {/* Banner Section */}
+      <div className="w-full bg-gradient-to-r from-[#5f2599] via-[#7b2f99] to-[#5f2599] text-white py-4">
+        <div className="container flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <img src="/temple-logo.png" alt="Temple Logo" className="h-16" />
+            <div className="flex flex-col">
+              <h1 className="text-2xl font-semibold">तिरुमला तिरुपति देवस्थानम्</h1>
+              <p className="text-lg">Tirumala Tirupati Devasthanams</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <img src="/om-symbol.png" alt="Om Symbol" className="h-12" />
+            <div className="flex flex-col items-end">
+              <h2 className="text-xl">॥ ॐ नमो वेङ्कटेशाय ॥</h2>
+              <p>Om Namo Venkatesaya</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Top Bar */}
       <div className="w-full bg-white border-b py-2">
         <div className="container flex justify-between items-center">
