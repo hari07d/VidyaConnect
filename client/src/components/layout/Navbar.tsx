@@ -1,21 +1,21 @@
 import { Link } from "wouter";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useAccessibility } from "@/lib/accessibility-context";
 import { 
   Menu, 
+  X, 
   Home,
-  BookOpen,
+  Info,
   FileText,
-  Bell,
+  Calendar,
+  BookOpen,
   Users,
-  Settings,
-  LogOut,
-  User,
-  Moon,
-  Sun,
-  Eye,
-  Type
+  Clock,
+  GalleryVertical,
+  Download,
+  Mail,
+  Globe,
+  ChevronDown
 } from "lucide-react";
 import {
   Sheet,
@@ -26,183 +26,181 @@ import {
   NavigationMenu,
   NavigationMenuList,
   NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
   NavigationMenuLink,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { GuidedTooltip } from "@/components/ui/tooltip-guide";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const { 
-    highContrastMode, 
-    toggleHighContrast,
-    largeText,
-    toggleLargeText
-  } = useAccessibility();
 
   const menuItems = [
-    { href: "/about", label: "About Matha", icon: <Home className="h-4 w-4" /> },
-    { href: "/services", label: "Online Services", icon: <FileText className="h-4 w-4" /> },
-    { href: "/ebooks", label: "eBooks", icon: <BookOpen className="h-4 w-4" /> },
-    { href: "/news", label: "News", icon: <Bell className="h-4 w-4" /> },
-    { href: "/seva", label: "Seva", icon: <Users className="h-4 w-4" /> },
+    {
+      trigger: "About",
+      icon: <Info className="h-4 w-4" />,
+      items: [
+        { href: "/about/overview", label: "Overview" },
+        { href: "/about/history", label: "History" },
+        { href: "/about/management", label: "Management" },
+      ]
+    },
+    {
+      trigger: "Temple",
+      icon: <Clock className="h-4 w-4" />,
+      items: [
+        { href: "/temple/schedule", label: "Daily Schedule" },
+        { href: "/temple/festivals", label: "Festivals" },
+        { href: "/temple/darshan", label: "Darshan Timings" },
+      ]
+    },
+    {
+      trigger: "Services",
+      icon: <FileText className="h-4 w-4" />,
+      items: [
+        { href: "/services/sevas", label: "Sevas" },
+        { href: "/services/tickets", label: "Ticket Booking" },
+        { href: "/services/donations", label: "Donations" },
+      ]
+    },
+    {
+      trigger: "Education",
+      icon: <BookOpen className="h-4 w-4" />,
+      items: [
+        { href: "/education/courses", label: "Courses" },
+        { href: "/education/admission", label: "Admission" },
+        { href: "/education/resources", label: "Resources" },
+      ]
+    },
+    {
+      trigger: "Activities",
+      icon: <Users className="h-4 w-4" />,
+      items: [
+        { href: "/activities/social", label: "Social Service" },
+        { href: "/activities/cultural", label: "Cultural" },
+        { href: "/activities/events", label: "Events" },
+      ]
+    },
+    {
+      trigger: "Media",
+      icon: <GalleryVertical className="h-4 w-4" />,
+      items: [
+        { href: "/media/gallery", label: "Photo Gallery" },
+        { href: "/media/videos", label: "Videos" },
+        { href: "/media/news", label: "News" },
+      ]
+    },
   ];
 
-  const imageUrl = "/images/WhatsApp%20Image%202025-03-08%20at%208.35.52%20PM.jpeg";
-
   return (
-    <>
-      {/* Banner Section */}
-      <div className="w-full bg-gradient-to-r from-[#5f2599] via-[#7b2f99] to-[#5f2599] text-white py-4">
-        <div className="container flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <div className="relative h-20 w-20">
-              <img 
-                src={imageUrl}
-                alt="Sri Pejawara Adhokshaja Matha Logo" 
-                className="h-full w-full object-cover rounded-full border-2 border-white/50"
-                onError={(e) => console.error("Image failed to load:", e)}
-              />
-            </div>
-            <div className="flex flex-col">
-              <h1 className="text-2xl font-semibold">श्री पेजावर अधोक्षज मठ</h1>
-              <p className="text-lg">Sri Pejawara Adhokshaja Matha</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <img src="/images/om-symbol.jpeg" alt="Om Symbol" className="h-12" />
-            <div className="flex flex-col items-end">
-              <h2 className="text-xl">॥ श्री कृष्णाय नमः ॥</h2>
-              <p>Sri Krishnaya Namaha</p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center">
+        <Link href="/">
+          <a className="flex items-center gap-2 text-xl font-bold text-primary">
+            <Globe className="h-6 w-6" />
+            Poornaprajna
+          </a>
+        </Link>
 
-      {/* Top Bar */}
-      <div className="w-full bg-white border-b py-2">
-        <div className="container flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <img 
-              src={imageUrl}
-              alt="Logo" 
-              className="h-8 w-8 rounded-full"
-              onError={(e) => console.error("Image failed to load:", e)} 
-            />
-            <span className="text-lg font-semibold">Namaskaram Bhakta</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <GuidedTooltip
-              id="accessibility-contrast"
-              content="Toggle high contrast mode for better visibility"
-              side="bottom"
-            >
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleHighContrast}
-                aria-label={highContrastMode ? "Disable high contrast" : "Enable high contrast"}
-                title="Toggle high contrast mode"
-              >
-                <Eye className="h-5 w-5" />
-              </Button>
-            </GuidedTooltip>
+        {/* Desktop Navigation */}
+        <NavigationMenu className="hidden md:flex ml-auto">
+          <NavigationMenuList>
+            <NavigationMenuItem>
+              <Link href="/">
+                <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                  <Home className="h-4 w-4 mr-2" />
+                  Home
+                </NavigationMenuLink>
+              </Link>
+            </NavigationMenuItem>
 
-            <GuidedTooltip
-              id="accessibility-text"
-              content="Adjust text size for easier reading"
-              side="bottom"
-            >
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleLargeText}
-                aria-label={largeText ? "Normal text size" : "Large text size"}
-                title="Toggle large text mode"
-              >
-                <Type className="h-5 w-5" />
-              </Button>
-            </GuidedTooltip>
-            <Button variant="ghost" size="icon">
-              <User className="h-5 w-5" />
-            </Button>
-            <Button variant="ghost">Log Out</Button>
-          </div>
-        </div>
-      </div>
+            {menuItems.map((section) => (
+              <NavigationMenuItem key={section.trigger}>
+                <NavigationMenuTrigger>
+                  <span className="flex items-center">
+                    {section.icon}
+                    <span className="ml-2">{section.trigger}</span>
+                  </span>
+                </NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <ul className="grid w-[200px] gap-2 p-4">
+                    {section.items.map((item) => (
+                      <li key={item.href}>
+                        <Link href={item.href}>
+                          <NavigationMenuLink
+                            className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
+                          >
+                            <div className="text-sm font-medium leading-none">
+                              {item.label}
+                            </div>
+                          </NavigationMenuLink>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+            ))}
 
-      {/* Main Navigation */}
-      <header className="sticky top-0 z-50 w-full bg-[#5e2599] text-white" role="banner">
-        <nav className="container flex h-14 items-center" role="navigation">
-          {/* Desktop Navigation */}
-          <NavigationMenu className="hidden md:flex">
-            <NavigationMenuList className="gap-1">
-              {menuItems.map((item) => (
-                <NavigationMenuItem key={item.href}>
-                  <GuidedTooltip
-                    id={`nav-${item.href}`}
-                    content={`Explore ${item.label} section`}
-                    side="bottom"
-                  >
-                    <Link href={item.href}>
-                      <NavigationMenuLink 
-                        className={navigationMenuTriggerStyle() + " text-white hover:text-white hover:bg-[#4a1d7a] focus-ring"}
-                        role="menuitem"
-                      >
-                        {item.icon && (
-                          <span className="mr-2" aria-hidden="true">
-                            {item.icon}
-                          </span>
-                        )}
-                        {item.label}
-                      </NavigationMenuLink>
-                    </Link>
-                  </GuidedTooltip>
-                </NavigationMenuItem>
-              ))}
-            </NavigationMenuList>
-          </NavigationMenu>
-
-          {/* Mobile Navigation */}
-          <div className="md:hidden flex w-full justify-between items-center">
-            <Button 
-              variant="ghost" 
-              className="text-white"
-              aria-label="Open menu"
-            >
-              <Menu className="h-6 w-6" />
-            </Button>
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-white"
-                  aria-label="Toggle menu"
-                >
-                  <Menu className="h-6 w-6" />
+            <NavigationMenuItem>
+              <Link href="/contact">
+                <Button variant="secondary">
+                  <Mail className="h-4 w-4 mr-2" />
+                  Contact
                 </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[300px]">
-                <nav className="flex flex-col gap-4">
-                  {menuItems.map((item) => (
-                    <Link key={item.href} href={item.href}>
-                      <a
-                        className="flex items-center gap-2 px-2 py-2 text-lg hover:bg-accent rounded-md focus-ring"
-                        onClick={() => setIsOpen(false)}
-                        role="menuitem"
-                      >
-                        {item.icon}
-                        {item.label}
-                      </a>
-                    </Link>
-                  ))}
-                </nav>
-              </SheetContent>
-            </Sheet>
-          </div>
-        </nav>
-      </header>
-    </>
+              </Link>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
+
+        {/* Mobile Navigation */}
+        <div className="md:hidden ml-auto">
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Toggle menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <nav className="flex flex-col gap-4">
+                <Link href="/">
+                  <a className="flex items-center gap-2 py-2 text-lg font-semibold">
+                    <Home className="h-5 w-5" />
+                    Home
+                  </a>
+                </Link>
+                {menuItems.map((section) => (
+                  <div key={section.trigger} className="space-y-3">
+                    <div className="flex items-center gap-2 py-2 text-lg font-semibold">
+                      {section.icon}
+                      {section.trigger}
+                    </div>
+                    <div className="pl-4 space-y-2">
+                      {section.items.map((item) => (
+                        <Link key={item.href} href={item.href}>
+                          <a
+                            className="block py-2 text-sm text-muted-foreground hover:text-primary"
+                            onClick={() => setIsOpen(false)}
+                          >
+                            {item.label}
+                          </a>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <Link href="/contact">
+                  <Button className="w-full mt-4" onClick={() => setIsOpen(false)}>
+                    <Mail className="h-4 w-4 mr-2" />
+                    Contact Us
+                  </Button>
+                </Link>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
   );
 }

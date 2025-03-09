@@ -56,22 +56,13 @@ export default function HomePage() {
       {/* Banner Section */}
       <section className="relative py-8 px-4 bg-gradient-to-r from-primary/20 via-primary/10 to-background">
         <div className="container max-w-[1400px] mx-auto">
-          <div className="flex items-center justify-between">
-            <div className="flex-shrink-0 w-64">
-              <img 
-                src="/images/deity.jpg" 
-                alt="Sri Krishna Deity"
-                className="w-full rounded-lg shadow-lg"
-              />
-            </div>
-            <div className="flex-grow text-center space-y-4 px-8">
-              <h1 className="text-3xl sm:text-4xl font-bold">
-                Sri Pejawara Adhokshaja Matha
-              </h1>
-              <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-                A center of excellence in Vedic education, spiritual guidance, and Sanskrit studies
-              </p>
-            </div>
+          <div className="text-center space-y-4">
+            <h1 className="text-3xl sm:text-4xl font-bold">
+              Poornaprajna Vidyapeetha
+            </h1>
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+              A center of excellence in Vedic education and spiritual guidance
+            </p>
           </div>
         </div>
       </section>
