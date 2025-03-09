@@ -56,9 +56,10 @@ export default function Navbar() {
           <div className="flex items-center gap-4">
             <div className="relative h-20 w-20">
               <img 
-                src="/images/krishna-deity.jpg" 
+                src="/images/krishna-deity.jpeg" 
                 alt="Sri Pejawara Adhokshaja Matha Logo" 
                 className="h-full w-full object-cover rounded-full border-2 border-white/50"
+                onError={(e) => console.error("Image failed to load:", e)}
               />
             </div>
             <div className="flex flex-col">
@@ -80,7 +81,12 @@ export default function Navbar() {
       <div className="w-full bg-white border-b py-2">
         <div className="container flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <img src="/images/krishna-deity.jpg" alt="Logo" className="h-8 w-8 rounded-full" />
+            <img 
+              src="/images/krishna-deity.jpeg" 
+              alt="Logo" 
+              className="h-8 w-8 rounded-full"
+              onError={(e) => console.error("Image failed to load:", e)} 
+            />
             <span className="text-lg font-semibold">Namaskaram Bhakta</span>
           </div>
           <div className="flex items-center gap-2">
