@@ -19,6 +19,7 @@ import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { withAdminAuth } from "@/lib/adminAuth";
 import { JourneyProvider } from "@/components/JourneyTracker";
+import OnboardingPage from "@/pages/OnboardingPage";
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
@@ -57,6 +58,9 @@ function Router() {
             </Switch>
           </AdminLayout>
         </Route>
+
+        {/* Add Onboarding Route */}
+        <Route path="/onboarding" component={OnboardingPage} />
 
         {/* Public Routes */}
         <Route>
