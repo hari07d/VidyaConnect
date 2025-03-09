@@ -70,7 +70,7 @@ export default function Navbar() {
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <img src="/om-symbol.png" alt="Om Symbol" className="h-12" />
+            <img src="/images/om-symbol.jpeg" alt="Om Symbol" className="h-12" />
             <div className="flex flex-col items-end">
               <h2 className="text-xl">॥ श्री कृष्णाय नमः ॥</h2>
               <p>Sri Krishnaya Namaha</p>
