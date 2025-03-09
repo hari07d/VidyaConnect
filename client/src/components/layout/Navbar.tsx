@@ -161,11 +161,6 @@ export default function Navbar() {
 
             {/* Navigation and Actions */}
             <div className="flex-1 flex items-center justify-between md:justify-end gap-4 w-full md:pl-8">
-              {/* Temple Name - Moved to right side */}
-              <div className="hidden md:block text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
-                Poornaprajna Vidyapeetha
-              </div>
-
               {/* Desktop Navigation */}
               <NavigationMenu className="hidden md:flex">
                 <NavigationMenuList className="gap-1">
