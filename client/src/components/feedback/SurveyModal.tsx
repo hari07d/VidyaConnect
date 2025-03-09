@@ -20,13 +20,13 @@ export function SurveyModal() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<number, any>>({});
 
-  const { data: surveys, isLoading: loadingSurveys } = useQuery({
+  const { data: surveys = [], isLoading: loadingSurveys } = useQuery({
     queryKey: ["/api/surveys/active"],
   });
 
-  const { data: questions, isLoading: loadingQuestions } = useQuery({
+  const { data: questions = [], isLoading: loadingQuestions } = useQuery({
     queryKey: ["/api/surveys", surveys?.[0]?.id, "questions"],
-    enabled: !!surveys?.[0]?.id,
+    enabled: Boolean(surveys?.[0]?.id),
   });
 
   const submitResponseMutation = useMutation({
@@ -69,33 +69,34 @@ export function SurveyModal() {
     }
   };
 
-  if (loadingSurveys || loadingQuestions) {
-    return null;
-  }
+  // Always show the floating button, even if there are no active surveys
+  const floatingButton = (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="fixed bottom-4 right-4 z-50"
+    >
+      <Button
+        onClick={() => setIsOpen(true)}
+        size="lg"
+        className="rounded-full shadow-lg"
+      >
+        <MessageSquare className="h-5 w-5 mr-2" />
+        Share Feedback
+      </Button>
+    </motion.div>
+  );
 
-  if (!surveys?.length || !questions?.length) {
-    return null;
+  // Show floating button even if loading or no surveys
+  if (loadingSurveys || loadingQuestions || !surveys.length || !questions.length) {
+    return floatingButton;
   }
 
   const currentQuestion = questions[currentQuestionIndex];
 
   return (
     <>
-      {/* Floating Feedback Button */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="fixed bottom-4 right-4 z-50"
-      >
-        <Button
-          onClick={() => setIsOpen(true)}
-          size="lg"
-          className="rounded-full shadow-lg"
-        >
-          <MessageSquare className="h-5 w-5 mr-2" />
-          Share Feedback
-        </Button>
-      </motion.div>
+      {floatingButton}
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-md">
