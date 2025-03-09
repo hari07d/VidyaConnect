@@ -8,53 +8,58 @@ import { Button } from "@/components/ui/button";
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-50 w-full">
-      <div className="w-full bg-gradient-to-r from-purple-600 to-purple-800 text-white">
-        <div className="container mx-auto flex items-center justify-between py-4">
-          <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-50 w-full shadow-md">
+      <div className="w-full bg-gradient-to-r from-purple-700 via-purple-600 to-purple-800 text-white">
+        <div className="container mx-auto flex items-center justify-between py-3">
+          <div className="flex items-center gap-6">
             <img 
               src="/images/temple-logo.jpeg"
               alt="Temple Logo"
-              className="h-12 w-12 object-contain rounded-full"
+              className="h-14 w-14 object-cover rounded-full border-2 border-white/20 shadow-lg"
             />
             <div className="flex flex-col">
-              <span className="text-xl font-semibold">Namaskaram Pilgrim</span>
-              <span className="text-lg">Om Namo Venkatesaya</span>
+              <span className="text-2xl font-bold tracking-wide text-white/95">Namaskaram Pilgrim</span>
+              <span className="text-lg font-medium text-white/85">Om Namo Venkatesaya</span>
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <Button variant="ghost" className="text-white hover:text-white/90">Log Out</Button>
+            <Button 
+              variant="ghost" 
+              className="text-white hover:text-white/90 hover:bg-white/10 transition-colors"
+            >
+              Log Out
+            </Button>
           </div>
         </div>
       </div>
-      <div className="border-b bg-background">
+      <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto">
-          <nav className="flex items-center justify-between h-16">
+          <nav className="flex items-center justify-between h-14">
             <NavigationMenu>
-              <NavigationMenuList>
+              <NavigationMenuList className="gap-1">
                 <NavigationMenuItem>
                   <Link href="/">
-                    <Button variant="ghost">Home</Button>
+                    <Button variant="ghost" className="font-medium">Home</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/temple">
-                    <Button variant="ghost">Temple</Button>
+                    <Button variant="ghost" className="font-medium">Temple</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/education">
-                    <Button variant="ghost">Education</Button>
+                    <Button variant="ghost" className="font-medium">Education</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/activities">
-                    <Button variant="ghost">Activities</Button>
+                    <Button variant="ghost" className="font-medium">Activities</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/fitness">
-                    <Button variant="ghost">Fitness</Button>
+                    <Button variant="ghost" className="font-medium">Fitness</Button>
                   </Link>
                 </NavigationMenuItem>
               </NavigationMenuList>
@@ -62,7 +67,7 @@ export default function Navbar() {
 
             <div className="flex items-center gap-4">
               <Link href="/contact">
-                <Button variant="outline">Contact</Button>
+                <Button variant="outline" className="font-medium">Contact</Button>
               </Link>
             </div>
           </nav>
