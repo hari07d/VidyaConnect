@@ -5,6 +5,9 @@ import {
   type Program,
   type Activity,
   type ContactMessage,
+  type UserPreference,
+  type JourneyTracking,
+  type PersonalizedContent,
   type InsertAdmin,
   type InsertSchedule,
   type InsertProgram,
@@ -36,6 +39,12 @@ export interface IStorage {
 
   // Contact form
   createContactMessage(message: InsertContact): Promise<ContactMessage>;
+
+  // User Journey Management
+  getUserPreferences(userId: string): Promise<UserPreference | null>;
+  updateUserPreferences(userId: string, preferences: any): Promise<UserPreference>;
+  getPersonalizedContent(userId: string): Promise<PersonalizedContent[]>;
+  trackUserJourney(userId: string, type: string, data: any): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -44,12 +53,18 @@ export class MemStorage implements IStorage {
   private programs: Map<number, Program>;
   private activities: Map<number, Activity>;
   private messages: Map<number, ContactMessage>;
+  private userPreferences: Map<string, UserPreference>;
+  private journeyTracking: Map<string, JourneyTracking[]>;
+  private personalizedContent: Map<string, PersonalizedContent[]>;
   private currentIds: {
     admin: number;
     schedule: number;
     program: number;
     activity: number;
     message: number;
+    preference: number;
+    journey: number;
+    content: number;
   };
 
   constructor() {
@@ -58,12 +73,18 @@ export class MemStorage implements IStorage {
     this.programs = new Map();
     this.activities = new Map();
     this.messages = new Map();
+    this.userPreferences = new Map();
+    this.journeyTracking = new Map();
+    this.personalizedContent = new Map();
     this.currentIds = {
       admin: 1,
       schedule: 1,
       program: 1,
       activity: 1,
       message: 1,
+      preference: 1,
+      journey: 1,
+      content: 1,
     };
 
     // Initialize with sample data
@@ -289,6 +310,45 @@ export class MemStorage implements IStorage {
     };
     this.messages.set(id, newMessage);
     return newMessage;
+  }
+
+  // User Journey Management Methods
+  async getUserPreferences(userId: string): Promise<UserPreference | null> {
+    return this.userPreferences.get(userId) || null;
+  }
+
+  async updateUserPreferences(userId: string, preferences: any): Promise<UserPreference> {
+    const id = this.currentIds.preference++;
+    const now = new Date();
+    const userPreference: UserPreference = {
+      id,
+      userId,
+      preferences,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.userPreferences.set(userId, userPreference);
+    return userPreference;
+  }
+
+  async getPersonalizedContent(userId: string): Promise<PersonalizedContent[]> {
+    return this.personalizedContent.get(userId) || [];
+  }
+
+  async trackUserJourney(userId: string, type: string, data: any): Promise<void> {
+    const id = this.currentIds.journey++;
+    const journey: JourneyTracking = {
+      id,
+      userId,
+      pageVisited: data.page || '',
+      timeSpent: data.timeSpent || 0,
+      interactionType: type,
+      timestamp: new Date(),
+    };
+
+    const userJourneys = this.journeyTracking.get(userId) || [];
+    userJourneys.push(journey);
+    this.journeyTracking.set(userId, userJourneys);
   }
 }
 
