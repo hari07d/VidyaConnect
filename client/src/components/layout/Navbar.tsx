@@ -12,13 +12,11 @@ export default function Navbar() {
       <div className="w-full bg-gradient-to-r from-purple-600 to-purple-800 text-white">
         <div className="container mx-auto flex items-center justify-between py-4">
           <div className="flex items-center gap-4">
-            <svg 
-              className="h-12 w-12 text-white"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M12 2L1 12h3v9h6v-6h4v6h6v-9h3L12 2z" />
-            </svg>
+            <img 
+              src="/temple-logo.jpeg"
+              alt="Temple Logo"
+              className="h-12 w-12 object-contain"
+            />
             <div className="flex flex-col">
               <span className="text-xl font-semibold">Namaskaram Pilgrim</span>
               <span className="text-lg">Om Namo Venkatesaya</span>
