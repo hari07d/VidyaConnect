@@ -13,9 +13,9 @@ export default function Navbar() {
         <div className="container mx-auto flex items-center justify-between py-4">
           <div className="flex items-center gap-4">
             <img 
-              src="/temple-logo.jpeg"
+              src="/images/temple-logo.jpeg"
               alt="Temple Logo"
-              className="h-12 w-12 object-contain"
+              className="h-12 w-12 object-contain rounded-full"
             />
             <div className="flex flex-col">
               <span className="text-xl font-semibold">Namaskaram Pilgrim</span>
