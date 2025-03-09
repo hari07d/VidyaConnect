@@ -13,11 +13,14 @@ export default function Navbar() {
         <div className="container mx-auto flex items-center justify-between py-3">
           <div className="flex items-center gap-6">
             <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full opacity-20"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 opacity-20 clip-path-temple"></div>
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-16 w-16 object-cover rounded-full border-[3px] border-white shadow-[0_0_15px_rgba(255,255,255,0.3)] relative z-10"
+                className="h-16 w-16 object-cover clip-path-temple border-[3px] border-white/90 shadow-[0_0_15px_rgba(255,255,255,0.3)] relative z-10"
+                style={{
+                  clipPath: "polygon(50% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%)"
+                }}
               />
             </div>
             <div className="flex flex-col">
