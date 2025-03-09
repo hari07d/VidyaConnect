@@ -53,7 +53,13 @@ export default function Navbar() {
       <div className="w-full bg-gradient-to-r from-[#5f2599] via-[#7b2f99] to-[#5f2599] text-white py-4">
         <div className="container flex justify-between items-center">
           <div className="flex items-center gap-4">
-            <img src="/temple-logo.png" alt="Matha Logo" className="h-16" />
+            <div className="relative h-20 w-20">
+              <img 
+                src="/matha-logo.jpg" 
+                alt="Sri Pejawara Adhokshaja Matha Logo" 
+                className="h-full w-full object-cover rounded-full border-2 border-white/50"
+              />
+            </div>
             <div className="flex flex-col">
               <h1 className="text-2xl font-semibold">श्री पेजावर अधोक्षज मठ</h1>
               <p className="text-lg">Sri Pejawara Adhokshaja Matha</p>
@@ -73,7 +79,7 @@ export default function Navbar() {
       <div className="w-full bg-white border-b py-2">
         <div className="container flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <img src="/temple-logo.png" alt="Logo" className="h-8" />
+            <img src="/matha-logo.jpg" alt="Logo" className="h-8 w-8 rounded-full" />
             <span className="text-lg font-semibold">Namaskaram Bhakta</span>
           </div>
           <div className="flex items-center gap-2">
