@@ -1,11 +1,8 @@
 import { Link } from "wouter";
 import {
   NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
+  NavigationMenuItem,
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 
@@ -15,18 +12,20 @@ export default function Navbar() {
       <div className="w-full bg-gradient-to-r from-purple-600 to-purple-800 text-white">
         <div className="container mx-auto flex items-center justify-between py-4">
           <div className="flex items-center gap-4">
-            <img 
-              src="./attached_assets/WhatsApp Image 2025-03-09 at 12.10.15 PM.jpeg"
-              alt="Temple Logo"
-              className="h-12 w-12 rounded-full"
-            />
+            <svg 
+              className="h-12 w-12 text-white"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 2L1 12h3v9h6v-6h4v6h6v-9h3L12 2z" />
+            </svg>
             <div className="flex flex-col">
               <span className="text-xl font-semibold">Namaskaram Pilgrim</span>
               <span className="text-lg">Om Namo Venkatesaya</span>
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <Button variant="ghost" className="text-white">Log Out</Button>
+            <Button variant="ghost" className="text-white hover:text-white/90">Log Out</Button>
           </div>
         </div>
       </div>
