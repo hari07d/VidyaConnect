@@ -14,7 +14,14 @@ import {
   Building,
   Heart,
   History,
-  LogIn
+  LogIn,
+  Calendar,
+  DollarSign,
+  Download,
+  MapPin,
+  Clock,
+  Mail,
+  Phone
 } from "lucide-react";
 import {
   Sheet,
@@ -36,25 +43,27 @@ export default function Navbar() {
 
   const menuItems = [
     {
-      trigger: "About TTD",
+      trigger: "Temple Info",
       icon: <Info className="h-4 w-4" />,
       items: [
         { href: "/about/overview", label: "Overview" },
         { href: "/about/history", label: "History" },
-        { href: "/about/management", label: "Management" },
+        { href: "/temple/timings", label: "Temple Timings" },
+        { href: "/temple/location", label: "Location" },
       ]
     },
     {
-      trigger: "Online Services",
+      trigger: "Services",
       icon: <FileText className="h-4 w-4" />,
       items: [
         { href: "/services/sevas", label: "Sevas" },
         { href: "/services/tickets", label: "Ticket Booking" },
         { href: "/services/donations", label: "Donations" },
+        { href: "/services/online", label: "Online Services" },
       ]
     },
     {
-      trigger: "Wellness & Fitness",
+      trigger: "Wellness",
       icon: <Heart className="h-4 w-4" />,
       items: [
         { href: "/wellness/yoga", label: "Yoga Classes" },
@@ -64,48 +73,43 @@ export default function Navbar() {
       ]
     },
     {
-      trigger: "eBooks",
+      trigger: "Education",
       icon: <BookOpen className="h-4 w-4" />,
       items: [
-        { href: "/books/publications", label: "Publications" },
-        { href: "/books/magazines", label: "Magazines" },
-        { href: "/books/spiritual", label: "Spiritual" },
+        { href: "/education/vedic", label: "Vedic Studies" },
+        { href: "/education/sanskrit", label: "Sanskrit Classes" },
+        { href: "/education/publications", label: "Publications" },
+        { href: "/education/library", label: "Digital Library" },
       ]
     },
     {
-      trigger: "News",
-      icon: <Bell className="h-4 w-4" />,
+      trigger: "Events",
+      icon: <Calendar className="h-4 w-4" />,
       items: [
-        { href: "/news/announcements", label: "Announcements" },
-        { href: "/news/events", label: "Events" },
-        { href: "/news/press", label: "Press Releases" },
+        { href: "/events/upcoming", label: "Upcoming Events" },
+        { href: "/events/festivals", label: "Festivals" },
+        { href: "/events/cultural", label: "Cultural Programs" },
+        { href: "/events/schedule", label: "Event Schedule" },
       ]
     },
     {
-      trigger: "SVBC",
-      icon: <Video className="h-4 w-4" />,
+      trigger: "Community",
+      icon: <Users className="h-4 w-4" />,
       items: [
-        { href: "/svbc/live", label: "Live Darshan" },
-        { href: "/svbc/programs", label: "Programs" },
-        { href: "/svbc/schedule", label: "Schedule" },
+        { href: "/community/activities", label: "Activities" },
+        { href: "/community/volunteer", label: "Volunteer" },
+        { href: "/community/groups", label: "Study Groups" },
+        { href: "/community/support", label: "Support" },
       ]
     },
     {
-      trigger: "Temples",
-      icon: <Building className="h-4 w-4" />,
+      trigger: "Resources",
+      icon: <Download className="h-4 w-4" />,
       items: [
-        { href: "/temples/main", label: "Main Temple" },
-        { href: "/temples/branches", label: "Branch Temples" },
-        { href: "/temples/timings", label: "Darshan Timings" },
-      ]
-    },
-    {
-      trigger: "Social Service",
-      icon: <Heart className="h-4 w-4" />,
-      items: [
-        { href: "/social/activities", label: "Activities" },
-        { href: "/social/volunteer", label: "Volunteer" },
-        { href: "/social/donate", label: "Support Us" },
+        { href: "/resources/downloads", label: "Downloads" },
+        { href: "/resources/gallery", label: "Photo Gallery" },
+        { href: "/resources/videos", label: "Video Archive" },
+        { href: "/resources/faq", label: "FAQ" },
       ]
     }
   ];
@@ -124,8 +128,8 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Main Navigation */}
-      <div className="container flex h-16 items-center justify-between">
+      {/* Logo and Auth Section */}
+      <div className="container py-2 flex justify-between items-center">
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer">
             <div className="flex items-center gap-2">
@@ -155,47 +159,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
-        <NavigationMenu className="hidden md:flex">
-          <NavigationMenuList className="gap-1">
-            <NavigationMenuItem>
-              <NavigationMenuLink
-                className={navigationMenuTriggerStyle() + " h-11 bg-primary/5 hover:bg-primary/10"}
-                href="/"
-              >
-                <Home className="h-4 w-4 mr-2" />
-                Home
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-
-            {menuItems.map((section) => (
-              <NavigationMenuItem key={section.trigger}>
-                <NavigationMenuTrigger className="h-11 bg-primary/5 hover:bg-primary/10">
-                  <span className="flex items-center">
-                    {section.icon}
-                    <span className="ml-2">{section.trigger}</span>
-                  </span>
-                </NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="grid w-[240px] gap-1 p-4">
-                    {section.items.map((item) => (
-                      <li key={item.href}>
-                        <NavigationMenuLink
-                          href={item.href}
-                          className="block select-none rounded-md px-3 py-2.5 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary"
-                        >
-                          {item.label}
-                        </NavigationMenuLink>
-                      </li>
-                    ))}
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
-
-        {/* User Actions */}
+        {/* Auth Buttons */}
         <div className="flex items-center gap-3 md:gap-4">
           <Link href="/history">
             <Button
@@ -216,46 +180,93 @@ export default function Navbar() {
               <span className="hidden sm:inline">Log Out</span>
             </Button>
           </Link>
+        </div>
+      </div>
 
-          {/* Mobile Menu Button */}
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="sm" className="md:hidden h-8 w-8 p-0">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] sm:w-[360px]">
-              <nav className="flex flex-col gap-4">
-                <Link href="/">
-                  <div className="flex items-center gap-2 py-2">
-                    <Home className="h-4 w-4" />
-                    <span className="font-medium">Home</span>
-                  </div>
-                </Link>
+      {/* Main Navigation Bar */}
+      <div className="border-t border-primary/10 bg-primary/5">
+        <div className="container">
+          <div className="flex justify-between items-center">
+            {/* Desktop Navigation */}
+            <NavigationMenu className="hidden md:flex">
+              <NavigationMenuList className="gap-1">
+                <NavigationMenuItem>
+                  <NavigationMenuLink
+                    className={navigationMenuTriggerStyle() + " h-11"}
+                    href="/"
+                  >
+                    <Home className="h-4 w-4 mr-2" />
+                    Home
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+
                 {menuItems.map((section) => (
-                  <div key={section.trigger} className="space-y-3">
-                    <div className="flex items-center gap-2 font-medium">
-                      {section.icon}
-                      {section.trigger}
-                    </div>
-                    <div className="pl-6 space-y-2">
-                      {section.items.map((item) => (
-                        <Link key={item.href} href={item.href}>
-                          <div
-                            className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                            onClick={() => setIsOpen(false)}
-                          >
-                            {item.label}
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
+                  <NavigationMenuItem key={section.trigger}>
+                    <NavigationMenuTrigger className="h-11">
+                      <span className="flex items-center">
+                        {section.icon}
+                        <span className="ml-2">{section.trigger}</span>
+                      </span>
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <ul className="grid w-[240px] gap-1 p-4">
+                        {section.items.map((item) => (
+                          <li key={item.href}>
+                            <NavigationMenuLink
+                              href={item.href}
+                              className="block select-none rounded-md px-3 py-2.5 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary"
+                            >
+                              {item.label}
+                            </NavigationMenuLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
                 ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
+              </NavigationMenuList>
+            </NavigationMenu>
+
+            {/* Mobile Menu Button */}
+            <Sheet open={isOpen} onOpenChange={setIsOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="sm" className="md:hidden h-8 w-8 p-0">
+                  <Menu className="h-5 w-5" />
+                  <span className="sr-only">Toggle menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[85vw] sm:w-[360px]">
+                <nav className="flex flex-col gap-4">
+                  <Link href="/">
+                    <div className="flex items-center gap-2 py-2">
+                      <Home className="h-4 w-4" />
+                      <span className="font-medium">Home</span>
+                    </div>
+                  </Link>
+                  {menuItems.map((section) => (
+                    <div key={section.trigger} className="space-y-3">
+                      <div className="flex items-center gap-2 font-medium">
+                        {section.icon}
+                        {section.trigger}
+                      </div>
+                      <div className="pl-6 space-y-2">
+                        {section.items.map((item) => (
+                          <Link key={item.href} href={item.href}>
+                            <div
+                              className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                              onClick={() => setIsOpen(false)}
+                            >
+                              {item.label}
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>
