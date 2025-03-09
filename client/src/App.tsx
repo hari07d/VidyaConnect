@@ -16,6 +16,7 @@ import ProgramsManager from "@/pages/admin/ProgramsManager";
 import ActivitiesManager from "@/pages/admin/ActivitiesManager";
 import SurveyManager from "@/pages/admin/SurveyManager";
 import UserPreferencesPage from "@/pages/UserPreferencesPage";
+import FitnessPage from "@/pages/FitnessPage";
 import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { withAdminAuth } from "@/lib/adminAuth";
@@ -83,6 +84,7 @@ function Router() {
                 <Route path="/activities" component={SocialActivitiesPage} />
                 <Route path="/contact" component={ContactPage} />
                 <Route path="/preferences" component={UserPreferencesPage} />
+                <Route path="/fitness" component={FitnessPage} />
                 <Route component={NotFound} />
               </Switch>
             </main>
