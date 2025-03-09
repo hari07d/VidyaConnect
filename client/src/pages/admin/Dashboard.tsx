@@ -30,6 +30,11 @@ export default function AdminDashboard() {
     try {
       const res = await apiRequest("POST", "/api/admin/suggestions", {
         type: "activities"
+      }, {
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json"
+        }
       });
       const data = await res.json();
 
