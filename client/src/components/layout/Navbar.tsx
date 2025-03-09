@@ -14,7 +14,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full">
       <div className="w-full h-[120px]">
         <img 
-          src="/attached_assets/Screenshot (290).png"
+          src="../attached_assets/Screenshot (290).png"
           alt="Temple Banner"
           className="w-full h-full object-cover"
         />
