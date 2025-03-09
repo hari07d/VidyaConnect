@@ -7,15 +7,16 @@ import {
   Home,
   Info,
   FileText,
-  Calendar,
   BookOpen,
   Users,
-  Clock,
-  GalleryVertical,
-  Download,
-  Mail,
   Globe,
-  ChevronDown
+  Calendar,
+  Bell,
+  Video,
+  Building,
+  Heart,
+  History,
+  LogIn
 } from "lucide-react";
 import {
   Sheet,
@@ -37,7 +38,7 @@ export default function Navbar() {
 
   const menuItems = [
     {
-      trigger: "About",
+      trigger: "About Temple",
       icon: <Info className="h-4 w-4" />,
       items: [
         { href: "/about/overview", label: "Overview" },
@@ -46,16 +47,7 @@ export default function Navbar() {
       ]
     },
     {
-      trigger: "Temple",
-      icon: <Clock className="h-4 w-4" />,
-      items: [
-        { href: "/temple/schedule", label: "Daily Schedule" },
-        { href: "/temple/festivals", label: "Festivals" },
-        { href: "/temple/darshan", label: "Darshan Timings" },
-      ]
-    },
-    {
-      trigger: "Services",
+      trigger: "Online Services",
       icon: <FileText className="h-4 w-4" />,
       items: [
         { href: "/services/sevas", label: "Sevas" },
@@ -67,29 +59,47 @@ export default function Navbar() {
       trigger: "Education",
       icon: <BookOpen className="h-4 w-4" />,
       items: [
-        { href: "/education/courses", label: "Courses" },
-        { href: "/education/admission", label: "Admission" },
-        { href: "/education/resources", label: "Resources" },
+        { href: "/education/vedic", label: "Vedic Studies" },
+        { href: "/education/sanskrit", label: "Sanskrit" },
+        { href: "/education/courses", label: "Other Courses" },
       ]
     },
     {
-      trigger: "Activities",
-      icon: <Users className="h-4 w-4" />,
+      trigger: "News",
+      icon: <Bell className="h-4 w-4" />,
       items: [
-        { href: "/activities/social", label: "Social Service" },
-        { href: "/activities/cultural", label: "Cultural" },
-        { href: "/activities/events", label: "Events" },
+        { href: "/news/announcements", label: "Announcements" },
+        { href: "/news/events", label: "Events" },
+        { href: "/news/press", label: "Press Releases" },
       ]
     },
     {
       trigger: "Media",
-      icon: <GalleryVertical className="h-4 w-4" />,
+      icon: <Video className="h-4 w-4" />,
       items: [
+        { href: "/media/live", label: "Live Darshan" },
         { href: "/media/gallery", label: "Photo Gallery" },
-        { href: "/media/videos", label: "Videos" },
-        { href: "/media/news", label: "News" },
+        { href: "/media/videos", label: "Video Gallery" },
       ]
     },
+    {
+      trigger: "Temples",
+      icon: <Building className="h-4 w-4" />,
+      items: [
+        { href: "/temples/main", label: "Main Temple" },
+        { href: "/temples/branches", label: "Branch Temples" },
+        { href: "/temples/timings", label: "Darshan Timings" },
+      ]
+    },
+    {
+      trigger: "Social Service",
+      icon: <Heart className="h-4 w-4" />,
+      items: [
+        { href: "/social/activities", label: "Activities" },
+        { href: "/social/volunteer", label: "Volunteer" },
+        { href: "/social/donations", label: "Support Us" },
+      ]
+    }
   ];
 
   return (
@@ -103,7 +113,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <NavigationMenu className="hidden md:flex ml-auto">
+        <NavigationMenu className="hidden md:flex mx-6 flex-1">
           <NavigationMenuList>
             <NavigationMenuItem>
               <Link href="/">
@@ -141,17 +151,23 @@ export default function Navbar() {
                 </NavigationMenuContent>
               </NavigationMenuItem>
             ))}
-
-            <NavigationMenuItem>
-              <Link href="/contact">
-                <Button variant="secondary">
-                  <Mail className="h-4 w-4 mr-2" />
-                  Contact
-                </Button>
-              </Link>
-            </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
+
+        <div className="flex items-center gap-4">
+          <Link href="/history">
+            <Button variant="outline" size="sm" className="hidden md:flex">
+              <History className="h-4 w-4 mr-2" />
+              Booking History
+            </Button>
+          </Link>
+          <Link href="/login">
+            <Button size="sm">
+              <LogIn className="h-4 w-4 mr-2" />
+              Log Out
+            </Button>
+          </Link>
+        </div>
 
         {/* Mobile Navigation */}
         <div className="md:hidden ml-auto">
@@ -190,12 +206,20 @@ export default function Navbar() {
                     </div>
                   </div>
                 ))}
-                <Link href="/contact">
-                  <Button className="w-full mt-4" onClick={() => setIsOpen(false)}>
-                    <Mail className="h-4 w-4 mr-2" />
-                    Contact Us
-                  </Button>
-                </Link>
+                <div className="border-t pt-4 mt-4">
+                  <Link href="/history">
+                    <Button variant="outline" className="w-full mb-2">
+                      <History className="h-4 w-4 mr-2" />
+                      Booking History
+                    </Button>
+                  </Link>
+                  <Link href="/login">
+                    <Button className="w-full">
+                      <LogIn className="h-4 w-4 mr-2" />
+                      Log Out
+                    </Button>
+                  </Link>
+                </div>
               </nav>
             </SheetContent>
           </Sheet>
