@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Calendar, Bookmark, Users, Sparkles } from "lucide-react";
+import { Calendar, Bookmark, Users, Sparkles, WandSparkles } from "lucide-react";
 import type { Schedule, Program, Activity } from "@shared/schema";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
@@ -53,7 +53,6 @@ export default function AdminDashboard() {
         duration: 3000,
       });
 
-      // Stagger the suggestions toasts
       data.suggestions.forEach((suggestion: any, index: number) => {
         setTimeout(() => {
           toast({
@@ -80,7 +79,7 @@ export default function AdminDashboard() {
             ),
             duration: 5000,
           });
-        }, index * 1000); // Delay each toast by 1 second
+        }, index * 1000);
       });
     } catch (error) {
       console.error("Error generating suggestions:", error);
@@ -142,51 +141,53 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Recent Updates</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              View and manage your content updates here. Click "Manage Content" to make changes.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>AI Content Assistant</CardTitle>
+            <CardTitle>AI Tools</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Get AI-powered suggestions for your content. Select a type and click generate to receive creative ideas aligned with your institution's values.
-            </p>
             <div className="space-y-4">
-              <Select
-                value={contentType}
-                onValueChange={(value) => setContentType(value as ContentType)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select content type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="schedules">Temple Schedules</SelectItem>
-                  <SelectItem value="programs">Educational Programs</SelectItem>
-                  <SelectItem value="activities">Social Activities</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button
-                className="w-full"
-                onClick={generateContentSuggestions}
-                disabled={generating}
-              >
-                <Sparkles className="mr-2 h-4 w-4" />
-                {generating ? "Generating Ideas..." : "Generate Suggestions"}
-              </Button>
+              <div className="space-y-2">
+                <h3 className="font-medium">Content Generation</h3>
+                <p className="text-sm text-muted-foreground">
+                  Get AI-powered suggestions for your content.
+                </p>
+                <Select
+                  value={contentType}
+                  onValueChange={(value) => setContentType(value as ContentType)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select content type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="schedules">Temple Schedules</SelectItem>
+                    <SelectItem value="programs">Educational Programs</SelectItem>
+                    <SelectItem value="activities">Social Activities</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button
+                  className="w-full"
+                  onClick={generateContentSuggestions}
+                  disabled={generating}
+                >
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  {generating ? "Generating Ideas..." : "Generate Suggestions"}
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="font-medium">AI Onboarding Wizard</h3>
+                <p className="text-sm text-muted-foreground">
+                  Preview and manage the intelligent onboarding experience for new users.
+                </p>
+                <Button className="w-full" variant="secondary" asChild>
+                  <Link href="/onboarding">
+                    <WandSparkles className="mr-2 h-4 w-4" />
+                    Preview Onboarding Wizard
+                  </Link>
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
