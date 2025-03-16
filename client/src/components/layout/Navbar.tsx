@@ -5,6 +5,7 @@ import {
   NavigationMenuItem,
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
+import LanguageToggle from "@/components/LanguageToggle";
 
 export default function Navbar() {
   return (
@@ -29,6 +30,7 @@ export default function Navbar() {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            <LanguageToggle />
             <Button 
               variant="ghost" 
               className="text-white hover:text-white/90 hover:bg-white/10 transition-colors"
