@@ -28,9 +28,12 @@ export default function Navbar() {
                 }}
               />
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col relative">
               <span className="text-sm font-bold tracking-wide text-white/95" style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}>Sri Pejawara Adhokshaja Matha</span>
-              <span className="text-base font-medium text-white/85" style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}>श्री पेजावर अधोक्षज मठः</span>
+              <div className="flex items-center gap-2">
+                <SunAnimation />
+                <span className="text-base font-medium text-white/85" style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}>श्री पेजावर अधोक्षज मठः</span>
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -47,8 +50,7 @@ export default function Navbar() {
       </div>
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto">
-          <nav className="flex items-center justify-between h-10 relative">
-            <SunAnimation />
+          <nav className="flex items-center justify-between h-10">
             <NavigationMenu>
               <NavigationMenuList className="gap-1">
                 <NavigationMenuItem>

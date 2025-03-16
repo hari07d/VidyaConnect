@@ -12,7 +12,6 @@ export default function SunAnimation() {
       const minutes = now.getMinutes();
       const totalMinutes = hours * 60 + minutes;
 
-      // Calculate sun position based on time
       // Consider 6 AM (360 minutes) as sunrise and 6 PM (1080 minutes) as sunset
       const sunriseMinute = 360;
       const sunsetMinute = 1080;
@@ -31,8 +30,8 @@ export default function SunAnimation() {
       const angle = progress * Math.PI;
 
       // Create arc movement with larger radius
-      const x = Math.sin(angle) * 40; // Reduced radius for smaller header
-      const y = -Math.cos(angle) * 20 + 20; // Reduced height
+      const x = Math.sin(angle) * 20; // Reduced radius for smaller header
+      const y = -Math.cos(angle) * 10 + 10; // Reduced height
       const scale = 1 + Math.sin(angle) * 0.5; // Scale variation
 
       setSunPosition({
@@ -78,7 +77,7 @@ export default function SunAnimation() {
             }}
           >
             <div 
-              className="absolute top-1/2 left-1/2 w-1 h-5 bg-yellow-300 -translate-x-1/2 -translate-y-1/2"
+              className="absolute top-1/2 left-1/2 w-0.5 h-2 bg-yellow-300 -translate-x-1/2 -translate-y-1/2"
               style={{
                 filter: 'blur(1px)',
                 opacity: 0.6
@@ -88,10 +87,10 @@ export default function SunAnimation() {
         ))}
         {/* Main sun disc */}
         <div 
-          className="h-10 w-10 rounded-full bg-yellow-300"
+          className="h-4 w-4 rounded-full bg-yellow-300"
           style={{
-            boxShadow: '0 0 30px rgba(253, 224, 71, 0.7), 0 0 60px rgba(253, 224, 71, 0.4)',
-            filter: 'drop-shadow(0 0 15px rgba(253, 224, 71, 0.5))'
+            boxShadow: '0 0 10px rgba(253, 224, 71, 0.3), 0 0 20px rgba(253, 224, 71, 0.2)',
+            filter: 'drop-shadow(0 0 5px rgba(253, 224, 71, 0.3))'
           }}
         />
       </div>
