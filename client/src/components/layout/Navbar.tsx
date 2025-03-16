@@ -87,6 +87,26 @@ export default function Navbar() {
               </div>
             </div>
           </div>
+
+          {/* Center Sacred Symbols */}
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8">
+            <img 
+              src="/attached_assets/balaji-shankha-1024x1024.jpg"
+              alt="Sacred Shankha"
+              className="h-12 w-12 object-contain opacity-90 hover:opacity-100 transition-all duration-300"
+            />
+            <img 
+              src="/attached_assets/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
+              alt="Vishnu Tilak"
+              className="h-14 w-14 object-contain opacity-90 hover:opacity-100 transition-all duration-300"
+            />
+            <img 
+              src="/attached_assets/balaji-chakra.jpg"
+              alt="Sacred Chakra"
+              className="h-12 w-12 object-contain opacity-90 hover:opacity-100 transition-all duration-300"
+            />
+          </div>
+
           <div className="flex items-center gap-4">
             <LanguageToggle />
             <Button 
