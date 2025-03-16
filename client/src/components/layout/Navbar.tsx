@@ -88,7 +88,7 @@ export default function Navbar() {
             <div className="relative group">
               <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
               <img 
-                src="/images/SK4__23.12.17.jpg"
+                src="/images/krishna.jpg"
                 alt="Sri Krishna"
                 className="h-20 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
               />
