@@ -21,19 +21,19 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${combinedGradient} text-white transition-all duration-1000 relative overflow-hidden`}>
-        <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
+        <div className="container mx-auto flex items-center justify-between py-4 relative min-h-[96px]">
           <div className="flex items-center gap-4">
             <div className="relative -ml-3 -my-1 group">
               <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-16 w-16 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
+                className="h-24 w-24 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
               />
             </div>
             <div className="flex flex-col">
               <span 
-                className="text-base font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
+                className="text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
                 Sri Pejawara Adhokshaja Matha
@@ -41,7 +41,7 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-lg font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
+                  className="text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
                   style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
                 >
                   श्री पेजावर अधोक्षज मठः
@@ -55,30 +55,30 @@ export default function Navbar() {
             <img 
               src="/images/balaji-shankha-1024x1024.jpg"
               alt="Sacred Shankha"
-              className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
             <img 
               src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
               alt="Vishnu Tilak"
-              className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              className="h-20 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
             <img 
               src="/images/balaji-chakra.jpg"
               alt="Sacred Chakra"
-              className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
           </div>
 
           <div className="flex items-center gap-4">
             <div className="flex flex-col items-end">
               <span 
-                className="text-base font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
+                className="text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
                 Poornaprajna Vidyapeetha
               </span>
               <span 
-                className="text-lg font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
+                className="text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
                 style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
               >
                 पूर्णप्रज्ञ विद्यापीठम्
@@ -90,7 +90,7 @@ export default function Navbar() {
               <img 
                 src="/images/krishna.jpg"
                 alt="Sri Krishna"
-                className="h-20 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
+                className="h-28 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
               />
             </div>
           </div>
