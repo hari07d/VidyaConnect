@@ -1,14 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSeasonTheme } from './use-season-theme';
 
-// Simplified seasonal sounds mapping with public assets
-const seasonalSounds = {
-  vasanta: { url: '/assets/sounds/spring-birds.mp3', volume: 0.3 },
-  grishma: { url: '/assets/sounds/summer-cicadas.mp3', volume: 0.2 },
-  varsha: { url: '/assets/sounds/monsoon-rain.mp3', volume: 0.25 },
-  sharad: { url: '/assets/sounds/autumn-wind.mp3', volume: 0.2 },
-  hemanta: { url: '/assets/sounds/winter-breeze.mp3', volume: 0.2 },
-  shishira: { url: '/assets/sounds/temple-bells.mp3', volume: 0.3 }
+// Testing with a single sound for now
+const testSound = {
+  url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+  volume: 0.3
 };
 
 export function useSeasonSound() {
@@ -20,19 +16,19 @@ export function useSeasonSound() {
   // Initialize or update audio element when season changes
   useEffect(() => {
     try {
-      const currentMonth = new Date().getMonth();
-      const seasonName = 
-        currentMonth >= 2 && currentMonth < 4 ? 'vasanta' :
-        currentMonth >= 4 && currentMonth < 6 ? 'grishma' :
-        currentMonth >= 6 && currentMonth < 8 ? 'varsha' :
-        currentMonth >= 8 && currentMonth < 10 ? 'sharad' :
-        currentMonth >= 10 && currentMonth < 12 ? 'hemanta' : 'shishira';
-
-      // For now, use a default sound until we have the actual seasonal sounds
-      const defaultSound = '/assets/sounds/temple-bells.mp3';
-      const newAudio = new Audio(defaultSound);
+      console.log('Initializing audio with test sound...');
+      const newAudio = new Audio(testSound.url);
       newAudio.loop = true;
-      newAudio.volume = 0.3 * volume;
+      newAudio.volume = testSound.volume * volume;
+
+      // Add event listeners for debugging
+      newAudio.addEventListener('canplaythrough', () => {
+        console.log('Audio loaded and ready to play');
+      });
+
+      newAudio.addEventListener('error', (e) => {
+        console.error('Audio error:', e);
+      });
 
       setAudio(newAudio);
 
@@ -46,15 +42,20 @@ export function useSeasonSound() {
       console.error('Error initializing audio:', error);
       setAudio(null);
     }
-  }, [seasonTheme]);
+  }, [seasonTheme, volume]);
 
   const togglePlay = useCallback(() => {
-    if (!audio) return;
+    if (!audio) {
+      console.log('No audio element available');
+      return;
+    }
 
     try {
       if (isPlaying) {
+        console.log('Pausing audio...');
         audio.pause();
       } else {
+        console.log('Playing audio...');
         audio.play().catch(error => {
           console.error('Error playing audio:', error);
         });
@@ -68,21 +69,11 @@ export function useSeasonSound() {
   const adjustVolume = useCallback((newVolume: number) => {
     if (!audio) return;
     try {
-      audio.volume = 0.3 * newVolume;
+      audio.volume = testSound.volume * newVolume;
       setVolume(newVolume);
     } catch (error) {
       console.error('Error adjusting volume:', error);
     }
-  }, [audio]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (audio) {
-        audio.pause();
-        audio.remove();
-      }
-    };
   }, [audio]);
 
   return {
