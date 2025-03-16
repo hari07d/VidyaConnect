@@ -34,7 +34,7 @@ export default function LanguageToggle({ onLanguageChange }: LanguageToggleProps
         transition={{ duration: 0.3 }}
       >
         <Languages className="w-4 h-4" />
-        <span>English</span>
+        <span className="text-base">English</span>
       </motion.div>
       <motion.div
         className="flex items-center gap-2 absolute inset-0"
@@ -46,7 +46,7 @@ export default function LanguageToggle({ onLanguageChange }: LanguageToggleProps
         transition={{ duration: 0.3 }}
       >
         <Languages className="w-4 h-4" />
-        <span>संस्कृत</span>
+        <span className="text-base">संस्कृत</span>
       </motion.div>
       <motion.div
         className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary"
