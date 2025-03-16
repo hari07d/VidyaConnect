@@ -4,8 +4,6 @@ import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { useSeasonTheme } from "@/hooks/use-season-theme";
-import { useTimeTheme } from "@/hooks/use-time-theme";
 import HomePage from "@/pages/HomePage";
 import TemplePage from "@/pages/TemplePage";
 import EducationPage from "@/pages/EducationPage";
@@ -31,14 +29,8 @@ import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 const tempUserId = Math.random().toString(36).substring(7);
 
 function Router() {
-  const seasonTheme = useSeasonTheme();
-  const timeTheme = useTimeTheme();
-
-  // Combine time and season gradients
-  const combinedGradient = `${timeTheme.gradient} ${seasonTheme.gradient}`;
-
   return (
-    <div className={`min-h-screen flex flex-col bg-gradient-to-br ${combinedGradient} text-foreground`}>
+    <div className="min-h-screen flex flex-col">
       <Switch>
         {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
@@ -85,7 +77,7 @@ function Router() {
         <Route>
           <>
             <Navbar />
-            <main className="flex-1 px-4 py-6">
+            <main className="flex-1">
               <Switch>
                 <Route path="/" component={HomePage} />
                 <Route path="/temple" component={TemplePage} />
