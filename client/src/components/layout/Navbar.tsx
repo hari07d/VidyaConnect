@@ -14,55 +14,21 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
-      <div 
-        className={`w-full relative overflow-hidden bg-gradient-to-r ${theme.gradient} text-white transition-colors duration-1000`}
-        style={{
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: '-100%',
-            width: '200%',
-            height: '100%',
-            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
-            animation: 'shimmer 3s infinite',
-          },
-        }}
-      >
-        <style jsx>{`
-          @keyframes shimmer {
-            0% {
-              transform: translateX(-100%);
-            }
-            100% {
-              transform: translateX(100%);
-            }
-          }
-          @keyframes float {
-            0%, 100% {
-              transform: translateY(0);
-            }
-            50% {
-              transform: translateY(-3px);
-            }
-          }
-        `}</style>
+      <div className={`w-full relative overflow-hidden bg-gradient-to-r ${theme.gradient} text-white transition-all duration-1000`}>
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent)] animate-[shimmer_3s_linear_infinite] -translate-x-full" />
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
           <div className="flex items-center gap-4">
-            <div className="relative -ml-3 -my-1 animate-[float_6s_ease-in-out_infinite]">
-              <div className={`absolute inset-0 bg-gradient-to-r ${theme.gradient} opacity-20 transition-opacity duration-1000`}></div>
+            <div className="relative -ml-3 -my-1 animate-bounce-slow">
+              <div className={`absolute inset-0 bg-gradient-to-r ${theme.gradient} opacity-20 transition-opacity duration-1000`} />
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
                 className="h-12 w-12 object-cover border-2 border-white/90 shadow-[0_0_15px_rgba(255,255,255,0.4)] relative z-10 rounded-lg transition-transform duration-300 hover:scale-105"
-                style={{
-                  clipPath: "none"
-                }}
               />
             </div>
             <div className="flex flex-col relative">
               <span 
-                className="text-sm font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white" 
+                className="text-sm font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
                 Sri Pejawara Adhokshaja Matha
@@ -70,7 +36,7 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-base font-medium text-white/85 transition-all duration-300 hover:text-white" 
+                  className="text-base font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
                   style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
                 >
                   श्री पेजावर अधोक्षज मठः
