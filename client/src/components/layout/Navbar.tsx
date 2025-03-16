@@ -21,8 +21,9 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${combinedGradient} text-white transition-all duration-1000 relative overflow-hidden`}>
-        <div className="container mx-auto flex items-center justify-between py-4 relative min-h-[96px]">
-          <div className="flex items-center gap-4">
+        <div className="container mx-auto flex items-center justify-between py-4 relative">
+          {/* Left Section */}
+          <div className="flex items-center gap-6">
             <div className="relative -ml-3 -my-1 group">
               <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
               <img 
@@ -51,7 +52,7 @@ export default function Navbar() {
           </div>
 
           {/* Center Sacred Symbols */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-20">
+          <div className="flex items-center gap-8">
             <img 
               src="/images/balaji-shankha-1024x1024.jpg"
               alt="Sacred Shankha"
@@ -69,7 +70,8 @@ export default function Navbar() {
             />
           </div>
 
-          <div className="flex items-center gap-4">
+          {/* Right Section */}
+          <div className="flex items-center gap-6">
             <div className="flex flex-col items-end">
               <span 
                 className="text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
@@ -96,6 +98,8 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+
+      {/* Navigation Bar */}
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto">
           <nav className="flex items-center justify-between h-10">
