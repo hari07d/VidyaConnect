@@ -109,6 +109,7 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-4">
+            <SeasonalSoundControl />
             <LanguageToggle />
             <Button 
               variant="ghost" 
@@ -120,7 +121,6 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-      <SeasonalSoundControl /> {/* Added here */}
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto">
           <nav className="flex items-center justify-between h-10">
