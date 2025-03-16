@@ -52,35 +52,46 @@ export default function Navbar() {
 
           {/* Center Sacred Symbols */}
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-20">
+            {/* Shankha SVG */}
             <div className="relative group">
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
               </div>
-              <img 
-                src="/images/balaji-shankha-1024x1024.jpg"
-                alt="Sacred Shankha"
-                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow mix-blend-multiply contrast-200 brightness-200 invert"
-              />
+              <svg 
+                className="h-12 w-auto opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
+                viewBox="0 0 100 100"
+                fill="currentColor"
+              >
+                <path d="M35 65c0 0 5-15 15-15s15 15 15 15c0 0-5 15-15 15s-15-15-15-15zm30 0c0 0 5-5 5-15s-5-15-5-15c0 0 15 5 15 15s-15 15-15 15zm-30 0c0 0-5-5-5-15s5-15 5-15c0 0-15 5-15 15s15 15 15 15z" />
+              </svg>
             </div>
+
+            {/* Vishnu Tilak SVG */}
             <div className="relative group">
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
               </div>
-              <img 
-                src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
-                alt="Vishnu Tilak"
-                className="h-16 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow mix-blend-multiply contrast-200 brightness-200 invert"
-              />
+              <svg 
+                className="h-16 w-auto opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
+                viewBox="0 0 100 100"
+                fill="currentColor"
+              >
+                <path d="M50 10L65 40H35L50 10zM35 45h30v10H35zM50 90c8.284 0 15-6.716 15-15 0-8.284-6.716-15-15-15-8.284 0-15 6.716-15 15 0 8.284 6.716 15 15 15z" />
+              </svg>
             </div>
+
+            {/* Chakra SVG */}
             <div className="relative group">
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
               </div>
-              <img 
-                src="/images/balaji-chakra.jpg"
-                alt="Sacred Chakra"
-                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow mix-blend-multiply contrast-200 brightness-200 invert"
-              />
+              <svg 
+                className="h-12 w-auto opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
+                viewBox="0 0 100 100"
+                fill="currentColor"
+              >
+                <path d="M50 5l10 30h30L65 55l10 30-25-20-25 20 10-30-25-20h30z" />
+              </svg>
             </div>
           </div>
 
@@ -103,7 +114,7 @@ export default function Navbar() {
             <div className="relative group">
               <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
               <img 
-                src="/images/krishna.jpg"
+                src="/images/SK4__23.12.17.jpg"
                 alt="Sri Krishna"
                 className="h-20 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
               />
