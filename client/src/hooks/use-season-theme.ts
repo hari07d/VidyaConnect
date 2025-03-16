@@ -67,20 +67,11 @@ const seasons: Record<string, SeasonTheme> = {
   },
 };
 
-// For development/preview purposes
-const PREVIEW_SEASON = 'varsha'; // Set to July-August season
-
 export function useSeasonTheme() {
   const [currentSeason, setCurrentSeason] = useState<SeasonTheme>(seasons.vasanta);
 
   useEffect(() => {
     const updateSeason = () => {
-      // Force Varsha (Monsoon) season for preview
-      if (PREVIEW_SEASON) {
-        setCurrentSeason(seasons[PREVIEW_SEASON]);
-        return;
-      }
-
       const date = new Date();
       const month = date.getMonth();
 
