@@ -14,7 +14,36 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
-      <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-all duration-1000`}>
+      <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-all duration-1000 relative overflow-hidden`}>
+        {/* Cloud-like background animation */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="clouds-fast" />
+          <div className="clouds-slow" />
+          <div className="clouds-medium" />
+        </div>
+
+        <style jsx>{`
+          .clouds-fast, .clouds-slow, .clouds-medium {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+              radial-gradient(circle at 60% 50%, rgba(255,255,255,0.2) 0%, transparent 40%),
+              radial-gradient(circle at 30% 50%, rgba(255,255,255,0.2) 0%, transparent 35%);
+            background-size: 200% 100%;
+            animation: moveBackground var(--speed) linear infinite;
+          }
+          .clouds-fast { --speed: 30s; opacity: 0.3; }
+          .clouds-medium { --speed: 45s; opacity: 0.2; }
+          .clouds-slow { --speed: 60s; opacity: 0.1; }
+          @keyframes moveBackground {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+          }
+        `}</style>
+
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
           <div className="flex items-center gap-4">
             <div className="relative -ml-3 -my-1 group">
