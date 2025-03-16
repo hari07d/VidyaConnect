@@ -15,18 +15,16 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-all duration-1000 relative overflow-hidden`}>
-        {/* Multiple cloud layers with different speeds and opacities */}
-        <div className="absolute inset-0">
-          {/* First cloud layer - slow moving */}
-          <div className="absolute inset-0 bg-gradient-radial from-white/10 to-transparent opacity-20 animate-clouds-slow w-[200%]" />
-          {/* Second cloud layer - reverse direction */}
-          <div className="absolute inset-0 bg-gradient-radial from-white/10 to-transparent opacity-10 animate-clouds-slower w-[200%]" />
-          {/* Third cloud layer - slowest */}
-          <div className="absolute inset-0 bg-gradient-radial from-white/10 to-transparent opacity-15 animate-clouds-slowest w-[200%]" />
-          {/* Glowing light rays effect */}
-          <div className="absolute inset-0 bg-rays-light opacity-5 animate-rays-slow" />
-          {/* Inner glow effect */}
-          <div className="absolute inset-0 shadow-inner-glow animate-glow-slow" />
+        {/* Shankh and Chakra Background Elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          {/* Shankh (Conch Shell) */}
+          <svg className="absolute right-0 top-0 h-20 w-20 text-white/5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-13h-2v6l5.25 3.15.75-1.23-4-2.37V7z"/>
+          </svg>
+          {/* Chakra */}
+          <svg className="absolute left-0 top-0 h-20 w-20 text-white/5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+          </svg>
         </div>
 
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
