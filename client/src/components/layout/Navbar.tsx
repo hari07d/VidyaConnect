@@ -35,6 +35,23 @@ export default function Navbar() {
           >
             <path d="M50 15l8.5 26.2h27.6l-22.3 16.2 8.5 26.2L50 67.4 27.7 83.6l8.5-26.2L13.9 41.2h27.6z"/>
           </svg>
+
+          {/* Lord Krishna */}
+          <svg 
+            className="absolute right-24 top-1/2 -translate-y-1/2 h-20 w-20 text-white/20" 
+            viewBox="0 0 100 100"
+            fill="currentColor"
+          >
+            {/* Krishna's Crown */}
+            <path d="M50 10c-2 0-4 15-4 15h8s-2-15-4-15z"/>
+            <path d="M50 25c-8 0-15 2-15 5 0 2 7 5 15 5s15-3 15-5c0-3-7-5-15-5"/>
+            {/* Krishna's Face */}
+            <path d="M50 35c-8 0-15 8-15 18 0 9 7 17 15 17s15-8 15-17c0-10-7-18-15-18zm0 30c-6 0-11-5-11-12s5-12 11-12 11 5 11 12-5 12-11 12z"/>
+            {/* Flute */}
+            <path d="M35 45h30v2H35z"/>
+            {/* Peacock Feather */}
+            <path d="M45 15c0 0-5-10 0-10 5 0 0 10 0 10z"/>
+          </svg>
         </div>
 
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
