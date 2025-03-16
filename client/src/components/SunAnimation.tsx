@@ -31,8 +31,8 @@ export default function SunAnimation() {
       const angle = progress * Math.PI;
 
       // Create arc movement with larger radius
-      const x = Math.sin(angle) * 150; // Increased radius for wider arc
-      const y = -Math.cos(angle) * 100 + 100; // Adjusted height and offset
+      const x = Math.sin(angle) * 100; // Adjusted for smaller header
+      const y = -Math.cos(angle) * 60 + 60; // Reduced height
       const scale = 1 + Math.sin(angle) * 0.5; // Scale variation
 
       setSunPosition({
@@ -78,7 +78,7 @@ export default function SunAnimation() {
             }}
           >
             <div 
-              className="absolute top-1/2 left-1/2 w-1 h-6 bg-yellow-300 -translate-x-1/2 -translate-y-1/2"
+              className="absolute top-1/2 left-1/2 w-1 h-5 bg-yellow-300 -translate-x-1/2 -translate-y-1/2"
               style={{
                 filter: 'blur(1px)',
                 opacity: 0.6
@@ -88,7 +88,7 @@ export default function SunAnimation() {
         ))}
         {/* Main sun disc */}
         <div 
-          className="h-12 w-12 rounded-full bg-yellow-300"
+          className="h-10 w-10 rounded-full bg-yellow-300"
           style={{
             boxShadow: '0 0 30px rgba(253, 224, 71, 0.7), 0 0 60px rgba(253, 224, 71, 0.4)',
             filter: 'drop-shadow(0 0 15px rgba(253, 224, 71, 0.5))'
