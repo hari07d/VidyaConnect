@@ -21,20 +21,20 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${combinedGradient} text-white transition-all duration-1000 relative overflow-hidden`}>
-        <div className="flex items-center justify-between py-4 px-2 relative">
+        <div className="flex items-center justify-between py-2 px-2 sm:py-3 md:py-4 relative">
           {/* Left Section */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
             <div className="relative group">
               <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-24 w-24 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
+                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
               />
             </div>
             <div className="flex flex-col">
               <span 
-                className="text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
+                className="text-sm sm:text-base md:text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
                 Sri Pejawara Adhokshaja Matha
@@ -42,7 +42,7 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
+                  className="text-base sm:text-lg md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
                   style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
                 >
                   श्री पेजावर अधोक्षज मठः
@@ -51,36 +51,36 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Center Sacred Symbols */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-10">
+          {/* Center Sacred Symbols - Hidden on mobile, visible on larger screens */}
+          <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-4 sm:gap-6 md:gap-8 z-10">
             <img 
               src="/images/balaji-shankha-1024x1024.jpg"
               alt="Sacred Shankha"
-              className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
             <img 
               src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
               alt="Vishnu Tilak"
-              className="h-20 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              className="h-16 w-auto sm:h-18 md:h-20 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
             <img 
               src="/images/balaji-chakra.jpg"
               alt="Sacred Chakra"
-              className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
           </div>
 
           {/* Right Section */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
             <div className="flex flex-col items-end">
               <span 
-                className="text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
+                className="text-sm sm:text-base md:text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
                 Poornaprajna Vidyapeetha
               </span>
               <span 
-                className="text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
+                className="text-base sm:text-lg md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
                 style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
               >
                 पूर्णप्रज्ञ विद्यापीठम्
@@ -92,7 +92,7 @@ export default function Navbar() {
               <img 
                 src="/images/krishna.jpg"
                 alt="Sri Krishna"
-                className="h-28 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
+                className="h-20 w-auto sm:h-24 md:h-28 relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
               />
             </div>
           </div>
@@ -102,46 +102,46 @@ export default function Navbar() {
       {/* Navigation Bar */}
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="mx-auto">
-          <nav className="flex items-center justify-between h-10 px-4">
-            <NavigationMenu>
-              <NavigationMenuList className="gap-1">
+          <nav className="flex flex-wrap items-center justify-between h-auto sm:h-10 px-2 sm:px-4">
+            <NavigationMenu className="flex-1 sm:flex-none">
+              <NavigationMenuList className="flex flex-wrap gap-1">
                 <NavigationMenuItem>
                   <Link href="/">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Home</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-2 sm:px-3 text-sm sm:text-base font-medium transition-all duration-300 hover:bg-primary/5">Home</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/temple">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Temple</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-2 sm:px-3 text-sm sm:text-base font-medium transition-all duration-300 hover:bg-primary/5">Temple</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/education">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Education</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-2 sm:px-3 text-sm sm:text-base font-medium transition-all duration-300 hover:bg-primary/5">Education</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/activities">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Activities</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-2 sm:px-3 text-sm sm:text-base font-medium transition-all duration-300 hover:bg-primary/5">Activities</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/fitness">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Fitness</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-2 sm:px-3 text-sm sm:text-base font-medium transition-all duration-300 hover:bg-primary/5">Fitness</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/wellness">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Wellness</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-2 sm:px-3 text-sm sm:text-base font-medium transition-all duration-300 hover:bg-primary/5">Wellness</Button>
                   </Link>
                 </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4 mt-2 sm:mt-0">
               <SeasonalSoundControl />
               <Link href="/contact">
-                <Button variant="outline" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Contact</Button>
+                <Button variant="outline" size="sm" className="h-8 px-2 sm:px-3 text-sm sm:text-base font-medium transition-all duration-300 hover:bg-primary/5">Contact</Button>
               </Link>
               <div className="h-4 w-px bg-border/50" /> {/* Separator */}
               <LanguageToggle />
