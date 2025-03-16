@@ -25,7 +25,7 @@ export default function Navbar() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="text-xs font-bold tracking-wide text-white/95" style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}>Sri Pejawara Adhokshaja Matha</span>
+              <span className="text-sm font-bold tracking-wide text-white/95" style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}>Sri Pejawara Adhokshaja Matha</span>
               <span className="text-base font-medium text-white/85" style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}>श्री पेजावर अधोक्षज मठः</span>
             </div>
           </div>
