@@ -111,6 +111,7 @@ export default function Navbar() {
                 }}
               />
             </div>
+            <SeasonalSoundControl />
           </div>
         </div>
       </div>
