@@ -24,11 +24,11 @@ export default function Navbar() {
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
           <div className="flex items-center gap-4">
             <div className="relative -ml-3 -my-1 group">
-              <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
+              <div className="absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10" />
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-16 w-16 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
+                className="h-24 w-24 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
               />
             </div>
             <div className="flex flex-col">
@@ -103,9 +103,9 @@ export default function Navbar() {
             <div className="relative group">
               <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
               <img 
-                src="/images/krishna.jpg"
+                src="/images/SK4__23.12.17.jpg"
                 alt="Sri Krishna"
-                className="h-20 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
+                className="h-24 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
               />
             </div>
           </div>
