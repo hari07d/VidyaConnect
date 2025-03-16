@@ -126,7 +126,7 @@ export default {
       boxShadow: {
         'glow': '0 0 15px rgba(255, 255, 255, 0.3)',
         'inner-glow': 'inset 0 0 20px rgba(255, 255, 255, 0.2)',
-        'icon-glow': '0 0 20px rgba(255, 255, 255, 0.5), 0 0 40px rgba(255, 255, 255, 0.3)'
+        'icon-glow': '0 0 20px rgba(255, 223, 0, 0.5), 0 0 40px rgba(255, 165, 0, 0.3)'
       },
       scale: {
         '102': '1.02',
@@ -134,7 +134,7 @@ export default {
         '110': '1.10',
       },
       backgroundImage: {
-        'rays-light': 'conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(255,255,255,0.1) 90deg, transparent 180deg)',
+        'rays-light': 'conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(255,215,0,0.15) 90deg, transparent 180deg)',
       }
     },
   },
