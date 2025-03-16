@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useTimeTheme } from "@/hooks/use-time-theme";
+import SunAnimation from "@/components/SunAnimation";
 
 export default function Navbar() {
   const theme = useTimeTheme();
@@ -14,7 +15,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-colors duration-1000`}>
-        <div className="container mx-auto flex items-center justify-between py-3">
+        <div className="container mx-auto flex items-center justify-between py-3 relative">
+          <SunAnimation />
           <div className="flex items-center gap-6">
             <div className="relative -ml-4 -my-2">
               <div className={`absolute inset-0 bg-gradient-to-r ${theme.gradient} opacity-20`}></div>
