@@ -24,11 +24,11 @@ export default function Navbar() {
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
           <div className="flex items-center gap-4">
             <div className="relative -ml-3 -my-1 group">
-              <div className="absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10" />
+              <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-24 w-24 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
+                className="h-16 w-16 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
               />
             </div>
             <div className="flex flex-col">
@@ -52,36 +52,21 @@ export default function Navbar() {
 
           {/* Center Sacred Symbols */}
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-20">
-            <div className="relative group">
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
-              </div>
-              <img 
-                src="/images/balaji-shankha-1024x1024.jpg"
-                alt="Sacred Shankha"
-                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow [filter:drop-shadow(0_0_8px_rgba(255,223,0,0.6))]"
-              />
-            </div>
-            <div className="relative group">
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
-              </div>
-              <img 
-                src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
-                alt="Vishnu Tilak"
-                className="h-16 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow [filter:drop-shadow(0_0_8px_rgba(255,165,0,0.6))]"
-              />
-            </div>
-            <div className="relative group">
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
-              </div>
-              <img 
-                src="/images/balaji-chakra.jpg"
-                alt="Sacred Chakra"
-                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow [filter:drop-shadow(0_0_8px_rgba(255,223,0,0.6))]"
-              />
-            </div>
+            <img 
+              src="/images/balaji-shankha-1024x1024.jpg"
+              alt="Sacred Shankha"
+              className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+            />
+            <img 
+              src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
+              alt="Vishnu Tilak"
+              className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+            />
+            <img 
+              src="/images/balaji-chakra.jpg"
+              alt="Sacred Chakra"
+              className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+            />
           </div>
 
           <div className="flex items-center gap-4">
@@ -99,28 +84,14 @@ export default function Navbar() {
                 पूर्णप्रज्ञ विद्यापीठम्
               </span>
             </div>
-            <div className="flex items-center gap-4">
-              <SeasonalSoundControl />
-              <div className="relative -mr-3 -my-1 group">
-                <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
-                <img 
-                  src="/images/SK4__23.12.17.jpg"
-                  alt="Sri Krishna"
-                  className="h-16 w-16 object-cover relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
-                  onError={(e) => {
-                    console.error('Error loading Krishna image');
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
-              <LanguageToggle />
-              <Button 
-                variant="ghost" 
-                size="sm"
-                className="text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300"
-              >
-                Log Out
-              </Button>
+            {/* Krishna Image */}
+            <div className="relative group">
+              <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
+              <img 
+                src="/images/krishna.jpg"
+                alt="Sri Krishna"
+                className="h-20 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
+              />
             </div>
           </div>
         </div>
