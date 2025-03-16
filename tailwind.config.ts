@@ -78,6 +78,14 @@ export default {
         "float-clouds-reverse": {
           "0%, 100%": { transform: "translateX(0%)" },
           "50%": { transform: "translateX(-100%)" }
+        },
+        "glow-pulse": {
+          "0%, 100%": { opacity: "0.1" },
+          "50%": { opacity: "0.3" }
+        },
+        "rays-rotate": {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" }
         }
       },
       animation: {
@@ -85,13 +93,20 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         "clouds-slow": "float-clouds 30s linear infinite",
         "clouds-slower": "float-clouds-reverse 45s linear infinite",
+        "clouds-slowest": "float-clouds 60s linear infinite",
+        "glow-slow": "glow-pulse 4s ease-in-out infinite",
+        "rays-slow": "rays-rotate 60s linear infinite"
       },
       boxShadow: {
         'glow': '0 0 15px rgba(255, 255, 255, 0.3)',
+        'inner-glow': 'inset 0 0 20px rgba(255, 255, 255, 0.2)',
       },
       scale: {
         '102': '1.02',
       },
+      backgroundImage: {
+        'rays-light': 'conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(255,255,255,0.1) 90deg, transparent 180deg)',
+      }
     },
   },
   plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],

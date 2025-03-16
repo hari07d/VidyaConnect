@@ -17,8 +17,16 @@ export default function Navbar() {
       <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-all duration-1000 relative overflow-hidden`}>
         {/* Multiple cloud layers with different speeds and opacities */}
         <div className="absolute inset-0">
+          {/* First cloud layer - slow moving */}
           <div className="absolute inset-0 bg-gradient-radial from-white/10 to-transparent opacity-20 animate-clouds-slow w-[200%]" />
+          {/* Second cloud layer - reverse direction */}
           <div className="absolute inset-0 bg-gradient-radial from-white/10 to-transparent opacity-10 animate-clouds-slower w-[200%]" />
+          {/* Third cloud layer - slowest */}
+          <div className="absolute inset-0 bg-gradient-radial from-white/10 to-transparent opacity-15 animate-clouds-slowest w-[200%]" />
+          {/* Glowing light rays effect */}
+          <div className="absolute inset-0 bg-rays-light opacity-5 animate-rays-slow" />
+          {/* Inner glow effect */}
+          <div className="absolute inset-0 shadow-inner-glow animate-glow-slow" />
         </div>
 
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
