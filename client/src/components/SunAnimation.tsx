@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Sun } from "lucide-react";
 
 export default function SunAnimation() {
   const [sunPosition, setSunPosition] = useState({ x: 0, y: 0, scale: 1, rotate: 0 });
@@ -32,9 +31,9 @@ export default function SunAnimation() {
       const angle = progress * Math.PI;
 
       // Create arc movement with larger radius
-      const x = Math.sin(angle) * 100; // Increased radius from 50 to 100
-      const y = -Math.cos(angle) * 80 + 80; // Adjusted for better visibility
-      const scale = 1 + Math.sin(angle) * 0.5; // Increased scale variation
+      const x = Math.sin(angle) * 150; // Increased radius for wider arc
+      const y = -Math.cos(angle) * 100 + 100; // Adjusted height and offset
+      const scale = 1 + Math.sin(angle) * 0.5; // Scale variation
 
       setSunPosition({
         x,
@@ -67,13 +66,35 @@ export default function SunAnimation() {
         damping: 20
       }}
     >
-      <Sun 
-        className="h-8 w-8 text-yellow-300" // Increased size and adjusted color
-        style={{
-          filter: `drop-shadow(0 0 10px rgba(255, 255, 0, 0.5))`, // Added glow effect
-          opacity: 0.9
-        }}
-      />
+      <div className="relative">
+        {/* Decorative rays */}
+        {[...Array(12)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute inset-0"
+            style={{
+              transform: `rotate(${i * 30}deg)`,
+              transformOrigin: 'center'
+            }}
+          >
+            <div 
+              className="absolute top-1/2 left-1/2 w-1 h-6 bg-yellow-300 -translate-x-1/2 -translate-y-1/2"
+              style={{
+                filter: 'blur(1px)',
+                opacity: 0.6
+              }}
+            />
+          </div>
+        ))}
+        {/* Main sun disc */}
+        <div 
+          className="h-12 w-12 rounded-full bg-yellow-300"
+          style={{
+            boxShadow: '0 0 30px rgba(253, 224, 71, 0.7), 0 0 60px rgba(253, 224, 71, 0.4)',
+            filter: 'drop-shadow(0 0 15px rgba(253, 224, 71, 0.5))'
+          }}
+        />
+      </div>
     </motion.div>
   );
 }
