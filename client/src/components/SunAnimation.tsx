@@ -31,8 +31,8 @@ export default function SunAnimation() {
       const angle = progress * Math.PI;
 
       // Create arc movement with larger radius
-      const x = Math.sin(angle) * 60; // Reduced radius for smaller header
-      const y = -Math.cos(angle) * 40 + 40; // Reduced height
+      const x = Math.sin(angle) * 40; // Reduced radius for smaller header
+      const y = -Math.cos(angle) * 20 + 20; // Reduced height
       const scale = 1 + Math.sin(angle) * 0.5; // Scale variation
 
       setSunPosition({

@@ -16,7 +16,6 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-colors duration-1000`}>
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
-          <SunAnimation />
           <div className="flex items-center gap-4">
             <div className="relative -ml-3 -my-1">
               <div className={`absolute inset-0 bg-gradient-to-r ${theme.gradient} opacity-20`}></div>
@@ -48,7 +47,8 @@ export default function Navbar() {
       </div>
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto">
-          <nav className="flex items-center justify-between h-10">
+          <nav className="flex items-center justify-between h-10 relative">
+            <SunAnimation />
             <NavigationMenu>
               <NavigationMenuList className="gap-1">
                 <NavigationMenuItem>
