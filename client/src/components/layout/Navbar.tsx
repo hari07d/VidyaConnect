@@ -15,7 +15,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-colors duration-1000`}>
-        <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[120px]">
+        <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
           <SunAnimation />
           <div className="flex items-center gap-4">
             <div className="relative -ml-3 -my-1">
@@ -23,7 +23,7 @@ export default function Navbar() {
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-16 w-16 object-cover border-2 border-white/90 shadow-[0_0_10px_rgba(255,255,255,0.3)] relative z-10 rounded-lg"
+                className="h-12 w-12 object-cover border-2 border-white/90 shadow-[0_0_10px_rgba(255,255,255,0.3)] relative z-10 rounded-lg"
                 style={{
                   clipPath: "none"
                 }}
@@ -38,6 +38,7 @@ export default function Navbar() {
             <LanguageToggle />
             <Button 
               variant="ghost" 
+              size="sm"
               className="text-white hover:text-white/90 hover:bg-white/10 transition-colors"
             >
               Log Out
@@ -47,37 +48,37 @@ export default function Navbar() {
       </div>
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto">
-          <nav className="flex items-center justify-between h-12">
+          <nav className="flex items-center justify-between h-10">
             <NavigationMenu>
               <NavigationMenuList className="gap-1">
                 <NavigationMenuItem>
                   <Link href="/">
-                    <Button variant="ghost" size="sm" className="font-medium">Home</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium">Home</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/temple">
-                    <Button variant="ghost" size="sm" className="font-medium">Temple</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium">Temple</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/education">
-                    <Button variant="ghost" size="sm" className="font-medium">Education</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium">Education</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/activities">
-                    <Button variant="ghost" size="sm" className="font-medium">Activities</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium">Activities</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/fitness">
-                    <Button variant="ghost" size="sm" className="font-medium">Fitness</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium">Fitness</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/wellness">
-                    <Button variant="ghost" size="sm" className="font-medium">Wellness</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium">Wellness</Button>
                   </Link>
                 </NavigationMenuItem>
               </NavigationMenuList>
@@ -85,7 +86,7 @@ export default function Navbar() {
 
             <div className="flex items-center gap-4">
               <Link href="/contact">
-                <Button variant="outline" size="sm" className="font-medium">Contact</Button>
+                <Button variant="outline" size="sm" className="h-8 px-3 font-medium">Contact</Button>
               </Link>
             </div>
           </nav>
