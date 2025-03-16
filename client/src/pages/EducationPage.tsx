@@ -7,10 +7,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import type { Program } from "@shared/schema";
 
 export default function EducationPage() {
-  const { data: programs = [] } = useQuery<Program[]>({
+  const { data: programs, isLoading } = useQuery({
     queryKey: ["/api/programs"],
   });
 
@@ -25,28 +24,32 @@ export default function EducationPage() {
 
       <section className="space-y-8">
         <h2 className="text-2xl font-semibold">Our Programs</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {programs.map((program) => (
-            <Card key={program.id}>
-              <CardHeader>
-                <CardTitle>{program.name}</CardTitle>
-                <CardDescription>
-                  Duration: {program.duration}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="mb-4">{program.description}</p>
-                <Separator className="my-4" />
-                <div>
-                  <h4 className="font-medium mb-2">Eligibility</h4>
-                  <p className="text-sm text-muted-foreground">
-                    {program.eligibility}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {isLoading ? (
+          <div>Loading programs...</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {programs?.map((program) => (
+              <Card key={program.id}>
+                <CardHeader>
+                  <CardTitle>{program.name}</CardTitle>
+                  <CardDescription>
+                    Duration: {program.duration}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="mb-4">{program.description}</p>
+                  <Separator className="my-4" />
+                  <div>
+                    <h4 className="font-medium mb-2">Eligibility</h4>
+                    <p className="text-sm text-muted-foreground">
+                      {program.eligibility}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="space-y-8">

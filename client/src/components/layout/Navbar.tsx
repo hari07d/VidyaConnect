@@ -9,73 +9,78 @@ import { Button } from "@/components/ui/button";
 export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
-      <div className="w-full bg-gradient-to-r from-orange-600 via-orange-500 to-orange-700 text-white">
+      <div className="w-full bg-gradient-to-r from-purple-700 via-purple-600 to-purple-800 text-white">
         <div className="container mx-auto flex items-center justify-between py-3">
           <div className="flex items-center gap-6">
-            <Link href="/">
+            <div className="relative -ml-4 -my-2">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 opacity-20"></div>
               <img 
-                src="/temple-logo.png"
+                src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-16 w-16 object-cover"
+                className="h-24 w-24 object-cover border-[3px] border-white/90 shadow-[0_0_15px_rgba(255,255,255,0.3)] relative z-10"
+                style={{
+                  clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)"
+                }}
               />
-            </Link>
+            </div>
             <div className="flex flex-col">
-              <span className="text-2xl font-bold tracking-wide">Poornaprajna Vidyapeetha</span>
-              <span className="text-lg font-medium">A Center for Vedic Learning</span>
+              <span className="text-2xl font-bold tracking-wide text-white/95">Namaskaram Pilgrim</span>
+              <span className="text-lg font-medium text-white/85">Om Namo Venkatesaya</span>
             </div>
           </div>
           <div className="flex items-center gap-4">
             <Button 
               variant="ghost" 
-              className="text-white hover:text-white/90 hover:bg-white/10"
+              className="text-white hover:text-white/90 hover:bg-white/10 transition-colors"
             >
-              Login
+              Log Out
             </Button>
           </div>
         </div>
       </div>
-      <div className="border-b bg-white">
+      <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto">
-          <nav className="flex items-center h-12">
+          <nav className="flex items-center justify-between h-14">
             <NavigationMenu>
               <NavigationMenuList className="gap-1">
                 <NavigationMenuItem>
                   <Link href="/">
-                    <Button variant="ghost">Home</Button>
+                    <Button variant="ghost" className="font-medium">Home</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
-                  <Link href="/about">
-                    <Button variant="ghost">About</Button>
+                  <Link href="/temple">
+                    <Button variant="ghost" className="font-medium">Temple</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
-                  <Link href="/courses">
-                    <Button variant="ghost">Courses</Button>
+                  <Link href="/education">
+                    <Button variant="ghost" className="font-medium">Education</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
-                  <Link href="/faculty">
-                    <Button variant="ghost">Faculty</Button>
+                  <Link href="/activities">
+                    <Button variant="ghost" className="font-medium">Activities</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
-                  <Link href="/research">
-                    <Button variant="ghost">Research</Button>
+                  <Link href="/fitness">
+                    <Button variant="ghost" className="font-medium">Fitness</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
-                  <Link href="/facilities">
-                    <Button variant="ghost">Facilities</Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <Link href="/contact">
-                    <Button variant="ghost">Contact</Button>
+                  <Link href="/wellness">
+                    <Button variant="ghost" className="font-medium">Wellness</Button>
                   </Link>
                 </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
+
+            <div className="flex items-center gap-4">
+              <Link href="/contact">
+                <Button variant="outline" className="font-medium">Contact</Button>
+              </Link>
+            </div>
           </nav>
         </div>
       </div>

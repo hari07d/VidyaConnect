@@ -1,4 +1,4 @@
-import { Switch, Route, RouteComponentProps } from "wouter";
+import { Switch, Route } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -35,59 +35,39 @@ function Router() {
         {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
         <Route path="/admin/schedules">
-          {() => (
-            <AdminLayout>
-              <Switch>
-                <Route>
-                  {(params: RouteComponentProps) => withAdminAuth(SchedulesManager)(params)}
-                </Route>
-              </Switch>
-            </AdminLayout>
-          )}
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SchedulesManager)} />
+            </Switch>
+          </AdminLayout>
         </Route>
         <Route path="/admin/programs">
-          {() => (
-            <AdminLayout>
-              <Switch>
-                <Route>
-                  {(params: RouteComponentProps) => withAdminAuth(ProgramsManager)(params)}
-                </Route>
-              </Switch>
-            </AdminLayout>
-          )}
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ProgramsManager)} />
+            </Switch>
+          </AdminLayout>
         </Route>
         <Route path="/admin/activities">
-          {() => (
-            <AdminLayout>
-              <Switch>
-                <Route>
-                  {(params: RouteComponentProps) => withAdminAuth(ActivitiesManager)(params)}
-                </Route>
-              </Switch>
-            </AdminLayout>
-          )}
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ActivitiesManager)} />
+            </Switch>
+          </AdminLayout>
         </Route>
         <Route path="/admin/surveys">
-          {() => (
-            <AdminLayout>
-              <Switch>
-                <Route>
-                  {(params: RouteComponentProps) => withAdminAuth(SurveyManager)(params)}
-                </Route>
-              </Switch>
-            </AdminLayout>
-          )}
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SurveyManager)} />
+            </Switch>
+          </AdminLayout>
         </Route>
         <Route path="/admin">
-          {() => (
-            <AdminLayout>
-              <Switch>
-                <Route>
-                  {(params: RouteComponentProps) => withAdminAuth(AdminDashboard)(params)}
-                </Route>
-              </Switch>
-            </AdminLayout>
-          )}
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(AdminDashboard)} />
+            </Switch>
+          </AdminLayout>
         </Route>
 
         {/* Add Onboarding Route */}
