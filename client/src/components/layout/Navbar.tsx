@@ -6,15 +6,18 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 import LanguageToggle from "@/components/LanguageToggle";
+import { useTimeTheme } from "@/hooks/use-time-theme";
 
 export default function Navbar() {
+  const theme = useTimeTheme();
+
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
-      <div className="w-full bg-gradient-to-r from-purple-700 via-purple-600 to-purple-800 text-white">
+      <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-colors duration-1000`}>
         <div className="container mx-auto flex items-center justify-between py-3">
           <div className="flex items-center gap-6">
             <div className="relative -ml-4 -my-2">
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 opacity-20"></div>
+              <div className={`absolute inset-0 bg-gradient-to-r ${theme.gradient} opacity-20`}></div>
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
@@ -40,7 +43,7 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-      <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className={`border-b bg-${theme.background} backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-colors duration-1000`}>
         <div className="container mx-auto">
           <nav className="flex items-center justify-between h-14">
             <NavigationMenu>
