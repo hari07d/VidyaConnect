@@ -21,10 +21,10 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${combinedGradient} text-white transition-all duration-1000 relative overflow-hidden`}>
-        <div className="container mx-auto flex items-center justify-between py-4 relative">
+        <div className="flex items-center justify-between py-4 px-2 relative">
           {/* Left Section */}
-          <div className="flex items-center gap-6">
-            <div className="relative -ml-3 -my-1 group">
+          <div className="flex items-center gap-4">
+            <div className="relative group">
               <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
               <img 
                 src="/images/temple-logo.jpeg"
@@ -52,7 +52,7 @@ export default function Navbar() {
           </div>
 
           {/* Center Sacred Symbols */}
-          <div className="flex items-center gap-8">
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-10">
             <img 
               src="/images/balaji-shankha-1024x1024.jpg"
               alt="Sacred Shankha"
@@ -71,7 +71,7 @@ export default function Navbar() {
           </div>
 
           {/* Right Section */}
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4">
             <div className="flex flex-col items-end">
               <span 
                 className="text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
@@ -101,8 +101,8 @@ export default function Navbar() {
 
       {/* Navigation Bar */}
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto">
-          <nav className="flex items-center justify-between h-10">
+        <div className="mx-auto">
+          <nav className="flex items-center justify-between h-10 px-4">
             <NavigationMenu>
               <NavigationMenuList className="gap-1">
                 <NavigationMenuItem>
