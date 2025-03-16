@@ -18,24 +18,24 @@ export default function SunAnimation() {
       const sunriseMinute = 360;
       const sunsetMinute = 1080;
       const dayMinutes = sunsetMinute - sunriseMinute;
-      
+
       // Only show sun between sunrise and sunset
       if (totalMinutes < sunriseMinute || totalMinutes > sunsetMinute) {
         setIsVisible(false);
         return;
       }
-      
+
       setIsVisible(true);
-      
+
       // Calculate position along arc
       const progress = (totalMinutes - sunriseMinute) / dayMinutes;
       const angle = progress * Math.PI;
-      
-      // Create arc movement
-      const x = Math.sin(angle) * 50; // 50 is the radius
-      const y = -Math.cos(angle) * 50 + 50; // Offset to keep sun above horizon
-      const scale = 1 + Math.sin(angle) * 0.3; // Sun appears larger at noon
-      
+
+      // Create arc movement with larger radius
+      const x = Math.sin(angle) * 100; // Increased radius from 50 to 100
+      const y = -Math.cos(angle) * 80 + 80; // Adjusted for better visibility
+      const scale = 1 + Math.sin(angle) * 0.5; // Increased scale variation
+
       setSunPosition({
         x,
         y,
@@ -46,7 +46,7 @@ export default function SunAnimation() {
 
     updateSunPosition();
     const interval = setInterval(updateSunPosition, 60000); // Update every minute
-    
+
     return () => clearInterval(interval);
   }, []);
 
@@ -54,7 +54,7 @@ export default function SunAnimation() {
 
   return (
     <motion.div
-      className="absolute right-4 top-0 z-10"
+      className="absolute left-1/2 transform -translate-x-1/2 z-10"
       animate={{
         x: sunPosition.x,
         y: sunPosition.y,
@@ -63,14 +63,15 @@ export default function SunAnimation() {
       }}
       transition={{
         type: "spring",
-        stiffness: 100,
+        stiffness: 50,
         damping: 20
       }}
     >
       <Sun 
-        className="h-6 w-6 text-yellow-400 drop-shadow-lg"
+        className="h-8 w-8 text-yellow-300" // Increased size and adjusted color
         style={{
-          filter: `brightness(${1 + sunPosition.y/100})` // Brighter at noon
+          filter: `drop-shadow(0 0 10px rgba(255, 255, 0, 0.5))`, // Added glow effect
+          opacity: 0.9
         }}
       />
     </motion.div>

@@ -15,7 +15,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-colors duration-1000`}>
-        <div className="container mx-auto flex items-center justify-between py-3 relative">
+        <div className="container mx-auto flex items-center justify-between py-3 relative min-h-[120px]">
           <SunAnimation />
           <div className="flex items-center gap-6">
             <div className="relative -ml-4 -my-2">
