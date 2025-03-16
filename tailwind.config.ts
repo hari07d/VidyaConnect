@@ -80,8 +80,14 @@ export default {
           "50%": { transform: "translateX(-100%)" }
         },
         "glow-pulse": {
-          "0%, 100%": { opacity: "0.1" },
-          "50%": { opacity: "0.3" }
+          "0%, 100%": { 
+            opacity: "0.1",
+            filter: "brightness(1)"
+          },
+          "50%": { 
+            opacity: "0.3",
+            filter: "brightness(1.2)"
+          }
         },
         "rays-rotate": {
           "0%": { transform: "rotate(0deg)" },
@@ -90,6 +96,20 @@ export default {
         "fade-in": {
           "0%": { opacity: "0", transform: "translateY(10px)" },
           "100%": { opacity: "1", transform: "translateY(0)" }
+        },
+        "icon-hover": {
+          "0%": { 
+            transform: "scale(1) rotate(0deg)",
+            filter: "brightness(1)"
+          },
+          "50%": { 
+            transform: "scale(1.1) rotate(5deg)",
+            filter: "brightness(1.3)"
+          },
+          "100%": { 
+            transform: "scale(1) rotate(0deg)",
+            filter: "brightness(1)"
+          }
         }
       },
       animation: {
@@ -100,14 +120,18 @@ export default {
         "clouds-slowest": "float-clouds 60s linear infinite",
         "glow-slow": "glow-pulse 4s ease-in-out infinite",
         "rays-slow": "rays-rotate 60s linear infinite",
-        "fade-in": "fade-in 0.5s ease-out forwards"
+        "fade-in": "fade-in 0.5s ease-out forwards",
+        "icon-hover": "icon-hover 0.3s ease-in-out"
       },
       boxShadow: {
         'glow': '0 0 15px rgba(255, 255, 255, 0.3)',
         'inner-glow': 'inset 0 0 20px rgba(255, 255, 255, 0.2)',
+        'icon-glow': '0 0 20px rgba(255, 255, 255, 0.5), 0 0 40px rgba(255, 255, 255, 0.3)'
       },
       scale: {
         '102': '1.02',
+        '105': '1.05',
+        '110': '1.10',
       },
       backgroundImage: {
         'rays-light': 'conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(255,255,255,0.1) 90deg, transparent 180deg)',

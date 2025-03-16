@@ -52,21 +52,39 @@ export default function Navbar() {
 
           {/* Center Sacred Symbols */}
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-20">
-            <img 
-              src="/images/balaji-shankha-1024x1024.jpg"
-              alt="Sacred Shankha"
-              className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
-            />
-            <img 
-              src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
-              alt="Vishnu Tilak"
-              className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
-            />
-            <img 
-              src="/images/balaji-chakra.jpg"
-              alt="Sacred Chakra"
-              className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
-            />
+            <div className="relative group">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
+              </div>
+              <img 
+                src="/images/balaji-shankha-1024x1024.jpg"
+                alt="Sacred Shankha"
+                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 
+                         group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
+              />
+            </div>
+            <div className="relative group">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
+              </div>
+              <img 
+                src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
+                alt="Vishnu Tilak"
+                className="h-16 w-auto object-contain opacity-90 transition-all duration-300 
+                         group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
+              />
+            </div>
+            <div className="relative group">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="absolute inset-0 bg-rays-light animate-rays-slow"></div>
+              </div>
+              <img 
+                src="/images/balaji-chakra.jpg"
+                alt="Sacred Chakra"
+                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 
+                         group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
