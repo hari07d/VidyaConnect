@@ -66,7 +66,7 @@ export default function Navbar() {
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-12 w-12 object-cover border-2 border-white/90 relative z-10 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
+                className="h-12 w-12 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow" //Increased z-index
               />
             </div>
             <div className="flex flex-col">
@@ -89,19 +89,19 @@ export default function Navbar() {
           </div>
 
           {/* Center Sacred Symbols */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8">
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-20"> {/*Increased z-index*/}
             <img 
-              src="/attached_assets/balaji-shankha-1024x1024.jpg"
+              src="/images/balaji-shankha-1024x1024.jpg"
               alt="Sacred Shankha"
               className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
             <img 
-              src="/attached_assets/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
+              src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
               alt="Vishnu Tilak"
               className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
             <img 
-              src="/attached_assets/balaji-chakra.jpg"
+              src="/images/balaji-chakra.jpg"
               alt="Sacred Chakra"
               className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
