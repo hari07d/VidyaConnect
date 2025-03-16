@@ -59,7 +59,8 @@ export default function Navbar() {
               <img 
                 src="/images/balaji-shankha-1024x1024.jpg"
                 alt="Sacred Shankha"
-                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow mix-blend-multiply contrast-200 brightness-200 invert"
+                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 
+                         group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
               />
             </div>
             <div className="relative group">
@@ -69,7 +70,8 @@ export default function Navbar() {
               <img 
                 src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
                 alt="Vishnu Tilak"
-                className="h-16 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow mix-blend-multiply contrast-200 brightness-200 invert"
+                className="h-16 w-auto object-contain opacity-90 transition-all duration-300 
+                         group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
               />
             </div>
             <div className="relative group">
@@ -79,7 +81,8 @@ export default function Navbar() {
               <img 
                 src="/images/balaji-chakra.jpg"
                 alt="Sacred Chakra"
-                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow mix-blend-multiply contrast-200 brightness-200 invert"
+                className="h-12 w-auto object-contain opacity-90 transition-all duration-300 
+                         group-hover:opacity-100 group-hover:animate-icon-hover group-hover:shadow-icon-glow"
               />
             </div>
           </div>
