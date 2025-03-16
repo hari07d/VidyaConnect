@@ -67,12 +67,12 @@ export default function Navbar() {
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-12 w-12 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
+                className="h-16 w-16 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
               />
             </div>
             <div className="flex flex-col">
               <span 
-                className="text-sm font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
+                className="text-base font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
                 Sri Pejawara Adhokshaja Matha
@@ -80,7 +80,7 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-base font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
+                  className="text-lg font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
                   style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
                 >
                   श्री पेजावर अधोक्षज मठः
@@ -109,6 +109,20 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-4">
+            <div className="flex flex-col items-end">
+              <span 
+                className="text-base font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
+                style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
+              >
+                Poornaprajna Vidyapeetha
+              </span>
+              <span 
+                className="text-lg font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
+                style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
+              >
+                पूर्णप्रज्ञ विद्यापीठम्
+              </span>
+            </div>
             <LanguageToggle />
             <Button 
               variant="ghost" 
