@@ -21,45 +21,6 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${combinedGradient} text-white transition-all duration-1000 relative overflow-hidden`}>
-        {/* Background symbols */}
-        <div className="absolute inset-0">
-          {/* Shankh */}
-          <svg 
-            className="absolute right-4 top-1/2 -translate-y-1/2 h-16 w-16 text-white/20" 
-            viewBox="0 0 100 100"
-            fill="currentColor"
-          >
-            <path d="M50 20C35 20 20 35 20 50s15 30 30 30 30-15 30-30-15-30-30-30zm0 55c-13.8 0-25-11.2-25-25s11.2-25 25-25 25 11.2 25 25-11.2 25-25 25z"/>
-            <path d="M65 45c0-8.3-6.7-15-15-15s-15 6.7-15 15c0 4.1 1.7 7.8 4.4 10.5l10.6 10.6 10.6-10.6c2.7-2.7 4.4-6.4 4.4-10.5z"/>
-          </svg>
-
-          {/* Chakra */}
-          <svg 
-            className="absolute left-4 top-1/2 -translate-y-1/2 h-16 w-16 text-white/20" 
-            viewBox="0 0 100 100"
-            fill="currentColor"
-          >
-            <path d="M50 15l8.5 26.2h27.6l-22.3 16.2 8.5 26.2L50 67.4 27.7 83.6l8.5-26.2L13.9 41.2h27.6z"/>
-          </svg>
-
-          {/* Lord Krishna */}
-          <svg 
-            className="absolute right-24 top-1/2 -translate-y-1/2 h-20 w-20 text-white/20" 
-            viewBox="0 0 100 100"
-            fill="currentColor"
-          >
-            {/* Krishna's Crown */}
-            <path d="M50 10c-2 0-4 15-4 15h8s-2-15-4-15z"/>
-            <path d="M50 25c-8 0-15 2-15 5 0 2 7 5 15 5s15-3 15-5c0-3-7-5-15-5"/>
-            {/* Krishna's Face */}
-            <path d="M50 35c-8 0-15 8-15 18 0 9 7 17 15 17s15-8 15-17c0-10-7-18-15-18zm0 30c-6 0-11-5-11-12s5-12 11-12 11 5 11 12-5 12-11 12z"/>
-            {/* Flute */}
-            <path d="M35 45h30v2H35z"/>
-            {/* Peacock Feather */}
-            <path d="M45 15c0 0-5-10 0-10 5 0 0 10 0 10z"/>
-          </svg>
-        </div>
-
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
           <div className="flex items-center gap-4">
             <div className="relative -ml-3 -my-1 group">
@@ -123,14 +84,6 @@ export default function Navbar() {
                 पूर्णप्रज्ञ विद्यापीठम्
               </span>
             </div>
-            <LanguageToggle />
-            <Button 
-              variant="ghost" 
-              size="sm"
-              className="text-white hover:text-white/90 hover:bg-white/10 transition-all duration-300"
-            >
-              Log Out
-            </Button>
           </div>
         </div>
       </div>
@@ -177,6 +130,15 @@ export default function Navbar() {
               <Link href="/contact">
                 <Button variant="outline" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Contact</Button>
               </Link>
+              <div className="h-4 w-px bg-border/50" /> {/* Separator */}
+              <LanguageToggle />
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300"
+              >
+                Log Out
+              </Button>
             </div>
           </nav>
         </div>
