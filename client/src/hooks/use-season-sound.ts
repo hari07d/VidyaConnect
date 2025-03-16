@@ -1,100 +1,78 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSeasonTheme } from './use-season-theme';
 
-type SeasonalSound = {
-  name: string;
-  url: string;
-  volume: number;
-};
-
-const seasonalSounds: Record<string, SeasonalSound[]> = {
-  vasanta: [
-    { name: 'morning-birds', url: '/sounds/vasanta/morning-birds.mp3', volume: 0.3 },
-    { name: 'gentle-breeze', url: '/sounds/vasanta/gentle-breeze.mp3', volume: 0.2 }
-  ],
-  grishma: [
-    { name: 'summer-cicadas', url: '/sounds/grishma/cicadas.mp3', volume: 0.2 },
-    { name: 'warm-ambience', url: '/sounds/grishma/warm-ambience.mp3', volume: 0.15 }
-  ],
-  varsha: [
-    { name: 'monsoon-rain', url: '/sounds/varsha/rain.mp3', volume: 0.25 },
-    { name: 'thunder', url: '/sounds/varsha/thunder.mp3', volume: 0.2 }
-  ],
-  sharad: [
-    { name: 'autumn-wind', url: '/sounds/sharad/wind.mp3', volume: 0.2 },
-    { name: 'leaves-rustling', url: '/sounds/sharad/leaves.mp3', volume: 0.15 }
-  ],
-  hemanta: [
-    { name: 'winter-wind', url: '/sounds/hemanta/winter-wind.mp3', volume: 0.2 },
-    { name: 'temple-bells', url: '/sounds/hemanta/bells.mp3', volume: 0.3 }
-  ],
-  shishira: [
-    { name: 'cold-wind', url: '/sounds/shishira/cold-wind.mp3', volume: 0.2 },
-    { name: 'meditation-bowl', url: '/sounds/shishira/bowl.mp3', volume: 0.25 }
-  ]
+// Simplified seasonal sounds mapping
+const seasonalSounds = {
+  vasanta: { url: '/sounds/spring-birds.mp3', volume: 0.3 },
+  grishma: { url: '/sounds/summer-cicadas.mp3', volume: 0.2 },
+  varsha: { url: '/sounds/monsoon-rain.mp3', volume: 0.25 },
+  sharad: { url: '/sounds/autumn-wind.mp3', volume: 0.2 },
+  hemanta: { url: '/sounds/winter-breeze.mp3', volume: 0.2 },
+  shishira: { url: '/sounds/temple-bells.mp3', volume: 0.3 }
 };
 
 export function useSeasonSound() {
   const seasonTheme = useSeasonTheme();
-  const [audio, setAudio] = useState<HTMLAudioElement[]>([]);
+  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5);
 
-  // Initialize or update audio elements when season changes
+  // Initialize or update audio element when season changes
   useEffect(() => {
-    // Clean up previous audio elements
-    audio.forEach(sound => {
-      sound.pause();
-      sound.remove();
-    });
+    const currentMonth = new Date().getMonth();
+    const seasonName = 
+      currentMonth >= 2 && currentMonth < 4 ? 'vasanta' :
+      currentMonth >= 4 && currentMonth < 6 ? 'grishma' :
+      currentMonth >= 6 && currentMonth < 8 ? 'varsha' :
+      currentMonth >= 8 && currentMonth < 10 ? 'sharad' :
+      currentMonth >= 10 && currentMonth < 12 ? 'hemanta' : 'shishira';
 
-    // Create new audio elements for current season
-    const seasonName = Object.keys(seasonalSounds).find(
-      season => seasonalSounds[season].some(sound => 
-        seasonTheme.primary === seasonTheme.primary 
-      )
-    ) || 'vasanta';
-
-    const newAudio = seasonalSounds[seasonName].map(sound => {
-      const audioElement = new Audio(sound.url);
-      audioElement.loop = true;
-      audioElement.volume = sound.volume * volume;
-      return audioElement;
-    });
+    const newAudio = new Audio(seasonalSounds[seasonName].url);
+    newAudio.loop = true;
+    newAudio.volume = seasonalSounds[seasonName].volume * volume;
 
     setAudio(newAudio);
-  }, [seasonTheme, volume]);
 
-  // Play/pause all sounds
+    return () => {
+      if (newAudio) {
+        newAudio.pause();
+        newAudio.remove();
+      }
+    };
+  }, [seasonTheme]);
+
   const togglePlay = useCallback(() => {
+    if (!audio) return;
+
     if (isPlaying) {
-      audio.forEach(sound => sound.pause());
+      audio.pause();
     } else {
-      audio.forEach(sound => sound.play());
+      audio.play();
     }
     setIsPlaying(!isPlaying);
   }, [audio, isPlaying]);
 
-  // Adjust volume for all sounds
   const adjustVolume = useCallback((newVolume: number) => {
-    audio.forEach((sound, index) => {
-      const seasonName = Object.keys(seasonalSounds).find(
-        season => seasonalSounds[season].some(s => 
-          seasonTheme.primary === seasonTheme.primary 
-        )
-      ) || 'vasanta';
-      sound.volume = seasonalSounds[seasonName][index].volume * newVolume;
-    });
+    if (!audio) return;
+    const currentMonth = new Date().getMonth();
+    const seasonName = 
+      currentMonth >= 2 && currentMonth < 4 ? 'vasanta' :
+      currentMonth >= 4 && currentMonth < 6 ? 'grishma' :
+      currentMonth >= 6 && currentMonth < 8 ? 'varsha' :
+      currentMonth >= 8 && currentMonth < 10 ? 'sharad' :
+      currentMonth >= 10 && currentMonth < 12 ? 'hemanta' : 'shishira';
+
+    audio.volume = seasonalSounds[seasonName].volume * newVolume;
     setVolume(newVolume);
-  }, [audio, seasonTheme]);
+  }, [audio]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      audio.forEach(sound => {
-        sound.pause();
-        sound.remove();
-      });
+      if (audio) {
+        audio.pause();
+        audio.remove();
+      }
     };
   }, [audio]);
 
