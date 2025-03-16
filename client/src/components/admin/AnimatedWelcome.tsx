@@ -1,10 +1,12 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Sun, Moon, Sunrise, Sunset } from "lucide-react";
+import { useTimeTheme } from "@/hooks/use-time-theme";
 
 export default function AnimatedWelcome() {
   const [greeting, setGreeting] = useState("Good morning");
   const [timeIcon, setTimeIcon] = useState(<Sun />);
+  const theme = useTimeTheme();
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -63,7 +65,7 @@ export default function AnimatedWelcome() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="relative overflow-hidden rounded-lg bg-gradient-to-br from-primary/20 via-primary/10 to-background p-8 mb-8"
+      className={`relative overflow-hidden rounded-lg bg-gradient-to-br ${theme.gradient} p-8 mb-8`}
     >
       {/* Background decorative elements */}
       <motion.div
@@ -83,18 +85,18 @@ export default function AnimatedWelcome() {
           <motion.div
             variants={floatingVariants}
             animate="animate"
-            className="text-primary"
+            className="text-white"
           >
             {timeIcon}
           </motion.div>
-          <h2 className="text-4xl font-bold bg-gradient-to-r from-primary/80 to-primary bg-clip-text text-transparent">
+          <h2 className="text-4xl font-bold text-white">
             {greeting}
           </h2>
         </motion.div>
 
         <motion.p 
           variants={itemVariants}
-          className="text-xl text-muted-foreground mb-6"
+          className="text-xl text-white/90 mb-6"
         >
           Welcome to your dashboard at Poornaprajna Vidyapeetha
         </motion.p>
@@ -103,7 +105,7 @@ export default function AnimatedWelcome() {
           variants={itemVariants}
           className="flex flex-col gap-1"
         >
-          <div className="text-sm text-muted-foreground">
+          <div className="text-sm text-white/80">
             {new Date().toLocaleDateString('en-US', { 
               weekday: 'long', 
               year: 'numeric', 
@@ -111,7 +113,7 @@ export default function AnimatedWelcome() {
               day: 'numeric' 
             })}
           </div>
-          <div className="text-sm text-muted-foreground/80">
+          <div className="text-sm text-white/70">
             Your gateway to managing temple schedules, educational programs, and social activities
           </div>
         </motion.div>
