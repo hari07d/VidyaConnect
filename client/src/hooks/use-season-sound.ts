@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSeasonTheme } from './use-season-theme';
+import { seasonalSoundLibrary } from '@/data/seasonalSounds';
+import type { SeasonalSound } from '@/types/sound';
 
-// Testing with a single sound for now
+// For initial testing, using a sample sound
 const testSound = {
   url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
   volume: 0.3
@@ -10,13 +12,29 @@ const testSound = {
 export function useSeasonSound() {
   const seasonTheme = useSeasonTheme();
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
+  const [currentSound, setCurrentSound] = useState<SeasonalSound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5);
+
+  // Get current season based on month
+  const getCurrentSeason = () => {
+    const month = new Date().getMonth();
+    if (month >= 2 && month < 4) return 'vasanta';
+    if (month >= 4 && month < 6) return 'grishma';
+    if (month >= 6 && month < 8) return 'varsha';
+    if (month >= 8 && month < 10) return 'sharad';
+    if (month >= 10 && month < 12) return 'hemanta';
+    return 'shishira';
+  };
 
   // Initialize or update audio element when season changes
   useEffect(() => {
     try {
-      console.log('Initializing audio with test sound...');
+      const season = getCurrentSeason();
+      const seasonalSound = seasonalSoundLibrary[season].primarySound;
+      setCurrentSound(seasonalSound);
+
+      // For testing, use the test sound URL
       const newAudio = new Audio(testSound.url);
       newAudio.loop = true;
       newAudio.volume = testSound.volume * volume;
@@ -80,6 +98,7 @@ export function useSeasonSound() {
     isPlaying,
     volume,
     togglePlay,
-    adjustVolume
+    adjustVolume,
+    currentSound // Now includes cultural context
   };
 }
