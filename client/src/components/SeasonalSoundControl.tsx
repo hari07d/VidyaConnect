@@ -7,17 +7,17 @@ export default function SeasonalSoundControl() {
   const { isPlaying, volume, togglePlay, adjustVolume } = useSeasonSound();
 
   return (
-    <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-2 py-1 rounded-md border border-white/20">
+    <div className="flex items-center gap-2">
       <Button
         variant="ghost"
         size="icon"
         onClick={togglePlay}
-        className="h-7 w-7 relative group hover:bg-white/10"
+        className="h-8 w-8 relative group hover:bg-primary/5"
       >
         {isPlaying ? (
-          <Volume2 className="h-4 w-4 text-white animate-pulse" />
+          <Volume2 className="h-4 w-4 text-primary animate-pulse" />
         ) : (
-          <VolumeX className="h-4 w-4 text-white" />
+          <VolumeX className="h-4 w-4 text-primary" />
         )}
         <span className="absolute -top-8 right-0 scale-0 transition-all rounded bg-slate-900 p-2 text-xs text-white group-hover:scale-100 whitespace-nowrap">
           {isPlaying ? 'Mute Seasonal Sounds' : 'Play Seasonal Sounds'}

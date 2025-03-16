@@ -67,7 +67,7 @@ export default function Navbar() {
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-12 w-12 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow" //Increased z-index
+                className="h-12 w-12 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
               />
             </div>
             <div className="flex flex-col">
@@ -90,7 +90,7 @@ export default function Navbar() {
           </div>
 
           {/* Center Sacred Symbols */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-20"> {/*Increased z-index*/}
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-8 z-20">
             <img 
               src="/images/balaji-shankha-1024x1024.jpg"
               alt="Sacred Shankha"
@@ -109,7 +109,6 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-4">
-            <SeasonalSoundControl />
             <LanguageToggle />
             <Button 
               variant="ghost" 
@@ -160,6 +159,7 @@ export default function Navbar() {
             </NavigationMenu>
 
             <div className="flex items-center gap-4">
+              <SeasonalSoundControl />
               <Link href="/contact">
                 <Button variant="outline" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Contact</Button>
               </Link>
