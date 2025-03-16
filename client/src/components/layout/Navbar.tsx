@@ -14,19 +14,18 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
-      <div className={`w-full relative overflow-hidden bg-gradient-to-r ${theme.gradient} text-white transition-all duration-1000`}>
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent)] animate-[shimmer_3s_linear_infinite] -translate-x-full" />
+      <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-all duration-1000`}>
         <div className="container mx-auto flex items-center justify-between py-2 relative min-h-[80px]">
           <div className="flex items-center gap-4">
-            <div className="relative -ml-3 -my-1 animate-bounce-slow">
-              <div className={`absolute inset-0 bg-gradient-to-r ${theme.gradient} opacity-20 transition-opacity duration-1000`} />
+            <div className="relative -ml-3 -my-1 group">
+              <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
               <img 
                 src="/images/temple-logo.jpeg"
                 alt="Temple Logo"
-                className="h-12 w-12 object-cover border-2 border-white/90 shadow-[0_0_15px_rgba(255,255,255,0.4)] relative z-10 rounded-lg transition-transform duration-300 hover:scale-105"
+                className="h-12 w-12 object-cover border-2 border-white/90 relative z-10 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
               />
             </div>
-            <div className="flex flex-col relative">
+            <div className="flex flex-col">
               <span 
                 className="text-sm font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
@@ -49,7 +48,7 @@ export default function Navbar() {
             <Button 
               variant="ghost" 
               size="sm"
-              className="text-white hover:text-white/90 hover:bg-white/10 transition-all duration-300 hover:scale-105"
+              className="text-white hover:text-white/90 hover:bg-white/10 transition-all duration-300"
             >
               Log Out
             </Button>
@@ -63,32 +62,32 @@ export default function Navbar() {
               <NavigationMenuList className="gap-1">
                 <NavigationMenuItem>
                   <Link href="/">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:scale-105">Home</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Home</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/temple">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:scale-105">Temple</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Temple</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/education">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:scale-105">Education</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Education</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/activities">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:scale-105">Activities</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Activities</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/fitness">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:scale-105">Fitness</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Fitness</Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <Link href="/wellness">
-                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:scale-105">Wellness</Button>
+                    <Button variant="ghost" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Wellness</Button>
                   </Link>
                 </NavigationMenuItem>
               </NavigationMenuList>
@@ -96,7 +95,7 @@ export default function Navbar() {
 
             <div className="flex items-center gap-4">
               <Link href="/contact">
-                <Button variant="outline" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:scale-105">Contact</Button>
+                <Button variant="outline" size="sm" className="h-8 px-3 font-medium transition-all duration-300 hover:bg-primary/5">Contact</Button>
               </Link>
             </div>
           </nav>
