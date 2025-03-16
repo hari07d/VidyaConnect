@@ -86,6 +86,10 @@ export default {
         "rays-rotate": {
           "0%": { transform: "rotate(0deg)" },
           "100%": { transform: "rotate(360deg)" }
+        },
+        "fade-in": {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" }
         }
       },
       animation: {
@@ -95,7 +99,8 @@ export default {
         "clouds-slower": "float-clouds-reverse 45s linear infinite",
         "clouds-slowest": "float-clouds 60s linear infinite",
         "glow-slow": "glow-pulse 4s ease-in-out infinite",
-        "rays-slow": "rays-rotate 60s linear infinite"
+        "rays-slow": "rays-rotate 60s linear infinite",
+        "fade-in": "fade-in 0.5s ease-out forwards"
       },
       boxShadow: {
         'glow': '0 0 15px rgba(255, 255, 255, 0.3)',
