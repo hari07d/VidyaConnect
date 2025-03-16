@@ -9,6 +9,7 @@ import LanguageToggle from "@/components/LanguageToggle";
 import { useTimeTheme } from "@/hooks/use-time-theme";
 import { useSeasonTheme } from "@/hooks/use-season-theme";
 import SunAnimation from "@/components/SunAnimation";
+import SeasonalSoundControl from "@/components/SeasonalSoundControl";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -119,6 +120,7 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+      <SeasonalSoundControl /> {/* Added here */}
       <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto">
           <nav className="flex items-center justify-between h-10">
