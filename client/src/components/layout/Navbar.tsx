@@ -93,17 +93,17 @@ export default function Navbar() {
             <img 
               src="/attached_assets/balaji-shankha-1024x1024.jpg"
               alt="Sacred Shankha"
-              className="h-12 w-12 object-contain opacity-90 hover:opacity-100 transition-all duration-300"
+              className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110"
             />
             <img 
               src="/attached_assets/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
               alt="Vishnu Tilak"
-              className="h-14 w-14 object-contain opacity-90 hover:opacity-100 transition-all duration-300"
+              className="h-16 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110"
             />
             <img 
               src="/attached_assets/balaji-chakra.jpg"
               alt="Sacred Chakra"
-              className="h-12 w-12 object-contain opacity-90 hover:opacity-100 transition-all duration-300"
+              className="h-12 w-auto object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110"
             />
           </div>
 
