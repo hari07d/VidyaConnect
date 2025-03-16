@@ -100,12 +100,16 @@ export default function Navbar() {
               </span>
             </div>
             {/* Krishna Image */}
-            <div className="relative group">
+            <div className="relative -mr-3 -my-1 group">
               <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
               <img 
-                src="/images/SK4__23.12.17.jpg"
+                src="/attached_assets/SK4__23.12.17.jpg"
                 alt="Sri Krishna"
                 className="h-24 w-auto relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
+                onError={(e) => {
+                  console.error('Error loading Krishna image');
+                  e.currentTarget.style.display = 'none';
+                }}
               />
             </div>
           </div>
