@@ -7,14 +7,19 @@ import {
 import { Button } from "@/components/ui/button";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useTimeTheme } from "@/hooks/use-time-theme";
+import { useSeasonTheme } from "@/hooks/use-season-theme";
 import SunAnimation from "@/components/SunAnimation";
 
 export default function Navbar() {
-  const theme = useTimeTheme();
+  const timeTheme = useTimeTheme();
+  const seasonTheme = useSeasonTheme();
+
+  // Combine time and season gradients
+  const combinedGradient = `${timeTheme.gradient} ${seasonTheme.gradient}`;
 
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
-      <div className={`w-full bg-gradient-to-r ${theme.gradient} text-white transition-all duration-1000 relative overflow-hidden`}>
+      <div className={`w-full bg-gradient-to-r ${combinedGradient} text-white transition-all duration-1000 relative overflow-hidden`}>
         {/* Background symbols */}
         <div className="absolute inset-0">
           {/* Shankh */}

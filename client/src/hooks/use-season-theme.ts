@@ -1,0 +1,84 @@
+import { useState, useEffect } from 'react';
+
+type SeasonTheme = {
+  primary: string;
+  secondary: string;
+  accent: string;
+  gradient: string;
+};
+
+const seasons: Record<string, SeasonTheme> = {
+  vasanta: {
+    primary: '#FF6B6B',
+    secondary: '#4ECDC4',
+    accent: '#FFE66D',
+    gradient: 'from-pink-500 via-rose-400 to-pink-500',
+  },
+  grishma: {
+    primary: '#FF851B',
+    secondary: '#7FDBFF',
+    accent: '#FFD700',
+    gradient: 'from-orange-500 via-amber-400 to-orange-500',
+  },
+  varsha: {
+    primary: '#2D5A27',
+    secondary: '#00A699',
+    accent: '#89D99D',
+    gradient: 'from-emerald-600 via-teal-500 to-emerald-600',
+  },
+  sharad: {
+    primary: '#D4AF37',
+    secondary: '#B8860B',
+    accent: '#DAA520',
+    gradient: 'from-amber-600 via-yellow-500 to-amber-600',
+  },
+  hemanta: {
+    primary: '#702963',
+    secondary: '#D8BFD8',
+    accent: '#DDA0DD',
+    gradient: 'from-purple-600 via-fuchsia-500 to-purple-600',
+  },
+  shishira: {
+    primary: '#4682B4',
+    secondary: '#B0C4DE',
+    accent: '#87CEEB',
+    gradient: 'from-blue-600 via-sky-500 to-blue-600',
+  },
+};
+
+export function useSeasonTheme() {
+  const [currentSeason, setCurrentSeason] = useState<SeasonTheme>(seasons.vasanta);
+
+  useEffect(() => {
+    const updateSeason = () => {
+      const date = new Date();
+      const month = date.getMonth();
+      
+      // Hindu traditional seasons (approximate Gregorian calendar mapping)
+      let season: SeasonTheme;
+      if (month >= 2 && month < 4) {
+        season = seasons.vasanta; // Spring (March-April)
+      } else if (month >= 4 && month < 6) {
+        season = seasons.grishma; // Summer (May-June)
+      } else if (month >= 6 && month < 8) {
+        season = seasons.varsha; // Monsoon (July-August)
+      } else if (month >= 8 && month < 10) {
+        season = seasons.sharad; // Autumn (September-October)
+      } else if (month >= 10 && month < 12) {
+        season = seasons.hemanta; // Pre-winter (November-December)
+      } else {
+        season = seasons.shishira; // Winter (January-February)
+      }
+
+      setCurrentSeason(season);
+    };
+
+    updateSeason();
+    // Check season daily
+    const interval = setInterval(updateSeason, 86400000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return currentSeason;
+}
