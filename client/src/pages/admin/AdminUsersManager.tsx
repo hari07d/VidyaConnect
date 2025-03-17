@@ -26,31 +26,55 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2, UserCog, Users } from "lucide-react";
 
 const adminSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
+const staffSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  role: z.string().min(1, "Role is required"),
+  department: z.string().min(1, "Department is required"),
+});
+
 type AdminForm = z.infer<typeof adminSchema>;
+type StaffForm = z.infer<typeof staffSchema>;
 
 export default function AdminUsersManager() {
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isCreateAdminDialogOpen, setIsCreateAdminDialogOpen] = useState(false);
+  const [isCreateStaffDialogOpen, setIsCreateStaffDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const { data: adminUsers = [] } = useQuery({
     queryKey: ["/api/admin/users"],
   });
 
-  const form = useForm<AdminForm>({
+  const { data: staffUsers = [] } = useQuery({
+    queryKey: ["/api/admin/staff"],
+  });
+
+  const adminForm = useForm<AdminForm>({
     resolver: zodResolver(adminSchema),
     defaultValues: {
       username: "",
       password: "",
+    },
+  });
+
+  const staffForm = useForm<StaffForm>({
+    resolver: zodResolver(staffSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+      role: "",
+      department: "",
     },
   });
 
@@ -61,8 +85,8 @@ export default function AdminUsersManager() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
-      setIsCreateDialogOpen(false);
-      form.reset();
+      setIsCreateAdminDialogOpen(false);
+      adminForm.reset();
       toast({
         title: "Success",
         description: "Admin user created successfully",
@@ -73,6 +97,29 @@ export default function AdminUsersManager() {
         variant: "destructive",
         title: "Error",
         description: "Failed to create admin user",
+      });
+    },
+  });
+
+  const createStaffMutation = useMutation({
+    mutationFn: async (data: StaffForm) => {
+      const res = await apiRequest("POST", "/api/admin/staff", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/staff"] });
+      setIsCreateStaffDialogOpen(false);
+      staffForm.reset();
+      toast({
+        title: "Success",
+        description: "Staff member created successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to create staff member",
       });
     },
   });
@@ -90,66 +137,149 @@ export default function AdminUsersManager() {
     },
   });
 
-  const onSubmit = (data: AdminForm) => {
+  const deleteStaffMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      await apiRequest("DELETE", `/api/admin/staff/${userId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/staff"] });
+      toast({
+        title: "Success",
+        description: "Staff member deleted successfully",
+      });
+    },
+  });
+
+  const onSubmitAdmin = (data: AdminForm) => {
     createAdminMutation.mutate(data);
+  };
+
+  const onSubmitStaff = (data: StaffForm) => {
+    createStaffMutation.mutate(data);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Admin Users Management</h1>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          Create Admin User
-        </Button>
+        <h1 className="text-3xl font-bold">User Management</h1>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Admin Users</CardTitle>
-          <CardDescription>
-            Manage administrator accounts for the temple management system.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {adminUsers.map((user: any) => (
-              <div
-                key={user.id}
-                className="flex items-center justify-between p-4 border rounded-lg"
-              >
+      <Tabs defaultValue="admins" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="admins" className="flex items-center gap-2">
+            <UserCog className="h-4 w-4" />
+            Admin Users
+          </TabsTrigger>
+          <TabsTrigger value="staff" className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            Staff Members
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="admins">
+          <Card>
+            <CardHeader>
+              <div className="flex justify-between items-center">
                 <div>
-                  <p className="font-medium">{user.username}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Created: {new Date(user.createdAt).toLocaleDateString()}
-                  </p>
+                  <CardTitle>Admin Users</CardTitle>
+                  <CardDescription>
+                    Manage administrator accounts for the temple management system.
+                  </CardDescription>
                 </div>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => deleteAdminMutation.mutate(user.id)}
-                  disabled={user.username === "admin"} // Prevent deleting the default admin
-                >
-                  <Trash2 className="h-4 w-4" />
+                <Button onClick={() => setIsCreateAdminDialogOpen(true)}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Create Admin User
                 </Button>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {adminUsers.map((user: any) => (
+                  <div
+                    key={user.id}
+                    className="flex items-center justify-between p-4 border rounded-lg"
+                  >
+                    <div>
+                      <p className="font-medium">{user.username}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Created: {new Date(user.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => deleteAdminMutation.mutate(user.id)}
+                      disabled={user.username === "admin"} // Prevent deleting the default admin
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+        <TabsContent value="staff">
+          <Card>
+            <CardHeader>
+              <div className="flex justify-between items-center">
+                <div>
+                  <CardTitle>Staff Members</CardTitle>
+                  <CardDescription>
+                    Manage staff accounts with specific roles and departments.
+                  </CardDescription>
+                </div>
+                <Button onClick={() => setIsCreateStaffDialogOpen(true)}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Create Staff Member
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {staffUsers.map((user: any) => (
+                  <div
+                    key={user.id}
+                    className="flex items-center justify-between p-4 border rounded-lg"
+                  >
+                    <div>
+                      <p className="font-medium">{user.username}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Role: {user.role} | Department: {user.department}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Created: {new Date(user.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => deleteStaffMutation.mutate(user.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Admin Creation Dialog */}
+      <Dialog open={isCreateAdminDialogOpen} onOpenChange={setIsCreateAdminDialogOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Create New Admin User</DialogTitle>
             <DialogDescription>
-              Create a new administrator account with specific permissions.
+              Create a new administrator account with full system access.
             </DialogDescription>
           </DialogHeader>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <Form {...adminForm}>
+            <form onSubmit={adminForm.handleSubmit(onSubmitAdmin)} className="space-y-4">
               <FormField
-                control={form.control}
+                control={adminForm.control}
                 name="username"
                 render={({ field }) => (
                   <FormItem>
@@ -162,7 +292,7 @@ export default function AdminUsersManager() {
                 )}
               />
               <FormField
-                control={form.control}
+                control={adminForm.control}
                 name="password"
                 render={({ field }) => (
                   <FormItem>
@@ -187,6 +317,88 @@ export default function AdminUsersManager() {
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Create Admin User
+              </Button>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Staff Creation Dialog */}
+      <Dialog open={isCreateStaffDialogOpen} onOpenChange={setIsCreateStaffDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Staff Member</DialogTitle>
+            <DialogDescription>
+              Create a new staff account with specific roles and permissions.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...staffForm}>
+            <form onSubmit={staffForm.handleSubmit(onSubmitStaff)} className="space-y-4">
+              <FormField
+                control={staffForm.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Username</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter username" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={staffForm.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="Enter password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={staffForm.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Role</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter role (e.g., Accountant, Priest)" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={staffForm.control}
+                name="department"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Department</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter department (e.g., Accounts, Rituals)" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={createStaffMutation.isPending}
+              >
+                {createStaffMutation.isPending && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                Create Staff Member
               </Button>
             </form>
           </Form>

@@ -652,6 +652,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Staff Management Routes
+  app.get("/api/admin/staff", authenticateAdmin, async (_req, res) => {
+    try {
+      const staff = await storage.getAllStaff();
+      // Remove password from response
+      const safeStaff = staff.map(({ password, ...user }) => user);
+      res.json(safeStaff);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch staff members" });
+    }
+  });
+
+  app.post("/api/admin/staff", authenticateAdmin, async (req, res) => {
+    try {
+      const { username, password, role, department } = req.body;
+      // Check if username already exists
+      const existingUser = await storage.getStaffByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      const staff = await storage.createStaff({ username, password, role, department });
+      const { password: _, ...safeStaff } = staff;
+      res.json(safeStaff);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create staff member" });
+    }
+  });
+
+  app.delete("/api/admin/staff/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const staffId = Number(req.params.id);
+      await storage.deleteStaff(staffId);
+      res.json({ message: "Staff member deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete staff member" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
