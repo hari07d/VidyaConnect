@@ -1,8 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Calendar, Bookmark, Users, Sparkles, WandSparkles } from "lucide-react";
+import { Calendar, Bookmark, Users, Sparkles, WandSparkles, Bell, Settings } from "lucide-react";
 import type { Schedule, Program, Activity } from "@shared/schema";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
@@ -15,6 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 
 type ContentType = "schedules" | "programs" | "activities";
 
@@ -95,58 +101,117 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      <AnimatedWelcome />
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Quick Overview</h1>
-        <Button asChild>
-          <Link href="/admin/schedules">Manage Content</Link>
-        </Button>
+        <AnimatedWelcome />
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon">
+            <Bell className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="icon">
+            <Settings className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
             <CardTitle className="text-sm font-medium">Temple Schedules</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <Calendar className="h-4 w-4 text-primary" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="relative">
             <div className="text-2xl font-bold">{schedules.length}</div>
             <p className="text-xs text-muted-foreground">Active schedules</p>
+            <Button variant="link" asChild className="p-0 h-auto mt-2">
+              <Link href="/admin/schedules">View all schedules →</Link>
+            </Button>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
             <CardTitle className="text-sm font-medium">Educational Programs</CardTitle>
-            <Bookmark className="h-4 w-4 text-muted-foreground" />
+            <Bookmark className="h-4 w-4 text-primary" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="relative">
             <div className="text-2xl font-bold">{programs.length}</div>
             <p className="text-xs text-muted-foreground">Active programs</p>
+            <Button variant="link" asChild className="p-0 h-auto mt-2">
+              <Link href="/admin/programs">View all programs →</Link>
+            </Button>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
             <CardTitle className="text-sm font-medium">Social Activities</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <Users className="h-4 w-4 text-primary" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="relative">
             <div className="text-2xl font-bold">{activities.length}</div>
             <p className="text-xs text-muted-foreground">Active activities</p>
+            <Button variant="link" asChild className="p-0 h-auto mt-2">
+              <Link href="/admin/activities">View all activities →</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>AI Tools</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-4">
+      <Tabs defaultValue="content" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="content">Content Management</TabsTrigger>
+          <TabsTrigger value="ai">AI Tools</TabsTrigger>
+          <TabsTrigger value="settings">Settings</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="content" className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Temple Schedules</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Button className="w-full" asChild>
+                  <Link href="/admin/schedules">Manage Schedules</Link>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Educational Programs</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Button className="w-full" variant="outline" asChild>
+                  <Link href="/admin/programs">Manage Programs</Link>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Social Activities</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Button className="w-full" variant="outline" asChild>
+                  <Link href="/admin/activities">Manage Activities</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="ai" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>AI Content Generation</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
               <div className="space-y-2">
-                <h3 className="font-medium">Content Generation</h3>
+                <h3 className="font-medium">Generate Content Suggestions</h3>
                 <p className="text-sm text-muted-foreground">
                   Get AI-powered suggestions for your content.
                 </p>
@@ -185,47 +250,40 @@ export default function AdminDashboard() {
                   </Link>
                 </Button>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <Button className="w-full" asChild>
-              <Link href="/admin/schedules">Manage Temple Schedules</Link>
-            </Button>
-            <Button className="w-full" variant="outline" asChild>
-              <Link href="/admin/programs">Manage Educational Programs</Link>
-            </Button>
-            <Button className="w-full" variant="outline" asChild>
-              <Link href="/admin/activities">Manage Social Activities</Link>
-            </Button>
-            <Button className="w-full" variant="outline" asChild>
-              <Link href="/admin/surveys">
-                <span className="flex items-center">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    className="h-4 w-4 mr-2"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                    />
-                  </svg>
-                  Manage Feedback Surveys
-                </span>
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="settings" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Dashboard Settings</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <h3 className="font-medium">Notifications</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Manage your notification preferences
+                    </p>
+                  </div>
+                  <Button variant="outline">Configure</Button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <h3 className="font-medium">Display Settings</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Customize your dashboard appearance
+                    </p>
+                  </div>
+                  <Button variant="outline">Customize</Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
