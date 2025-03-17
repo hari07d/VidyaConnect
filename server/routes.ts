@@ -1,7 +1,18 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertScheduleSchema, insertProgramSchema, insertActivitySchema, insertSurveySchema, insertQuestionSchema, insertResponseSchema, insertFitnessProgramSchema, insertFitnessPreferenceSchema } from "@shared/schema";
+import { 
+  insertScheduleSchema, 
+  insertProgramSchema, 
+  insertActivitySchema, 
+  insertSurveySchema, 
+  insertQuestionSchema, 
+  insertResponseSchema, 
+  insertFitnessProgramSchema, 
+  insertFitnessPreferenceSchema, 
+  insertSevaGroupSchema,
+  insertSevaBookingSchema 
+} from "@shared/schema";
 import { z } from "zod";
 import { insertDevoteeSchema } from "@shared/schema";
 
@@ -478,6 +489,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
+  // Add Seva Group Management Routes
+  app.get("/api/seva-groups", async (_req, res) => {
+    try {
+      const groups = await storage.getAllSevaGroups();
+      res.json(groups);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch seva groups" });
+    }
+  });
+
+  app.post("/api/seva-groups", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertSevaGroupSchema.parse(req.body);
+      const group = await storage.createSevaGroup(data, (req as any).admin.id);
+      res.json(group);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create seva group" });
+      }
+    }
+  });
+
+  app.patch("/api/seva-groups/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertSevaGroupSchema.parse(req.body);
+      const group = await storage.updateSevaGroup(Number(req.params.id), data);
+      res.json(group);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update seva group" });
+      }
+    }
+  });
+
+  app.delete("/api/seva-groups/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteSevaGroup(Number(req.params.id));
+      res.json({ message: "Seva group deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete seva group" });
+    }
+  });
+
+  // Add Seva Booking Management Routes
+  app.get("/api/seva-bookings", async (_req, res) => {
+    try {
+      const bookings = await storage.getAllSevaBookings();
+      res.json(bookings);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch seva bookings" });
+    }
+  });
+
+  app.post("/api/seva-bookings", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertSevaBookingSchema.parse(req.body);
+      const booking = await storage.createSevaBooking(data);
+      res.json(booking);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create seva booking" });
+      }
+    }
+  });
+
+  app.patch("/api/seva-bookings/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertSevaBookingSchema.parse(req.body);
+      const booking = await storage.updateSevaBooking(Number(req.params.id), data);
+      res.json(booking);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update seva booking" });
+      }
+    }
+  });
+
+  app.delete("/api/seva-bookings/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteSevaBooking(Number(req.params.id));
+      res.json({ message: "Seva booking deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete seva booking" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
