@@ -7,25 +7,33 @@ import { useLocation } from "wouter";
 
 interface AdminAuthState {
   isAuthenticated: boolean;
+  username: string | null;
   login: (username: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 export const useAdminAuth = create<AdminAuthState>()(
   persist(
     (set) => ({
       isAuthenticated: false,
+      username: null,
       login: async (username: string, password: string) => {
         try {
-          // Send credentials in request body instead of header
-          await apiRequest("POST", "/api/admin/login", { username, password });
-          set({ isAuthenticated: true });
+          const response = await apiRequest("POST", "/api/admin/login", { username, password });
+          set({ isAuthenticated: true, username: response.username });
         } catch (error) {
           throw error;
         }
       },
-      logout: () => {
-        set({ isAuthenticated: false });
+      logout: async () => {
+        try {
+          await apiRequest("POST", "/api/admin/logout");
+          set({ isAuthenticated: false, username: null });
+        } catch (error) {
+          console.error("Logout failed:", error);
+          // Still clear the state even if the API call fails
+          set({ isAuthenticated: false, username: null });
+        }
       },
     }),
     {
@@ -37,8 +45,8 @@ export const useAdminAuth = create<AdminAuthState>()(
 // Higher-order component for admin route protection
 export function withAdminAuth<P extends object>(
   Component: ComponentType<P>
-): ComponentType<P> {
-  return function ProtectedRoute(props: P) {
+): ComponentType<P & { params?: Record<string, string> }> {
+  return function ProtectedRoute(props: P & { params?: Record<string, string> }) {
     const isAuthenticated = useAdminAuth((state) => state.isAuthenticated);
     const [, setLocation] = useLocation();
 

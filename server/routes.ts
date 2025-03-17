@@ -22,6 +22,13 @@ const authenticateAdmin = async (
   res: Response,
   next: NextFunction
 ) => {
+  // Check session first
+  if ((req as any).session?.admin) {
+    (req as any).admin = (req as any).session.admin;
+    return next();
+  }
+
+  // If no session, check credentials
   const { username, password } = req.body;
   if (!username || !password) {
     return res.status(401).json({ message: "Credentials required" });
@@ -33,6 +40,7 @@ const authenticateAdmin = async (
       return res.status(401).json({ message: "Invalid credentials" });
     }
     (req as any).admin = admin;
+    (req as any).session.admin = admin; // Store in session
     next();
   } catch (error) {
     res.status(500).json({ message: "Authentication error" });
@@ -48,9 +56,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!admin) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
-      res.json({ message: "Login successful" });
+      (req as any).session.admin = admin; // Store in session
+      res.json({ message: "Login successful", username: admin.username });
     } catch (error) {
       res.status(500).json({ message: "Login error" });
+    }
+  });
+
+  // Admin logout
+  app.post("/api/admin/logout", async (req, res) => {
+    try {
+      (req as any).session.destroy((err: any) => {
+        if (err) {
+          return res.status(500).json({ message: "Logout failed" });
+        }
+        res.json({ message: "Logged out successfully" });
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Logout error" });
     }
   });
 

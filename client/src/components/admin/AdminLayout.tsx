@@ -17,14 +17,35 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
+import { useAdminAuth } from "@/lib/adminAuth";
+import { useToast } from "@/hooks/use-toast";
 
 interface AdminLayoutProps {
   children: ReactNode;
 }
 
 function AdminLayoutContent({ children }: AdminLayoutProps) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { startTour } = useTour();
+  const { logout, username } = useAdminAuth();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setLocation("/admin/login");
+      toast({
+        title: "Logged out successfully",
+        description: "You have been logged out of the admin dashboard",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Logout failed",
+        description: "Failed to log out. Please try again.",
+      });
+    }
+  };
 
   const navItems = [
     { href: "/admin", icon: LayoutDashboard, label: "Dashboard", tourId: "dashboard-overview" },
@@ -87,6 +108,11 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
                 <HelpCircle className="h-5 w-5" />
               </Button>
             </div>
+            {username && (
+              <p className="text-sm text-muted-foreground">
+                Logged in as: {username}
+              </p>
+            )}
             <nav className="space-y-2">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -111,9 +137,7 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
             <Button
               variant="ghost"
               className="w-full justify-start gap-2"
-              onClick={() => {
-                // Handle logout
-              }}
+              onClick={handleLogout}
             >
               <LogOut className="h-4 w-4" />
               Logout
