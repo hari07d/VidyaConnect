@@ -14,52 +14,61 @@ import {
   Youtube,
   FileText,
   LogOut,
+  HelpCircle,
 } from "lucide-react";
+import { TourProvider, useTour } from "./TourProvider";
 
 interface AdminLayoutProps {
   children: ReactNode;
 }
 
-export default function AdminLayout({ children }: AdminLayoutProps) {
+function AdminLayoutContent({ children }: AdminLayoutProps) {
   const [location] = useLocation();
+  const { startTour } = useTour();
 
   const navItems = [
-    { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/admin/devotees", icon: Users, label: "Devotees" },
+    { href: "/admin", icon: LayoutDashboard, label: "Dashboard", tourId: "dashboard-overview" },
+    { href: "/admin/devotees", icon: Users, label: "Devotees", tourId: "devotees-section" },
     {
       href: "/admin/seva-groups",
       icon: Bookmark,
       label: "Seva Categories",
+      tourId: "seva-categories",
     },
     {
       href: "/admin/seva-bookings",
       icon: Calendar,
       label: "Seva Bookings",
+      tourId: "seva-bookings",
     },
-    { href: "/admin/donations", icon: Gift, label: "Donations" },
+    { href: "/admin/donations", icon: Gift, label: "Donations", tourId: "donations" },
     {
       href: "/admin/projects",
       icon: Building2,
       label: "Present Projects",
+      tourId: "projects",
     },
-    { href: "/admin/gallery", icon: ImageIcon, label: "Gallery" },
-    { href: "/admin/events", icon: CalendarClock, label: "Upcoming Events" },
+    { href: "/admin/gallery", icon: ImageIcon, label: "Gallery", tourId: "gallery" },
+    { href: "/admin/events", icon: CalendarClock, label: "Upcoming Events", tourId: "events" },
     {
       href: "/admin/notifications",
       icon: Bell,
       label: "Notifications",
+      tourId: "notifications",
     },
     {
       href: "/admin/calendar-blocks",
       icon: Calendar,
       label: "Calendar Blocks",
+      tourId: "calendar",
     },
     {
       href: "/admin/youtube-links",
       icon: Youtube,
       label: "YouTube Links",
+      tourId: "youtube",
     },
-    { href: "/admin/reports", icon: FileText, label: "Reports" },
+    { href: "/admin/reports", icon: FileText, label: "Reports", tourId: "reports" },
   ];
 
   return (
@@ -67,7 +76,17 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       <aside className="bg-muted/50 border-r hidden md:block p-6">
         <div className="flex flex-col h-full">
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Admin Dashboard</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Admin Dashboard</h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={startTour}
+                className="hover:bg-primary/10"
+              >
+                <HelpCircle className="h-5 w-5" />
+              </Button>
+            </div>
             <nav className="space-y-2">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -75,6 +94,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 return (
                   <Link key={item.href} href={item.href}>
                     <a
+                      data-tour={item.tourId}
                       className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
                         isActive ? "bg-accent" : ""
                       }`}
@@ -103,5 +123,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       </aside>
       <main className="p-6">{children}</main>
     </div>
+  );
+}
+
+export default function AdminLayout({ children }: AdminLayoutProps) {
+  return (
+    <TourProvider>
+      <AdminLayoutContent>{children}</AdminLayoutContent>
+    </TourProvider>
   );
 }
