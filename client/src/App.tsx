@@ -35,6 +35,7 @@ import NotificationsManager from "@/pages/admin/NotificationsManager";
 import CalendarBlocksManager from "@/pages/admin/CalendarBlocksManager";
 import YoutubeLinksManager from "@/pages/admin/YoutubeLinksManager";
 import ReportsManager from "@/pages/admin/ReportsManager";
+import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 
 
 // Generate a temporary user ID for demo purposes
@@ -46,6 +47,14 @@ function Router() {
       <Switch>
         {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
+
+        <Route path="/admin/users">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(AdminUsersManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
 
         <Route path="/admin/devotees">
           <AdminLayout>

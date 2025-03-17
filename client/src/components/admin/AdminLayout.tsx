@@ -15,6 +15,7 @@ import {
   FileText,
   LogOut,
   HelpCircle,
+  UserCog,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -49,6 +50,7 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
 
   const navItems = [
     { href: "/admin", icon: LayoutDashboard, label: "Dashboard", tourId: "dashboard-overview" },
+    { href: "/admin/users", icon: UserCog, label: "Admin Users", tourId: "admin-users" },
     { href: "/admin/devotees", icon: Users, label: "Devotees", tourId: "devotees-section" },
     {
       href: "/admin/seva-groups",

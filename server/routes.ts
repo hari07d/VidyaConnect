@@ -607,6 +607,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Users Management Routes
+  app.get("/api/admin/users", authenticateAdmin, async (_req, res) => {
+    try {
+      const users = await storage.getAllAdmins();
+      // Remove password from response
+      const safeUsers = users.map(({ password, ...user }) => user);
+      res.json(safeUsers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch admin users" });
+    }
+  });
+
+  app.post("/api/admin/users", authenticateAdmin, async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      // Check if username already exists
+      const existingUser = await storage.getAdminByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      const admin = await storage.createAdmin({ username, password });
+      const { password: _, ...safeAdmin } = admin;
+      res.json(safeAdmin);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create admin user" });
+    }
+  });
+
+  app.delete("/api/admin/users/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const adminId = Number(req.params.id);
+      const admin = await storage.getAdminById(adminId);
+
+      // Prevent deleting the default admin
+      if (admin?.username === "admin") {
+        return res.status(403).json({ message: "Cannot delete default admin user" });
+      }
+
+      await storage.deleteAdmin(adminId);
+      res.json({ message: "Admin user deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete admin user" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
