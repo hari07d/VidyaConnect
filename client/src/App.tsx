@@ -24,6 +24,18 @@ import { JourneyProvider } from "@/components/JourneyTracker";
 import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
 import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
+import DevoteesManager from "@/pages/admin/DevoteesManager";
+import SevaGroupsManager from "@/pages/admin/SevaGroupsManager";
+import SevaBookingsManager from "@/pages/admin/SevaBookingsManager";
+import DonationsManager from "@/pages/admin/DonationsManager";
+import ProjectsManager from "@/pages/admin/ProjectsManager";
+import GalleryManager from "@/pages/admin/GalleryManager";
+import EventsManager from "@/pages/admin/EventsManager";
+import NotificationsManager from "@/pages/admin/NotificationsManager";
+import CalendarBlocksManager from "@/pages/admin/CalendarBlocksManager";
+import YoutubeLinksManager from "@/pages/admin/YoutubeLinksManager";
+import ReportsManager from "@/pages/admin/ReportsManager";
+
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
@@ -34,6 +46,95 @@ function Router() {
       <Switch>
         {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
+
+        <Route path="/admin/devotees">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(DevoteesManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/seva-groups">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SevaGroupsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/seva-bookings">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SevaBookingsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/donations">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(DonationsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/projects">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ProjectsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/gallery">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(GalleryManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/events">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(EventsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/notifications">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(NotificationsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/calendar-blocks">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(CalendarBlocksManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/youtube-links">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(YoutubeLinksManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/reports">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ReportsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
         <Route path="/admin/schedules">
           <AdminLayout>
             <Switch>

@@ -3,9 +3,16 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard,
-  CalendarClock,
-  GraduationCap,
   Users,
+  Bookmark,
+  Calendar,
+  Gift,
+  Building2,
+  Image as ImageIcon,
+  CalendarClock,
+  Bell,
+  Youtube,
+  FileText,
   LogOut,
 } from "lucide-react";
 
@@ -18,9 +25,41 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   const navItems = [
     { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/admin/schedules", icon: CalendarClock, label: "Temple Schedules" },
-    { href: "/admin/programs", icon: GraduationCap, label: "Educational Programs" },
-    { href: "/admin/activities", icon: Users, label: "Social Activities" },
+    { href: "/admin/devotees", icon: Users, label: "Devotees" },
+    {
+      href: "/admin/seva-groups",
+      icon: Bookmark,
+      label: "Seva Categories",
+    },
+    {
+      href: "/admin/seva-bookings",
+      icon: Calendar,
+      label: "Seva Bookings",
+    },
+    { href: "/admin/donations", icon: Gift, label: "Donations" },
+    {
+      href: "/admin/projects",
+      icon: Building2,
+      label: "Present Projects",
+    },
+    { href: "/admin/gallery", icon: ImageIcon, label: "Gallery" },
+    { href: "/admin/events", icon: CalendarClock, label: "Upcoming Events" },
+    {
+      href: "/admin/notifications",
+      icon: Bell,
+      label: "Notifications",
+    },
+    {
+      href: "/admin/calendar-blocks",
+      icon: Calendar,
+      label: "Calendar Blocks",
+    },
+    {
+      href: "/admin/youtube-links",
+      icon: Youtube,
+      label: "YouTube Links",
+    },
+    { href: "/admin/reports", icon: FileText, label: "Reports" },
   ];
 
   return (
@@ -35,9 +74,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 const isActive = location === item.href;
                 return (
                   <Link key={item.href} href={item.href}>
-                    <a className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
-                      isActive ? "bg-accent" : ""
-                    }`}>
+                    <a
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
+                        isActive ? "bg-accent" : ""
+                      }`}
+                    >
                       <Icon className="h-4 w-4" />
                       {item.label}
                     </a>

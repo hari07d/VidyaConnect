@@ -1,4 +1,4 @@
-import { pgTable, text, serial, varchar, timestamp, boolean, jsonb, integer, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, varchar, timestamp, boolean, jsonb, integer, date, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -178,6 +178,146 @@ export const wellnessProgress = pgTable("wellness_progress", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+
+// Temple Devotees/Users
+export const devotees = pgTable("devotees", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  devoteeGroup: text("devotee_group").notNull(),
+  mobileNumber: varchar("mobile_number", { length: 15 }).notNull(),
+  rashi: text("rashi").notNull(),
+  nakshatra: text("nakshatra").notNull(),
+  gotra: text("gotra").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Seva Groups (Categories)
+export const sevaGroups = pgTable("seva_groups", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  images: jsonb("images").notNull(), // Array of image URLs/paths
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+// Seva Items
+export const sevaItems = pgTable("seva_items", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  groupId: serial("group_id").references(() => sevaGroups.id),
+  sevaType: text("seva_type").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  sevaTime: text("seva_time").notNull(),
+  instructions: text("instructions"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+// Seva Bookings
+export const sevaBookings = pgTable("seva_bookings", {
+  id: serial("id").primaryKey(),
+  devoteeId: serial("devotee_id").references(() => devotees.id),
+  sevaItemId: serial("seva_item_id").references(() => sevaItems.id),
+  bookingDate: date("booking_date").notNull(),
+  sevaDate: date("seva_date").notNull(),
+  sevaTime: text("seva_time").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  paymentType: text("payment_type").notNull(), // CC Avenue/CASH
+  transactionId: text("transaction_id"), // Transaction ID or Cheque No
+  status: text("status").notNull().default('pending'), // pending, confirmed, completed, cancelled
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Donations
+export const donations = pgTable("donations", {
+  id: serial("id").primaryKey(),
+  devoteeId: serial("devotee_id").references(() => devotees.id),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  purpose: text("purpose"),
+  paymentType: text("payment_type").notNull(),
+  transactionId: text("transaction_id"),
+  date: date("date").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Projects
+export const projects = pgTable("projects", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  status: text("status").notNull(), // upcoming, ongoing, completed
+  startDate: date("start_date"),
+  endDate: date("end_date"),
+  images: jsonb("images"), // Array of image URLs/paths
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+// Gallery
+export const gallery = pgTable("gallery", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  imageUrl: text("image_url").notNull(),
+  category: text("category").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+// Events
+export const events = pgTable("events", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  date: date("date").notNull(),
+  time: text("time").notNull(),
+  venue: text("venue"),
+  images: jsonb("images"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+// Notifications
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  type: text("type").notNull(), // general, event, seva, etc.
+  status: text("status").notNull().default('active'),
+  validFrom: timestamp("valid_from").notNull(),
+  validUntil: timestamp("valid_until"),
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+// Calendar Blocks
+export const calendarBlocks = pgTable("calendar_blocks", {
+  id: serial("id").primaryKey(),
+  date: date("date").notNull(),
+  reason: text("reason").notNull(),
+  isBlocked: boolean("is_blocked").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+// YouTube Links
+export const youtubeLinks = pgTable("youtube_links", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  url: text("url").notNull(),
+  description: text("description"),
+  category: text("category").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
 // Admin user schema
 export const insertAdminSchema = createInsertSchema(adminUsers).pick({
   username: true,
@@ -305,6 +445,98 @@ export const insertWellnessProgressSchema = createInsertSchema(wellnessProgress)
   notes: true,
 });
 
+// Add insert schemas for new tables
+export const insertDevoteeSchema = createInsertSchema(devotees).pick({
+  name: true,
+  devoteeGroup: true,
+  mobileNumber: true,
+  rashi: true,
+  nakshatra: true,
+  gotra: true,
+});
+
+export const insertSevaGroupSchema = createInsertSchema(sevaGroups).pick({
+  name: true,
+  description: true,
+  images: true,
+});
+
+export const insertSevaItemSchema = createInsertSchema(sevaItems).pick({
+  name: true,
+  groupId: true,
+  sevaType: true,
+  amount: true,
+  sevaTime: true,
+  instructions: true,
+});
+
+export const insertSevaBookingSchema = createInsertSchema(sevaBookings).pick({
+  devoteeId: true,
+  sevaItemId: true,
+  bookingDate: true,
+  sevaDate: true,
+  sevaTime: true,
+  amount: true,
+  paymentType: true,
+  transactionId: true,
+});
+
+export const insertDonationSchema = createInsertSchema(donations).pick({
+  devoteeId: true,
+  amount: true,
+  purpose: true,
+  paymentType: true,
+  transactionId: true,
+  date: true,
+});
+
+export const insertProjectSchema = createInsertSchema(projects).pick({
+  title: true,
+  description: true,
+  status: true,
+  startDate: true,
+  endDate: true,
+  images: true,
+});
+
+export const insertGallerySchema = createInsertSchema(gallery).pick({
+  title: true,
+  description: true,
+  imageUrl: true,
+  category: true,
+});
+
+export const insertEventSchema = createInsertSchema(events).pick({
+  title: true,
+  description: true,
+  date: true,
+  time: true,
+  venue: true,
+  images: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).pick({
+  title: true,
+  message: true,
+  type: true,
+  status: true,
+  validFrom: true,
+  validUntil: true,
+});
+
+export const insertCalendarBlockSchema = createInsertSchema(calendarBlocks).pick({
+  date: true,
+  reason: true,
+  isBlocked: true,
+});
+
+export const insertYoutubeLinkSchema = createInsertSchema(youtubeLinks).pick({
+  title: true,
+  url: true,
+  description: true,
+  category: true,
+});
+
 // Export types
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type Schedule = typeof templeSchedules.$inferSelect;
@@ -330,6 +562,19 @@ export type WellnessMetric = typeof wellnessMetrics.$inferSelect;
 export type WellnessGoal = typeof wellnessGoals.$inferSelect;
 export type WellnessProgress = typeof wellnessProgress.$inferSelect;
 
+// Export types for the new tables
+export type Devotee = typeof devotees.$inferSelect;
+export type SevaGroup = typeof sevaGroups.$inferSelect;
+export type SevaItem = typeof sevaItems.$inferSelect;
+export type SevaBooking = typeof sevaBookings.$inferSelect;
+export type Donation = typeof donations.$inferSelect;
+export type Project = typeof projects.$inferSelect;
+export type GalleryItem = typeof gallery.$inferSelect;
+export type Event = typeof events.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
+export type CalendarBlock = typeof calendarBlocks.$inferSelect;
+export type YoutubeLink = typeof youtubeLinks.$inferSelect;
+
 
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
 export type InsertSchedule = z.infer<typeof insertScheduleSchema>;
@@ -348,3 +593,15 @@ export type InsertFitnessRecommendation = z.infer<typeof insertFitnessRecommenda
 export type InsertWellnessMetric = z.infer<typeof insertWellnessMetricSchema>;
 export type InsertWellnessGoal = z.infer<typeof insertWellnessGoalSchema>;
 export type InsertWellnessProgress = z.infer<typeof insertWellnessProgressSchema>;
+
+export type InsertDevotee = z.infer<typeof insertDevoteeSchema>;
+export type InsertSevaGroup = z.infer<typeof insertSevaGroupSchema>;
+export type InsertSevaItem = z.infer<typeof insertSevaItemSchema>;
+export type InsertSevaBooking = z.infer<typeof insertSevaBookingSchema>;
+export type InsertDonation = z.infer<typeof insertDonationSchema>;
+export type InsertProject = z.infer<typeof insertProjectSchema>;
+export type InsertGalleryItem = z.infer<typeof insertGallerySchema>;
+export type InsertEvent = z.infer<typeof insertEventSchema>;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type InsertCalendarBlock = z.infer<typeof insertCalendarBlockSchema>;
+export type InsertYoutubeLink = z.infer<typeof insertYoutubeLinkSchema>;

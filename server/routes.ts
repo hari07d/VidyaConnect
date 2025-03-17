@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertScheduleSchema, insertProgramSchema, insertActivitySchema, insertSurveySchema, insertQuestionSchema, insertResponseSchema, insertFitnessProgramSchema, insertFitnessPreferenceSchema } from "@shared/schema";
 import { z } from "zod";
+import { insertDevoteeSchema } from "@shared/schema";
 
 // Authentication middleware
 const authenticateAdmin = async (
@@ -429,6 +430,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to generate recommendations" });
     }
   });
+
+  // Devotee Management Routes
+  app.get("/api/devotees", async (_req, res) => {
+    try {
+      const devotees = await storage.getAllDevotees();
+      res.json(devotees);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch devotees" });
+    }
+  });
+
+  app.post("/api/devotees", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertDevoteeSchema.parse(req.body);
+      const devotee = await storage.createDevotee(data);
+      res.json(devotee);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create devotee" });
+      }
+    }
+  });
+
+  app.patch("/api/devotees/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertDevoteeSchema.parse(req.body);
+      const devotee = await storage.updateDevotee(Number(req.params.id), data);
+      res.json(devotee);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update devotee" });
+      }
+    }
+  });
+
+  app.delete("/api/devotees/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteDevotee(Number(req.params.id));
+      res.json({ message: "Devotee deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete devotee" });
+    }
+  });
+
 
   const httpServer = createServer(app);
   return httpServer;

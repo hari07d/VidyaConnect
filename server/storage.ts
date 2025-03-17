@@ -8,9 +8,17 @@ import {
   type UserPreference,
   type JourneyTracking,
   type PersonalizedContent,
-  type FeedbackSurvey,
-  type SurveyQuestion,
-  type SurveyResponse,
+  type Devotee,
+  type SevaGroup,
+  type SevaItem,
+  type SevaBooking,
+  type Donation,
+  type Project,
+  type GalleryItem,
+  type Event,
+  type Notification,
+  type CalendarBlock,
+  type YoutubeLink,
   type InsertAdmin,
   type InsertSchedule,
   type InsertProgram,
@@ -25,6 +33,17 @@ import {
   type InsertFitnessProgram,
   type InsertFitnessPreference,
   type InsertFitnessRecommendation,
+  type InsertDevotee,
+  type InsertSevaGroup,
+  type InsertSevaItem,
+  type InsertSevaBooking,
+  type InsertDonation,
+  type InsertProject,
+  type InsertGalleryItem,
+  type InsertEvent,
+  type InsertNotification,
+  type InsertCalendarBlock,
+  type InsertYoutubeLink,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -81,6 +100,83 @@ export interface IStorage {
   // Fitness Recommendations
   getFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
   generateFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
+
+  // Devotee Management
+  createDevotee(devotee: InsertDevotee): Promise<Devotee>;
+  getDevoteeById(id: number): Promise<Devotee | null>;
+  getAllDevotees(): Promise<Devotee[]>;
+  updateDevotee(id: number, devotee: InsertDevotee): Promise<Devotee>;
+  deleteDevotee(id: number): Promise<void>;
+
+  // Seva Group Management
+  createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup>;
+  getSevaGroupById(id: number): Promise<SevaGroup | null>;
+  getAllSevaGroups(): Promise<SevaGroup[]>;
+  updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup>;
+  deleteSevaGroup(id: number): Promise<void>;
+
+  // Seva Item Management
+  createSevaItem(item: InsertSevaItem, adminId: number): Promise<SevaItem>;
+  getSevaItemById(id: number): Promise<SevaItem | null>;
+  getAllSevaItems(): Promise<SevaItem[]>;
+  getSevaItemsByGroup(groupId: number): Promise<SevaItem[]>;
+  updateSevaItem(id: number, item: InsertSevaItem): Promise<SevaItem>;
+  deleteSevaItem(id: number): Promise<void>;
+
+  // Seva Booking Management
+  createSevaBooking(booking: InsertSevaBooking): Promise<SevaBooking>;
+  getSevaBookingById(id: number): Promise<SevaBooking | null>;
+  getAllSevaBookings(): Promise<SevaBooking[]>;
+  getDevoteeBookings(devoteeId: number): Promise<SevaBooking[]>;
+  updateSevaBooking(id: number, booking: InsertSevaBooking): Promise<SevaBooking>;
+  deleteSevaBooking(id: number): Promise<void>;
+
+  // Donation Management
+  createDonation(donation: InsertDonation): Promise<Donation>;
+  getDonationById(id: number): Promise<Donation | null>;
+  getAllDonations(): Promise<Donation[]>;
+  getDevoteeDonations(devoteeId: number): Promise<Donation[]>;
+
+  // Project Management
+  createProject(project: InsertProject, adminId: number): Promise<Project>;
+  getProjectById(id: number): Promise<Project | null>;
+  getAllProjects(): Promise<Project[]>;
+  updateProject(id: number, project: InsertProject): Promise<Project>;
+  deleteProject(id: number): Promise<void>;
+
+  // Gallery Management
+  createGalleryItem(item: InsertGalleryItem, adminId: number): Promise<GalleryItem>;
+  getGalleryItemById(id: number): Promise<GalleryItem | null>;
+  getAllGalleryItems(): Promise<GalleryItem[]>;
+  deleteGalleryItem(id: number): Promise<void>;
+
+  // Event Management
+  createEvent(event: InsertEvent, adminId: number): Promise<Event>;
+  getEventById(id: number): Promise<Event | null>;
+  getAllEvents(): Promise<Event[]>;
+  updateEvent(id: number, event: InsertEvent): Promise<Event>;
+  deleteEvent(id: number): Promise<void>;
+
+  // Notification Management
+  createNotification(notification: InsertNotification, adminId: number): Promise<Notification>;
+  getNotificationById(id: number): Promise<Notification | null>;
+  getAllNotifications(): Promise<Notification[]>;
+  getActiveNotifications(): Promise<Notification[]>;
+  updateNotification(id: number, notification: InsertNotification): Promise<Notification>;
+  deleteNotification(id: number): Promise<void>;
+
+  // Calendar Block Management
+  createCalendarBlock(block: InsertCalendarBlock, adminId: number): Promise<CalendarBlock>;
+  getCalendarBlockById(id: number): Promise<CalendarBlock | null>;
+  getAllCalendarBlocks(): Promise<CalendarBlock[]>;
+  getCalendarBlocksByDate(date: Date): Promise<CalendarBlock[]>;
+  deleteCalendarBlock(id: number): Promise<void>;
+
+  // YouTube Link Management
+  createYoutubeLink(link: InsertYoutubeLink, adminId: number): Promise<YoutubeLink>;
+  getYoutubeLinkById(id: number): Promise<YoutubeLink | null>;
+  getAllYoutubeLinks(): Promise<YoutubeLink[]>;
+  deleteYoutubeLink(id: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -98,6 +194,17 @@ export class MemStorage implements IStorage {
   private fitnessPrograms: Map<number, FitnessProgram>;
   private fitnessPreferences: Map<string, FitnessPreference>;
   private fitnessRecommendations: Map<string, FitnessRecommendation[]>;
+  private devotees: Map<number, Devotee>;
+  private sevaGroups: Map<number, SevaGroup>;
+  private sevaItems: Map<number, SevaItem>;
+  private sevaBookings: Map<number, SevaBooking>;
+  private donations: Map<number, Donation>;
+  private projects: Map<number, Project>;
+  private gallery: Map<number, GalleryItem>;
+  private events: Map<number, Event>;
+  private notifications: Map<number, Notification>;
+  private calendarBlocks: Map<number, CalendarBlock>;
+  private youtubeLinks: Map<number, YoutubeLink>;
 
   private currentIds: {
     admin: number;
@@ -114,6 +221,17 @@ export class MemStorage implements IStorage {
     fitnessProgram: number;
     fitnessPreference: number;
     fitnessRecommendation: number;
+    devotee: number;
+    sevaGroup: number;
+    sevaItem: number;
+    sevaBooking: number;
+    donation: number;
+    project: number;
+    galleryItem: number;
+    event: number;
+    notification: number;
+    calendarBlock: number;
+    youtubeLink: number;
   };
 
   constructor() {
@@ -131,6 +249,17 @@ export class MemStorage implements IStorage {
     this.fitnessPrograms = new Map();
     this.fitnessPreferences = new Map();
     this.fitnessRecommendations = new Map();
+    this.devotees = new Map();
+    this.sevaGroups = new Map();
+    this.sevaItems = new Map();
+    this.sevaBookings = new Map();
+    this.donations = new Map();
+    this.projects = new Map();
+    this.gallery = new Map();
+    this.events = new Map();
+    this.notifications = new Map();
+    this.calendarBlocks = new Map();
+    this.youtubeLinks = new Map();
     this.currentIds = {
       admin: 1,
       schedule: 1,
@@ -146,6 +275,17 @@ export class MemStorage implements IStorage {
       fitnessProgram: 1,
       fitnessPreference: 1,
       fitnessRecommendation: 1,
+      devotee: 1,
+      sevaGroup: 1,
+      sevaItem: 1,
+      sevaBooking: 1,
+      donation: 1,
+      project: 1,
+      galleryItem: 1,
+      event: 1,
+      notification: 1,
+      calendarBlock: 1,
+      youtubeLink: 1,
     };
 
     // Initialize with sample data
@@ -574,6 +714,409 @@ export class MemStorage implements IStorage {
     this.fitnessRecommendations.set(userId, recommendations);
 
     return recommendations;
+  }
+
+  // Devotee Management
+  async createDevotee(devotee: InsertDevotee): Promise<Devotee> {
+    const id = this.currentIds.devotee++;
+    const now = new Date();
+    const newDevotee: Devotee = {
+      ...devotee,
+      id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.devotees.set(id, newDevotee);
+    return newDevotee;
+  }
+
+  async getDevoteeById(id: number): Promise<Devotee | null> {
+    return this.devotees.get(id) || null;
+  }
+
+  async getAllDevotees(): Promise<Devotee[]> {
+    return Array.from(this.devotees.values());
+  }
+
+  async updateDevotee(id: number, devotee: InsertDevotee): Promise<Devotee> {
+    const existing = this.devotees.get(id);
+    if (!existing) throw new Error("Devotee not found");
+    const updated: Devotee = {
+      ...existing,
+      ...devotee,
+      updatedAt: new Date(),
+    };
+    this.devotees.set(id, updated);
+    return updated;
+  }
+
+  async deleteDevotee(id: number): Promise<void> {
+    if (!this.devotees.has(id)) throw new Error("Devotee not found");
+    this.devotees.delete(id);
+  }
+
+  // Seva Group Management
+  async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
+    const id = this.currentIds.sevaGroup++;
+    const now = new Date();
+    const newGroup: SevaGroup = {
+      ...group,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.sevaGroups.set(id, newGroup);
+    return newGroup;
+  }
+
+  async getSevaGroupById(id: number): Promise<SevaGroup | null> {
+    return this.sevaGroups.get(id) || null;
+  }
+
+  async getAllSevaGroups(): Promise<SevaGroup[]> {
+    return Array.from(this.sevaGroups.values());
+  }
+
+  async updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup> {
+    const existing = this.sevaGroups.get(id);
+    if (!existing) throw new Error("Seva group not found");
+    const updated: SevaGroup = {
+      ...existing,
+      ...group,
+      updatedAt: new Date(),
+    };
+    this.sevaGroups.set(id, updated);
+    return updated;
+  }
+
+  async deleteSevaGroup(id: number): Promise<void> {
+    if (!this.sevaGroups.has(id)) throw new Error("Seva group not found");
+    this.sevaGroups.delete(id);
+  }
+
+  // Seva Item Management
+  async createSevaItem(item: InsertSevaItem, adminId: number): Promise<SevaItem> {
+    const id = this.currentIds.sevaItem++;
+    const now = new Date();
+    const newItem: SevaItem = {
+      ...item,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.sevaItems.set(id, newItem);
+    return newItem;
+  }
+
+  async getSevaItemById(id: number): Promise<SevaItem | null> {
+    return this.sevaItems.get(id) || null;
+  }
+
+  async getAllSevaItems(): Promise<SevaItem[]> {
+    return Array.from(this.sevaItems.values());
+  }
+
+  async getSevaItemsByGroup(groupId: number): Promise<SevaItem[]> {
+    return Array.from(this.sevaItems.values()).filter(item => item.groupId === groupId);
+  }
+
+  async updateSevaItem(id: number, item: InsertSevaItem): Promise<SevaItem> {
+    const existing = this.sevaItems.get(id);
+    if (!existing) throw new Error("Seva item not found");
+    const updated: SevaItem = {
+      ...existing,
+      ...item,
+      updatedAt: new Date(),
+    };
+    this.sevaItems.set(id, updated);
+    return updated;
+  }
+
+  async deleteSevaItem(id: number): Promise<void> {
+    if (!this.sevaItems.has(id)) throw new Error("Seva item not found");
+    this.sevaItems.delete(id);
+  }
+
+  // Seva Booking Management
+  async createSevaBooking(booking: InsertSevaBooking): Promise<SevaBooking> {
+    const id = this.currentIds.sevaBooking++;
+    const now = new Date();
+    const newBooking: SevaBooking = {
+      ...booking,
+      id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.sevaBookings.set(id, newBooking);
+    return newBooking;
+  }
+
+  async getSevaBookingById(id: number): Promise<SevaBooking | null> {
+    return this.sevaBookings.get(id) || null;
+  }
+
+  async getAllSevaBookings(): Promise<SevaBooking[]> {
+    return Array.from(this.sevaBookings.values());
+  }
+
+  async getDevoteeBookings(devoteeId: number): Promise<SevaBooking[]> {
+    return Array.from(this.sevaBookings.values()).filter(booking => booking.devoteeId === devoteeId);
+  }
+
+  async updateSevaBooking(id: number, booking: InsertSevaBooking): Promise<SevaBooking> {
+    const existing = this.sevaBookings.get(id);
+    if (!existing) throw new Error("Seva booking not found");
+    const updated: SevaBooking = {
+      ...existing,
+      ...booking,
+      updatedAt: new Date(),
+    };
+    this.sevaBookings.set(id, updated);
+    return updated;
+  }
+
+  async deleteSevaBooking(id: number): Promise<void> {
+    if (!this.sevaBookings.has(id)) throw new Error("Seva booking not found");
+    this.sevaBookings.delete(id);
+  }
+
+  // Donation Management
+  async createDonation(donation: InsertDonation): Promise<Donation> {
+    const id = this.currentIds.donation++;
+    const now = new Date();
+    const newDonation: Donation = {
+      ...donation,
+      id,
+      createdAt: now,
+    };
+    this.donations.set(id, newDonation);
+    return newDonation;
+  }
+
+  async getDonationById(id: number): Promise<Donation | null> {
+    return this.donations.get(id) || null;
+  }
+
+  async getAllDonations(): Promise<Donation[]> {
+    return Array.from(this.donations.values());
+  }
+
+  async getDevoteeDonations(devoteeId: number): Promise<Donation[]> {
+    return Array.from(this.donations.values()).filter(donation => donation.devoteeId === devoteeId);
+  }
+
+  // Project Management
+  async createProject(project: InsertProject, adminId: number): Promise<Project> {
+    const id = this.currentIds.project++;
+    const now = new Date();
+    const newProject: Project = {
+      ...project,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.projects.set(id, newProject);
+    return newProject;
+  }
+
+  async getProjectById(id: number): Promise<Project | null> {
+    return this.projects.get(id) || null;
+  }
+
+  async getAllProjects(): Promise<Project[]> {
+    return Array.from(this.projects.values());
+  }
+
+  async updateProject(id: number, project: InsertProject): Promise<Project> {
+    const existing = this.projects.get(id);
+    if (!existing) throw new Error("Project not found");
+    const updated: Project = {
+      ...existing,
+      ...project,
+      updatedAt: new Date(),
+    };
+    this.projects.set(id, updated);
+    return updated;
+  }
+
+  async deleteProject(id: number): Promise<void> {
+    if (!this.projects.has(id)) throw new Error("Project not found");
+    this.projects.delete(id);
+  }
+
+  // Gallery Management
+  async createGalleryItem(item: InsertGalleryItem, adminId: number): Promise<GalleryItem> {
+    const id = this.currentIds.galleryItem++;
+    const now = new Date();
+    const newItem: GalleryItem = {
+      ...item,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.gallery.set(id, newItem);
+    return newItem;
+  }
+
+  async getGalleryItemById(id: number): Promise<GalleryItem | null> {
+    return this.gallery.get(id) || null;
+  }
+
+  async getAllGalleryItems(): Promise<GalleryItem[]> {
+    return Array.from(this.gallery.values());
+  }
+
+  async deleteGalleryItem(id: number): Promise<void> {
+    if (!this.gallery.has(id)) throw new Error("Gallery item not found");
+    this.gallery.delete(id);
+  }
+
+  // Event Management
+  async createEvent(event: InsertEvent, adminId: number): Promise<Event> {
+    const id = this.currentIds.event++;
+    const now = new Date();
+    const newEvent: Event = {
+      ...event,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.events.set(id, newEvent);
+    return newEvent;
+  }
+
+  async getEventById(id: number): Promise<Event | null> {
+    return this.events.get(id) || null;
+  }
+
+  async getAllEvents(): Promise<Event[]> {
+    return Array.from(this.events.values());
+  }
+
+  async updateEvent(id: number, event: InsertEvent): Promise<Event> {
+    const existing = this.events.get(id);
+    if (!existing) throw new Error("Event not found");
+    const updated: Event = {
+      ...existing,
+      ...event,
+      updatedAt: new Date(),
+    };
+    this.events.set(id, updated);
+    return updated;
+  }
+
+  async deleteEvent(id: number): Promise<void> {
+    if (!this.events.has(id)) throw new Error("Event not found");
+    this.events.delete(id);
+  }
+
+  // Notification Management
+  async createNotification(notification: InsertNotification, adminId: number): Promise<Notification> {
+    const id = this.currentIds.notification++;
+    const now = new Date();
+    const newNotification: Notification = {
+      ...notification,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.notifications.set(id, newNotification);
+    return newNotification;
+  }
+
+  async getNotificationById(id: number): Promise<Notification | null> {
+    return this.notifications.get(id) || null;
+  }
+
+  async getAllNotifications(): Promise<Notification[]> {
+    return Array.from(this.notifications.values());
+  }
+
+  async getActiveNotifications(): Promise<Notification[]> {
+    return Array.from(this.notifications.values()).filter(notification => notification.isActive);
+  }
+
+  async updateNotification(id: number, notification: InsertNotification): Promise<Notification> {
+    const existing = this.notifications.get(id);
+    if (!existing) throw new Error("Notification not found");
+    const updated: Notification = {
+      ...existing,
+      ...notification,
+      updatedAt: new Date(),
+    };
+    this.notifications.set(id, updated);
+    return updated;
+  }
+
+  async deleteNotification(id: number): Promise<void> {
+    if (!this.notifications.has(id)) throw new Error("Notification not found");
+    this.notifications.delete(id);
+  }
+
+  // Calendar Block Management
+  async createCalendarBlock(block: InsertCalendarBlock, adminId: number): Promise<CalendarBlock> {
+    const id = this.currentIds.calendarBlock++;
+    const now = new Date();
+    const newBlock: CalendarBlock = {
+      ...block,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.calendarBlocks.set(id, newBlock);
+    return newBlock;
+  }
+
+  async getCalendarBlockById(id: number): Promise<CalendarBlock | null> {
+    return this.calendarBlocks.get(id) || null;
+  }
+
+  async getAllCalendarBlocks(): Promise<CalendarBlock[]> {
+    return Array.from(this.calendarBlocks.values());
+  }
+
+  async getCalendarBlocksByDate(date: Date): Promise<CalendarBlock[]> {
+    return Array.from(this.calendarBlocks.values()).filter(block => block.date.toDateString() === date.toDateString());
+  }
+
+  async deleteCalendarBlock(id: number): Promise<void> {
+    if (!this.calendarBlocks.has(id)) throw new Error("Calendar block not found");
+    this.calendarBlocks.delete(id);
+  }
+
+  // YouTube Link Management
+  async createYoutubeLink(link: InsertYoutubeLink, adminId: number): Promise<YoutubeLink> {
+    const id = this.currentIds.youtubeLink++;
+    const now = new Date();
+    const newLink: YoutubeLink = {
+      ...link,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId,
+    };
+    this.youtubeLinks.set(id, newLink);
+    return newLink;
+  }
+
+  async getYoutubeLinkById(id: number): Promise<YoutubeLink | null> {
+    return this.youtubeLinks.get(id) || null;
+  }
+
+  async getAllYoutubeLinks(): Promise<YoutubeLink[]> {
+    return Array.from(this.youtubeLinks.values());
+  }
+
+  async deleteYoutubeLink(id: number): Promise<void> {
+    if (!this.youtubeLinks.has(id)) throw new Error("YouTube link not found");
+    this.youtubeLinks.delete(id);
   }
 }
 
