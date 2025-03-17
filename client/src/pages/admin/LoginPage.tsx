@@ -15,7 +15,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import AnimatedWelcome from "@/components/admin/AnimatedWelcome";
+import AnimatedTempleWelcome from "@/components/admin/AnimatedTempleWelcome";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -56,11 +56,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background">
-      <AnimatedWelcome />
-      <Card className="w-full max-w-md mx-4 mt-8"> {/* Added margin top */}
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-orange-50 to-yellow-50">
+      <AnimatedTempleWelcome />
+      <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Admin Login</CardTitle>
+          <CardTitle className="text-2xl font-bold text-orange-900">Admin Login</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -72,7 +72,11 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Username</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your username" {...field} />
+                      <Input 
+                        placeholder="Enter your username" 
+                        className="border-orange-200 focus:border-orange-500"
+                        {...field} 
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -88,6 +92,7 @@ export default function LoginPage() {
                       <Input
                         type="password"
                         placeholder="Enter your password"
+                        className="border-orange-200 focus:border-orange-500"
                         {...field}
                       />
                     </FormControl>
@@ -95,7 +100,10 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full">
+              <Button 
+                type="submit" 
+                className="w-full bg-orange-600 hover:bg-orange-700"
+              >
                 Login
               </Button>
             </form>
