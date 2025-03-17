@@ -15,6 +15,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import AnimatedWelcome from "@/components/admin/AnimatedWelcome";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -55,8 +56,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <Card className="w-full max-w-md mx-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background">
+      <AnimatedWelcome />
+      <Card className="w-full max-w-md mx-4 mt-8"> {/* Added margin top */}
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold">Admin Login</CardTitle>
         </CardHeader>
@@ -83,10 +85,10 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input 
-                        type="password" 
+                      <Input
+                        type="password"
                         placeholder="Enter your password"
-                        {...field} 
+                        {...field}
                       />
                     </FormControl>
                     <FormMessage />
