@@ -44,6 +44,9 @@ import {
   type InsertNotification,
   type InsertCalendarBlock,
   type InsertYoutubeLink,
+  type FeedbackSurvey,
+  type SurveyQuestion,
+  type SurveyResponse,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -293,11 +296,17 @@ export class MemStorage implements IStorage {
   }
 
   private async initializeData() {
-    // Create default admin
-    await this.createAdmin({
+    // Create default admin with hashed password
+    const defaultAdmin = {
       username: "admin",
-      password: "admin123", // This will be hashed in createAdmin
-    });
+      password: await bcrypt.hash("admin123", 10),
+    };
+
+    // Only create if no admin exists
+    const existingAdmin = await this.getAdminByUsername(defaultAdmin.username);
+    if (!existingAdmin) {
+      await this.createAdmin(defaultAdmin);
+    }
 
     // Sample schedules
     const sampleSchedules: InsertSchedule[] = [
@@ -360,13 +369,12 @@ export class MemStorage implements IStorage {
 
   // Admin user management
   async createAdmin(admin: InsertAdmin): Promise<AdminUser> {
-    const hashedPassword = await bcrypt.hash(admin.password, 10);
     const id = this.currentIds.admin++;
     const now = new Date();
     const newAdmin: AdminUser = {
       id,
       username: admin.username,
-      password: hashedPassword,
+      password: admin.password, // Expect password to be already hashed
       createdAt: now,
     };
     this.admins.set(id, newAdmin);
@@ -374,19 +382,23 @@ export class MemStorage implements IStorage {
   }
 
   async getAdminByUsername(username: string): Promise<AdminUser | null> {
-    return Array.from(this.admins.values()).find(
+    const admin = Array.from(this.admins.values()).find(
       (admin) => admin.username === username
-    ) || null;
+    );
+    return admin || null;
   }
 
-  async verifyAdmin(
-    username: string,
-    password: string
-  ): Promise<AdminUser | null> {
+  async verifyAdmin(username: string, password: string): Promise<AdminUser | null> {
     const admin = await this.getAdminByUsername(username);
     if (!admin) return null;
-    const isValid = await bcrypt.compare(password, admin.password);
-    return isValid ? admin : null;
+
+    try {
+      const isValid = await bcrypt.compare(password, admin.password);
+      return isValid ? admin : null;
+    } catch (error) {
+      console.error("Password verification failed:", error);
+      return null;
+    }
   }
 
   // Content management

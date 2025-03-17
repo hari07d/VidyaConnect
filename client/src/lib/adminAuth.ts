@@ -19,9 +19,14 @@ export const useAdminAuth = create<AdminAuthState>()(
       username: null,
       login: async (username: string, password: string) => {
         try {
-          const response = await apiRequest("POST", "/api/admin/login", { username, password });
-          set({ isAuthenticated: true, username: response.username });
+          const res = await apiRequest("POST", "/api/admin/login", { username, password });
+          const data = await res.json();
+          if (!data.username) {
+            throw new Error("Invalid response from server");
+          }
+          set({ isAuthenticated: true, username: data.username });
         } catch (error) {
+          console.error("Login error:", error);
           throw error;
         }
       },
