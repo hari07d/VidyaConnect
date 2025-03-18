@@ -13,8 +13,8 @@ import SunAnimation from "@/components/SunAnimation";
 import SeasonalSoundControl from "@/components/SeasonalSoundControl";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import TranslatedText from "@/components/TranslatedText";
 import { useTranslation } from "@/hooks/use-language";
-import AnimatedText from "@/components/AnimatedText";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -121,42 +121,42 @@ export default function Navbar() {
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <AnimatedText>{t('home')}</AnimatedText>
+                      <TranslatedText textKey="home" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/temple">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <AnimatedText>{t('temple')}</AnimatedText>
+                      <TranslatedText textKey="temple" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/education">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <AnimatedText>{t('education')}</AnimatedText>
+                      <TranslatedText textKey="education" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/activities">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <AnimatedText>{t('activities')}</AnimatedText>
+                      <TranslatedText textKey="activities" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/wellness">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <AnimatedText>{t('wellness')}</AnimatedText>
+                      <TranslatedText textKey="wellness" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/virtual-tour">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <AnimatedText>{t('virtualTour')}</AnimatedText>
+                      <TranslatedText textKey="virtualTour" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
@@ -168,7 +168,7 @@ export default function Navbar() {
               <ThemeSwitcher />
               <Link href="/contact" className="w-full md:w-auto">
                 <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                  <AnimatedText>{t('contact')}</AnimatedText>
+                  <TranslatedText textKey="contact" />
                 </Button>
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
@@ -178,7 +178,7 @@ export default function Navbar() {
                 size="sm"
                 className="w-full md:w-auto text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300"
               >
-                <AnimatedText>{t('logout')}</AnimatedText>
+                <TranslatedText textKey="logout" />
               </Button>
             </div>
           </nav>
