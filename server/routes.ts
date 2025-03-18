@@ -16,6 +16,7 @@ import {
 import { z } from "zod";
 import { insertDevoteeSchema } from "@shared/schema";
 import { and, or, like } from "drizzle-orm";
+import bcrypt from 'bcryptjs'; // Changed from bcrypt to bcryptjs
 
 // Authentication middleware
 const authenticateAdmin = async (
@@ -611,7 +612,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Users Management Routes
   app.get("/api/admin/users", authenticateAdmin, async (_req, res) => {
     try {
-      const users = await storage.getAllAdmins();
+      const users = await storage.getAllAdminUsers();
       // Remove password from response
       const safeUsers = users.map(({ password, ...user }) => user);
       res.json(safeUsers);
@@ -622,13 +623,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/users", authenticateAdmin, async (req, res) => {
     try {
-      const { username, password } = req.body;
+      const { username, password, name, email } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+
       // Check if username already exists
       const existingUser = await storage.getAdminByUsername(username);
       if (existingUser) {
         return res.status(400).json({ message: "Username already exists" });
       }
-      const admin = await storage.createAdmin({ username, password });
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const admin = await storage.createAdmin({ username, password: hashedPassword, name, email }); //Added name and email
       const { password: _, ...safeAdmin } = admin;
       res.json(safeAdmin);
     } catch (error) {
@@ -646,7 +653,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Cannot delete default admin user" });
       }
 
-      await storage.deleteAdmin(adminId);
+      await storage.deleteAdminUser(adminId);
       res.json({ message: "Admin user deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete admin user" });
@@ -656,7 +663,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Staff Management Routes
   app.get("/api/admin/staff", authenticateAdmin, async (_req, res) => {
     try {
-      const staff = await storage.getAllStaff();
+      const staff = await storage.getAllStaffUsers();
       // Remove password from response
       const safeStaff = staff.map(({ password, ...user }) => user);
       res.json(safeStaff);
@@ -667,13 +674,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/staff", authenticateAdmin, async (req, res) => {
     try {
-      const { username, password, role, department } = req.body;
+      const { username, password, role, department, name, email } = req.body;
+
+      // Validate required fields
+      if (!username || !password || !role || !department || !name || !email) {
+        return res.status(400).json({ 
+          message: "Missing required fields: username, password, role, department, name, and email are required" 
+        });
+      }
+
       // Check if username already exists
-      const existingUser = await storage.getStaffByUsername(username);
+      const existingUser = await storage.getStaffUserByUsername(username);
       if (existingUser) {
         return res.status(400).json({ message: "Username already exists" });
       }
-      const staff = await storage.createStaff({ username, password, role, department });
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const staff = await storage.createStaffUser({ 
+        username, 
+        password: hashedPassword, 
+        role, 
+        department,
+        name,
+        email
+      });
       const { password: _, ...safeStaff } = staff;
       res.json(safeStaff);
     } catch (error) {
@@ -681,10 +705,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/admin/staff/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const staffId = Number(req.params.id);
+      const { password, ...updateData } = req.body;
+
+      // If password is provided, hash it
+      if (password) {
+        updateData.password = await bcrypt.hash(password, 10);
+      }
+
+      const staff = await storage.updateStaffUser(staffId, updateData);
+      const { password: _, ...safeStaff } = staff;
+      res.json(safeStaff);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update staff member" });
+    }
+  });
+
   app.delete("/api/admin/staff/:id", authenticateAdmin, async (req, res) => {
     try {
       const staffId = Number(req.params.id);
-      await storage.deleteStaff(staffId);
+      await storage.deleteStaffUser(staffId);
       res.json({ message: "Staff member deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete staff member" });

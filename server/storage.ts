@@ -53,7 +53,25 @@ export interface IStorage {
   // Admin user management
   createAdmin(admin: InsertAdmin): Promise<AdminUser>;
   getAdminByUsername(username: string): Promise<AdminUser | null>;
+  getAdminById(id: number): Promise<AdminUser | null>;
   verifyAdmin(username: string, password: string): Promise<AdminUser | null>;
+  getAllAdminUsers(): Promise<AdminUser[]>;
+  deleteAdminUser(id: number): Promise<void>;
+
+  // Staff Management
+  createStaffUser(staff: { 
+    username: string; 
+    password: string; 
+    role: string; 
+    department: string;
+    name: string;
+    email: string;
+  }): Promise<any>;
+  getStaffUserById(id: number): Promise<any | null>;
+  getStaffUserByUsername(username: string): Promise<any | null>;
+  getAllStaffUsers(): Promise<any[]>;
+  updateStaffUser(id: number, data: Partial<any>): Promise<any>;
+  deleteStaffUser(id: number): Promise<void>;
 
   // Content management
   getAllSchedules(): Promise<Schedule[]>;
@@ -180,16 +198,6 @@ export interface IStorage {
   getYoutubeLinkById(id: number): Promise<YoutubeLink | null>;
   getAllYoutubeLinks(): Promise<YoutubeLink[]>;
   deleteYoutubeLink(id: number): Promise<void>;
-
-  // Staff Management
-  createStaffUser(staff: { username: string; password: string; role: string; department: string }): Promise<any>;
-  getAllStaffUsers(): Promise<any[]>;
-  getStaffUserById(id: number): Promise<any | null>;
-  deleteStaffUser(id: number): Promise<void>;
-
-  // Admin Management
-  getAllAdminUsers(): Promise<AdminUser[]>;
-  deleteAdminUser(id: number): Promise<void>;
 
   // Search Methods
   searchSchedules(searchTerm: string): Promise<Schedule[]>;
@@ -434,6 +442,21 @@ export class MemStorage implements IStorage {
       console.error("Password verification failed:", error);
       return null;
     }
+  }
+
+  async getAdminById(id: number): Promise<AdminUser | null> {
+    return this.admins.get(id) || null;
+  }
+
+  async getAllAdminUsers(): Promise<AdminUser[]> {
+    return Array.from(this.admins.values());
+  }
+
+  async deleteAdminUser(id: number): Promise<void> {
+    const admin = await this.getAdminById(id);
+    if (!admin) throw new Error("Admin user not found");
+    if (admin.username === "admin") throw new Error("Cannot delete default admin user");
+    this.admins.delete(id);
   }
 
   // Content management
@@ -1167,44 +1190,55 @@ export class MemStorage implements IStorage {
   }
 
   // Staff Management Methods
-  async createStaffUser(staff: { username: string; password: string; role: string; department: string }) {
+  async createStaffUser(staff: { 
+    username: string; 
+    password: string; 
+    role: string; 
+    department: string;
+    name: string;
+    email: string;
+  }): Promise<any> {
     const id = this.currentIds.admin++;
     const now = new Date();
     const newStaff = {
       id,
-      username: staff.username,
-      password: staff.password, // Should be hashed before storage in production
-      role: staff.role,
-      department: staff.department,
+      ...staff,
       createdAt: now,
+      updatedAt: now,
     };
     this.staffUsers.set(id, newStaff);
     return newStaff;
   }
 
-  async getAllStaffUsers() {
-    return Array.from(this.staffUsers.values());
-  }
-
-  async getStaffUserById(id: number) {
+  async getStaffUserById(id: number): Promise<any | null> {
     return this.staffUsers.get(id) || null;
   }
 
-  async deleteStaffUser(id: number) {
+  async getStaffUserByUsername(username: string): Promise<any | null> {
+    return Array.from(this.staffUsers.values()).find(
+      (staff) => staff.username === username
+    ) || null;
+  }
+
+  async getAllStaffUsers(): Promise<any[]> {
+    return Array.from(this.staffUsers.values());
+  }
+
+  async updateStaffUser(id: number, data: Partial<any>): Promise<any> {
+    const existing = await this.getStaffUserById(id);
+    if (!existing) throw new Error("Staff user not found");
+    const updated = {
+      ...existing,
+      ...data,
+      updatedAt: new Date(),
+    };
+    this.staffUsers.set(id, updated);
+    return updated;
+  }
+
+  async deleteStaffUser(id: number): Promise<void> {
     if (!this.staffUsers.has(id)) throw new Error("Staff user not found");
     this.staffUsers.delete(id);
-  }
-
-  // Admin Management Methods
-  async getAllAdminUsers() {
-    return Array.from(this.admins.values());
-  }
-
-  async deleteAdminUser(id: number) {
-    const admin = this.admins.get(id);
-    if (!admin) throw new Error("Admin user not found");
-    if (admin.username === "admin") throw new Error("Cannot delete default admin user");
-    this.admins.delete(id);
   }
 
   // Search Implementation Methods
