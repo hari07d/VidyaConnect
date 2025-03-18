@@ -13,10 +13,10 @@ import {
 import { BaseWidget } from "./BaseWidget";
 
 // Widgets Components
-export function SchedulesWidget() {
-  const { data: schedules = [] } = useQuery({ queryKey: ["/api/schedules"] });
+export function SchedulesWidget({ onRemove }: { onRemove?: () => void }) {
+  const { data: schedules = [] } = useQuery<{ length: number }>({ queryKey: ["/api/schedules"] });
   return (
-    <BaseWidget id="schedules" title="Temple Schedules">
+    <BaseWidget id="schedules" title="Temple Schedules" onRemove={onRemove}>
       <div>
         <div className="text-2xl font-bold">{schedules.length}</div>
         <p className="text-xs text-muted-foreground">Active schedules</p>
@@ -28,10 +28,10 @@ export function SchedulesWidget() {
   );
 }
 
-export function ProgramsWidget() {
-  const { data: programs = [] } = useQuery({ queryKey: ["/api/programs"] });
+export function ProgramsWidget({ onRemove }: { onRemove?: () => void }) {
+  const { data: programs = [] } = useQuery<{ length: number }>({ queryKey: ["/api/programs"] });
   return (
-    <BaseWidget id="programs" title="Educational Programs">
+    <BaseWidget id="programs" title="Educational Programs" onRemove={onRemove}>
       <div>
         <div className="text-2xl font-bold">{programs.length}</div>
         <p className="text-xs text-muted-foreground">Active programs</p>
@@ -43,10 +43,10 @@ export function ProgramsWidget() {
   );
 }
 
-export function ActivitiesWidget() {
-  const { data: activities = [] } = useQuery({ queryKey: ["/api/activities"] });
+export function ActivitiesWidget({ onRemove }: { onRemove?: () => void }) {
+  const { data: activities = [] } = useQuery<{ length: number }>({ queryKey: ["/api/activities"] });
   return (
-    <BaseWidget id="activities" title="Social Activities">
+    <BaseWidget id="activities" title="Social Activities" onRemove={onRemove}>
       <div>
         <div className="text-2xl font-bold">{activities.length}</div>
         <p className="text-xs text-muted-foreground">Active activities</p>
@@ -58,10 +58,10 @@ export function ActivitiesWidget() {
   );
 }
 
-export function NotificationsWidget() {
-  const { data: notifications = [] } = useQuery({ queryKey: ["/api/notifications"] });
+export function NotificationsWidget({ onRemove }: { onRemove?: () => void }) {
+  const { data: notifications = [] } = useQuery<{ length: number }>({ queryKey: ["/api/notifications"] });
   return (
-    <BaseWidget id="notifications" title="Recent Notifications">
+    <BaseWidget id="notifications" title="Recent Notifications" onRemove={onRemove}>
       <div>
         <div className="text-2xl font-bold">{notifications.length}</div>
         <p className="text-xs text-muted-foreground">Unread notifications</p>
@@ -73,16 +73,40 @@ export function NotificationsWidget() {
   );
 }
 
-export function DonationsWidget() {
-  const { data: donations = [] } = useQuery({ queryKey: ["/api/donations"] });
+export function DonationsWidget({ onRemove }: { onRemove?: () => void }) {
+  const { data: donations = [] } = useQuery<{ length: number }>({ queryKey: ["/api/donations"] });
   return (
-    <BaseWidget id="donations" title="Recent Donations">
+    <BaseWidget id="donations" title="Recent Donations" onRemove={onRemove}>
       <div>
         <div className="text-2xl font-bold">{donations.length}</div>
         <p className="text-xs text-muted-foreground">Recent donations</p>
         <Button variant="link" asChild className="p-0 h-auto mt-2">
           <Link href="/admin/donations">View all donations →</Link>
         </Button>
+      </div>
+    </BaseWidget>
+  );
+}
+
+// Example of how to create a custom widget
+export function CustomStatsWidget({ onRemove }: { onRemove?: () => void }) {
+  return (
+    <BaseWidget id="custom-stats" title="Custom Statistics" onRemove={onRemove}>
+      <div className="space-y-4">
+        <div>
+          <h3 className="font-medium">Your Custom Stats</h3>
+          <p className="text-sm text-muted-foreground">Add your own statistics here</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="border rounded p-2">
+            <div className="text-lg font-bold">123</div>
+            <div className="text-xs text-muted-foreground">Metric 1</div>
+          </div>
+          <div className="border rounded p-2">
+            <div className="text-lg font-bold">456</div>
+            <div className="text-xs text-muted-foreground">Metric 2</div>
+          </div>
+        </div>
       </div>
     </BaseWidget>
   );
@@ -119,6 +143,12 @@ export const AVAILABLE_WIDGETS = {
     icon: Gift,
     component: DonationsWidget,
   },
+  "custom-stats": {
+    id: "custom-stats", 
+    title: "Custom Statistics",
+    icon: FileText,
+    component: CustomStatsWidget,
+  }
 } as const;
 
 export type WidgetType = keyof typeof AVAILABLE_WIDGETS;

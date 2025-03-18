@@ -150,7 +150,7 @@ export default function AdminDashboard() {
   };
 
   const removeWidget = (widgetType: WidgetType) => {
-    setActiveWidgets(activeWidgets.filter((w) => w !== widgetType));
+    setActiveWidgets((current) => current.filter((w) => w !== widgetType));
   };
 
   return (
@@ -179,12 +179,11 @@ export default function AdminDashboard() {
         <SortableContext items={activeWidgets} strategy={rectSortingStrategy}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {activeWidgets.map((widgetType) => {
-              const Widget = AVAILABLE_WIDGETS[widgetType].component;
+              const WidgetComponent = AVAILABLE_WIDGETS[widgetType].component;
               return (
-                <Widget
-                  key={widgetType}
-                  onRemove={() => removeWidget(widgetType)}
-                />
+                <div key={widgetType}>
+                  <WidgetComponent onRemove={() => removeWidget(widgetType)} />
+                </div>
               );
             })}
           </div>
@@ -196,7 +195,8 @@ export default function AdminDashboard() {
           <DialogHeader>
             <DialogTitle>Add Widget</DialogTitle>
             <DialogDescription>
-              Choose a widget to add to your dashboard
+              Choose a widget to add to your dashboard. You can also create custom widgets
+              by selecting the Custom Statistics widget.
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-4">
