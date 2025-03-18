@@ -13,11 +13,13 @@ import SunAnimation from "@/components/SunAnimation";
 import SeasonalSoundControl from "@/components/SeasonalSoundControl";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "@/hooks/use-language";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
   const seasonTheme = useSeasonTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { t } = useTranslation();
 
   const combinedGradient = `${timeTheme.gradient} ${seasonTheme.gradient}`;
 
@@ -117,32 +119,44 @@ export default function Navbar() {
               <NavigationMenuList className="flex flex-col md:flex-row gap-1">
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Home</Button>
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      {t('home')}
+                    </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/temple">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Temple</Button>
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      {t('temple')}
+                    </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/education">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Education</Button>
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      {t('education')}
+                    </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/activities">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Activities</Button>
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      {t('activities')}
+                    </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/wellness">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Wellness</Button>
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      {t('wellness')}
+                    </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/virtual-tour">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Virtual Tour</Button>
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      {t('virtualTour')}
+                    </Button>
                   </Link>
                 </NavigationMenuItem>
               </NavigationMenuList>
@@ -152,7 +166,9 @@ export default function Navbar() {
               <SeasonalSoundControl />
               <ThemeSwitcher />
               <Link href="/contact" className="w-full md:w-auto">
-                <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Contact</Button>
+                <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                  {t('contact')}
+                </Button>
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               <LanguageToggle />
@@ -161,7 +177,7 @@ export default function Navbar() {
                 size="sm"
                 className="w-full md:w-auto text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300"
               >
-                Log Out
+                {t('logout')}
               </Button>
             </div>
           </nav>
