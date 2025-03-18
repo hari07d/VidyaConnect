@@ -20,6 +20,7 @@ import {
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
 import { useToast } from "@/hooks/use-toast";
+import { GlobalSearch } from "../GlobalSearch";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -147,7 +148,24 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
           </div>
         </div>
       </aside>
-      <main className="p-6">{children}</main>
+      <main className="flex flex-col">
+        <div className="border-b p-4">
+          <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
+            <GlobalSearch />
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon">
+                <Bell className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="icon">
+                <HelpCircle className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+        <div className="p-6 flex-1">
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

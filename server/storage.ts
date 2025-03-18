@@ -190,6 +190,12 @@ export interface IStorage {
   // Admin Management
   getAllAdminUsers(): Promise<AdminUser[]>;
   deleteAdminUser(id: number): Promise<void>;
+
+  // Search Methods
+  searchSchedules(searchTerm: string): Promise<Schedule[]>;
+  searchPrograms(searchTerm: string): Promise<Program[]>;
+  searchActivities(searchTerm: string): Promise<Activity[]>;
+  searchEvents(searchTerm: string): Promise<Event[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -1182,6 +1188,37 @@ export class MemStorage implements IStorage {
     if (!admin) throw new Error("Admin user not found");
     if (admin.username === "admin") throw new Error("Cannot delete default admin user");
     this.admins.delete(id);
+  }
+
+  // Search Implementation Methods
+  async searchSchedules(searchTerm: string): Promise<Schedule[]> {
+    return Array.from(this.schedules.values()).filter(schedule =>
+      schedule.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      schedule.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }
+
+  async searchPrograms(searchTerm: string): Promise<Program[]> {
+    return Array.from(this.programs.values()).filter(program =>
+      program.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      program.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      program.eligibility.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }
+
+  async searchActivities(searchTerm: string): Promise<Activity[]> {
+    return Array.from(this.activities.values()).filter(activity =>
+      activity.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      activity.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      activity.impact.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }
+
+  async searchEvents(searchTerm: string): Promise<Event[]> {
+    return Array.from(this.events.values()).filter(event =>
+      event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      event.description.toLowerCase().includes(searchTerm.toLowerCase())
+    );
   }
 }
 

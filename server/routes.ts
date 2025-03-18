@@ -15,6 +15,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { insertDevoteeSchema } from "@shared/schema";
+import { and, or, like } from "drizzle-orm";
 
 // Authentication middleware
 const authenticateAdmin = async (
@@ -687,6 +688,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Staff member deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete staff member" });
+    }
+  });
+
+  app.get("/api/search", async (req, res) => {
+    const { query, type } = req.query;
+
+    if (!query) {
+      return res.status(400).json({ message: "Search query is required" });
+    }
+
+    try {
+      const searchTerm = `%${query}%`;
+      let results: any[] = [];
+
+      if (!type || type === 'schedules') {
+        const schedules = await storage.searchSchedules(searchTerm);
+        results.push(...schedules.map(schedule => ({
+          ...schedule,
+          type: 'schedule',
+          url: `/admin/schedules/${schedule.id}`
+        })));
+      }
+
+      if (!type || type === 'programs') {
+        const programs = await storage.searchPrograms(searchTerm);
+        results.push(...programs.map(program => ({
+          ...program,
+          type: 'program',
+          url: `/admin/programs/${program.id}`
+        })));
+      }
+
+      if (!type || type === 'activities') {
+        const activities = await storage.searchActivities(searchTerm);
+        results.push(...activities.map(activity => ({
+          ...activity,
+          type: 'activity',
+          url: `/admin/activities/${activity.id}`
+        })));
+      }
+
+      if (!type || type === 'events') {
+        const events = await storage.searchEvents(searchTerm);
+        results.push(...events.map(event => ({
+          ...event,
+          type: 'event',
+          url: `/admin/events/${event.id}`
+        })));
+      }
+
+      res.json(results);
+    } catch (error) {
+      console.error("Search error:", error);
+      res.status(500).json({ message: "Failed to perform search" });
     }
   });
 
