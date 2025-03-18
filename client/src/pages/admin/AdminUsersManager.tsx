@@ -32,6 +32,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Plus, Trash2, UserCog, Users } from "lucide-react";
 
+interface AdminUser {
+  id: number;
+  username: string;
+  createdAt: string;
+}
+
+interface StaffUser {
+  id: number;
+  username: string;
+  role: string;
+  department: string;
+  createdAt: string;
+}
+
 const adminSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
@@ -52,11 +66,11 @@ export default function AdminUsersManager() {
   const [isCreateStaffDialogOpen, setIsCreateStaffDialogOpen] = useState(false);
   const { toast } = useToast();
 
-  const { data: adminUsers = [] } = useQuery({
+  const { data: adminUsers = [] } = useQuery<AdminUser[]>({
     queryKey: ["/api/admin/users"],
   });
 
-  const { data: staffUsers = [] } = useQuery({
+  const { data: staffUsers = [] } = useQuery<StaffUser[]>({
     queryKey: ["/api/admin/staff"],
   });
 
@@ -194,7 +208,7 @@ export default function AdminUsersManager() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {adminUsers.map((user: any) => (
+                {adminUsers.map((user) => (
                   <div
                     key={user.id}
                     className="flex items-center justify-between p-4 border rounded-lg"
@@ -238,7 +252,7 @@ export default function AdminUsersManager() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {staffUsers.map((user: any) => (
+                {staffUsers.map((user) => (
                   <div
                     key={user.id}
                     className="flex items-center justify-between p-4 border rounded-lg"

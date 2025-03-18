@@ -180,6 +180,16 @@ export interface IStorage {
   getYoutubeLinkById(id: number): Promise<YoutubeLink | null>;
   getAllYoutubeLinks(): Promise<YoutubeLink[]>;
   deleteYoutubeLink(id: number): Promise<void>;
+
+  // Staff Management
+  createStaffUser(staff: { username: string; password: string; role: string; department: string }): Promise<any>;
+  getAllStaffUsers(): Promise<any[]>;
+  getStaffUserById(id: number): Promise<any | null>;
+  deleteStaffUser(id: number): Promise<void>;
+
+  // Admin Management
+  getAllAdminUsers(): Promise<AdminUser[]>;
+  deleteAdminUser(id: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -208,6 +218,7 @@ export class MemStorage implements IStorage {
   private notifications: Map<number, Notification>;
   private calendarBlocks: Map<number, CalendarBlock>;
   private youtubeLinks: Map<number, YoutubeLink>;
+  private staffUsers: Map<number, any>;
 
   private currentIds: {
     admin: number;
@@ -263,6 +274,7 @@ export class MemStorage implements IStorage {
     this.notifications = new Map();
     this.calendarBlocks = new Map();
     this.youtubeLinks = new Map();
+    this.staffUsers = new Map();
     this.currentIds = {
       admin: 1,
       schedule: 1,
@@ -1129,6 +1141,47 @@ export class MemStorage implements IStorage {
   async deleteYoutubeLink(id: number): Promise<void> {
     if (!this.youtubeLinks.has(id)) throw new Error("YouTube link not found");
     this.youtubeLinks.delete(id);
+  }
+
+  // Staff Management Methods
+  async createStaffUser(staff: { username: string; password: string; role: string; department: string }) {
+    const id = this.currentIds.admin++;
+    const now = new Date();
+    const newStaff = {
+      id,
+      username: staff.username,
+      password: staff.password, // Should be hashed before storage in production
+      role: staff.role,
+      department: staff.department,
+      createdAt: now,
+    };
+    this.staffUsers.set(id, newStaff);
+    return newStaff;
+  }
+
+  async getAllStaffUsers() {
+    return Array.from(this.staffUsers.values());
+  }
+
+  async getStaffUserById(id: number) {
+    return this.staffUsers.get(id) || null;
+  }
+
+  async deleteStaffUser(id: number) {
+    if (!this.staffUsers.has(id)) throw new Error("Staff user not found");
+    this.staffUsers.delete(id);
+  }
+
+  // Admin Management Methods
+  async getAllAdminUsers() {
+    return Array.from(this.admins.values());
+  }
+
+  async deleteAdminUser(id: number) {
+    const admin = this.admins.get(id);
+    if (!admin) throw new Error("Admin user not found");
+    if (admin.username === "admin") throw new Error("Cannot delete default admin user");
+    this.admins.delete(id);
   }
 }
 
