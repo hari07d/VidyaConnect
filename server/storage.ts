@@ -937,7 +937,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.donations.values()).filter(donation => donation.devoteeId === devoteeId);
   }
 
-  // Project Management
+  // Project Management<replit_final_file>
   async createProject(project: InsertProject, adminId: number): Promise<Project> {
     const id = this.currentIds.project++;
     const now = new Date();
@@ -1192,32 +1192,40 @@ export class MemStorage implements IStorage {
 
   // Search Implementation Methods
   async searchSchedules(searchTerm: string): Promise<Schedule[]> {
+    const term = searchTerm.toLowerCase().replace(/%/g, '');
     return Array.from(this.schedules.values()).filter(schedule =>
-      schedule.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      schedule.description.toLowerCase().includes(searchTerm.toLowerCase())
+      (schedule.title?.toLowerCase().includes(term)) ||
+      (schedule.description?.toLowerCase().includes(term)) ||
+      (schedule.time?.toLowerCase().includes(term))
     );
   }
 
   async searchPrograms(searchTerm: string): Promise<Program[]> {
+    const term = searchTerm.toLowerCase().replace(/%/g, '');
     return Array.from(this.programs.values()).filter(program =>
-      program.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      program.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      program.eligibility.toLowerCase().includes(searchTerm.toLowerCase())
+      (program.name?.toLowerCase().includes(term)) ||
+      (program.description?.toLowerCase().includes(term)) ||
+      (program.eligibility?.toLowerCase().includes(term)) ||
+      (program.duration?.toLowerCase().includes(term))
     );
   }
 
   async searchActivities(searchTerm: string): Promise<Activity[]> {
+    const term = searchTerm.toLowerCase().replace(/%/g, '');
     return Array.from(this.activities.values()).filter(activity =>
-      activity.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      activity.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      activity.impact.toLowerCase().includes(searchTerm.toLowerCase())
+      (activity.title?.toLowerCase().includes(term)) ||
+      (activity.description?.toLowerCase().includes(term)) ||
+      (activity.date?.toLowerCase().includes(term)) ||
+      (activity.impact?.toLowerCase().includes(term))
     );
   }
 
   async searchEvents(searchTerm: string): Promise<Event[]> {
+    const term = searchTerm.toLowerCase().replace(/%/g, '');
     return Array.from(this.events.values()).filter(event =>
-      event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      event.description.toLowerCase().includes(searchTerm.toLowerCase())
+      (event.title?.toLowerCase().includes(term)) ||
+      (event.description?.toLowerCase().includes(term)) ||
+      (event.date?.toLowerCase().includes(term))
     );
   }
 }

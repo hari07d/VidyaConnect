@@ -21,8 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 
 type SearchResult = {
   id: number;
-  title?: string;
-  name?: string;
+  title: string;
   description: string;
   type: 'schedule' | 'program' | 'activity' | 'event';
   url: string;
@@ -49,9 +48,15 @@ export function GlobalSearch() {
     queryKey: ["/api/search", search],
     queryFn: async () => {
       if (!search) return [];
+      console.log("Searching for:", search);
       const res = await fetch(`/api/search?query=${encodeURIComponent(search)}`);
-      if (!res.ok) throw new Error("Search failed");
-      return res.json();
+      if (!res.ok) {
+        console.error("Search failed:", await res.text());
+        throw new Error("Search failed");
+      }
+      const data = await res.json();
+      console.log("Search results:", data);
+      return data;
     },
     enabled: search.length > 0,
   });
@@ -75,6 +80,15 @@ export function GlobalSearch() {
     setOpen(false);
     setLocation(result.url);
   };
+
+  const groupedResults = results.reduce((acc, result) => {
+    const type = result.type;
+    if (!acc[type]) {
+      acc[type] = [];
+    }
+    acc[type].push(result);
+    return acc;
+  }, {} as Record<SearchResult["type"], SearchResult[]>);
 
   return (
     <>
@@ -101,41 +115,30 @@ export function GlobalSearch() {
               <Loader2 className="w-6 h-6 mx-auto animate-spin" />
             </div>
           ) : (
-            results.length > 0 && (
-              <>
-                {["schedule", "program", "activity", "event"].map((type) => {
-                  const typeResults = results.filter((r) => r.type === type);
-                  if (typeResults.length === 0) return null;
-
+            Object.entries(groupedResults).map(([type, items]) => (
+              <CommandGroup
+                key={type}
+                heading={type.charAt(0).toUpperCase() + type.slice(1) + "s"}
+              >
+                {items.map((result) => {
+                  const Icon = getIcon(result.type);
                   return (
-                    <CommandGroup
-                      key={type}
-                      heading={type.charAt(0).toUpperCase() + type.slice(1) + "s"}
+                    <CommandItem
+                      key={`${result.type}-${result.id}`}
+                      onSelect={() => handleSelect(result)}
                     >
-                      {typeResults.map((result) => {
-                        const Icon = getIcon(result.type);
-                        return (
-                          <CommandItem
-                            key={`${result.type}-${result.id}`}
-                            onSelect={() => handleSelect(result)}
-                          >
-                            <Icon className="w-4 h-4 mr-2" />
-                            <div>
-                              <div className="font-medium">
-                                {result.title || result.name}
-                              </div>
-                              <div className="text-sm text-muted-foreground">
-                                {result.description}
-                              </div>
-                            </div>
-                          </CommandItem>
-                        );
-                      })}
-                    </CommandGroup>
+                      <Icon className="w-4 h-4 mr-2" />
+                      <div>
+                        <div className="font-medium">{result.title}</div>
+                        <div className="text-sm text-muted-foreground">
+                          {result.description}
+                        </div>
+                      </div>
+                    </CommandItem>
                   );
                 })}
-              </>
-            )
+              </CommandGroup>
+            ))
           )}
         </CommandList>
       </CommandDialog>

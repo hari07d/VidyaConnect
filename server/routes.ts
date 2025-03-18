@@ -694,18 +694,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/search", async (req, res) => {
     const { query, type } = req.query;
 
-    if (!query) {
+    if (!query || typeof query !== 'string') {
       return res.status(400).json({ message: "Search query is required" });
     }
 
     try {
-      const searchTerm = `%${query}%`;
+      console.log("Search request:", { query, type });
+      const searchTerm = query.trim();
       let results: any[] = [];
 
       if (!type || type === 'schedules') {
         const schedules = await storage.searchSchedules(searchTerm);
         results.push(...schedules.map(schedule => ({
-          ...schedule,
+          id: schedule.id,
+          title: schedule.title,
+          description: schedule.description,
           type: 'schedule',
           url: `/admin/schedules/${schedule.id}`
         })));
@@ -714,7 +717,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!type || type === 'programs') {
         const programs = await storage.searchPrograms(searchTerm);
         results.push(...programs.map(program => ({
-          ...program,
+          id: program.id,
+          title: program.name,
+          description: program.description,
           type: 'program',
           url: `/admin/programs/${program.id}`
         })));
@@ -723,7 +728,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!type || type === 'activities') {
         const activities = await storage.searchActivities(searchTerm);
         results.push(...activities.map(activity => ({
-          ...activity,
+          id: activity.id,
+          title: activity.title,
+          description: activity.description,
           type: 'activity',
           url: `/admin/activities/${activity.id}`
         })));
@@ -732,12 +739,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!type || type === 'events') {
         const events = await storage.searchEvents(searchTerm);
         results.push(...events.map(event => ({
-          ...event,
+          id: event.id,
+          title: event.title,
+          description: event.description,
           type: 'event',
           url: `/admin/events/${event.id}`
         })));
       }
 
+      console.log("Search results:", results);
       res.json(results);
     } catch (error) {
       console.error("Search error:", error);
