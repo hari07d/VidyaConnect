@@ -18,15 +18,15 @@ import { insertDevoteeSchema } from "@shared/schema";
 import { and, or, like } from "drizzle-orm";
 import bcrypt from 'bcryptjs'; // Changed from bcrypt to bcryptjs
 
-// Authentication middleware
+// Authentication middleware update
 const authenticateAdmin = async (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
   // Check session first
-  if ((req as any).session?.admin) {
-    (req as any).admin = (req as any).session.admin;
+  if (req.session?.admin) {
+    req.admin = req.session.admin;
     return next();
   }
 
@@ -41,8 +41,8 @@ const authenticateAdmin = async (
     if (!admin) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
-    (req as any).admin = admin;
-    (req as any).session.admin = admin; // Store in session
+    req.admin = admin;
+    req.session.admin = admin; // Store in session
     next();
   } catch (error) {
     res.status(500).json({ message: "Authentication error" });
@@ -58,9 +58,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!admin) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
-      (req as any).session.admin = admin; // Store in session
-      res.json({ message: "Login successful", username: admin.username });
+
+      // Set session
+      req.session.admin = admin;
+      req.session.save((err) => {
+        if (err) {
+          console.error("Session save error:", err);
+          return res.status(500).json({ message: "Failed to save session" });
+        }
+        res.json({ message: "Login successful", username: admin.username });
+      });
     } catch (error) {
+      console.error("Login error:", error);
       res.status(500).json({ message: "Login error" });
     }
   });
