@@ -17,18 +17,31 @@ import { z } from "zod";
 import { insertDevoteeSchema } from "@shared/schema";
 import bcryptjs from 'bcryptjs';
 
+declare module 'express-session' {
+  interface SessionData {
+    admin: {
+      id: number;
+      username: string;
+    };
+  }
+}
+
 // Authentication middleware
 const authenticateAdmin = async (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
-  // Check session first
-  if (req.session?.admin?.id) {
-    return next();
+  console.log("Session data:", req.session);
+  console.log("Admin data in session:", req.session?.admin);
+
+  if (!req.session?.admin?.id) {
+    console.log("No admin session found, returning 401");
+    return res.status(401).json({ message: "Authentication required" });
   }
 
-  res.status(401).json({ message: "Authentication required" });
+  console.log("Admin authenticated, proceeding");
+  next();
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -36,39 +49,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/login", async (req, res) => {
     const { username, password } = req.body;
     try {
+      console.log("Login attempt for username:", username);
       const admin = await storage.verifyAdmin(username, password);
       if (!admin) {
+        console.log("Invalid credentials for username:", username);
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
       // Set session
-      req.session.admin = admin;
+      req.session.admin = {
+        id: admin.id,
+        username: admin.username
+      };
+
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
             console.error("Session save error:", err);
             reject(err);
           } else {
+            console.log("Session saved successfully");
             resolve();
           }
         });
       });
 
+      console.log("Login successful for username:", username);
       res.json({ message: "Login successful", admin });
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Login error" });
     }
-  });
-
-  // Admin logout
-  app.post("/api/admin/logout", (req, res) => {
-    req.session.destroy((err) => {
-      if (err) {
-        return res.status(500).json({ message: "Logout failed" });
-      }
-      res.json({ message: "Logged out successfully" });
-    });
   });
 
   // Temple Schedules
@@ -79,17 +90,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/schedules", authenticateAdmin, async (req, res) => {
     try {
+      console.log("Creating new schedule:", req.body);
       const data = insertScheduleSchema.parse(req.body);
+
       if (!req.session?.admin?.id) {
+        console.log("Admin ID not found in session");
         return res.status(401).json({ message: "Admin ID not found in session" });
       }
+
+      console.log("Creating schedule with admin ID:", req.session.admin.id);
       const schedule = await storage.createSchedule(data, req.session.admin.id);
       res.json(schedule);
     } catch (error) {
+      console.error("Schedule creation error:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
-        console.error("Schedule creation error:", error);
         res.status(500).json({ message: "Failed to create schedule" });
       }
     }
