@@ -28,7 +28,7 @@ const authenticateAdmin = async (
     return next();
   }
 
-  res.status(401).json({ message: "Credentials required" });
+  res.status(401).json({ message: "Authentication required" });
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -80,6 +80,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/schedules", authenticateAdmin, async (req, res) => {
     try {
       const data = insertScheduleSchema.parse(req.body);
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Admin ID not found in session" });
+      }
       const schedule = await storage.createSchedule(data, req.session.admin.id);
       res.json(schedule);
     } catch (error) {
@@ -124,6 +127,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/programs", authenticateAdmin, async (req, res) => {
     try {
       const data = insertProgramSchema.parse(req.body);
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Admin ID not found in session" });
+      }
       const program = await storage.createProgram(data, req.session.admin.id);
       res.json(program);
     } catch (error) {
@@ -168,6 +174,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/activities", authenticateAdmin, async (req, res) => {
     try {
       const data = insertActivitySchema.parse(req.body);
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Admin ID not found in session" });
+      }
       const activity = await storage.createActivity(data, req.session.admin.id);
       res.json(activity);
     } catch (error) {
