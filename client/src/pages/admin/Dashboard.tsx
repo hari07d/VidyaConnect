@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Calendar, Bookmark, Users, Sparkles, WandSparkles, Bell, Settings } from "lucide-react";
+import { Calendar, Bookmark, Users, Sparkles, WandSparkles, Bell, Settings, Plus } from "lucide-react";
 import type { Schedule, Program, Activity } from "@shared/schema";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
@@ -21,13 +21,39 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import {
+  DndContext,
+  DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+} from "@dnd-kit/sortable";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { AVAILABLE_WIDGETS, WidgetType } from "@/components/admin/widgets/DashboardWidgets";
 
 type ContentType = "schedules" | "programs" | "activities";
+
+const DEFAULT_WIDGETS: WidgetType[] = ["schedules", "programs", "activities"];
 
 export default function AdminDashboard() {
   const { toast } = useToast();
   const [generating, setGenerating] = useState(false);
   const [contentType, setContentType] = useState<ContentType>("activities");
+  const [activeWidgets, setActiveWidgets] = useState<WidgetType[]>(DEFAULT_WIDGETS);
+  const [isAddWidgetOpen, setIsAddWidgetOpen] = useState(false);
 
   const { data: schedules = [] } = useQuery<Schedule[]>({
     queryKey: ["/api/schedules"],
@@ -99,13 +125,45 @@ export default function AdminDashboard() {
     }
   };
 
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor)
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      setActiveWidgets((items) => {
+        const oldIndex = items.indexOf(active.id as WidgetType);
+        const newIndex = items.indexOf(over.id as WidgetType);
+        return arrayMove(items, oldIndex, newIndex);
+      });
+    }
+  };
+
+  const addWidget = (widgetType: WidgetType) => {
+    if (!activeWidgets.includes(widgetType)) {
+      setActiveWidgets([...activeWidgets, widgetType]);
+    }
+    setIsAddWidgetOpen(false);
+  };
+
+  const removeWidget = (widgetType: WidgetType) => {
+    setActiveWidgets(activeWidgets.filter((w) => w !== widgetType));
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <AnimatedWelcome />
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="icon">
-            <Bell className="h-4 w-4" />
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setIsAddWidgetOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
           </Button>
           <Button variant="outline" size="icon">
             <Settings className="h-4 w-4" />
@@ -113,177 +171,56 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
-            <CardTitle className="text-sm font-medium">Temple Schedules</CardTitle>
-            <Calendar className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent className="relative">
-            <div className="text-2xl font-bold">{schedules.length}</div>
-            <p className="text-xs text-muted-foreground">Active schedules</p>
-            <Button variant="link" asChild className="p-0 h-auto mt-2">
-              <Link href="/admin/schedules">View all schedules →</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
-            <CardTitle className="text-sm font-medium">Educational Programs</CardTitle>
-            <Bookmark className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent className="relative">
-            <div className="text-2xl font-bold">{programs.length}</div>
-            <p className="text-xs text-muted-foreground">Active programs</p>
-            <Button variant="link" asChild className="p-0 h-auto mt-2">
-              <Link href="/admin/programs">View all programs →</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
-            <CardTitle className="text-sm font-medium">Social Activities</CardTitle>
-            <Users className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent className="relative">
-            <div className="text-2xl font-bold">{activities.length}</div>
-            <p className="text-xs text-muted-foreground">Active activities</p>
-            <Button variant="link" asChild className="p-0 h-auto mt-2">
-              <Link href="/admin/activities">View all activities →</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Tabs defaultValue="content" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="content">Content Management</TabsTrigger>
-          <TabsTrigger value="ai">AI Tools</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="content" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Temple Schedules</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" asChild>
-                  <Link href="/admin/schedules">Manage Schedules</Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Educational Programs</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" variant="outline" asChild>
-                  <Link href="/admin/programs">Manage Programs</Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Social Activities</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" variant="outline" asChild>
-                  <Link href="/admin/activities">Manage Activities</Link>
-                </Button>
-              </CardContent>
-            </Card>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext items={activeWidgets} strategy={rectSortingStrategy}>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {activeWidgets.map((widgetType) => {
+              const Widget = AVAILABLE_WIDGETS[widgetType].component;
+              return (
+                <Widget
+                  key={widgetType}
+                  onRemove={() => removeWidget(widgetType)}
+                />
+              );
+            })}
           </div>
-        </TabsContent>
+        </SortableContext>
+      </DndContext>
 
-        <TabsContent value="ai" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>AI Content Generation</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <h3 className="font-medium">Generate Content Suggestions</h3>
-                <p className="text-sm text-muted-foreground">
-                  Get AI-powered suggestions for your content.
-                </p>
-                <Select
-                  value={contentType}
-                  onValueChange={(value) => setContentType(value as ContentType)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select content type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="schedules">Temple Schedules</SelectItem>
-                    <SelectItem value="programs">Educational Programs</SelectItem>
-                    <SelectItem value="activities">Social Activities</SelectItem>
-                  </SelectContent>
-                </Select>
+      <Dialog open={isAddWidgetOpen} onOpenChange={setIsAddWidgetOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Widget</DialogTitle>
+            <DialogDescription>
+              Choose a widget to add to your dashboard
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4">
+            {Object.entries(AVAILABLE_WIDGETS).map(([id, widget]) => {
+              const Icon = widget.icon;
+              const isActive = activeWidgets.includes(id as WidgetType);
+              return (
                 <Button
-                  className="w-full"
-                  onClick={generateContentSuggestions}
-                  disabled={generating}
+                  key={id}
+                  variant="outline"
+                  className={`h-auto flex-col py-4 ${
+                    isActive ? "opacity-50 cursor-not-allowed" : ""
+                  }`}
+                  disabled={isActive}
+                  onClick={() => addWidget(id as WidgetType)}
                 >
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  {generating ? "Generating Ideas..." : "Generate Suggestions"}
+                  <Icon className="h-6 w-6 mb-2" />
+                  <span className="text-sm">{widget.title}</span>
                 </Button>
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="font-medium">AI Onboarding Wizard</h3>
-                <p className="text-sm text-muted-foreground">
-                  Preview and manage the intelligent onboarding experience for new users.
-                </p>
-                <Button className="w-full" variant="secondary" asChild>
-                  <Link href="/onboarding">
-                    <WandSparkles className="mr-2 h-4 w-4" />
-                    Preview Onboarding Wizard
-                  </Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="settings" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Dashboard Settings</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <h3 className="font-medium">Notifications</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Manage your notification preferences
-                    </p>
-                  </div>
-                  <Button variant="outline">Configure</Button>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <h3 className="font-medium">Display Settings</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Customize your dashboard appearance
-                    </p>
-                  </div>
-                  <Button variant="outline">Customize</Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
