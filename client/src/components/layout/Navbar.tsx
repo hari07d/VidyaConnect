@@ -145,6 +145,11 @@ export default function Navbar() {
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Wellness</Button>
                   </Link>
                 </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/virtual-tour">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Virtual Tour</Button>
+                  </Link>
+                </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
 

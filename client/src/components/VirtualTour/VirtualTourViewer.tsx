@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import { Pannellum } from 'pannellum-react';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ChevronLeft, ChevronRight, Info } from "lucide-react";
+
+// Define the hotspot type
+type Hotspot = {
+  id: string;
+  pitch: number;
+  yaw: number;
+  type: "info" | "custom";
+  text?: string;
+  sceneId?: string;
+};
+
+// Define the scene type
+type Scene = {
+  id: string;
+  title: string;
+  image: string;
+  description: string;
+  hotSpots: Hotspot[];
+};
+
+// Sample temple tour scenes
+const templeScenes: Scene[] = [
+  {
+    id: "entrance",
+    title: "Temple Entrance",
+    image: "/images/virtual-tour/temple-entrance.jpg", // This will be replaced with actual panoramic image
+    description: "The magnificent entrance of Sri Pejawara Adhokshaja Matha",
+    hotSpots: [
+      {
+        id: "entrance-info",
+        pitch: -10,
+        yaw: 180,
+        type: "info",
+        text: "Traditional temple architecture with intricate carvings"
+      },
+      {
+        id: "to-courtyard",
+        pitch: 0,
+        yaw: 0,
+        type: "custom",
+        sceneId: "courtyard"
+      }
+    ]
+  },
+  {
+    id: "courtyard",
+    title: "Main Courtyard",
+    image: "/images/virtual-tour/temple-courtyard.jpg", // This will be replaced with actual panoramic image
+    description: "The serene courtyard where devotees gather",
+    hotSpots: [
+      {
+        id: "courtyard-info",
+        pitch: 0,
+        yaw: 90,
+        type: "info",
+        text: "Ancient stone pillars with vedic symbols"
+      },
+      {
+        id: "to-entrance",
+        pitch: 0,
+        yaw: 180,
+        type: "custom",
+        sceneId: "entrance"
+      }
+    ]
+  }
+];
+
+export default function VirtualTourViewer() {
+  const [currentScene, setCurrentScene] = useState<Scene>(templeScenes[0]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const handleSceneChange = (sceneId: string) => {
+    const newScene = templeScenes.find(scene => scene.id === sceneId);
+    if (newScene) {
+      setCurrentScene(newScene);
+    }
+  };
+
+  const handleHotSpotClick = (hotSpot: Hotspot) => {
+    if (hotSpot.type === "custom" && hotSpot.sceneId) {
+      handleSceneChange(hotSpot.sceneId);
+    }
+  };
+
+  return (
+    <div className="relative h-[80vh] w-full">
+      <Card className="absolute top-4 left-4 z-10 w-64">
+        <CardContent className="p-4">
+          <h3 className="text-lg font-semibold mb-2">{currentScene.title}</h3>
+          <p className="text-sm text-muted-foreground">{currentScene.description}</p>
+        </CardContent>
+      </Card>
+
+      <div className="absolute top-4 right-4 z-10 flex gap-2">
+        {templeScenes.map((scene, index) => (
+          <Button
+            key={scene.id}
+            variant={currentScene.id === scene.id ? "default" : "outline"}
+            size="sm"
+            onClick={() => handleSceneChange(scene.id)}
+          >
+            {`Scene ${index + 1}`}
+          </Button>
+        ))}
+      </div>
+
+      <div className="h-full w-full">
+        <Pannellum
+          width="100%"
+          height="100%"
+          image={currentScene.image}
+          pitch={10}
+          yaw={180}
+          hfov={110}
+          autoLoad
+          onLoad={() => setIsLoading(false)}
+          hotSpots={currentScene.hotSpots.map(hotspot => ({
+            ...hotspot,
+            handleClick: () => handleHotSpotClick(hotspot)
+          }))}
+        />
+      </div>
+
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-background/80">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
+            <p className="text-muted-foreground">Loading panoramic view...</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
