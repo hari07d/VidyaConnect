@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Calendar, Bookmark, Users, Sparkles, WandSparkles, Bell, Settings, Plus } from "lucide-react";
 import type { Schedule, Program, Activity } from "@shared/schema";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import AnimatedWelcome from "@/components/admin/AnimatedWelcome";
@@ -52,8 +52,16 @@ export default function AdminDashboard() {
   const { toast } = useToast();
   const [generating, setGenerating] = useState(false);
   const [contentType, setContentType] = useState<ContentType>("activities");
-  const [activeWidgets, setActiveWidgets] = useState<WidgetType[]>(DEFAULT_WIDGETS);
+  const [activeWidgets, setActiveWidgets] = useState<WidgetType[]>(() => {
+    const saved = localStorage.getItem('dashboard-widgets');
+    return saved ? JSON.parse(saved) : DEFAULT_WIDGETS;
+  });
   const [isAddWidgetOpen, setIsAddWidgetOpen] = useState(false);
+
+  // Save active widgets to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem('dashboard-widgets', JSON.stringify(activeWidgets));
+  }, [activeWidgets]);
 
   const { data: schedules = [] } = useQuery<Schedule[]>({
     queryKey: ["/api/schedules"],
@@ -177,7 +185,7 @@ export default function AdminDashboard() {
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={activeWidgets} strategy={rectSortingStrategy}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
             {activeWidgets.map((widgetType) => {
               const WidgetComponent = AVAILABLE_WIDGETS[widgetType].component;
               return (
@@ -195,8 +203,7 @@ export default function AdminDashboard() {
           <DialogHeader>
             <DialogTitle>Add Widget</DialogTitle>
             <DialogDescription>
-              Choose a widget to add to your dashboard. You can also create custom widgets
-              by selecting the Custom Statistics widget.
+              Choose a widget to add to your dashboard. You can customize each widget's size and refresh interval after adding it.
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-4">
