@@ -5,6 +5,8 @@ import { insertScheduleSchema, type Schedule } from "@shared/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+
+// Import UI components
 import {
   Table,
   TableBody,
@@ -30,6 +32,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Loader2 } from "lucide-react";
 
 type ScheduleForm = z.infer<typeof insertScheduleSchema>;
 
@@ -52,37 +55,61 @@ export default function SchedulesManager() {
 
   const createMutation = useMutation({
     mutationFn: async (data: ScheduleForm) => {
-      await apiRequest("POST", "/api/admin/schedules", data);
+      const res = await apiRequest("POST", "/api/admin/schedules", data);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to create schedule");
+      }
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/schedules"] });
       toast({
-        title: "Schedule created",
+        title: "Success",
         description: "New schedule has been added successfully.",
       });
       form.reset();
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to create schedule. Please try again.",
+        description: error.message || "Failed to create schedule. Please try again.",
       });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/admin/schedules/${id}`);
+      const res = await apiRequest("DELETE", `/api/admin/schedules/${id}`);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to delete schedule");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/schedules"] });
       toast({
-        title: "Schedule deleted",
+        title: "Success",
         description: "Schedule has been removed successfully.",
       });
     },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to delete schedule. Please try again.",
+      });
+    },
   });
+
+  const onSubmit = async (data: ScheduleForm) => {
+    try {
+      await createMutation.mutateAsync(data);
+    } catch (error) {
+      // Error is handled by mutation error callback
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -95,7 +122,7 @@ export default function SchedulesManager() {
         <CardContent>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit((data) => createMutation.mutate(data))}
+              onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-4"
             >
               <FormField
@@ -105,7 +132,11 @@ export default function SchedulesManager() {
                   <FormItem>
                     <FormLabel>Title</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Morning Aarti" {...field} />
+                      <Input 
+                        placeholder="e.g., Morning Aarti"
+                        {...field}
+                        disabled={createMutation.isPending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -118,7 +149,11 @@ export default function SchedulesManager() {
                   <FormItem>
                     <FormLabel>Time</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., 6:00 AM" {...field} />
+                      <Input 
+                        placeholder="e.g., 6:00 AM"
+                        {...field}
+                        disabled={createMutation.isPending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -134,6 +169,7 @@ export default function SchedulesManager() {
                       <Textarea 
                         placeholder="Enter schedule description" 
                         {...field} 
+                        disabled={createMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
@@ -145,7 +181,14 @@ export default function SchedulesManager() {
                 disabled={createMutation.isPending}
                 className="w-full"
               >
-                {createMutation.isPending ? "Adding..." : "Add Schedule"}
+                {createMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  "Add Schedule"
+                )}
               </Button>
             </form>
           </Form>
@@ -158,7 +201,13 @@ export default function SchedulesManager() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div>Loading schedules...</div>
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+          ) : schedules.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">
+              No schedules found. Add your first schedule above.
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -172,21 +221,27 @@ export default function SchedulesManager() {
               <TableBody>
                 {schedules.map((schedule) => (
                   <TableRow key={schedule.id}>
-                    <TableCell>{schedule.title}</TableCell>
+                    <TableCell className="font-medium">{schedule.title}</TableCell>
                     <TableCell>{schedule.time}</TableCell>
-                    <TableCell>{schedule.description}</TableCell>
+                    <TableCell className="max-w-xs truncate">
+                      {schedule.description}
+                    </TableCell>
                     <TableCell>
                       <Button
                         variant="destructive"
                         size="sm"
                         onClick={() => {
-                          if (confirm("Are you sure you want to delete this schedule?")) {
+                          if (window.confirm("Are you sure you want to delete this schedule?")) {
                             deleteMutation.mutate(schedule.id);
                           }
                         }}
                         disabled={deleteMutation.isPending}
                       >
-                        Delete
+                        {deleteMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          "Delete"
+                        )}
                       </Button>
                     </TableCell>
                   </TableRow>

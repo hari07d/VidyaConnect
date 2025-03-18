@@ -5,6 +5,8 @@ import { insertProgramSchema, type Program } from "@shared/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+
+// Import UI components
 import {
   Table,
   TableBody,
@@ -30,6 +32,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Loader2 } from "lucide-react";
 
 type ProgramForm = z.infer<typeof insertProgramSchema>;
 
@@ -53,37 +56,61 @@ export default function ProgramsManager() {
 
   const createMutation = useMutation({
     mutationFn: async (data: ProgramForm) => {
-      await apiRequest("POST", "/api/admin/programs", data);
+      const res = await apiRequest("POST", "/api/admin/programs", data);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to create program");
+      }
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/programs"] });
       toast({
-        title: "Program created",
+        title: "Success",
         description: "New program has been added successfully.",
       });
       form.reset();
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to create program. Please try again.",
+        description: error.message || "Failed to create program. Please try again.",
       });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/admin/programs/${id}`);
+      const res = await apiRequest("DELETE", `/api/admin/programs/${id}`);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to delete program");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/programs"] });
       toast({
-        title: "Program deleted",
+        title: "Success",
         description: "Program has been removed successfully.",
       });
     },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to delete program. Please try again.",
+      });
+    },
   });
+
+  const onSubmit = async (data: ProgramForm) => {
+    try {
+      await createMutation.mutateAsync(data);
+    } catch (error) {
+      // Error is handled by mutation error callback
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -96,7 +123,7 @@ export default function ProgramsManager() {
         <CardContent>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit((data) => createMutation.mutate(data))}
+              onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-4"
             >
               <FormField
@@ -106,7 +133,11 @@ export default function ProgramsManager() {
                   <FormItem>
                     <FormLabel>Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Vedic Studies" {...field} />
+                      <Input 
+                        placeholder="e.g., Vedic Studies"
+                        {...field}
+                        disabled={createMutation.isPending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -119,7 +150,11 @@ export default function ProgramsManager() {
                   <FormItem>
                     <FormLabel>Duration</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., 2 years" {...field} />
+                      <Input 
+                        placeholder="e.g., 2 years"
+                        {...field}
+                        disabled={createMutation.isPending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -135,6 +170,7 @@ export default function ProgramsManager() {
                       <Textarea 
                         placeholder="Enter program description" 
                         {...field} 
+                        disabled={createMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
@@ -148,7 +184,11 @@ export default function ProgramsManager() {
                   <FormItem>
                     <FormLabel>Eligibility</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Open to all" {...field} />
+                      <Input 
+                        placeholder="e.g., Open to all"
+                        {...field}
+                        disabled={createMutation.isPending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -159,7 +199,14 @@ export default function ProgramsManager() {
                 disabled={createMutation.isPending}
                 className="w-full"
               >
-                {createMutation.isPending ? "Adding..." : "Add Program"}
+                {createMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  "Add Program"
+                )}
               </Button>
             </form>
           </Form>
@@ -172,7 +219,13 @@ export default function ProgramsManager() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div>Loading programs...</div>
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+          ) : programs.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">
+              No programs found. Add your first program above.
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -187,22 +240,28 @@ export default function ProgramsManager() {
               <TableBody>
                 {programs.map((program) => (
                   <TableRow key={program.id}>
-                    <TableCell>{program.name}</TableCell>
+                    <TableCell className="font-medium">{program.name}</TableCell>
                     <TableCell>{program.duration}</TableCell>
-                    <TableCell>{program.description}</TableCell>
+                    <TableCell className="max-w-xs truncate">
+                      {program.description}
+                    </TableCell>
                     <TableCell>{program.eligibility}</TableCell>
                     <TableCell>
                       <Button
                         variant="destructive"
                         size="sm"
                         onClick={() => {
-                          if (confirm("Are you sure you want to delete this program?")) {
+                          if (window.confirm("Are you sure you want to delete this program?")) {
                             deleteMutation.mutate(program.id);
                           }
                         }}
                         disabled={deleteMutation.isPending}
                       >
-                        Delete
+                        {deleteMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          "Delete"
+                        )}
                       </Button>
                     </TableCell>
                   </TableRow>

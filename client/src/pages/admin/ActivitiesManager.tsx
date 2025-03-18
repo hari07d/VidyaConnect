@@ -5,6 +5,8 @@ import { insertActivitySchema, type Activity } from "@shared/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+
+// Import UI components
 import {
   Table,
   TableBody,
@@ -30,6 +32,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Loader2 } from "lucide-react";
 
 type ActivityForm = z.infer<typeof insertActivitySchema>;
 
@@ -53,37 +56,61 @@ export default function ActivitiesManager() {
 
   const createMutation = useMutation({
     mutationFn: async (data: ActivityForm) => {
-      await apiRequest("POST", "/api/admin/activities", data);
+      const res = await apiRequest("POST", "/api/admin/activities", data);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to create activity");
+      }
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
       toast({
-        title: "Activity created",
+        title: "Success",
         description: "New activity has been added successfully.",
       });
       form.reset();
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to create activity. Please try again.",
+        description: error.message || "Failed to create activity. Please try again.",
       });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/admin/activities/${id}`);
+      const res = await apiRequest("DELETE", `/api/admin/activities/${id}`);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to delete activity");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
       toast({
-        title: "Activity deleted",
+        title: "Success",
         description: "Activity has been removed successfully.",
       });
     },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to delete activity. Please try again.",
+      });
+    },
   });
+
+  const onSubmit = async (data: ActivityForm) => {
+    try {
+      await createMutation.mutateAsync(data);
+    } catch (error) {
+      // Error is handled by mutation error callback
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -96,7 +123,7 @@ export default function ActivitiesManager() {
         <CardContent>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit((data) => createMutation.mutate(data))}
+              onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-4"
             >
               <FormField
@@ -106,7 +133,11 @@ export default function ActivitiesManager() {
                   <FormItem>
                     <FormLabel>Title</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Community Food Distribution" {...field} />
+                      <Input 
+                        placeholder="e.g., Community Food Distribution"
+                        {...field}
+                        disabled={createMutation.isPending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -119,7 +150,11 @@ export default function ActivitiesManager() {
                   <FormItem>
                     <FormLabel>Date/Schedule</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Every Sunday" {...field} />
+                      <Input 
+                        placeholder="e.g., Every Sunday"
+                        {...field}
+                        disabled={createMutation.isPending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -135,6 +170,7 @@ export default function ActivitiesManager() {
                       <Textarea 
                         placeholder="Enter activity description" 
                         {...field} 
+                        disabled={createMutation.isPending}
                       />
                     </FormControl>
                     <FormMessage />
@@ -148,7 +184,11 @@ export default function ActivitiesManager() {
                   <FormItem>
                     <FormLabel>Impact</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Serving 200+ people weekly" {...field} />
+                      <Input 
+                        placeholder="e.g., Serving 200+ people weekly"
+                        {...field}
+                        disabled={createMutation.isPending}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -159,7 +199,14 @@ export default function ActivitiesManager() {
                 disabled={createMutation.isPending}
                 className="w-full"
               >
-                {createMutation.isPending ? "Adding..." : "Add Activity"}
+                {createMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  "Add Activity"
+                )}
               </Button>
             </form>
           </Form>
@@ -172,7 +219,13 @@ export default function ActivitiesManager() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div>Loading activities...</div>
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+          ) : activities.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">
+              No activities found. Add your first activity above.
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -187,22 +240,28 @@ export default function ActivitiesManager() {
               <TableBody>
                 {activities.map((activity) => (
                   <TableRow key={activity.id}>
-                    <TableCell>{activity.title}</TableCell>
+                    <TableCell className="font-medium">{activity.title}</TableCell>
                     <TableCell>{activity.date}</TableCell>
-                    <TableCell>{activity.description}</TableCell>
+                    <TableCell className="max-w-xs truncate">
+                      {activity.description}
+                    </TableCell>
                     <TableCell>{activity.impact}</TableCell>
                     <TableCell>
                       <Button
                         variant="destructive"
                         size="sm"
                         onClick={() => {
-                          if (confirm("Are you sure you want to delete this activity?")) {
+                          if (window.confirm("Are you sure you want to delete this activity?")) {
                             deleteMutation.mutate(activity.id);
                           }
                         }}
                         disabled={deleteMutation.isPending}
                       >
-                        Delete
+                        {deleteMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          "Delete"
+                        )}
                       </Button>
                     </TableCell>
                   </TableRow>
