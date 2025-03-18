@@ -14,6 +14,7 @@ import SeasonalSoundControl from "@/components/SeasonalSoundControl";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "@/hooks/use-language";
+import AnimatedText from "@/components/AnimatedText";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -120,42 +121,42 @@ export default function Navbar() {
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      {t('home')}
+                      <AnimatedText>{t('home')}</AnimatedText>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/temple">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      {t('temple')}
+                      <AnimatedText>{t('temple')}</AnimatedText>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/education">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      {t('education')}
+                      <AnimatedText>{t('education')}</AnimatedText>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/activities">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      {t('activities')}
+                      <AnimatedText>{t('activities')}</AnimatedText>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/wellness">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      {t('wellness')}
+                      <AnimatedText>{t('wellness')}</AnimatedText>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/virtual-tour">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      {t('virtualTour')}
+                      <AnimatedText>{t('virtualTour')}</AnimatedText>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
@@ -167,7 +168,7 @@ export default function Navbar() {
               <ThemeSwitcher />
               <Link href="/contact" className="w-full md:w-auto">
                 <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                  {t('contact')}
+                  <AnimatedText>{t('contact')}</AnimatedText>
                 </Button>
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
@@ -177,7 +178,7 @@ export default function Navbar() {
                 size="sm"
                 className="w-full md:w-auto text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300"
               >
-                {t('logout')}
+                <AnimatedText>{t('logout')}</AnimatedText>
               </Button>
             </div>
           </nav>
