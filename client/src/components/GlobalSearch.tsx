@@ -7,6 +7,7 @@ import {
   Users,
   Search,
   Loader2,
+  FileText,
   Calendar as EventIcon
 } from "lucide-react";
 import {
@@ -49,14 +50,25 @@ export function GlobalSearch() {
     queryFn: async () => {
       if (!search) return [];
       console.log("Searching for:", search);
-      const res = await fetch(`/api/search?query=${encodeURIComponent(search)}`);
-      if (!res.ok) {
-        console.error("Search failed:", await res.text());
-        throw new Error("Search failed");
+      try {
+        const res = await fetch(`/api/search?query=${encodeURIComponent(search)}`);
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error("Search failed:", errorText);
+          throw new Error("Search failed");
+        }
+        const data = await res.json();
+        console.log("Search results:", data);
+        return data;
+      } catch (error) {
+        console.error("Search error:", error);
+        toast({
+          title: "Search failed",
+          description: "Failed to fetch search results",
+          variant: "destructive",
+        });
+        return [];
       }
-      const data = await res.json();
-      console.log("Search results:", data);
-      return data;
     },
     enabled: search.length > 0,
   });
@@ -72,7 +84,7 @@ export function GlobalSearch() {
       case "event":
         return EventIcon;
       default:
-        return Search;
+        return FileText;
     }
   };
 
@@ -113,6 +125,10 @@ export function GlobalSearch() {
           {isLoading ? (
             <div className="py-6 text-center">
               <Loader2 className="w-6 h-6 mx-auto animate-spin" />
+            </div>
+          ) : search.length === 0 ? (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              Start typing to search...
             </div>
           ) : (
             Object.entries(groupedResults).map(([type, items]) => (
