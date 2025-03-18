@@ -338,6 +338,11 @@ export class MemStorage implements IStorage {
         time: "6:30 PM",
         description: "Evening prayer ceremony",
       },
+      {
+        title: "Weekly Bhajan",
+        time: "4:00 PM",
+        description: "Weekly devotional singing session",
+      }
     ];
 
     for (const schedule of sampleSchedules) {
@@ -358,6 +363,12 @@ export class MemStorage implements IStorage {
         duration: "1 year",
         eligibility: "Open to all",
       },
+      {
+        name: "Yoga Teacher Training",
+        description: "Professional yoga instructor certification course",
+        duration: "6 months",
+        eligibility: "Basic yoga experience required",
+      }
     ];
 
     for (const program of samplePrograms) {
@@ -378,6 +389,12 @@ export class MemStorage implements IStorage {
         date: "Every Saturday",
         impact: "100+ regular participants",
       },
+      {
+        title: "Meditation Session",
+        description: "Guided meditation and mindfulness practice",
+        date: "Daily",
+        impact: "Improved mental well-being",
+      }
     ];
 
     for (const activity of sampleActivities) {
