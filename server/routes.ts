@@ -4,49 +4,31 @@ import { storage } from "./storage";
 import { 
   insertScheduleSchema, 
   insertProgramSchema, 
-  insertActivitySchema, 
-  insertSurveySchema, 
-  insertQuestionSchema, 
-  insertResponseSchema, 
-  insertFitnessProgramSchema, 
-  insertFitnessPreferenceSchema, 
+  insertActivitySchema,
+  insertSurveySchema,
+  insertQuestionSchema,
+  insertResponseSchema,
+  insertFitnessProgramSchema,
+  insertFitnessPreferenceSchema,
   insertSevaGroupSchema,
-  insertSevaBookingSchema 
+  insertSevaBookingSchema
 } from "@shared/schema";
 import { z } from "zod";
 import { insertDevoteeSchema } from "@shared/schema";
-import { and, or, like } from "drizzle-orm";
-import bcrypt from 'bcryptjs'; // Changed from bcrypt to bcryptjs
+import bcryptjs from 'bcryptjs';
 
-// Authentication middleware update
+// Authentication middleware
 const authenticateAdmin = async (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
   // Check session first
-  if (req.session?.admin) {
-    req.admin = req.session.admin;
+  if (req.session?.admin?.id) {
     return next();
   }
 
-  // If no session, check credentials
-  const { username, password } = req.body;
-  if (!username || !password) {
-    return res.status(401).json({ message: "Credentials required" });
-  }
-
-  try {
-    const admin = await storage.verifyAdmin(username, password);
-    if (!admin) {
-      return res.status(401).json({ message: "Invalid credentials" });
-    }
-    req.admin = admin;
-    req.session.admin = admin; // Store in session
-    next();
-  } catch (error) {
-    res.status(500).json({ message: "Authentication error" });
-  }
+  res.status(401).json({ message: "Credentials required" });
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -61,13 +43,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Set session
       req.session.admin = admin;
-      req.session.save((err) => {
-        if (err) {
-          console.error("Session save error:", err);
-          return res.status(500).json({ message: "Failed to save session" });
-        }
-        res.json({ message: "Login successful", username: admin.username });
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error("Session save error:", err);
+            reject(err);
+          } else {
+            resolve();
+          }
+        });
       });
+
+      res.json({ message: "Login successful", admin });
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Login error" });
@@ -75,17 +62,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin logout
-  app.post("/api/admin/logout", async (req, res) => {
-    try {
-      (req as any).session.destroy((err: any) => {
-        if (err) {
-          return res.status(500).json({ message: "Logout failed" });
-        }
-        res.json({ message: "Logged out successfully" });
-      });
-    } catch (error) {
-      res.status(500).json({ message: "Logout error" });
-    }
+  app.post("/api/admin/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      res.json({ message: "Logged out successfully" });
+    });
   });
 
   // Temple Schedules
@@ -97,12 +80,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/schedules", authenticateAdmin, async (req, res) => {
     try {
       const data = insertScheduleSchema.parse(req.body);
-      const schedule = await storage.createSchedule(data, (req as any).admin.id);
+      const schedule = await storage.createSchedule(data, req.session.admin.id);
       res.json(schedule);
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
+        console.error("Schedule creation error:", error);
         res.status(500).json({ message: "Failed to create schedule" });
       }
     }
@@ -140,12 +124,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/programs", authenticateAdmin, async (req, res) => {
     try {
       const data = insertProgramSchema.parse(req.body);
-      const program = await storage.createProgram(data, (req as any).admin.id);
+      const program = await storage.createProgram(data, req.session.admin.id);
       res.json(program);
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
+        console.error("Program creation error:", error);
         res.status(500).json({ message: "Failed to create program" });
       }
     }
@@ -183,12 +168,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/activities", authenticateAdmin, async (req, res) => {
     try {
       const data = insertActivitySchema.parse(req.body);
-      const activity = await storage.createActivity(data, (req as any).admin.id);
+      const activity = await storage.createActivity(data, req.session.admin.id);
       res.json(activity);
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
+        console.error("Activity creation error:", error);
         res.status(500).json({ message: "Failed to create activity" });
       }
     }
@@ -362,7 +348,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/surveys", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSurveySchema.parse(req.body);
-      const survey = await storage.createSurvey(data, (req as any).admin.id);
+      const survey = await storage.createSurvey(data, req.session.admin.id);
       res.json(survey);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -429,7 +415,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/fitness/programs", authenticateAdmin, async (req, res) => {
     try {
       const data = insertFitnessProgramSchema.parse(req.body);
-      const program = await storage.createFitnessProgram(data, (req as any).admin.id);
+      const program = await storage.createFitnessProgram(data, req.session.admin.id);
       res.json(program);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -537,7 +523,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/seva-groups", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSevaGroupSchema.parse(req.body);
-      const group = await storage.createSevaGroup(data, (req as any).admin.id);
+      const group = await storage.createSevaGroup(data, req.session.admin.id);
       res.json(group);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -643,7 +629,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Username already exists" });
       }
 
-      const hashedPassword = await bcrypt.hash(password, 10);
+      const hashedPassword = await bcryptjs.hash(password, 10);
       const admin = await storage.createAdmin({ username, password: hashedPassword, name, email }); //Added name and email
       const { password: _, ...safeAdmin } = admin;
       res.json(safeAdmin);
@@ -698,7 +684,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Username already exists" });
       }
 
-      const hashedPassword = await bcrypt.hash(password, 10);
+      const hashedPassword = await bcryptjs.hash(password, 10);
       const staff = await storage.createStaffUser({ 
         username, 
         password: hashedPassword, 
@@ -721,7 +707,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // If password is provided, hash it
       if (password) {
-        updateData.password = await bcrypt.hash(password, 10);
+        updateData.password = await bcryptjs.hash(password, 10);
       }
 
       const staff = await storage.updateStaffUser(staffId, updateData);
