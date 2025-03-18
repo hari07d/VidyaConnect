@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Pannellum } from 'pannellum-react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
@@ -28,7 +27,7 @@ const templeScenes: Scene[] = [
   {
     id: "entrance",
     title: "Temple Entrance",
-    image: "/images/virtual-tour/temple-entrance.jpg", // This will be replaced with actual panoramic image
+    image: "/images/virtual-tour/temple-entrance.jpg",
     description: "The magnificent entrance of Sri Pejawara Adhokshaja Matha",
     hotSpots: [
       {
@@ -50,7 +49,7 @@ const templeScenes: Scene[] = [
   {
     id: "courtyard",
     title: "Main Courtyard",
-    image: "/images/virtual-tour/temple-courtyard.jpg", // This will be replaced with actual panoramic image
+    image: "/images/virtual-tour/temple-courtyard.jpg",
     description: "The serene courtyard where devotees gather",
     hotSpots: [
       {
@@ -72,19 +71,45 @@ const templeScenes: Scene[] = [
 ];
 
 export default function VirtualTourViewer() {
+  const viewerRef = useRef<HTMLDivElement>(null);
   const [currentScene, setCurrentScene] = useState<Scene>(templeScenes[0]);
   const [isLoading, setIsLoading] = useState(true);
+  const [viewer, setViewer] = useState<any>(null);
+
+  useEffect(() => {
+    if (!viewerRef.current) return;
+
+    // Initialize pannellum viewer
+    const pannellumViewer = (window as any).pannellum.viewer(viewerRef.current, {
+      type: 'equirectangular',
+      panorama: currentScene.image,
+      autoLoad: true,
+      compass: true,
+      hotSpots: currentScene.hotSpots.map(hotspot => ({
+        ...hotspot,
+        clickHandlerFunc: () => {
+          if (hotspot.type === 'custom' && hotspot.sceneId) {
+            handleSceneChange(hotspot.sceneId);
+          }
+        }
+      })),
+      onLoad: () => setIsLoading(false)
+    });
+
+    setViewer(pannellumViewer);
+
+    return () => {
+      if (viewer) {
+        viewer.destroy();
+      }
+    };
+  }, [currentScene]);
 
   const handleSceneChange = (sceneId: string) => {
     const newScene = templeScenes.find(scene => scene.id === sceneId);
     if (newScene) {
+      setIsLoading(true);
       setCurrentScene(newScene);
-    }
-  };
-
-  const handleHotSpotClick = (hotSpot: Hotspot) => {
-    if (hotSpot.type === "custom" && hotSpot.sceneId) {
-      handleSceneChange(hotSpot.sceneId);
     }
   };
 
@@ -110,22 +135,7 @@ export default function VirtualTourViewer() {
         ))}
       </div>
 
-      <div className="h-full w-full">
-        <Pannellum
-          width="100%"
-          height="100%"
-          image={currentScene.image}
-          pitch={10}
-          yaw={180}
-          hfov={110}
-          autoLoad
-          onLoad={() => setIsLoading(false)}
-          hotSpots={currentScene.hotSpots.map(hotspot => ({
-            ...hotspot,
-            handleClick: () => handleHotSpotClick(hotspot)
-          }))}
-        />
-      </div>
+      <div ref={viewerRef} className="h-full w-full" />
 
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-background/80">
