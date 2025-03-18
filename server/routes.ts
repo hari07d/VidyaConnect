@@ -32,36 +32,57 @@ const authenticateAdmin = async (
   res: Response,
   next: NextFunction
 ) => {
-  console.log("Session data:", req.session);
-  console.log("Admin data in session:", req.session?.admin);
+  try {
+    console.log("Checking admin authentication");
+    console.log("Session:", req.session);
+    console.log("Admin in session:", req.session?.admin);
 
-  if (!req.session?.admin?.id) {
-    console.log("No admin session found, returning 401");
-    return res.status(401).json({ message: "Authentication required" });
+    if (!req.session?.admin?.id) {
+      console.log("No admin session found");
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    // Verify admin still exists
+    const admin = await storage.getAdminById(req.session.admin.id);
+    if (!admin) {
+      console.log("Admin not found in database");
+      return res.status(401).json({ message: "Admin not found" });
+    }
+
+    console.log("Admin authenticated successfully");
+    next();
+  } catch (error) {
+    console.error("Authentication error:", error);
+    res.status(500).json({ message: "Authentication error" });
   }
-
-  console.log("Admin authenticated, proceeding");
-  next();
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Admin authentication
   app.post("/api/admin/login", async (req, res) => {
-    const { username, password } = req.body;
     try {
-      console.log("Login attempt for username:", username);
+      console.log("Login attempt started");
+      const { username, password } = req.body;
+
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password required" });
+      }
+
+      console.log("Verifying admin credentials for:", username);
       const admin = await storage.verifyAdmin(username, password);
+
       if (!admin) {
-        console.log("Invalid credentials for username:", username);
+        console.log("Invalid credentials for:", username);
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
-      // Set session
+      // Set admin in session
       req.session.admin = {
         id: admin.id,
         username: admin.username
       };
 
+      // Save session
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
@@ -74,12 +95,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       });
 
-      console.log("Login successful for username:", username);
-      res.json({ message: "Login successful", admin });
+      console.log("Login successful for:", username);
+      res.json({ 
+        message: "Login successful",
+        admin: {
+          id: admin.id,
+          username: admin.username
+        }
+      });
     } catch (error) {
       console.error("Login error:", error);
-      res.status(500).json({ message: "Login error" });
+      res.status(500).json({ message: "Login failed" });
     }
+  });
+
+  // Admin logout
+  app.post("/api/admin/logout", (req, res) => {
+    console.log("Logout request received");
+    req.session.destroy((err) => {
+      if (err) {
+        console.error("Logout error:", err);
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      console.log("Logout successful");
+      res.json({ message: "Logged out successfully" });
+    });
   });
 
   // Temple Schedules
@@ -92,11 +132,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Creating new schedule:", req.body);
       const data = insertScheduleSchema.parse(req.body);
-
-      if (!req.session?.admin?.id) {
-        console.log("Admin ID not found in session");
-        return res.status(401).json({ message: "Admin ID not found in session" });
-      }
 
       console.log("Creating schedule with admin ID:", req.session.admin.id);
       const schedule = await storage.createSchedule(data, req.session.admin.id);
@@ -143,9 +178,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/programs", authenticateAdmin, async (req, res) => {
     try {
       const data = insertProgramSchema.parse(req.body);
-      if (!req.session?.admin?.id) {
-        return res.status(401).json({ message: "Admin ID not found in session" });
-      }
       const program = await storage.createProgram(data, req.session.admin.id);
       res.json(program);
     } catch (error) {
@@ -190,9 +222,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/activities", authenticateAdmin, async (req, res) => {
     try {
       const data = insertActivitySchema.parse(req.body);
-      if (!req.session?.admin?.id) {
-        return res.status(401).json({ message: "Admin ID not found in session" });
-      }
       const activity = await storage.createActivity(data, req.session.admin.id);
       res.json(activity);
     } catch (error) {
