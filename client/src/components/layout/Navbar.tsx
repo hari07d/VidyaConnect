@@ -136,11 +136,6 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/fitness">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Fitness</Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/wellness">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">Wellness</Button>
                   </Link>
