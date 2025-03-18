@@ -1,62 +1,37 @@
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { Languages } from "lucide-react";
+import { useLanguage, type Language, languageLabels } from "@/hooks/use-language";
 
-export type Language = "en" | "sa";
-
-interface LanguageToggleProps {
-  onLanguageChange?: (lang: Language) => void;
-}
-
-export default function LanguageToggle({ onLanguageChange }: LanguageToggleProps) {
-  const [language, setLanguage] = useState<Language>("en");
-
-  const toggleLanguage = () => {
-    const newLang = language === "en" ? "sa" : "en";
-    setLanguage(newLang);
-    onLanguageChange?.(newLang);
-  };
+export default function LanguageToggle() {
+  const { currentLanguage, setLanguage } = useLanguage();
 
   return (
-    <Button
-      variant="ghost"
-      className="relative overflow-hidden group"
-      onClick={toggleLanguage}
-    >
-      <motion.div
-        className="flex items-center gap-2"
-        initial={false}
-        animate={{
-          y: language === "en" ? 0 : -30,
-          opacity: language === "en" ? 1 : 0,
-        }}
-        transition={{ duration: 0.3 }}
-      >
-        <Languages className="w-4 h-4" />
-        <span className="text-base">English</span>
-      </motion.div>
-      <motion.div
-        className="flex items-center gap-2 absolute inset-0"
-        initial={false}
-        animate={{
-          y: language === "sa" ? 0 : 30,
-          opacity: language === "sa" ? 1 : 0,
-        }}
-        transition={{ duration: 0.3 }}
-      >
-        <Languages className="w-4 h-4" />
-        <span className="text-base">संस्कृत</span>
-      </motion.div>
-      <motion.div
-        className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary"
-        initial={false}
-        animate={{
-          scaleX: 1,
-          opacity: 1,
-        }}
-        transition={{ duration: 0.3 }}
-      />
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className="relative h-8 w-8 px-0">
+          <Languages className="h-4 w-4" />
+          <span className="sr-only">Toggle language</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {(Object.keys(languageLabels) as Language[]).map((lang) => (
+          <DropdownMenuItem
+            key={lang}
+            onClick={() => setLanguage(lang)}
+            className={`flex items-center gap-2 ${
+              currentLanguage === lang ? "bg-accent" : ""
+            }`}
+          >
+            {languageLabels[lang]}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
