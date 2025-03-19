@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { useTranslation } from "@/hooks/use-language";
-import MorphingText from "./MorphingText";
+import AnimatedText from "./AnimatedText";
 
 interface TranslatedTextProps {
   textKey: string;
@@ -14,7 +14,7 @@ export default function TranslatedText({ textKey, as = "span", className = "" }:
 
   return (
     <Component className={className}>
-      <MorphingText>{t(textKey)}</MorphingText>
+      <AnimatedText>{t(textKey)}</AnimatedText>
     </Component>
   );
 }
