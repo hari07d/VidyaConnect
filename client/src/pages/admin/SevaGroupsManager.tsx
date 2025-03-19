@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -24,7 +25,6 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -51,19 +51,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload } from "lucide-react";
 
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<SevaGroup | null>(null);
   const { toast } = useToast();
 
-  // Fetch all seva groups
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
   });
 
-  // Create seva group mutation
   const createMutation = useMutation({
     mutationFn: async (values: InsertSevaGroup) => {
       return apiRequest("/api/seva-groups", {
@@ -74,6 +72,7 @@ export default function SevaGroupsManager() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       setIsAddOpen(false);
+      form.reset();
       toast({
         title: "Success",
         description: "Seva group created successfully",
@@ -81,7 +80,6 @@ export default function SevaGroupsManager() {
     },
   });
 
-  // Update seva group mutation
   const updateMutation = useMutation({
     mutationFn: async ({ id, values }: { id: number; values: InsertSevaGroup }) => {
       return apiRequest(`/api/seva-groups/${id}`, {
@@ -92,6 +90,8 @@ export default function SevaGroupsManager() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       setSelectedGroup(null);
+      setIsAddOpen(false);
+      form.reset();
       toast({
         title: "Success",
         description: "Seva group updated successfully",
@@ -99,7 +99,6 @@ export default function SevaGroupsManager() {
     },
   });
 
-  // Delete seva group mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
       return apiRequest(`/api/seva-groups/${id}`, {
@@ -115,7 +114,6 @@ export default function SevaGroupsManager() {
     },
   });
 
-  // Form definition
   const form = useForm<InsertSevaGroup>({
     resolver: zodResolver(insertSevaGroupSchema),
     defaultValues: {
@@ -125,7 +123,6 @@ export default function SevaGroupsManager() {
     },
   });
 
-  // Form submission handler
   const onSubmit = (values: InsertSevaGroup) => {
     if (selectedGroup) {
       updateMutation.mutate({ id: selectedGroup.id, values });
@@ -134,22 +131,38 @@ export default function SevaGroupsManager() {
     }
   };
 
+  const handleEdit = (group: SevaGroup) => {
+    setSelectedGroup(group);
+    form.reset({
+      name: group.name,
+      description: group.description,
+      images: group.images,
+    });
+    setIsAddOpen(true);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">Seva Categories Management</h1>
-        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <Dialog open={isAddOpen} onOpenChange={(open) => {
+          if (!open) {
+            setSelectedGroup(null);
+            form.reset();
+          }
+          setIsAddOpen(open);
+        }}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="h-4 w-4 mr-2" />
               Add Seva Category
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Add New Seva Category</DialogTitle>
+              <DialogTitle>{selectedGroup ? 'Edit' : 'Add New'} Seva Category</DialogTitle>
               <DialogDescription>
-                Fill in the details to add a new seva category.
+                Fill in the details to {selectedGroup ? 'update' : 'add'} a seva category.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -174,11 +187,7 @@ export default function SevaGroupsManager() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Textarea 
-                          placeholder="Enter category description"
-                          className="resize-none"
-                          {...field}
-                        />
+                        <Textarea placeholder="Enter category description" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -191,35 +200,44 @@ export default function SevaGroupsManager() {
                     <FormItem>
                       <FormLabel>Images</FormLabel>
                       <FormControl>
-                        <Input
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          onChange={(e) => {
-                            const files = Array.from(e.target.files || []);
-                            // Handle file upload logic here
-                            field.onChange([]); // Placeholder
-                          }}
-                        />
+                        <div className="space-y-2">
+                          <Input
+                            type="url"
+                            placeholder="Enter image URL"
+                            value={field.value[0] || ''}
+                            onChange={(e) => field.onChange([e.target.value])}
+                          />
+                          {field.value[0] && (
+                            <div className="border rounded p-2">
+                              <img
+                                src={field.value[0]}
+                                alt="Preview"
+                                className="h-20 w-20 object-cover rounded"
+                              />
+                            </div>
+                          )}
+                        </div>
                       </FormControl>
-                      <FormDescription>
-                        Upload images for this seva category
-                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button 
-                  type="submit" 
-                  className="w-full"
-                  disabled={createMutation.isPending || updateMutation.isPending}
-                >
-                  {createMutation.isPending || updateMutation.isPending ? (
-                    "Saving..."
-                  ) : (
-                    "Save Category"
-                  )}
-                </Button>
+                <div className="flex justify-end space-x-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setIsAddOpen(false);
+                      setSelectedGroup(null);
+                      form.reset();
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit">
+                    {selectedGroup ? 'Update' : 'Create'} Category
+                  </Button>
+                </div>
               </form>
             </Form>
           </DialogContent>
@@ -237,69 +255,54 @@ export default function SevaGroupsManager() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>ID</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Description</TableHead>
-                <TableHead>Images</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead>Image</TableHead>
+                <TableHead className="w-[100px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {sevaGroups.map((group) => (
                 <TableRow key={group.id}>
-                  <TableCell>{group.id}</TableCell>
-                  <TableCell>{group.name}</TableCell>
+                  <TableCell className="font-medium">{group.name}</TableCell>
                   <TableCell>{group.description}</TableCell>
                   <TableCell>
-                    {/* Display image thumbnails */}
-                    {Array.isArray(group.images) && group.images.length > 0 ? (
-                      <div className="flex gap-2">
-                        {group.images.map((image, index) => (
-                          <img
-                            key={index}
-                            src={image}
-                            alt={`${group.name} image ${index + 1}`}
-                            className="h-10 w-10 object-cover rounded"
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      "No images"
+                    {Array.isArray(group.images) && group.images[0] && (
+                      <img
+                        src={group.images[0]}
+                        alt={group.name}
+                        className="h-10 w-10 object-cover rounded"
+                      />
                     )}
                   </TableCell>
                   <TableCell>
-                    <div className="flex gap-2">
+                    <div className="flex space-x-2">
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => {
-                          setSelectedGroup(group);
-                          form.reset(group);
-                          setIsAddOpen(true);
-                        }}
+                        onClick={() => handleEdit(group)}
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button variant="ghost" size="icon">
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Category</AlertDialogTitle>
+                            <AlertDialogTitle>Delete Seva Category</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to delete this seva category? This action cannot be undone.
+                              Are you sure you want to delete "{group.name}"? This action cannot be undone.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() => deleteMutation.mutate(group.id)}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             >
-                              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                              Delete
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
