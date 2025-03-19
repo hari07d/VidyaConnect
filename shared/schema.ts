@@ -178,7 +178,6 @@ export const wellnessProgress = pgTable("wellness_progress", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-
 // Temple Devotees/Users
 export const devotees = pgTable("devotees", {
   id: serial("id").primaryKey(),
@@ -575,6 +574,99 @@ export type Notification = typeof notifications.$inferSelect;
 export type CalendarBlock = typeof calendarBlocks.$inferSelect;
 export type YoutubeLink = typeof youtubeLinks.$inferSelect;
 
+
+// Add new tables for language learning quizzes
+export const languageQuizzes = pgTable("language_quizzes", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  language: text("language").notNull(), // kn, te, ta, hi, sa
+  difficulty: text("difficulty").notNull(), // beginner, intermediate, advanced
+  category: text("category").notNull(), // vocabulary, grammar, pronunciation, etc.
+  isDaily: boolean("is_daily").notNull().default(false),
+  activeDate: date("active_date"), // For daily challenges
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+export const quizQuestions = pgTable("quiz_questions", {
+  id: serial("id").primaryKey(),
+  quizId: serial("quiz_id").references(() => languageQuizzes.id),
+  question: text("question").notNull(),
+  options: jsonb("options").notNull(), // Array of options
+  correctAnswer: text("correct_answer").notNull(),
+  explanation: text("explanation").notNull(),
+  points: integer("points").notNull().default(10),
+  order: integer("order").notNull(),
+});
+
+export const userQuizProgress = pgTable("user_quiz_progress", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull(),
+  quizId: serial("quiz_id").references(() => languageQuizzes.id),
+  completed: boolean("completed").notNull().default(false),
+  score: integer("score").notNull().default(0),
+  answers: jsonb("answers"), // User's answers for each question
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const dailyStreaks = pgTable("daily_streaks", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull(),
+  currentStreak: integer("current_streak").notNull().default(0),
+  longestStreak: integer("longest_streak").notNull().default(0),
+  lastCompletedDate: date("last_completed_date"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Add insert schemas for the new tables
+export const insertLanguageQuizSchema = createInsertSchema(languageQuizzes).pick({
+  title: true,
+  description: true,
+  language: true,
+  difficulty: true,
+  category: true,
+  isDaily: true,
+  activeDate: true,
+});
+
+export const insertQuizQuestionSchema = createInsertSchema(quizQuestions).pick({
+  quizId: true,
+  question: true,
+  options: true,
+  correctAnswer: true,
+  explanation: true,
+  points: true,
+  order: true,
+});
+
+export const insertUserQuizProgressSchema = createInsertSchema(userQuizProgress).pick({
+  userId: true,
+  quizId: true,
+  completed: true,
+  score: true,
+  answers: true,
+});
+
+export const insertDailyStreakSchema = createInsertSchema(dailyStreaks).pick({
+  userId: true,
+  currentStreak: true,
+  longestStreak: true,
+  lastCompletedDate: true,
+});
+
+// Export types for the new tables
+export type LanguageQuiz = typeof languageQuizzes.$inferSelect;
+export type QuizQuestion = typeof quizQuestions.$inferSelect;
+export type UserQuizProgress = typeof userQuizProgress.$inferSelect;
+export type DailyStreak = typeof dailyStreaks.$inferSelect;
+
+export type InsertLanguageQuiz = z.infer<typeof insertLanguageQuizSchema>;
+export type InsertQuizQuestion = z.infer<typeof insertQuizQuestionSchema>;
+export type InsertUserQuizProgress = z.infer<typeof insertUserQuizProgressSchema>;
+export type InsertDailyStreak = z.infer<typeof insertDailyStreakSchema>;
 
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
 export type InsertSchedule = z.infer<typeof insertScheduleSchema>;
