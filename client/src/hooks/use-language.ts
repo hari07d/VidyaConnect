@@ -58,7 +58,8 @@ export const translations: Record<Language, Record<string, string>> = {
     noSelection: 'No selection',
     close: 'Close',
     next: 'Next',
-    previous: 'Previous'
+    previous: 'Previous',
+    videos: 'Videos'
   },
   kn: {
     // Hero Section
@@ -89,7 +90,8 @@ export const translations: Record<Language, Record<string, string>> = {
     mainCourtyard: 'ಮುಖ್ಯ ಅಂಗಳ',
     courtyardDesc: 'ಭಕ್ತರು ಸೇರುವ ಪ್ರಶಾಂತ ಅಂಗಳ',
     loadingText: 'ಪನೋರಮಿಕ್ ವೀಕ್ಷಣೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
-    scenePrefix: 'ದೃಶ್ಯ'
+    scenePrefix: 'ದೃಶ್ಯ',
+    videos: 'ವೀಡಿಯೊಗಳು'
   },
   te: {
     // Hero Section
@@ -98,7 +100,6 @@ export const translations: Record<Language, Record<string, string>> = {
     heroDescription: 'మా దేవాలయంలో దైవిక ఉనికిని మరియు పురాతన జ్ఞానాన్ని అనుభవించండి',
     heroCTA: 'మీ ప్రయాణాన్ని ప్రారంభించండి',
 
-    // ... Telugu translations
     home: 'హోమ్',
     temple: 'దేవాలయం',
     education: 'విద్య',
@@ -114,7 +115,8 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip1: '360 డిగ్రీలలో చూడటానికి క్లిక్ చేసి డ్రాగ్ చేయండి',
     tourTip2: 'జూమ్ ఇన్/అవుట్ చేయడానికి మౌస్ వీల్ లేదా పించ్ జెస్చర్లను ఉపయోగించండి',
     tourTip3: 'సమాచారాన్ని వీక్షించడానికి లేదా వేరే ప్రాంతాలకు వెళ్లడానికి హాట్‌స్పాట్‌లపై క్లిక్ చేయండి',
-    tourTip4: 'వివిధ దేవాలయ ప్రాంతాల మధ్య త్వరగా నావిగేట్ చేయడానికి సీన్ బటన్‌లను ఉపయోగించండి'
+    tourTip4: 'వివిధ దేవాలయ ప్రాంతాల మధ్య త్వరగా నావిగేట్ చేయడానికి సీన్ బటన్‌లను ఉపయోగించండి',
+    videos: 'వీడియోలు'
   },
   ta: {
     // Hero Section
@@ -123,7 +125,6 @@ export const translations: Record<Language, Record<string, string>> = {
     heroDescription: 'எங்கள் கோயிலில் தெய்வீக பிரசன்னத்தையும் பழமையான ஞானத்தையும் அனுபவியுங்கள்',
     heroCTA: 'உங்கள் பயணத்தை தொடங்குங்கள்',
 
-    // ... Tamil translations
     home: 'முகப்பு',
     temple: 'கோயில்',
     education: 'கல்வி',
@@ -139,7 +140,8 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip1: '360 டிகிரிகளில் பார்க்க கிளிக் செய்து இழுக்கவும்',
     tourTip2: 'பெரிதாக்க/சிறிதாக்க சுட்டி சக்கரம் அல்லது பிஞ்ச் ஜெஸ்ச்சர்களை பயன்படுத்தவும்',
     tourTip3: 'தகவலைப் பார்க்க அல்லது வெவ்வேறு பகுதிகளுக்கு நகர ஹாட்ஸ்பாட்களை கிளிக் செய்யவும்',
-    tourTip4: 'வெவ்வேறு கோயில் இடங்களுக்கு விரைவாக செல்ல காட்சி பொத்தான்களை பயன்படுத்தவும்'
+    tourTip4: 'வெவ்வேறு கோயில் இடங்களுக்கு விரைவாக செல்ல காட்சி பொத்தான்களை பயன்படுத்தவும்',
+    videos: 'வீடியோக்கள்'
   },
   hi: {
     // Hero Section
@@ -148,7 +150,6 @@ export const translations: Record<Language, Record<string, string>> = {
     heroDescription: 'हमारे मंदिर में दैवीय उपस्थिति और प्राचीन ज्ञान का अनुभव करें',
     heroCTA: 'अपनी यात्रा शुरू करें',
 
-    // ... Hindi translations
     home: 'मुख्यपृष्ठ',
     temple: 'मंदिर',
     education: 'शिक्षा',
@@ -164,7 +165,8 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip1: '360 डिग्री में देखने के लिए क्लिक करें और खींचें',
     tourTip2: 'जूम इन/आउट के लिए माउस व्हील या पिंच जेस्चर का उपयोग करें',
     tourTip3: 'जानकारी देखने या अलग-अलग क्षेत्रों में जाने के लिए हॉटस्पॉट पर क्लिक करें',
-    tourTip4: 'विभिन्न मंदिर स्थानों के बीच तेजी से नेविगेट करने के लिए सीन बटन का उपयोग करें'
+    tourTip4: 'विभिन्न मंदिर स्थानों के बीच तेजी से नेविगेट करने के लिए सीन बटन का उपयोग करें',
+    videos: 'वीडियो'
   },
   sa: {
     // Hero Section
@@ -173,7 +175,6 @@ export const translations: Record<Language, Record<string, string>> = {
     heroDescription: 'अस्माकं देवालये दैवीयां उपस्थितिं प्राचीनज्ञानं च अनुभवन्तु',
     heroCTA: 'यात्रां प्रारभन्तु',
 
-    // ... Sanskrit translations
     home: 'मुख्यपृष्ठम्',
     temple: 'देवालयः',
     education: 'शिक्षा',
@@ -189,7 +190,8 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip1: '360 अंशेषु दर्शनाय क्लिक् कृत्वा कर्षयतु',
     tourTip2: 'विवर्धनाय/ह्रासाय मूषक चक्रं वा पिञ्च जेस्चर उपयुज्यताम्',
     tourTip3: 'सूचनां द्रष्टुं विभिन्नक्षेत्रेषु गन्तुं वा हॉटस्पॉट् क्लिक् कुर्वन्तु',
-    tourTip4: 'विभिन्न देवालय स्थानेषु शीघ्रं गमनाय दृश्य बटन् उपयुज्यताम्'
+    tourTip4: 'विभिन्न देवालय स्थानेषु शीघ्रं गमनाय दृश्य बटन् उपयुज्यताम्',
+    videos: 'दृश्यावलिः'
   }
 };
 
