@@ -126,10 +126,15 @@ export default function SevaGroupsManager() {
   });
 
   const onSubmit = (values: InsertSevaGroup) => {
+    const formData = {
+      ...values,
+      images: values.images || []
+    };
+    
     if (selectedGroup) {
-      updateMutation.mutate({ id: selectedGroup.id, values });
+      updateMutation.mutate({ id: selectedGroup.id, values: formData });
     } else {
-      createMutation.mutate(values);
+      createMutation.mutate(formData);
     }
   };
 
@@ -177,6 +182,43 @@ export default function SevaGroupsManager() {
                       <FormLabel>Category Name</FormLabel>
                       <FormControl>
                         <Input placeholder="Enter category name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter category description" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="images"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Images</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="file" 
+                          accept="image/*"
+                          multiple
+                          onChange={(e) => {
+                            const files = Array.from(e.target.files || []);
+                            const fileUrls = files.map(file => URL.createObjectURL(file));
+                            field.onChange(fileUrls);
+                          }} 
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
