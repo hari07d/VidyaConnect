@@ -11,7 +11,7 @@ import { useSeasonTheme } from "@/hooks/use-season-theme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import SunAnimation from "@/components/SunAnimation";
 import SeasonalSoundControl from "@/components/SeasonalSoundControl";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Home } from "lucide-react";
 import { useState } from "react";
 import TranslatedText from "@/components/TranslatedText";
 
@@ -119,7 +119,7 @@ export default function Navbar() {
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="home" />
+                      <Home className="h-4 w-4 inline"/>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
