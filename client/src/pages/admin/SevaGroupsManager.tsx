@@ -200,6 +200,40 @@ export default function SevaGroupsManager() {
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter category description" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="images"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Image URL</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="url"
+                          placeholder="Enter image URL"
+                          onChange={(e) => field.onChange([e.target.value])}
+                          value={Array.isArray(field.value) ? field.value[0] || '' : ''}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full">
+                  {selectedGroup ? 'Update' : 'Create'} Seva Category
+                </Button>
 
                 <FormField
                   control={form.control}
