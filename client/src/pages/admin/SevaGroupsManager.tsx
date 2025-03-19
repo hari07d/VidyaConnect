@@ -231,12 +231,9 @@ export default function SevaGroupsManager() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full">
+                <Button type="submit" className="w-full mt-4">
                   {selectedGroup ? 'Update' : 'Create'} Seva Category
                 </Button>
-
-                <FormField
-                  control={form.control}
                   name="description"
                   render={({ field }) => (
                     <FormItem>
