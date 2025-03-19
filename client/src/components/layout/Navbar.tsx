@@ -1,199 +1,276 @@
 import { Link } from "wouter";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { 
+  Menu, 
+  X, 
+  Home,
+  Info,
+  FileText,
+  BookOpen,
+  Users,
+  Bell,
+  Video,
+  Building,
+  Heart,
+  History,
+  LogIn
+} from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import {
   NavigationMenu,
   NavigationMenuList,
   NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuLink,
+  navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { Button } from "@/components/ui/button";
-import LanguageToggle from "@/components/LanguageToggle";
-import { useTimeTheme } from "@/hooks/use-time-theme";
-import { useSeasonTheme } from "@/hooks/use-season-theme";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
-import SunAnimation from "@/components/SunAnimation";
-import SeasonalSoundControl from "@/components/SeasonalSoundControl";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
-import TranslatedText from "@/components/TranslatedText";
 
 export default function Navbar() {
-  const timeTheme = useTimeTheme();
-  const seasonTheme = useSeasonTheme();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
-  const combinedGradient = `${timeTheme.gradient} ${seasonTheme.gradient}`;
+  const menuItems = [
+    {
+      trigger: "About TTD",
+      icon: <Info className="h-4 w-4" />,
+      items: [
+        { href: "/about/overview", label: "Overview" },
+        { href: "/about/history", label: "History" },
+        { href: "/about/management", label: "Management" },
+      ]
+    },
+    {
+      trigger: "Online Services",
+      icon: <FileText className="h-4 w-4" />,
+      items: [
+        { href: "/services/sevas", label: "Sevas" },
+        { href: "/services/tickets", label: "Ticket Booking" },
+        { href: "/services/donations", label: "Donations" },
+      ]
+    },
+    {
+      trigger: "eBooks",
+      icon: <BookOpen className="h-4 w-4" />,
+      items: [
+        { href: "/books/publications", label: "Publications" },
+        { href: "/books/magazines", label: "Magazines" },
+        { href: "/books/spiritual", label: "Spiritual" },
+      ]
+    },
+    {
+      trigger: "News",
+      icon: <Bell className="h-4 w-4" />,
+      items: [
+        { href: "/news/announcements", label: "Announcements" },
+        { href: "/news/events", label: "Events" },
+        { href: "/news/press", label: "Press Releases" },
+      ]
+    },
+    {
+      trigger: "SVBC",
+      icon: <Video className="h-4 w-4" />,
+      items: [
+        { href: "/svbc/live", label: "Live Darshan" },
+        { href: "/svbc/programs", label: "Programs" },
+        { href: "/svbc/schedule", label: "Schedule" },
+      ]
+    },
+    {
+      trigger: "Temples",
+      icon: <Building className="h-4 w-4" />,
+      items: [
+        { href: "/temples/main", label: "Main Temple" },
+        { href: "/temples/branches", label: "Branch Temples" },
+        { href: "/temples/timings", label: "Darshan Timings" },
+      ]
+    },
+    {
+      trigger: "Social Service",
+      icon: <Heart className="h-4 w-4" />,
+      items: [
+        { href: "/social/activities", label: "Activities" },
+        { href: "/social/volunteer", label: "Volunteer" },
+        { href: "/social/donate", label: "Support Us" },
+      ]
+    }
+  ];
 
   return (
-    <header className="sticky top-0 z-50 w-full shadow-md">
-      <div className={`w-full bg-gradient-to-r ${combinedGradient} text-white transition-all duration-1000 relative overflow-hidden`}>
-        <div className="flex items-center justify-between py-2 px-2 relative">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="relative group">
-              <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
-              <img 
-                src="/images/temple-logo.jpeg"
-                alt="Temple Logo"
-                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
-              />
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      {/* Top Banner */}
+      <div className="w-full bg-gradient-to-r from-primary/20 via-primary/10 to-transparent border-b border-primary/10">
+        <div className="container py-2">
+          <div className="flex justify-between items-center text-sm">
+            <div className="text-primary font-medium">Namaskaram Pilgrim</div>
+            <div className="font-semibold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+              Om Namo Venkatesaya 🕉
             </div>
-            <div className="flex flex-col">
-              <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
-                style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
-              >
-                Sri Pejawara Adhokshaja Matha
-              </span>
-              <div className="flex items-center gap-2">
-                <SunAnimation />
-                <span 
-                  className="text-sm sm:text-base md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
-                  style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
-                >
-                  श्री पेजावर अधोक्षज मठः
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-4 sm:gap-6 md:gap-8 z-10">
-            <img 
-              src="/images/balaji-shankha-1024x1024.jpg"
-              alt="Sacred Shankha"
-              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
-            />
-            <img 
-              src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
-              alt="Vishnu Tilak"
-              className="h-16 w-auto sm:h-18 md:h-20 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
-            />
-            <img 
-              src="/images/balaji-chakra.jpg"
-              alt="Sacred Chakra"
-              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex flex-col items-end">
-              <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
-                style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
-              >
-                Poornaprajna Vidyapeetha
-              </span>
-              <span 
-                className="text-sm sm:text-base md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
-                style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
-              >
-                पूर्णप्रज्ञ विद्यापीठम्
-              </span>
-            </div>
-            <div className="relative group">
-              <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
-              <img 
-                src="/images/krishna.jpg"
-                alt="Sri Krishna"
-                className="h-16 w-auto sm:h-20 md:h-28 relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
-              />
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden ml-2"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            >
-              {isMenuOpen ? (
-                <X className="h-6 w-6 text-white" />
-              ) : (
-                <Menu className="h-6 w-6 text-white" />
-              )}
-            </Button>
           </div>
         </div>
       </div>
 
-      <div className={`border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 ${isMenuOpen ? 'block' : 'hidden md:block'}`}>
-        <div className="mx-auto">
-          <nav className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 py-2 md:py-0 md:h-10">
-            <NavigationMenu className="w-full md:w-auto">
-              <NavigationMenuList className="flex flex-col md:flex-row gap-1">
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="home" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/about">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="aboutUs" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/online-services">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="onlineServices" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/live-stream">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="liveStream" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/temples">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="temples" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/social-service">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="socialService" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/seva-history">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="sevaHistory" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/videos">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="videos" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-              </NavigationMenuList>
-            </NavigationMenu>
-
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
-              <SeasonalSoundControl />
-              <ThemeSwitcher />
-              <Link href="/contact" className="w-full md:w-auto">
-                <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                  <TranslatedText textKey="contact" />
-                </Button>
+      {/* Main Navigation */}
+      <div className="w-full bg-white">
+        <div className="container">
+          <div className="flex flex-col md:flex-row items-center">
+            {/* Logo Section */}
+            <div className="py-2 md:py-4 flex-shrink-0">
+              <Link href="/">
+                <a className="flex items-center gap-3 group">
+                  <div className="flex items-center gap-2">
+                    {/* Om Symbol */}
+                    <svg
+                      viewBox="0 0 36 36"
+                      className="h-8 w-8 md:h-10 md:w-10 text-primary transition-transform group-hover:scale-110"
+                      fill="currentColor"
+                    >
+                      <path d="M18,0 C27.9411255,0 36,8.0588745 36,18 C36,27.9411255 27.9411255,36 18,36 C8.0588745,36 0,27.9411255 0,18 C0,8.0588745 8.0588745,0 18,0 Z M18,2 C9.163444,2 2,9.163444 2,18 C2,26.836556 9.163444,34 18,34 C26.836556,34 34,26.836556 34,18 C34,9.163444 26.836556,2 18,2 Z M24.9950771,15.8830717 C24.9983921,15.9219455 25,15.9611111 25,16 C25,17.6568542 23.6568542,19 22,19 C20.3431458,19 19,17.6568542 19,16 C19,14.3431458 20.3431458,13 22,13 C22.0388889,13 22.0780545,13.0016079 22.1169283,13.0049229 C20.9500923,11.7704118 19.0655589,11 17,11 C12.581722,11 9,14.581722 9,19 C9,23.418278 12.581722,27 17,27 C21.418278,27 25,23.418278 25,19 C25,17.9344411 24.7295882,16.9500923 24.9950771,15.8830717 Z"/>
+                    </svg>
+                    {/* Temple Icon */}
+                    <svg
+                      viewBox="0 0 36 36"
+                      className="h-8 w-8 md:h-10 md:w-10 text-primary transition-transform group-hover:scale-110"
+                      fill="currentColor"
+                    >
+                      <path d="M18,2 L32,12 L32,34 L4,34 L4,12 L18,2 Z M18,4.83 L6,13.415 L6,32 L30,32 L30,13.415 L18,4.83 Z M16,16 L20,16 L20,34 L16,34 L16,16 Z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div className="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+                      Poornaprajna Vidyapeetha
+                    </div>
+                    <div className="text-xs md:text-sm text-muted-foreground">
+                      Temple Management System
+                    </div>
+                  </div>
+                </a>
               </Link>
-              <div className="hidden md:block h-4 w-px bg-border/50" />
-              <LanguageToggle />
-              <Button 
-                variant="ghost" 
-                size="sm"
-                className="w-full md:w-auto text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300"
-              >
-                <TranslatedText textKey="logout" />
-              </Button>
             </div>
-          </nav>
+
+            {/* Navigation and Actions */}
+            <div className="flex-1 flex items-center justify-between md:justify-end w-full md:pl-8">
+              {/* Desktop Navigation */}
+              <NavigationMenu className="hidden md:flex">
+                <NavigationMenuList className="gap-1">
+                  <NavigationMenuItem>
+                    <Link href="/">
+                      <NavigationMenuLink className={navigationMenuTriggerStyle() + " h-11 bg-primary/5 hover:bg-primary/10"}>
+                        <Home className="h-4 w-4 mr-2" />
+                        Home
+                      </NavigationMenuLink>
+                    </Link>
+                  </NavigationMenuItem>
+
+                  {menuItems.map((section) => (
+                    <NavigationMenuItem key={section.trigger}>
+                      <NavigationMenuTrigger className="h-11 bg-primary/5 hover:bg-primary/10">
+                        <span className="flex items-center">
+                          {section.icon}
+                          <span className="ml-2">{section.trigger}</span>
+                        </span>
+                      </NavigationMenuTrigger>
+                      <NavigationMenuContent>
+                        <ul className="grid w-[240px] gap-1 p-4">
+                          {section.items.map((item) => (
+                            <li key={item.href}>
+                              <Link href={item.href}>
+                                <NavigationMenuLink
+                                  className="block select-none rounded-md px-3 py-2.5 text-sm leading-none no-underline outline-none transition-colors hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary"
+                                >
+                                  {item.label}
+                                </NavigationMenuLink>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </NavigationMenuContent>
+                    </NavigationMenuItem>
+                  ))}
+                </NavigationMenuList>
+              </NavigationMenu>
+
+              {/* User Actions */}
+              <div className="flex items-center gap-3 md:gap-4 md:ml-4">
+                <Link href="/history">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="hidden md:flex h-11 bg-primary/5 hover:bg-primary/10 border-primary/20"
+                  >
+                    <History className="h-4 w-4 mr-2" />
+                    Booking History
+                  </Button>
+                </Link>
+                <Link href="/login">
+                  <Button 
+                    size="sm"
+                    className="h-11 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70"
+                  >
+                    <LogIn className="h-4 w-4 mr-2" />
+                    <span className="hidden sm:inline">Log Out</span>
+                  </Button>
+                </Link>
+
+                {/* Mobile Menu Button */}
+                <div className="md:hidden">
+                  <Sheet open={isOpen} onOpenChange={setIsOpen}>
+                    <SheetTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-primary">
+                        <Menu className="h-5 w-5" />
+                        <span className="sr-only">Toggle menu</span>
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="right" className="w-[85vw] sm:w-[360px] bg-gradient-to-b from-background to-primary/5">
+                      <nav className="flex flex-col gap-3">
+                        <Button variant="ghost" className="flex items-center justify-start w-full py-2" asChild>
+                          <Link href="/" onClick={() => setIsOpen(false)}>
+                            <Home className="mr-2 h-5 w-5" />
+                            Home
+                          </Link>
+                        </Button>
+                        {menuItems.map((section) => (
+                          <div key={section.trigger} className="space-y-2">
+                            <div className="flex items-center gap-2 py-1.5 text-base font-semibold text-primary">
+                              {section.icon}
+                              {section.trigger}
+                            </div>
+                            <div className="pl-6 space-y-1.5">
+                              {section.items.map((item) => (
+                                <Button variant="ghost" className="flex items-center justify-start w-full py-1 h-auto" asChild>
+                                  <Link key={item.href} href={item.href} onClick={() => setIsOpen(false)}>
+                                    {item.label}
+                                  </Link>
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                        <div className="border-t border-primary/10 pt-4 mt-2">
+                          <Button variant="outline" size="sm" className="w-full h-8 mb-2 bg-primary/5 hover:bg-primary/10 border-primary/20" asChild>
+                            <Link href="/history">
+                              <History className="h-4 w-4 mr-2" />
+                              Booking History
+                            </Link>
+                          </Button>
+                          <Button size="sm" className="w-full h-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70" asChild>
+                            <Link href="/login">
+                              <LogIn className="h-4 w-4 mr-2" />
+                              Log Out
+                            </Link>
+                          </Button>
+                        </div>
+                      </nav>
+                    </SheetContent>
+                  </Sheet>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </header>
