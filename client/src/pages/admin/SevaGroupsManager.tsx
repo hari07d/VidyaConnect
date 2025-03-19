@@ -138,7 +138,7 @@ export default function SevaGroupsManager() {
       } else {
         await createMutation.mutateAsync(formData);
       }
-      
+
       setIsAddOpen(false);
       form.reset();
     } catch (error) {
@@ -232,36 +232,6 @@ export default function SevaGroupsManager() {
                   )}
                 />
                 <Button type="submit" className="w-full mt-4">
-                  {selectedGroup ? 'Update' : 'Create'} Seva Category
-                </Button>
-              </form>
-                        <Textarea placeholder="Enter category description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="images"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Image URL</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="text"
-                          placeholder="Enter image URL" 
-                          onChange={(e) => field.onChange([e.target.value])}
-                          value={Array.isArray(field.value) ? field.value[0] || '' : ''}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" className="w-full">
                   {selectedGroup ? 'Update' : 'Create'} Seva Category
                 </Button>
               </form>
