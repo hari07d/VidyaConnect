@@ -50,7 +50,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { FingerPrint, Pencil, Trash2, Upload } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import * as z from 'zod'; //Import Zod
 import { insertSevaGroupSchema } from "@shared/schema"; //Import the schema
 
@@ -66,10 +66,12 @@ export default function SevaGroupsManager() {
 
   const createMutation = useMutation({
     mutationFn: async (values: InsertSevaGroup) => {
-      return apiRequest("/api/seva-groups", {
-        method: "POST",
-        body: values,
-      });
+      const res = await apiRequest("POST", "/api/seva-groups", values);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to create seva category");
+      }
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
@@ -80,14 +82,23 @@ export default function SevaGroupsManager() {
         description: "Seva group created successfully",
       });
     },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to create seva category",
+      });
+    },
   });
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, values }: { id: number; values: InsertSevaGroup }) => {
-      return apiRequest(`/api/seva-groups/${id}`, {
-        method: "PATCH",
-        body: values,
-      });
+      const res = await apiRequest("PATCH", `/api/seva-groups/${id}`, values);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to update seva category");
+      }
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
@@ -99,19 +110,35 @@ export default function SevaGroupsManager() {
         description: "Seva group updated successfully",
       });
     },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to update seva category",
+      });
+    },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/seva-groups/${id}`, {
-        method: "DELETE",
-      });
+      const res = await apiRequest("DELETE", `/api/seva-groups/${id}`);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to delete seva category");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       toast({
         title: "Success",
         description: "Seva group deleted successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to delete seva category",
       });
     },
   });
@@ -138,9 +165,6 @@ export default function SevaGroupsManager() {
       } else {
         await createMutation.mutateAsync(formData);
       }
-
-      setIsAddOpen(false);
-      form.reset();
     } catch (error) {
       console.error('Error submitting form:', error);
       toast({
@@ -156,7 +180,7 @@ export default function SevaGroupsManager() {
     form.reset({
       name: group.name,
       description: group.description,
-      images: group.images,
+      images: group.images || [],
     });
     setIsAddOpen(true);
   };
@@ -174,7 +198,6 @@ export default function SevaGroupsManager() {
         }}>
           <DialogTrigger asChild>
             <Button>
-              {/* <Plus className="h-4 w-4 mr-2" /> */}
               Add Seva Category
             </Button>
           </DialogTrigger>
@@ -231,8 +254,16 @@ export default function SevaGroupsManager() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full mt-4">
-                  {selectedGroup ? 'Update' : 'Create'} Seva Category
+                <Button 
+                  type="submit" 
+                  className="w-full mt-4"
+                  disabled={createMutation.isPending || updateMutation.isPending}
+                >
+                  {createMutation.isPending || updateMutation.isPending ? (
+                    "Saving..."
+                  ) : (
+                    selectedGroup ? 'Update' : 'Create'
+                  )} Seva Category
                 </Button>
               </form>
             </Form>
