@@ -60,7 +60,6 @@ export default function SevaGroupsManager() {
 
   const createMutation = useMutation({
     mutationFn: async (values: any) => {
-      // Ensure images is an array
       const formattedData = {
         ...values,
         images: Array.isArray(values.images) ? values.images : []
@@ -135,10 +134,7 @@ export default function SevaGroupsManager() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Textarea 
-                          placeholder="Enter category description" 
-                          {...field} 
-                        />
+                        <Textarea placeholder="Enter category description" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
