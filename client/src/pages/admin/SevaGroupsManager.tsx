@@ -7,13 +7,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -54,20 +47,21 @@ export default function SevaGroupsManager() {
     defaultValues: {
       name: "",
       description: "",
-      imageUrl: ""
+      images: []
     }
   });
 
   const createMutation = useMutation({
     mutationFn: async (values: any) => {
-      const response = await apiRequest("POST", "/api/admin/seva-groups", {
+      // Convert single image URL to array format as per schema
+      const formattedData = {
         ...values,
-        imageUrl: values.imageUrl || null // Ensure imageUrl is null if empty
-      });
+        images: values.images || [] // Ensure images is an array
+      };
 
+      const response = await apiRequest("POST", "/api/admin/seva-groups", formattedData);
       if (!response.ok) {
-        const error = await response.text();
-        throw new Error(error);
+        throw new Error("Failed to create seva category");
       }
       return response.json();
     },
@@ -93,7 +87,6 @@ export default function SevaGroupsManager() {
     try {
       await createMutation.mutateAsync(data);
     } catch (error) {
-      // Error handling is done in mutation's onError
       console.error('Form submission error:', error);
     }
   };
@@ -135,7 +128,10 @@ export default function SevaGroupsManager() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Enter category description" {...field} />
+                        <Textarea 
+                          placeholder="Enter category description" 
+                          {...field} 
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -143,15 +139,16 @@ export default function SevaGroupsManager() {
                 />
                 <FormField
                   control={form.control}
-                  name="imageUrl"
+                  name="images"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Image URL</FormLabel>
                       <FormControl>
                         <Input 
                           type="url"
-                          placeholder="Enter image URL (optional)" 
-                          {...field} 
+                          placeholder="Enter image URL" 
+                          onChange={(e) => field.onChange([e.target.value])}
+                          value={Array.isArray(field.value) ? field.value[0] || '' : ''}
                         />
                       </FormControl>
                       <FormMessage />
@@ -193,9 +190,9 @@ export default function SevaGroupsManager() {
                   <TableCell>{group.name}</TableCell>
                   <TableCell>{group.description}</TableCell>
                   <TableCell>
-                    {group.imageUrl && (
+                    {group.images && group.images[0] && (
                       <img
-                        src={group.imageUrl}
+                        src={group.images[0]}
                         alt={group.name}
                         className="h-10 w-10 object-cover rounded"
                       />
