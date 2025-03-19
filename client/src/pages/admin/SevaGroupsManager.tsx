@@ -59,17 +59,30 @@ export default function SevaGroupsManager() {
   const { toast } = useToast();
 
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
-    queryKey: ["/api/admin/seva-groups"], 
+    queryKey: ["/api/admin/seva-groups"],
   });
+
+  const handleApiError = async (response: Response) => {
+    if (!response.ok) {
+      // Try to get error message from JSON response
+      try {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to process request');
+      } catch (e) {
+        // If JSON parsing fails, use text content
+        const errorText = await response.text();
+        throw new Error(errorText.includes('<!DOCTYPE') 
+          ? 'Server error - please check your login status'
+          : errorText || 'Failed to process request');
+      }
+    }
+    return response.json();
+  };
 
   const createMutation = useMutation({
     mutationFn: async (values: InsertSevaGroup) => {
-      const res = await apiRequest("POST", "/api/admin/seva-groups", values); 
-      if (!res.ok) {
-        const error = await res.text();
-        throw new Error(error || "Failed to create seva category");
-      }
-      return res.json();
+      const response = await apiRequest("POST", "/api/admin/seva-groups", values);
+      return handleApiError(response);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
@@ -77,7 +90,7 @@ export default function SevaGroupsManager() {
       form.reset();
       toast({
         title: "Success",
-        description: "Seva group created successfully",
+        description: "Seva category created successfully",
       });
     },
     onError: (error: Error) => {
@@ -91,12 +104,8 @@ export default function SevaGroupsManager() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, values }: { id: number; values: InsertSevaGroup }) => {
-      const res = await apiRequest("PATCH", `/api/admin/seva-groups/${id}`, values); 
-      if (!res.ok) {
-        const error = await res.text();
-        throw new Error(error || "Failed to update seva category");
-      }
-      return res.json();
+      const response = await apiRequest("PATCH", `/api/admin/seva-groups/${id}`, values);
+      return handleApiError(response);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
@@ -105,7 +114,7 @@ export default function SevaGroupsManager() {
       form.reset();
       toast({
         title: "Success",
-        description: "Seva group updated successfully",
+        description: "Seva category updated successfully",
       });
     },
     onError: (error: Error) => {
@@ -119,17 +128,14 @@ export default function SevaGroupsManager() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      const res = await apiRequest("DELETE", `/api/admin/seva-groups/${id}`); 
-      if (!res.ok) {
-        const error = await res.text();
-        throw new Error(error || "Failed to delete seva category");
-      }
+      const response = await apiRequest("DELETE", `/api/admin/seva-groups/${id}`);
+      return handleApiError(response);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
       toast({
         title: "Success",
-        description: "Seva group deleted successfully",
+        description: "Seva category deleted successfully",
       });
     },
     onError: (error: Error) => {
