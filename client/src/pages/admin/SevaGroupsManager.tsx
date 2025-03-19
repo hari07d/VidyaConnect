@@ -60,10 +60,10 @@ export default function SevaGroupsManager() {
 
   const createMutation = useMutation({
     mutationFn: async (values: any) => {
-      // Convert single image URL to array format as per schema
+      // Ensure images is an array
       const formattedData = {
         ...values,
-        images: values.images || [] // Ensure images is an array
+        images: Array.isArray(values.images) ? values.images : []
       };
 
       const response = await apiRequest("POST", "/api/admin/seva-groups", formattedData);
