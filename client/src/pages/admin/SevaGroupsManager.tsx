@@ -234,8 +234,7 @@ export default function SevaGroupsManager() {
                 <Button type="submit" className="w-full mt-4">
                   {selectedGroup ? 'Update' : 'Create'} Seva Category
                 </Button>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
+              </form>
                         <Textarea placeholder="Enter category description" {...field} />
                       </FormControl>
                       <FormMessage />
