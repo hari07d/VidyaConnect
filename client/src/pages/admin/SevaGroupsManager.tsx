@@ -116,7 +116,7 @@ export default function SevaGroupsManager() {
     },
   });
 
-  const form = useForm<z.infer<typeof insertSevaGroupSchema>>({
+  const form = useForm<InsertSevaGroup>({
     resolver: zodResolver(insertSevaGroupSchema),
     defaultValues: {
       name: "",
@@ -125,16 +125,29 @@ export default function SevaGroupsManager() {
     },
   });
 
-  const onSubmit = (values: InsertSevaGroup) => {
-    const formData = {
-      ...values,
-      images: values.images || []
-    };
+  const onSubmit = async (values: InsertSevaGroup) => {
+    try {
+      const formData = {
+        name: values.name,
+        description: values.description,
+        images: [values.images].flat().filter(Boolean)
+      };
 
-    if (selectedGroup) {
-      updateMutation.mutate({ id: selectedGroup.id, values: formData });
-    } else {
-      createMutation.mutate(formData);
+      if (selectedGroup) {
+        await updateMutation.mutateAsync({ id: selectedGroup.id, values: formData });
+      } else {
+        await createMutation.mutateAsync(formData);
+      }
+
+      setIsAddOpen(false);
+      form.reset();
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save seva category",
+        variant: "destructive"
+      });
     }
   };
 
@@ -161,7 +174,7 @@ export default function SevaGroupsManager() {
         }}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+              {/* <Plus className="h-4 w-4 mr-2" /> */}
               Add Seva Category
             </Button>
           </DialogTrigger>
@@ -207,81 +220,23 @@ export default function SevaGroupsManager() {
                   name="images"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Images</FormLabel>
+                      <FormLabel>Image URL</FormLabel>
                       <FormControl>
                         <Input 
-                          type="file" 
-                          accept="image/*"
-                          multiple
-                          onChange={(e) => {
-                            const files = Array.from(e.target.files || []);
-                            const fileUrls = files.map(file => URL.createObjectURL(file));
-                            field.onChange(fileUrls);
-                          }} 
+                          type="text"
+                          placeholder="Enter image URL" 
+                          onChange={(e) => field.onChange([e.target.value])}
+                          value={Array.isArray(field.value) ? field.value[0] || '' : ''}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Enter category description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="images"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Images</FormLabel>
-                      <FormControl>
-                        <div className="space-y-2">
-                          <Input
-                            type="url"
-                            placeholder="Enter image URL"
-                            value={field.value[0] || ''}
-                            onChange={(e) => field.onChange([e.target.value])}
-                          />
-                          {field.value[0] && (
-                            <div className="border rounded p-2">
-                              <img
-                                src={field.value[0]}
-                                alt="Preview"
-                                className="h-20 w-20 object-cover rounded"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="flex justify-end space-x-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setIsAddOpen(false);
-                      setSelectedGroup(null);
-                      form.reset();
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit">
-                    {selectedGroup ? 'Update' : 'Create'} Category
-                  </Button>
-                </div>
+
+                <Button type="submit" className="w-full">
+                  {selectedGroup ? 'Update' : 'Create'} Seva Category
+                </Button>
               </form>
             </Form>
           </DialogContent>
