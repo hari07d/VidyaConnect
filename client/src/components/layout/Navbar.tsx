@@ -14,13 +14,11 @@ import SeasonalSoundControl from "@/components/SeasonalSoundControl";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import TranslatedText from "@/components/TranslatedText";
-import { useTranslation } from "@/hooks/use-language";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
   const seasonTheme = useSeasonTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { t } = useTranslation();
 
   const combinedGradient = `${timeTheme.gradient} ${seasonTheme.gradient}`;
 
@@ -126,30 +124,44 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/temple">
+                  <Link href="/about">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="temple" />
+                      <TranslatedText textKey="aboutUs" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/education">
+                  <Link href="/online-services">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="education" />
+                      <TranslatedText textKey="onlineServices" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/activities">
+                  <Link href="/live-stream">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="activities" />
+                      <TranslatedText textKey="liveStream" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/wellness">
+                  <Link href="/temples">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="wellness" />
+                      <TranslatedText textKey="temples" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/social-service">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      <TranslatedText textKey="socialService" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/seva-history">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      <TranslatedText textKey="sevaHistory" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
@@ -157,13 +169,6 @@ export default function Navbar() {
                   <Link href="/videos">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="videos" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/virtual-tour">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="virtualTour" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
