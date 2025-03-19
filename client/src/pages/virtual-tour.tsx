@@ -1,14 +1,17 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import VirtualTourViewer from "@/components/VirtualTour/VirtualTourViewer";
+import TranslatedText from "@/components/TranslatedText";
 
 export default function VirtualTourPage() {
   return (
     <div className="container mx-auto py-8 space-y-8">
       <Card>
         <CardHeader>
-          <CardTitle>Virtual Temple Tour</CardTitle>
+          <CardTitle>
+            <TranslatedText textKey="tourTitle" as="h1" />
+          </CardTitle>
           <CardDescription>
-            Experience a 360-degree immersive tour of Sri Pejawara Adhokshaja Matha
+            <TranslatedText textKey="tourDescription" />
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -18,14 +21,16 @@ export default function VirtualTourPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Tour Instructions</CardTitle>
+          <CardTitle>
+            <TranslatedText textKey="tourInstructions" as="h2" />
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="list-disc pl-6 space-y-2">
-            <li>Click and drag to look around in 360 degrees</li>
-            <li>Use mouse wheel or pinch gestures to zoom in/out</li>
-            <li>Click on hotspots (marked with icons) to view information or move to different areas</li>
-            <li>Use the scene buttons at the top to quickly navigate between different temple locations</li>
+            <li><TranslatedText textKey="tourTip1" /></li>
+            <li><TranslatedText textKey="tourTip2" /></li>
+            <li><TranslatedText textKey="tourTip3" /></li>
+            <li><TranslatedText textKey="tourTip4" /></li>
           </ul>
         </CardContent>
       </Card>

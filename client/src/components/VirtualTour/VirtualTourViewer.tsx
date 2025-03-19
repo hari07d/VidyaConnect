@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
+import TranslatedText from "@/components/TranslatedText";
 
 // Define the hotspot type
 type Hotspot = {
@@ -16,9 +17,9 @@ type Hotspot = {
 // Define the scene type
 type Scene = {
   id: string;
-  title: string;
+  titleKey: string;
   image: string;
-  description: string;
+  descriptionKey: string;
   hotSpots: Hotspot[];
 };
 
@@ -26,9 +27,9 @@ type Scene = {
 const templeScenes: Scene[] = [
   {
     id: "entrance",
-    title: "Temple Entrance",
+    titleKey: "templeEntrance",
     image: "/images/virtual-tour/temple-entrance.jpg",
-    description: "The magnificent entrance of Sri Pejawara Adhokshaja Matha",
+    descriptionKey: "entranceDesc",
     hotSpots: [
       {
         id: "entrance-info",
@@ -48,9 +49,9 @@ const templeScenes: Scene[] = [
   },
   {
     id: "courtyard",
-    title: "Main Courtyard",
+    titleKey: "mainCourtyard",
     image: "/images/virtual-tour/temple-courtyard.jpg",
-    description: "The serene courtyard where devotees gather",
+    descriptionKey: "courtyardDesc",
     hotSpots: [
       {
         id: "courtyard-info",
@@ -117,8 +118,12 @@ export default function VirtualTourViewer() {
     <div className="relative h-[80vh] w-full">
       <Card className="absolute top-4 left-4 z-10 w-64">
         <CardContent className="p-4">
-          <h3 className="text-lg font-semibold mb-2">{currentScene.title}</h3>
-          <p className="text-sm text-muted-foreground">{currentScene.description}</p>
+          <h3 className="text-lg font-semibold mb-2">
+            <TranslatedText textKey={currentScene.titleKey} />
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            <TranslatedText textKey={currentScene.descriptionKey} />
+          </p>
         </CardContent>
       </Card>
 
@@ -130,7 +135,7 @@ export default function VirtualTourViewer() {
             size="sm"
             onClick={() => handleSceneChange(scene.id)}
           >
-            {`Scene ${index + 1}`}
+            <TranslatedText textKey="scenePrefix" /> {index + 1}
           </Button>
         ))}
       </div>
@@ -141,7 +146,9 @@ export default function VirtualTourViewer() {
         <div className="absolute inset-0 flex items-center justify-center bg-background/80">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
-            <p className="text-muted-foreground">Loading panoramic view...</p>
+            <p className="text-muted-foreground">
+              <TranslatedText textKey="loadingText" />
+            </p>
           </div>
         </div>
       )}
