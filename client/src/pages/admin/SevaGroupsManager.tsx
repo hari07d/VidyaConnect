@@ -125,29 +125,16 @@ export default function SevaGroupsManager() {
     },
   });
 
-  const onSubmit = async (values: InsertSevaGroup) => {
-    try {
-      const formData = {
-        name: values.name,
-        description: values.description,
-        images: Array.isArray(values.images) ? values.images : []
-      };
-
-      if (selectedGroup) {
-        await updateMutation.mutateAsync({ id: selectedGroup.id, values: formData });
-      } else {
-        await createMutation.mutateAsync(formData);
-      }
-      
-      form.reset();
-      setIsAddOpen(false);
-    } catch (error) {
-      console.error('Form submission error:', error);
-      toast({
-        title: "Error",
-        description: "Failed to save seva category",
-        variant: "destructive"
-      });
+  const onSubmit = (values: InsertSevaGroup) => {
+    const formData = {
+      ...values,
+      images: values.images || []
+    };
+    
+    if (selectedGroup) {
+      updateMutation.mutate({ id: selectedGroup.id, values: formData });
+    } else {
+      createMutation.mutate(formData);
     }
   };
 
@@ -200,43 +187,6 @@ export default function SevaGroupsManager() {
                     </FormItem>
                   )}
                 />
-
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Enter category description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="images"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Images</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="text" 
-                          placeholder="Enter image URL"
-                          onChange={(e) => field.onChange([e.target.value])}
-                          value={Array.isArray(field.value) ? field.value[0] || '' : ''}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" className="w-full">
-                  {selectedGroup ? 'Update' : 'Create'} Seva Category
-                </Button>
 
                 <FormField
                   control={form.control}
