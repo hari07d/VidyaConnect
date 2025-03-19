@@ -51,9 +51,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Pencil, Trash2 } from "lucide-react";
-import * as z from 'zod'; //Import Zod
-import { insertSevaGroupSchema } from "@shared/schema"; //Import the schema
-
+import { insertSevaGroupSchema } from "@shared/schema";
 
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -61,12 +59,12 @@ export default function SevaGroupsManager() {
   const { toast } = useToast();
 
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
-    queryKey: ["/api/seva-groups"],
+    queryKey: ["/api/admin/seva-groups"], 
   });
 
   const createMutation = useMutation({
     mutationFn: async (values: InsertSevaGroup) => {
-      const res = await apiRequest("POST", "/api/seva-groups", values);
+      const res = await apiRequest("POST", "/api/admin/seva-groups", values); 
       if (!res.ok) {
         const error = await res.text();
         throw new Error(error || "Failed to create seva category");
@@ -74,7 +72,7 @@ export default function SevaGroupsManager() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
       setIsAddOpen(false);
       form.reset();
       toast({
@@ -93,7 +91,7 @@ export default function SevaGroupsManager() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, values }: { id: number; values: InsertSevaGroup }) => {
-      const res = await apiRequest("PATCH", `/api/seva-groups/${id}`, values);
+      const res = await apiRequest("PATCH", `/api/admin/seva-groups/${id}`, values); 
       if (!res.ok) {
         const error = await res.text();
         throw new Error(error || "Failed to update seva category");
@@ -101,7 +99,7 @@ export default function SevaGroupsManager() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
       setSelectedGroup(null);
       setIsAddOpen(false);
       form.reset();
@@ -121,14 +119,14 @@ export default function SevaGroupsManager() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      const res = await apiRequest("DELETE", `/api/seva-groups/${id}`);
+      const res = await apiRequest("DELETE", `/api/admin/seva-groups/${id}`); 
       if (!res.ok) {
         const error = await res.text();
         throw new Error(error || "Failed to delete seva category");
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
       toast({
         title: "Success",
         description: "Seva group deleted successfully",
@@ -167,11 +165,6 @@ export default function SevaGroupsManager() {
       }
     } catch (error) {
       console.error('Error submitting form:', error);
-      toast({
-        title: "Error",
-        description: "Failed to save seva category",
-        variant: "destructive"
-      });
     }
   };
 
