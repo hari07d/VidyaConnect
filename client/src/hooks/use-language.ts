@@ -20,6 +20,12 @@ export const languageLabels: Record<Language, string> = {
 // Extended translations for all text content
 export const translations: Record<Language, Record<string, string>> = {
   en: {
+    // Hero Section
+    heroTitle: 'Welcome to Sri Pejawara Adhokshaja Matha',
+    heroSubtitle: 'A Sacred Space for Spiritual Growth',
+    heroDescription: 'Experience the divine presence and ancient wisdom in our temple',
+    heroCTA: 'Begin Your Journey',
+
     // Navigation
     home: 'Home',
     temple: 'Temple',
@@ -55,6 +61,12 @@ export const translations: Record<Language, Record<string, string>> = {
     previous: 'Previous'
   },
   kn: {
+    // Hero Section
+    heroTitle: 'ಶ್ರೀ ಪೇಜಾವರ ಅಧೋಕ್ಷಜ ಮಠಕ್ಕೆ ಸ್ವಾಗತ',
+    heroSubtitle: 'ಆಧ್ಯಾತ್ಮಿಕ ಬೆಳವಣಿಗೆಗೆ ಪವಿತ್ರ ಸ್ಥಳ',
+    heroDescription: 'ನಮ್ಮ ದೇವಾಲಯದಲ್ಲಿ ದೈವಿಕ ಉಪಸ್ಥಿತಿ ಮತ್ತು ಪ್ರಾಚೀನ ಜ್ಞಾನವನ್ನು ಅನುಭವಿಸಿ',
+    heroCTA: 'ನಿಮ್ಮ ಪ್ರಯಾಣವನ್ನು ಆರಂಭಿಸಿ',
+
     home: 'ಮುಖಪುಟ',
     temple: 'ದೇವಾಲಯ',
     education: 'ಶಿಕ್ಷಣ',
@@ -77,16 +89,15 @@ export const translations: Record<Language, Record<string, string>> = {
     mainCourtyard: 'ಮುಖ್ಯ ಅಂಗಳ',
     courtyardDesc: 'ಭಕ್ತರು ಸೇರುವ ಪ್ರಶಾಂತ ಅಂಗಳ',
     loadingText: 'ಪನೋರಮಿಕ್ ವೀಕ್ಷಣೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
-    scenePrefix: 'ದೃಶ್ಯ',
-
-    loading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
-    noSelection: 'ಯಾವುದೇ ಆಯ್ಕೆ ಇಲ್ಲ',
-    close: 'ಮುಚ್ಚು',
-    next: 'ಮುಂದೆ',
-    previous: 'ಹಿಂದೆ'
+    scenePrefix: 'ದೃಶ್ಯ'
   },
-  // Add similar comprehensive translations for other languages
   te: {
+    // Hero Section
+    heroTitle: 'శ్రీ పేజావర అధోక్షజ మఠానికి స్వాగతం',
+    heroSubtitle: 'ఆధ్యాత్మిక వృద్ధికి పవిత్ర స్థలం',
+    heroDescription: 'మా దేవాలయంలో దైవిక ఉనికిని మరియు పురాతన జ్ఞానాన్ని అనుభవించండి',
+    heroCTA: 'మీ ప్రయాణాన్ని ప్రారంభించండి',
+
     // ... Telugu translations
     home: 'హోమ్',
     temple: 'దేవాలయం',
@@ -106,6 +117,12 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip4: 'వివిధ దేవాలయ ప్రాంతాల మధ్య త్వరగా నావిగేట్ చేయడానికి సీన్ బటన్‌లను ఉపయోగించండి'
   },
   ta: {
+    // Hero Section
+    heroTitle: 'ஸ்ரீ பேஜாவர அதோக்ஷஜ மடத்திற்கு வரவேற்கிறோம்',
+    heroSubtitle: 'ஆன்மீக வளர்ச்சிக்கான புனித இடம்',
+    heroDescription: 'எங்கள் கோயிலில் தெய்வீக பிரசன்னத்தையும் பழமையான ஞானத்தையும் அனுபவியுங்கள்',
+    heroCTA: 'உங்கள் பயணத்தை தொடங்குங்கள்',
+
     // ... Tamil translations
     home: 'முகப்பு',
     temple: 'கோயில்',
@@ -125,6 +142,12 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip4: 'வெவ்வேறு கோயில் இடங்களுக்கு விரைவாக செல்ல காட்சி பொத்தான்களை பயன்படுத்தவும்'
   },
   hi: {
+    // Hero Section
+    heroTitle: 'श्री पेजावर अधोक्षज मठ में आपका स्वागत है',
+    heroSubtitle: 'आध्यात्मिक विकास के लिए एक पवित्र स्थान',
+    heroDescription: 'हमारे मंदिर में दैवीय उपस्थिति और प्राचीन ज्ञान का अनुभव करें',
+    heroCTA: 'अपनी यात्रा शुरू करें',
+
     // ... Hindi translations
     home: 'मुख्यपृष्ठ',
     temple: 'मंदिर',
@@ -144,6 +167,12 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip4: 'विभिन्न मंदिर स्थानों के बीच तेजी से नेविगेट करने के लिए सीन बटन का उपयोग करें'
   },
   sa: {
+    // Hero Section
+    heroTitle: 'श्री पेजावर अधोक्षज मठे स्वागतम्',
+    heroSubtitle: 'आध्यात्मिक विकासाय पवित्रस्थानम्',
+    heroDescription: 'अस्माकं देवालये दैवीयां उपस्थितिं प्राचीनज्ञानं च अनुभवन्तु',
+    heroCTA: 'यात्रां प्रारभन्तु',
+
     // ... Sanskrit translations
     home: 'मुख्यपृष्ठम्',
     temple: 'देवालयः',
