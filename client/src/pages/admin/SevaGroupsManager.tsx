@@ -130,7 +130,7 @@ export default function SevaGroupsManager() {
       const formData = {
         name: values.name,
         description: values.description,
-        images: [values.images].flat().filter(Boolean)
+        images: Array.isArray(values.images) ? values.images : values.images ? [values.images] : []
       };
 
       if (selectedGroup) {
@@ -138,7 +138,7 @@ export default function SevaGroupsManager() {
       } else {
         await createMutation.mutateAsync(formData);
       }
-
+      
       setIsAddOpen(false);
       form.reset();
     } catch (error) {
