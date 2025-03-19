@@ -50,7 +50,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Upload } from "lucide-react";
+import { FingerPrint, Pencil, Trash2, Upload } from "lucide-react";
 import * as z from 'zod'; //Import Zod
 import { insertSevaGroupSchema } from "@shared/schema"; //Import the schema
 
@@ -130,7 +130,7 @@ export default function SevaGroupsManager() {
       ...values,
       images: values.images || []
     };
-    
+
     if (selectedGroup) {
       updateMutation.mutate({ id: selectedGroup.id, values: formData });
     } else {
