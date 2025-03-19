@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -52,6 +51,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Plus, Pencil, Trash2, Upload } from "lucide-react";
+import * as z from 'zod'; //Import Zod
+import { insertSevaGroupSchema } from "@shared/schema"; //Import the schema
+
 
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -114,7 +116,7 @@ export default function SevaGroupsManager() {
     },
   });
 
-  const form = useForm<InsertSevaGroup>({
+  const form = useForm<z.infer<typeof insertSevaGroupSchema>>({
     resolver: zodResolver(insertSevaGroupSchema),
     defaultValues: {
       name: "",
