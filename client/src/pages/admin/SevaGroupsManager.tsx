@@ -98,18 +98,18 @@ export default function SevaGroupsManager() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Seva Categories Management</h1>
+    <div className="container mx-auto py-6">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold">Seva Categories</h1>
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
           <DialogTrigger asChild>
-            <Button>Add Seva Category</Button>
+            <Button>Add New Category</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Add New Seva Category</DialogTitle>
               <DialogDescription>
-                Fill in the details to add a new seva category.
+                Create a new seva category to organize sevas.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -140,46 +140,7 @@ export default function SevaGroupsManager() {
                     </FormItem>
                   )}
                 />
-                <DialogFooter>
-                  <Button type="submit" disabled={createMutation.isPending}>
-                    {createMutation.isPending ? "Creating..." : "Create Category"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
-                        <Textarea placeholder="Enter category description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="images"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Image URL</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="url"
-                          placeholder="Enter image URL" 
-                          onChange={(e) => field.onChange([e.target.value])}
-                          value={Array.isArray(field.value) ? field.value[0] || '' : ''}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button 
-                  type="submit" 
-                  className="w-full"
-                  disabled={createMutation.isPending}
-                >
-                  {createMutation.isPending ? "Creating..." : "Create Seva Category"}
-                </Button>
+                <Button type="submit">Create Category</Button>
               </form>
             </Form>
           </DialogContent>
