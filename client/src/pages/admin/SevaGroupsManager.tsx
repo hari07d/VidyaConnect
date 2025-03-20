@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { SevaGroup } from "@shared/schema";
+import { insertSevaGroupSchema } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -40,7 +41,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { insertSevaGroupSchema } from "@shared/schema";
+
+type SevaGroupFormData = {
+  name: string;
+  description: string;
+};
 
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -50,7 +55,7 @@ export default function SevaGroupsManager() {
     queryKey: ["/api/seva-groups"],
   });
 
-  const form = useForm({
+  const form = useForm<SevaGroupFormData>({
     resolver: zodResolver(insertSevaGroupSchema),
     defaultValues: {
       name: "",
@@ -59,9 +64,9 @@ export default function SevaGroupsManager() {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (values: any) => {
+    mutationFn: async (values: SevaGroupFormData) => {
       try {
-        const response = await apiRequest("POST", "/api/admin/seva-groups", values);
+        const response = await apiRequest("POST", "/api/seva-groups", values);
         if (!response.ok) {
           const error = await response.json();
           throw new Error(error.message || "Failed to create seva category");
@@ -90,7 +95,7 @@ export default function SevaGroupsManager() {
     },
   });
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: SevaGroupFormData) => {
     try {
       await createMutation.mutateAsync(data);
     } catch (error) {
