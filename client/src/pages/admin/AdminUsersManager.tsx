@@ -35,6 +35,7 @@ import { Loader2, Plus, Trash2, UserCog, Users } from "lucide-react";
 interface AdminUser {
   id: number;
   username: string;
+  mobileNumber?: string;
   createdAt: string;
 }
 
@@ -49,8 +50,7 @@ interface StaffUser {
 const adminSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email address"),
+  mobileNumber: z.string().min(10, "Mobile number must be at least 10 digits"),
 });
 
 const staffSchema = z.object({
@@ -81,8 +81,7 @@ export default function AdminUsersManager() {
     defaultValues: {
       username: "",
       password: "",
-      name: "",
-      email: "",
+      mobileNumber: "",
     },
   });
 
@@ -98,8 +97,12 @@ export default function AdminUsersManager() {
 
   const createAdminMutation = useMutation({
     mutationFn: async (data: AdminForm) => {
-      const res = await apiRequest("POST", "/api/admin/users", data);
-      return res.json();
+      const response = await apiRequest("POST", "/api/admin/users", data);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to create admin user");
+      }
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
@@ -110,11 +113,11 @@ export default function AdminUsersManager() {
         description: "Admin user created successfully",
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to create admin user",
+        description: error.message || "Failed to create admin user",
       });
     },
   });
@@ -219,6 +222,11 @@ export default function AdminUsersManager() {
                   >
                     <div>
                       <p className="font-medium">{user.username}</p>
+                      {user.mobileNumber && (
+                        <p className="text-sm text-muted-foreground">
+                          Mobile: {user.mobileNumber}
+                        </p>
+                      )}
                       <p className="text-sm text-muted-foreground">
                         Created: {new Date(user.createdAt).toLocaleDateString()}
                       </p>
@@ -227,7 +235,7 @@ export default function AdminUsersManager() {
                       variant="destructive"
                       size="sm"
                       onClick={() => deleteAdminMutation.mutate(user.id)}
-                      disabled={user.username === "admin"} // Prevent deleting the default admin
+                      disabled={user.username === "admin"}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -295,33 +303,7 @@ export default function AdminUsersManager() {
             </DialogDescription>
           </DialogHeader>
           <Form {...adminForm}>
-            <form onSubmit={adminForm.handleSubmit(onSubmitAdmin)} className="space-y-4">
-              <FormField
-                control={adminForm.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter full name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={adminForm.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="Enter email address" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <form onSubmit={adminForm.handleSubmit((data) => createAdminMutation.mutate(data))} className="space-y-4">
               <FormField
                 control={adminForm.control}
                 name="username"
@@ -345,6 +327,23 @@ export default function AdminUsersManager() {
                       <Input
                         type="password"
                         placeholder="Enter password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={adminForm.control}
+                name="mobileNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mobile Number</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="tel"
+                        placeholder="Enter mobile number"
                         {...field}
                       />
                     </FormControl>

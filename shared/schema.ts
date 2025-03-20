@@ -7,8 +7,7 @@ export const adminUsers = pgTable("admin_users", {
   id: serial("id").primaryKey(),
   username: varchar("username", { length: 50 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(),
-  name: varchar("name", { length: 100 }),
-  email: varchar("email", { length: 255 }),
+  mobileNumber: varchar("mobile_number", { length: 15 }),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -16,16 +15,14 @@ export const adminUsers = pgTable("admin_users", {
 export const insertAdminSchema = createInsertSchema(adminUsers).pick({
   username: true,
   password: true,
-  name: true,
-  email: true,
+  mobileNumber: true,
 });
 
 // Update the admin interface
 export interface AdminUser {
   id: number;
   username: string;
-  name?: string;
-  email?: string;
+  mobileNumber?: string;
   createdAt: string;
 }
 
