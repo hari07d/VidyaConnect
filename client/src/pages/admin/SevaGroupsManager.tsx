@@ -54,7 +54,7 @@ export default function SevaGroupsManager() {
     defaultValues: {
       name: "",
       description: "",
-      images: []
+      images: ["/balaji-chakra.jpg"] // Default image
     }
   });
 
@@ -134,6 +134,21 @@ export default function SevaGroupsManager() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
+                        <Textarea placeholder="Enter category description" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <DialogFooter>
+                  <Button type="submit" disabled={createMutation.isPending}>
+                    {createMutation.isPending ? "Creating..." : "Create Category"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
                         <Textarea placeholder="Enter category description" {...field} />
                       </FormControl>
                       <FormMessage />
