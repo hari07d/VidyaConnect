@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -48,7 +47,7 @@ export default function SevaGroupsManager() {
   const { toast } = useToast();
 
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
-    queryKey: ["/api/admin/seva-groups"],
+    queryKey: ["/api/seva-groups"],
   });
 
   const form = useForm({
@@ -56,23 +55,21 @@ export default function SevaGroupsManager() {
     defaultValues: {
       name: "",
       description: "",
-      images: []
+      images: [] as string[]
     }
   });
 
   const createMutation = useMutation({
     mutationFn: async (values: any) => {
-      const response = await apiRequest("POST", "/api/admin/seva-groups", {
-        ...values,
-        images: []
-      });
+      const response = await apiRequest("POST", "/api/admin/seva-groups", values);
       if (!response.ok) {
-        throw new Error("Failed to create seva category");
+        const error = await response.json();
+        throw new Error(error.message || "Failed to create seva category");
       }
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       setIsAddOpen(false);
       form.reset();
       toast({
@@ -141,7 +138,12 @@ export default function SevaGroupsManager() {
                   )}
                 />
                 <DialogFooter>
-                  <Button type="submit">Create Category</Button>
+                  <Button 
+                    type="submit" 
+                    disabled={createMutation.isPending}
+                  >
+                    {createMutation.isPending ? "Creating..." : "Create Category"}
+                  </Button>
                 </DialogFooter>
               </form>
             </Form>
