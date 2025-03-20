@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -108,7 +109,7 @@ export default function SevaGroupsManager() {
             <DialogHeader>
               <DialogTitle>Add New Seva Category</DialogTitle>
               <DialogDescription>
-                Create a new seva category to organize sevas.
+                Create a new seva category here.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -147,7 +148,6 @@ export default function SevaGroupsManager() {
           </DialogContent>
         </Dialog>
       </div>
-
       <Card>
         <CardHeader>
           <CardTitle>All Seva Categories</CardTitle>
