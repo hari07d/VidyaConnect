@@ -66,12 +66,18 @@ export default function SevaGroupsManager() {
   const createMutation = useMutation({
     mutationFn: async (values: SevaGroupFormData) => {
       try {
-        const response = await apiRequest("POST", "/api/seva-groups", values);
+        console.log("Attempting to create seva category:", values);
+        const response = await apiRequest("POST", "/api/admin/seva-groups", values);
+
         if (!response.ok) {
           const error = await response.json();
+          console.error("Server error:", error);
           throw new Error(error.message || "Failed to create seva category");
         }
-        return response.json();
+
+        const data = await response.json();
+        console.log("Seva category created successfully:", data);
+        return data;
       } catch (error) {
         console.error("Seva category creation error:", error);
         throw error;
@@ -97,6 +103,7 @@ export default function SevaGroupsManager() {
 
   const onSubmit = async (data: SevaGroupFormData) => {
     try {
+      console.log("Form submitted with data:", data);
       await createMutation.mutateAsync(data);
     } catch (error) {
       console.error('Form submission error:', error);
