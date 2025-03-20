@@ -848,6 +848,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analytics Routes
+  app.get("/api/analytics/seva-bookings", authenticateAdmin, async (req, res) => {
+    try {
+      const timeRange = req.query.timeRange as string || 'week';
+      const bookings = await storage.getAllSevaBookings();
+
+      // Generate sample data for demonstration
+      const demoData = generateDemoData(timeRange, (date) => ({
+        date: date.toISOString().split('T')[0],
+        count: Math.floor(Math.random() * 20),
+        revenue: Math.floor(Math.random() * 10000)
+      }));
+
+      res.json(demoData);
+    } catch (error) {
+      console.error("Analytics error:", error);
+      res.status(500).json({ message: "Failed to fetch analytics data" });
+    }
+  });
+
+  app.get("/api/analytics/donations", authenticateAdmin, async (req, res) => {
+    try {
+      const timeRange = req.query.timeRange as string || 'week';
+
+      // Generate sample data for demonstration
+      const demoData = generateDemoData(timeRange, (date) => ({
+        date: date.toISOString().split('T')[0],
+        amount: Math.floor(Math.random() * 50000)
+      }));
+
+      res.json(demoData);
+    } catch (error) {
+      console.error("Analytics error:", error);
+      res.status(500).json({ message: "Failed to fetch analytics data" });
+    }
+  });
+
+  app.get("/api/analytics/events", authenticateAdmin, async (req, res) => {
+    try {
+      const timeRange = req.query.timeRange as string || 'week';
+
+      // Generate sample data for demonstration
+      const events = [
+        { name: "Morning Aarti", participants: Math.floor(Math.random() * 100) },
+        { name: "Bhajan Session", participants: Math.floor(Math.random() * 80) },
+        { name: "Cultural Program", participants: Math.floor(Math.random() * 150) },
+        { name: "Youth Workshop", participants: Math.floor(Math.random() * 60) },
+        { name: "Temple Tour", participants: Math.floor(Math.random() * 40) }
+      ];
+
+      res.json(events);
+    } catch (error) {
+      console.error("Analytics error:", error);
+      res.status(500).json({ message: "Failed to fetch analytics data" });
+    }
+  });
+
+  // Helper function to generate demo data
+  function generateDemoData(timeRange: string, dataGenerator: (date: Date) => any) {
+    const data = [];
+    const today = new Date();
+    let days = 7;
+
+    switch (timeRange) {
+      case 'month':
+        days = 30;
+        break;
+      case 'year':
+        days = 365;
+        break;
+      default:
+        days = 7;
+    }
+
+    for (let i = 0; i < days; i++) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      data.unshift(dataGenerator(date));
+    }
+
+    return data;
+  }
+
   const httpServer = createServer(app);
   return httpServer;
 }

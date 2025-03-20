@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Calendar, Bookmark, Users, Sparkles, WandSparkles, Bell, Settings, Plus } from "lucide-react";
+import { Calendar, Bookmark, Users, Sparkles, WandSparkles, Bell, Settings, Plus, FileText } from "lucide-react";
 import type { Schedule, Program, Activity } from "@shared/schema";
 import { useState, useEffect } from "react";
 import { apiRequest } from "@/lib/queryClient";
@@ -42,11 +42,38 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { AVAILABLE_WIDGETS, WidgetType } from "@/components/admin/widgets/DashboardWidgets";
+import { PerformanceDashboard } from "@/components/admin/widgets/PerformanceDashboard";
 
 type ContentType = "schedules" | "programs" | "activities";
 
 const DEFAULT_WIDGETS: WidgetType[] = ["schedules", "programs", "activities"];
+
+export const AVAILABLE_WIDGETS = {
+  schedules: {
+    id: "schedules",
+    title: "Schedules",
+    icon: Calendar,
+    component: () => <div>Schedules Component</div>,
+  },
+  programs: {
+    id: "programs",
+    title: "Programs",
+    icon: Bookmark,
+    component: () => <div>Programs Component</div>,
+  },
+  activities: {
+    id: "activities",
+    title: "Activities",
+    icon: Users,
+    component: () => <div>Activities Component</div>,
+  },
+  performance: {
+    id: "performance",
+    title: "Performance Metrics",
+    icon: FileText,
+    component: PerformanceDashboard,
+  },
+};
 
 export default function AdminDashboard() {
   const { toast } = useToast();
