@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -56,18 +55,16 @@ export default function SevaGroupsManager() {
     defaultValues: {
       name: "",
       description: "",
-      images: ["/balaji-chakra.jpg"]
+      images: []
     }
   });
 
   const createMutation = useMutation({
     mutationFn: async (values: any) => {
-      const formattedData = {
+      const response = await apiRequest("POST", "/api/admin/seva-groups", {
         ...values,
-        images: Array.isArray(values.images) ? values.images : []
-      };
-
-      const response = await apiRequest("POST", "/api/admin/seva-groups", formattedData);
+        images: []
+      });
       if (!response.ok) {
         throw new Error("Failed to create seva category");
       }
@@ -100,9 +97,9 @@ export default function SevaGroupsManager() {
   };
 
   return (
-    <div className="container mx-auto py-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Seva Categories</h1>
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold">Seva Categories</h2>
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
           <DialogTrigger asChild>
             <Button>Add New Category</Button>
@@ -142,31 +139,8 @@ export default function SevaGroupsManager() {
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="images"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Image URL</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="url"
-                          placeholder="Enter image URL" 
-                          onChange={(e) => field.onChange([e.target.value])}
-                          value={Array.isArray(field.value) ? field.value[0] || '' : ''}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
                 <DialogFooter>
-                  <Button 
-                    type="submit" 
-                    disabled={createMutation.isPending}
-                  >
-                    {createMutation.isPending ? "Creating..." : "Create Category"}
-                  </Button>
+                  <Button type="submit">Create Category</Button>
                 </DialogFooter>
               </form>
             </Form>
@@ -187,7 +161,6 @@ export default function SevaGroupsManager() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Description</TableHead>
-                <TableHead>Image</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -195,15 +168,6 @@ export default function SevaGroupsManager() {
                 <TableRow key={group.id}>
                   <TableCell>{group.name}</TableCell>
                   <TableCell>{group.description}</TableCell>
-                  <TableCell>
-                    {group.images && group.images[0] && (
-                      <img
-                        src={group.images[0]}
-                        alt={group.name}
-                        className="h-10 w-10 object-cover rounded"
-                      />
-                    )}
-                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
