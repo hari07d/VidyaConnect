@@ -55,18 +55,22 @@ export default function SevaGroupsManager() {
     defaultValues: {
       name: "",
       description: "",
-      images: [] as string[]
     }
   });
 
   const createMutation = useMutation({
     mutationFn: async (values: any) => {
-      const response = await apiRequest("POST", "/api/admin/seva-groups", values);
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create seva category");
+      try {
+        const response = await apiRequest("POST", "/api/admin/seva-groups", values);
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || "Failed to create seva category");
+        }
+        return response.json();
+      } catch (error) {
+        console.error("Seva category creation error:", error);
+        throw error;
       }
-      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
