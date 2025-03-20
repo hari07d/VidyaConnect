@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -20,6 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -54,7 +56,7 @@ export default function SevaGroupsManager() {
     defaultValues: {
       name: "",
       description: "",
-      images: ["/balaji-chakra.jpg"] // Default image
+      images: ["/balaji-chakra.jpg"]
     }
   });
 
@@ -140,7 +142,32 @@ export default function SevaGroupsManager() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit">Create Category</Button>
+                <FormField
+                  control={form.control}
+                  name="images"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Image URL</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="url"
+                          placeholder="Enter image URL" 
+                          onChange={(e) => field.onChange([e.target.value])}
+                          value={Array.isArray(field.value) ? field.value[0] || '' : ''}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <DialogFooter>
+                  <Button 
+                    type="submit" 
+                    disabled={createMutation.isPending}
+                  >
+                    {createMutation.isPending ? "Creating..." : "Create Category"}
+                  </Button>
+                </DialogFooter>
               </form>
             </Form>
           </DialogContent>
