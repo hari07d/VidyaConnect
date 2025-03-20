@@ -49,6 +49,8 @@ interface StaffUser {
 const adminSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
 });
 
 const staffSchema = z.object({
@@ -79,6 +81,8 @@ export default function AdminUsersManager() {
     defaultValues: {
       username: "",
       password: "",
+      name: "",
+      email: "",
     },
   });
 
@@ -292,6 +296,32 @@ export default function AdminUsersManager() {
           </DialogHeader>
           <Form {...adminForm}>
             <form onSubmit={adminForm.handleSubmit(onSubmitAdmin)} className="space-y-4">
+              <FormField
+                control={adminForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter full name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={adminForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="Enter email address" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={adminForm.control}
                 name="username"

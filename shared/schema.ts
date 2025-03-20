@@ -7,8 +7,27 @@ export const adminUsers = pgTable("admin_users", {
   id: serial("id").primaryKey(),
   username: varchar("username", { length: 50 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(),
+  name: varchar("name", { length: 100 }),
+  email: varchar("email", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+// Admin user schema
+export const insertAdminSchema = createInsertSchema(adminUsers).pick({
+  username: true,
+  password: true,
+  name: true,
+  email: true,
+});
+
+// Update the admin interface
+export interface AdminUser {
+  id: number;
+  username: string;
+  name?: string;
+  email?: string;
+  createdAt: string;
+}
 
 // Existing tables with additional timestamps and admin tracking
 export const templeSchedules = pgTable("temple_schedules", {
@@ -178,7 +197,6 @@ export const wellnessProgress = pgTable("wellness_progress", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-
 // Temple Devotees/Users
 export const devotees = pgTable("devotees", {
   id: serial("id").primaryKey(),
@@ -316,12 +334,6 @@ export const youtubeLinks = pgTable("youtube_links", {
   category: text("category").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   createdBy: serial("created_by").references(() => adminUsers.id),
-});
-
-// Admin user schema
-export const insertAdminSchema = createInsertSchema(adminUsers).pick({
-  username: true,
-  password: true,
 });
 
 // Update existing schemas with new fields

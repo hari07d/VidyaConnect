@@ -11,7 +11,8 @@ import {
   insertFitnessProgramSchema,
   insertFitnessPreferenceSchema,
   insertSevaGroupSchema,
-  insertSevaBookingSchema
+  insertSevaBookingSchema,
+  insertAdminSchema
 } from "@shared/schema";
 import { z } from "zod";
 import { insertDevoteeSchema } from "@shared/schema";
@@ -19,37 +20,28 @@ import bcryptjs from 'bcryptjs';
 
 declare module 'express-session' {
   interface SessionData {
-    admin: {
+    admin?: {
       id: number;
       username: string;
     };
   }
 }
 
-// Authentication middleware
 const authenticateAdmin = async (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    console.log("Checking admin authentication");
-    console.log("Session:", req.session);
-    console.log("Admin in session:", req.session?.admin);
-
     if (!req.session?.admin?.id) {
-      console.log("No admin session found");
       return res.status(401).json({ message: "Authentication required" });
     }
 
-    // Verify admin still exists
     const admin = await storage.getAdminById(req.session.admin.id);
     if (!admin) {
-      console.log("Admin not found in database");
       return res.status(401).json({ message: "Admin not found" });
     }
 
-    console.log("Admin authenticated successfully");
     next();
   } catch (error) {
     console.error("Authentication error:", error);
@@ -673,6 +665,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/users", authenticateAdmin, async (req, res) => {
     try {
       const { username, password, name, email } = req.body;
+
+      // Validate required fields
       if (!username || !password) {
         return res.status(400).json({ message: "Username and password are required" });
       }
@@ -684,10 +678,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const hashedPassword = await bcryptjs.hash(password, 10);
-      const admin = await storage.createAdmin({ username, password: hashedPassword, name, email }); //Added name and email
+      const admin = await storage.createAdmin({ 
+        username, 
+        password: hashedPassword,
+        name,
+        email
+      });
+
+      // Remove password from response
       const { password: _, ...safeAdmin } = admin;
       res.json(safeAdmin);
     } catch (error) {
+      console.error("Admin creation error:", error);
       res.status(500).json({ message: "Failed to create admin user" });
     }
   });
