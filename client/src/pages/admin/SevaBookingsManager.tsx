@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { insertSevaBookingSchema } from "@shared/schema";
 import type { SevaBooking, InsertSevaBooking, Devotee, SevaItem } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
@@ -81,10 +82,15 @@ export default function SevaBookingsManager() {
   // Create booking mutation
   const createMutation = useMutation({
     mutationFn: async (values: InsertSevaBooking) => {
-      return apiRequest("/api/seva-bookings", {
+      const response = await apiRequest("/api/seva-bookings", {
         method: "POST",
-        body: values,
+        body: JSON.stringify(values),
       });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to create booking");
+      }
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-bookings"] });
@@ -94,22 +100,42 @@ export default function SevaBookingsManager() {
         description: "Seva booking created successfully",
       });
     },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to create booking",
+      });
+    },
   });
 
   // Update booking mutation
   const updateMutation = useMutation({
     mutationFn: async ({ id, values }: { id: number; values: InsertSevaBooking }) => {
-      return apiRequest(`/api/seva-bookings/${id}`, {
+      const response = await apiRequest(`/api/seva-bookings/${id}`, {
         method: "PATCH",
-        body: values,
+        body: JSON.stringify(values),
       });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to update booking");
+      }
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-bookings"] });
       setSelectedBooking(null);
+      setIsAddOpen(false);
       toast({
         title: "Success",
         description: "Seva booking updated successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to update booking",
       });
     },
   });
@@ -117,15 +143,27 @@ export default function SevaBookingsManager() {
   // Delete booking mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/seva-bookings/${id}`, {
+      const response = await apiRequest(`/api/seva-bookings/${id}`, {
         method: "DELETE",
       });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to delete booking");
+      }
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-bookings"] });
       toast({
         title: "Success",
         description: "Seva booking deleted successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to delete booking",
       });
     },
   });
@@ -167,9 +205,11 @@ export default function SevaBookingsManager() {
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Add New Seva Booking</DialogTitle>
+              <DialogTitle>
+                {selectedBooking ? "Edit Seva Booking" : "Add New Seva Booking"}
+              </DialogTitle>
               <DialogDescription>
-                Fill in the details to create a new seva booking.
+                Fill in the details to {selectedBooking ? "update" : "create"} a seva booking.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -181,8 +221,8 @@ export default function SevaBookingsManager() {
                     <FormItem>
                       <FormLabel>Devotee</FormLabel>
                       <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value?.toString()}
+                        onValueChange={(value) => field.onChange(Number(value))}
+                        value={field.value?.toString()}
                       >
                         <FormControl>
                           <SelectTrigger>
@@ -212,8 +252,8 @@ export default function SevaBookingsManager() {
                     <FormItem>
                       <FormLabel>Seva</FormLabel>
                       <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value?.toString()}
+                        onValueChange={(value) => field.onChange(Number(value))}
+                        value={field.value?.toString()}
                       >
                         <FormControl>
                           <SelectTrigger>
@@ -289,7 +329,7 @@ export default function SevaBookingsManager() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Payment Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select payment type" />
@@ -332,7 +372,7 @@ export default function SevaBookingsManager() {
                 >
                   {createMutation.isPending || updateMutation.isPending
                     ? "Saving..."
-                    : "Save Booking"}
+                    : selectedBooking ? "Update Booking" : "Create Booking"}
                 </Button>
               </form>
             </Form>
@@ -365,7 +405,7 @@ export default function SevaBookingsManager() {
               {bookings.map((booking) => {
                 const devotee = devotees.find(d => d.id === booking.devoteeId);
                 const sevaItem = sevaItems.find(s => s.id === booking.sevaItemId);
-                
+
                 return (
                   <TableRow key={booking.id}>
                     <TableCell>{booking.id}</TableCell>
