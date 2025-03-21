@@ -19,12 +19,26 @@ export const useAdminAuth = create<AdminAuthState>()(
       username: null,
       login: async (username: string, password: string) => {
         try {
-          const res = await apiRequest("POST", "/api/admin/login", { username, password });
+          const res = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ username, password }),
+            credentials: "include"  // Important: This ensures cookies are sent
+          });
+
           const data = await res.json();
-          if (!data.username) {
+
+          if (!res.ok) {
+            throw new Error(data.message || "Login failed");
+          }
+
+          if (!data.admin?.username) {
             throw new Error("Invalid response from server");
           }
-          set({ isAuthenticated: true, username: data.username });
+
+          set({ isAuthenticated: true, username: data.admin.username });
         } catch (error) {
           console.error("Login error:", error);
           throw error;
@@ -32,7 +46,10 @@ export const useAdminAuth = create<AdminAuthState>()(
       },
       logout: async () => {
         try {
-          await apiRequest("POST", "/api/admin/logout");
+          await fetch("/api/admin/logout", {
+            method: "POST",
+            credentials: "include"  // Important: This ensures cookies are sent
+          });
           set({ isAuthenticated: false, username: null });
         } catch (error) {
           console.error("Logout failed:", error);

@@ -62,13 +62,14 @@ const authenticateAdmin = async (
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session middleware setup
   app.use(session({
-    secret: 'your-secret-key', // Replace with a strong, randomly generated secret
-    resave: false,
-    saveUninitialized: false,
+    secret: 'your-secret-key',
+    resave: true, 
+    saveUninitialized: true, 
     cookie: {
-      secure: false, // Set to true if using HTTPS
+      secure: false, 
       httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      maxAge: 24 * 60 * 60 * 1000, 
+      sameSite: 'lax' 
     }
   }));
 
@@ -88,15 +89,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         username: admin.username
       };
 
+      // Save session explicitly
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
-          if (err) reject(err);
-          else resolve();
+          if (err) {
+            console.error("Session save error:", err);
+            reject(err);
+          } else {
+            console.log("Session saved successfully");
+            resolve();
+          }
         });
       });
 
       console.log("Login successful, session:", req.session);
-      res.json({ message: "Login successful", admin });
+      res.json({ 
+        message: "Login successful",
+        admin: {
+          id: admin.id,
+          username: admin.username
+        }
+      });
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Login failed" });
@@ -853,7 +866,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })));
       }
 
-      console.log("Search results:", results);
+      consolelog("Search results:", results);
       res.json(results);
     } catch (error) {
       console.error("Search error:", error);
