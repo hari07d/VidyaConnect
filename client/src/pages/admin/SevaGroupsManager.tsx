@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { queryClient } from "@/lib/queryClient";
 import type { SevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -35,14 +34,26 @@ export default function SevaGroupsManager() {
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
+  const { data: sevaGroups = [], refetch } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
   });
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    console.log("Form submitted with:", { name, description });
+    console.log("Starting form submission with:", { name, description });
+
+    if (!name || !description) {
+      toast({
+        variant: "destructive",
+        title: "Validation Error",
+        description: "Both name and description are required",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
 
     try {
       const response = await fetch("/api/admin/seva-groups", {
@@ -54,15 +65,25 @@ export default function SevaGroupsManager() {
         credentials: "include"
       });
 
+      console.log("Server response status:", response.status);
       const data = await response.json();
-      console.log("Server response:", data);
+      console.log("Server response data:", data);
 
       if (!response.ok) {
+        if (response.status === 401) {
+          toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "Please login first",
+          });
+          window.location.href = "/admin/login";
+          return;
+        }
         throw new Error(data.message || "Failed to create seva category");
       }
 
       // Success handling
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      await refetch();
       setIsAddOpen(false);
       setName("");
       setDescription("");
@@ -73,24 +94,13 @@ export default function SevaGroupsManager() {
       });
     } catch (error) {
       console.error("Submit error:", error);
-
-      // Check if it's an authentication error
-      if (error instanceof Error && error.message.includes("Authentication required")) {
-        toast({
-          variant: "destructive",
-          title: "Authentication Error",
-          description: "Please log in as admin first",
-        });
-        // Redirect to login page
-        window.location.href = "/admin/login";
-        return;
-      }
-
       toast({
         variant: "destructive",
         title: "Error",
         description: error instanceof Error ? error.message : "Failed to create seva category",
       });
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -128,8 +138,12 @@ export default function SevaGroupsManager() {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full">
-                Create Category
+              <Button 
+                type="submit" 
+                className="w-full"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Creating..." : "Create Category"}
               </Button>
             </form>
           </DialogContent>
