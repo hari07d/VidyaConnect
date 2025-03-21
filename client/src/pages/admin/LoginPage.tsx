@@ -34,6 +34,8 @@ export default function LoginPage() {
   const [showErrorGuide, setShowErrorGuide] = useState(false);
   const [loginError, setLoginError] = useState<string>();
 
+  console.log("LoginPage state:", { showErrorGuide, loginError }); // Debug log
+
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -63,6 +65,7 @@ export default function LoginPage() {
       console.error("Login error:", error);
       const errorMessage = error instanceof Error ? error.message : "Invalid username or password";
       setLoginError(errorMessage);
+      setShowErrorGuide(true); // Automatically show error guide on error
 
       toast({
         variant: "destructive",
@@ -100,10 +103,10 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Username</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Enter your username" 
+                      <Input
+                        placeholder="Enter your username"
                         className="border-orange-200 focus:border-orange-500"
-                        {...field} 
+                        {...field}
                       />
                     </FormControl>
                     <FormMessage />
@@ -129,8 +132,8 @@ export default function LoginPage() {
                 )}
               />
               <div className="space-y-4">
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   className="w-full bg-orange-600 hover:bg-orange-700"
                   disabled={form.formState.isSubmitting}
                 >
@@ -140,7 +143,7 @@ export default function LoginPage() {
                       Logging in...
                     </>
                   ) : (
-                    'Login'
+                    "Login"
                   )}
                 </Button>
                 <Button
@@ -160,7 +163,10 @@ export default function LoginPage() {
 
       <LoginErrorGuide
         open={showErrorGuide}
-        onClose={() => setShowErrorGuide(false)}
+        onClose={() => {
+          console.log("Closing error guide"); // Debug log
+          setShowErrorGuide(false);
+        }}
         error={loginError}
       />
     </div>
