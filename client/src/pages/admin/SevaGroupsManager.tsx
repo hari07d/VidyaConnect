@@ -74,12 +74,13 @@ export default function SevaGroupsManager() {
         credentials: "include"
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create seva category");
+        throw new Error(data.message || "Failed to create seva category");
       }
 
-      return response.json();
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
@@ -99,13 +100,8 @@ export default function SevaGroupsManager() {
     },
   });
 
-  const onSubmit = async (data: SevaGroupFormData) => {
-    try {
-      await createMutation.mutateAsync(data);
-    } catch (error) {
-      // Error will be handled by mutation's onError
-      console.error("Form submission error:", error);
-    }
+  const onSubmit = (data: SevaGroupFormData) => {
+    createMutation.mutate(data);
   };
 
   return (

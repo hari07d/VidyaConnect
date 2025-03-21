@@ -566,12 +566,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/seva-groups", authenticateAdmin, async (req, res) => {
+  app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
+      console.log("Creating seva group with data:", req.body);
       const data = insertSevaGroupSchema.parse(req.body);
+      console.log("Validated data:", data);
+
       const group = await storage.createSevaGroup(data, req.session.admin.id);
+      console.log("Created seva group:", group);
+
       res.json(group);
     } catch (error) {
+      console.error("Error creating seva group:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
