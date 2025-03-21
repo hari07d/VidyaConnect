@@ -74,13 +74,12 @@ export default function SevaGroupsManager() {
         credentials: "include"
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.message || "Failed to create seva category");
+        const error = await response.json();
+        throw new Error(error.message || "Failed to create seva category");
       }
 
-      return data;
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });

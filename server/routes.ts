@@ -568,20 +568,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
-      console.log("Creating seva group with data:", req.body);
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
       const data = insertSevaGroupSchema.parse(req.body);
-      console.log("Validated data:", data);
+      const adminId = req.session.admin.id;
 
-      const group = await storage.createSevaGroup(data, req.session.admin.id);
-      console.log("Created seva group:", group);
-
+      const group = await storage.createSevaGroup(data, adminId);
       res.json(group);
     } catch (error) {
       console.error("Error creating seva group:", error);
       if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
+        res.status(400).json({ 
+          message: "Invalid data", 
+          errors: error.errors 
+        });
       } else {
-        res.status(500).json({ message: "Failed to create seva group" });
+        res.status(500).json({ 
+          message: "Failed to create seva group",
+          error: error instanceof Error ? error.message : "Unknown error"  
+        });
       }
     }
   });
