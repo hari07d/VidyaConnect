@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { SevaGroup } from "@shared/schema";
 import { insertSevaGroupSchema } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
@@ -65,23 +65,21 @@ export default function SevaGroupsManager() {
 
   const createMutation = useMutation({
     mutationFn: async (values: SevaGroupFormData) => {
-      try {
-        console.log("Attempting to create seva category:", values);
-        const response = await apiRequest("POST", "/api/admin/seva-groups", values);
+      const response = await fetch("/api/admin/seva-groups", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+        credentials: "include"
+      });
 
-        if (!response.ok) {
-          const error = await response.json();
-          console.error("Server error:", error);
-          throw new Error(error.message || "Failed to create seva category");
-        }
-
-        const data = await response.json();
-        console.log("Seva category created successfully:", data);
-        return data;
-      } catch (error) {
-        console.error("Seva category creation error:", error);
-        throw error;
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to create seva category");
       }
+
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
@@ -103,10 +101,10 @@ export default function SevaGroupsManager() {
 
   const onSubmit = async (data: SevaGroupFormData) => {
     try {
-      console.log("Form submitted with data:", data);
       await createMutation.mutateAsync(data);
     } catch (error) {
-      console.error('Form submission error:', error);
+      // Error will be handled by mutation's onError
+      console.error("Form submission error:", error);
     }
   };
 
