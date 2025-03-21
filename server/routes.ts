@@ -575,7 +575,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const data = insertSevaGroupSchema.parse(req.body);
       const adminId = req.session.admin.id;
 
+      console.log("Creating seva group:", {
+        data,
+        adminId,
+        sessionId: req.session.id
+      });
+
       const group = await storage.createSevaGroup(data, adminId);
+      console.log("Created seva group:", group);
+
       res.json(group);
     } catch (error) {
       console.error("Error creating seva group:", error);

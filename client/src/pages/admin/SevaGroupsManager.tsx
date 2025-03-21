@@ -61,6 +61,7 @@ export default function SevaGroupsManager() {
         throw new Error(data.message || "Failed to create seva category");
       }
 
+      // Success handling
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       setIsAddOpen(false);
       setName("");
@@ -72,6 +73,19 @@ export default function SevaGroupsManager() {
       });
     } catch (error) {
       console.error("Submit error:", error);
+
+      // Check if it's an authentication error
+      if (error instanceof Error && error.message.includes("Authentication required")) {
+        toast({
+          variant: "destructive",
+          title: "Authentication Error",
+          description: "Please log in as admin first",
+        });
+        // Redirect to login page
+        window.location.href = "/admin/login";
+        return;
+      }
+
       toast({
         variant: "destructive",
         title: "Error",
@@ -114,7 +128,7 @@ export default function SevaGroupsManager() {
                   required
                 />
               </div>
-              <Button type="submit">
+              <Button type="submit" className="w-full">
                 Create Category
               </Button>
             </form>
