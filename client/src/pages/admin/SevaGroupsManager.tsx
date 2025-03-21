@@ -42,7 +42,7 @@ export default function SevaGroupsManager() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    console.log("Starting form submission with:", { name, description });
+    console.log("1. Form submission started");
 
     if (!name || !description) {
       toast({
@@ -54,6 +54,7 @@ export default function SevaGroupsManager() {
     }
 
     setIsSubmitting(true);
+    console.log("2. Sending data to server:", { name, description });
 
     try {
       const response = await fetch("/api/admin/seva-groups", {
@@ -65,20 +66,11 @@ export default function SevaGroupsManager() {
         credentials: "include"
       });
 
-      console.log("Server response status:", response.status);
+      console.log("3. Server response received:", response.status);
       const data = await response.json();
-      console.log("Server response data:", data);
+      console.log("4. Response data:", data);
 
       if (!response.ok) {
-        if (response.status === 401) {
-          toast({
-            variant: "destructive",
-            title: "Authentication Error",
-            description: "Please login first",
-          });
-          window.location.href = "/admin/login";
-          return;
-        }
         throw new Error(data.message || "Failed to create seva category");
       }
 
@@ -93,7 +85,7 @@ export default function SevaGroupsManager() {
         description: "Seva category created successfully",
       });
     } catch (error) {
-      console.error("Submit error:", error);
+      console.error("5. Submit error:", error);
       toast({
         variant: "destructive",
         title: "Error",
@@ -102,6 +94,10 @@ export default function SevaGroupsManager() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  function handleButtonClick() {
+    console.log("Button clicked");
   }
 
   return (
@@ -142,6 +138,7 @@ export default function SevaGroupsManager() {
                 type="submit" 
                 className="w-full"
                 disabled={isSubmitting}
+                onClick={handleButtonClick}
               >
                 {isSubmitting ? "Creating..." : "Create Category"}
               </Button>
