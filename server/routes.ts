@@ -34,14 +34,17 @@ const authenticateAdmin = async (
 ) => {
   try {
     if (!req.session?.admin?.id) {
+      console.log("Authentication failed - no admin session:", req.session);
       return res.status(401).json({ message: "Authentication required" });
     }
 
     const admin = await storage.getAdminById(req.session.admin.id);
     if (!admin) {
+      console.log("Authentication failed - admin not found:", req.session.admin.id);
       return res.status(401).json({ message: "Admin not found" });
     }
 
+    console.log("Authentication successful for admin:", admin.username);
     next();
   } catch (error) {
     console.error("Authentication error:", error);
@@ -572,10 +575,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Authentication required" });
       }
 
+      console.log("Creating seva group with admin:", req.session.admin);
       const data = insertSevaGroupSchema.parse(req.body);
       const adminId = req.session.admin.id;
 
       const group = await storage.createSevaGroup(data, adminId);
+      console.log("Created seva group:", group);
       res.json(group);
     } catch (error) {
       console.error("Error creating seva group:", error);
