@@ -1,10 +1,9 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import session from "express-session";
-import {
-  insertScheduleSchema,
-  insertProgramSchema,
+import { 
+  insertScheduleSchema, 
+  insertProgramSchema, 
   insertActivitySchema,
   insertSurveySchema,
   insertQuestionSchema,
@@ -13,13 +12,12 @@ import {
   insertFitnessPreferenceSchema,
   insertSevaGroupSchema,
   insertSevaBookingSchema,
-  insertAdminSchema,
-  insertDevoteeSchema
+  insertAdminSchema
 } from "@shared/schema";
 import { z } from "zod";
+import { insertDevoteeSchema } from "@shared/schema";
 import bcryptjs from 'bcryptjs';
 
-// Session type declaration
 declare module 'express-session' {
   interface SessionData {
     admin?: {
@@ -35,23 +33,15 @@ const authenticateAdmin = async (
   next: NextFunction
 ) => {
   try {
-    console.log("Session data:", req.session);
-    console.log("Cookies:", req.headers.cookie);
-
     if (!req.session?.admin?.id) {
-      console.log("No admin session found");
       return res.status(401).json({ message: "Authentication required" });
     }
 
-    console.log("Found admin ID in session:", req.session.admin.id);
-
     const admin = await storage.getAdminById(req.session.admin.id);
     if (!admin) {
-      console.log("Admin not found in database:", req.session.admin.id);
       return res.status(401).json({ message: "Admin not found" });
     }
 
-    console.log("Admin authenticated:", admin.username);
     next();
   } catch (error) {
     console.error("Authentication error:", error);
@@ -60,33 +50,21 @@ const authenticateAdmin = async (
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Session middleware setup
-  app.use(session({
-    secret: 'temple-admin-secret-key',
-    resave: true,
-    saveUninitialized: false,
-    cookie: {
-      secure: false,
-      httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000,
-      sameSite: 'lax'
-    }
-  }));
-
-  // Admin login route
+  // Admin authentication
   app.post("/api/admin/login", async (req, res) => {
     try {
-      console.log("Login attempt for:", req.body.username);
-
+      console.log("Login attempt started");
       const { username, password } = req.body;
+
       if (!username || !password) {
-        return res.status(400).json({ message: "Username and password are required" });
+        return res.status(400).json({ message: "Username and password required" });
       }
 
+      console.log("Verifying admin credentials for:", username);
       const admin = await storage.verifyAdmin(username, password);
-      console.log("Admin verification result:", admin ? "success" : "failed");
 
       if (!admin) {
+        console.log("Invalid credentials for:", username);
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
@@ -96,7 +74,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         username: admin.username
       };
 
-      // Save session explicitly
+      // Save session
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
@@ -109,8 +87,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       });
 
-      console.log("Login successful, session:", req.session);
-      res.json({
+      console.log("Login successful for:", username);
+      res.json({ 
         message: "Login successful",
         admin: {
           id: admin.id,
@@ -578,38 +556,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
 
-  // Seva Groups Management Routes
-  app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
-    try {
-      console.log("Attempting to create seva group. Session:", req.session);
-
-      if (!req.session?.admin?.id) {
-        return res.status(401).json({ message: "Authentication required" });
-      }
-
-      const data = insertSevaGroupSchema.parse(req.body);
-      console.log("Validated data:", data);
-
-      const group = await storage.createSevaGroup(data, req.session.admin.id);
-      console.log("Successfully created seva group:", group);
-
-      res.json(group);
-    } catch (error) {
-      console.error("Error creating seva group:", error);
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        res.status(500).json({ message: "Failed to create seva group" });
-      }
-    }
-  });
-
+  // Add Seva Group Management Routes
   app.get("/api/seva-groups", async (_req, res) => {
     try {
       const groups = await storage.getAllSevaGroups();
       res.json(groups);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch seva groups" });
+    }
+  });
+
+  app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const data = insertSevaGroupSchema.parse(req.body);
+      const adminId = req.session.admin.id;
+
+      const group = await storage.createSevaGroup(data, adminId);
+      res.json(group);
+    } catch (error) {
+      console.error("Error creating seva group:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          message: "Invalid data", 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          message: "Failed to create seva group",
+          error: error instanceof Error ? error.message : "Unknown error"  
+        });
+      }
     }
   });
 
@@ -711,8 +691,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const hashedPassword = await bcryptjs.hash(password, 10);
-      const admin = await storage.createAdmin({
-        username,
+      const admin = await storage.createAdmin({ 
+        username, 
         password: hashedPassword,
         name,
         email
@@ -762,8 +742,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Validate required fields
       if (!username || !password || !role || !department || !name || !email) {
-        return res.status(400).json({
-          message: "Missing required fields: username, password, role, department, name, and email are required"
+        return res.status(400).json({ 
+          message: "Missing required fields: username, password, role, department, name, and email are required" 
         });
       }
 
@@ -774,10 +754,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const hashedPassword = await bcryptjs.hash(password, 10);
-      const staff = await storage.createStaffUser({
-        username,
-        password: hashedPassword,
-        role,
+      const staff = await storage.createStaffUser({ 
+        username, 
+        password: hashedPassword, 
+        role, 
         department,
         name,
         email
@@ -873,7 +853,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })));
       }
 
-      consolelog("Search results:", results);
+      console.log("Search results:", results);
       res.json(results);
     } catch (error) {
       console.error("Search error:", error);

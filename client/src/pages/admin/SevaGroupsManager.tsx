@@ -29,22 +29,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAdminAuth } from "@/lib/adminAuth";
-import { useLocation } from "wouter";
 
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const { isAuthenticated } = useAdminAuth();
-  const [, setLocation] = useLocation();
-
-  // Redirect to login if not authenticated
-  if (!isAuthenticated) {
-    setLocation("/admin/login");
-    return null;
-  }
 
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
@@ -55,21 +45,15 @@ export default function SevaGroupsManager() {
     console.log("Form submitted with:", { name, description });
 
     try {
-      toast({
-        title: "Submitting...",
-        description: "Creating new seva category",
-      });
-
       const response = await fetch("/api/admin/seva-groups", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ name, description }),
-        credentials: "include"  // Important: This ensures cookies are sent
+        credentials: "include"
       });
 
-      console.log("Response status:", response.status);
       const data = await response.json();
       console.log("Server response:", data);
 

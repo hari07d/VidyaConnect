@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -16,9 +15,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Loader2, HelpCircle } from "lucide-react";
 import AnimatedTempleWelcome from "@/components/admin/AnimatedTempleWelcome";
-import LoginErrorGuide from "@/components/admin/LoginErrorGuide";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -30,11 +27,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const { login, isAuthenticated } = useAdminAuth();
-  const [showErrorGuide, setShowErrorGuide] = useState(false);
-  const [loginError, setLoginError] = useState<string>();
-
-  console.log("LoginPage state:", { showErrorGuide, loginError }); // Debug log
+  const login = useAdminAuth((state) => state.login);
 
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -44,44 +37,20 @@ export default function LoginPage() {
     },
   });
 
-  // Redirect if already logged in
-  if (isAuthenticated) {
-    setLocation("/admin");
-    return null;
-  }
-
   async function onSubmit(data: LoginForm) {
     try {
-      console.log("Attempting login with username:", data.username);
       await login(data.username, data.password);
-
+      setLocation("/admin");
       toast({
         title: "Login successful",
         description: "Welcome to the admin dashboard",
       });
-
-      setLocation("/admin");
     } catch (error) {
       console.error("Login error:", error);
-      const errorMessage = error instanceof Error ? error.message : "Invalid username or password";
-      setLoginError(errorMessage);
-      setShowErrorGuide(true); // Automatically show error guide on error
-
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: (
-          <div className="flex items-center justify-between">
-            <span>{errorMessage}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowErrorGuide(true)}
-            >
-              Need Help?
-            </Button>
-          </div>
-        ),
+        description: "Invalid username or password",
       });
     }
   }
@@ -103,10 +72,10 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Username</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="Enter your username"
+                      <Input 
+                        placeholder="Enter your username" 
                         className="border-orange-200 focus:border-orange-500"
-                        {...field}
+                        {...field} 
                       />
                     </FormControl>
                     <FormMessage />
@@ -131,44 +100,16 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
-              <div className="space-y-4">
-                <Button
-                  type="submit"
-                  className="w-full bg-orange-600 hover:bg-orange-700"
-                  disabled={form.formState.isSubmitting}
-                >
-                  {form.formState.isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Logging in...
-                    </>
-                  ) : (
-                    "Login"
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="w-full text-muted-foreground"
-                  onClick={() => setShowErrorGuide(true)}
-                >
-                  <HelpCircle className="mr-2 h-4 w-4" />
-                  Need help logging in?
-                </Button>
-              </div>
+              <Button 
+                type="submit" 
+                className="w-full bg-orange-600 hover:bg-orange-700"
+              >
+                Login
+              </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
-
-      <LoginErrorGuide
-        open={showErrorGuide}
-        onClose={() => {
-          console.log("Closing error guide"); // Debug log
-          setShowErrorGuide(false);
-        }}
-        error={loginError}
-      />
     </div>
   );
 }
