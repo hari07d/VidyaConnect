@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import type { SevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
+import { useAdminAuth } from "@/lib/adminAuth";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,6 +37,8 @@ export default function SevaGroupsManager() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [, setLocation] = useLocation();
+  const { isLoggedIn } = useAdminAuth();
 
   const { data: sevaGroups = [], refetch } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
@@ -43,6 +47,16 @@ export default function SevaGroupsManager() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     console.log("1. Form submission started");
+
+    if (!isLoggedIn) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Required",
+        description: "Please log in to create Seva categories",
+      });
+      setLocation("/admin/login");
+      return;
+    }
 
     if (!name || !description) {
       toast({
@@ -71,6 +85,15 @@ export default function SevaGroupsManager() {
       console.log("4. Response data:", data);
 
       if (!response.ok) {
+        if (response.status === 401) {
+          toast({
+            variant: "destructive",
+            title: "Session Expired",
+            description: "Please log in again",
+          });
+          setLocation("/admin/login");
+          return;
+        }
         throw new Error(data.message || "Failed to create seva category");
       }
 
@@ -96,8 +119,9 @@ export default function SevaGroupsManager() {
     }
   }
 
-  function handleButtonClick() {
-    console.log("Button clicked");
+  if (!isLoggedIn) {
+    setLocation("/admin/login");
+    return null;
   }
 
   return (
@@ -138,7 +162,6 @@ export default function SevaGroupsManager() {
                 type="submit" 
                 className="w-full"
                 disabled={isSubmitting}
-                onClick={handleButtonClick}
               >
                 {isSubmitting ? "Creating..." : "Create Category"}
               </Button>
