@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -15,8 +16,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Loader2 } from "lucide-react";
+import { Loader2, HelpCircle } from "lucide-react";
 import AnimatedTempleWelcome from "@/components/admin/AnimatedTempleWelcome";
+import LoginErrorGuide from "@/components/admin/LoginErrorGuide";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -29,6 +31,8 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const { login, isAuthenticated } = useAdminAuth();
+  const [showErrorGuide, setShowErrorGuide] = useState(false);
+  const [loginError, setLoginError] = useState<string>();
 
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -57,10 +61,24 @@ export default function LoginPage() {
       setLocation("/admin");
     } catch (error) {
       console.error("Login error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Invalid username or password";
+      setLoginError(errorMessage);
+
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: error instanceof Error ? error.message : "Invalid username or password",
+        description: (
+          <div className="flex items-center justify-between">
+            <span>{errorMessage}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowErrorGuide(true)}
+            >
+              Need Help?
+            </Button>
+          </div>
+        ),
       });
     }
   }
@@ -110,24 +128,41 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
-              <Button 
-                type="submit" 
-                className="w-full bg-orange-600 hover:bg-orange-700"
-                disabled={form.formState.isSubmitting}
-              >
-                {form.formState.isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Logging in...
-                  </>
-                ) : (
-                  'Login'
-                )}
-              </Button>
+              <div className="space-y-4">
+                <Button 
+                  type="submit" 
+                  className="w-full bg-orange-600 hover:bg-orange-700"
+                  disabled={form.formState.isSubmitting}
+                >
+                  {form.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Logging in...
+                    </>
+                  ) : (
+                    'Login'
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full text-muted-foreground"
+                  onClick={() => setShowErrorGuide(true)}
+                >
+                  <HelpCircle className="mr-2 h-4 w-4" />
+                  Need help logging in?
+                </Button>
+              </div>
             </form>
           </Form>
         </CardContent>
       </Card>
+
+      <LoginErrorGuide
+        open={showErrorGuide}
+        onClose={() => setShowErrorGuide(false)}
+        error={loginError}
+      />
     </div>
   );
 }
