@@ -66,9 +66,10 @@ export default function SevaGroupsManager() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ name, description }),
-        credentials: "include"
+        credentials: "include"  // Important: This ensures cookies are sent
       });
 
+      console.log("Response status:", response.status);
       const data = await response.json();
       console.log("Server response:", data);
 
