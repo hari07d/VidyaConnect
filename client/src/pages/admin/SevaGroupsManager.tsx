@@ -65,6 +65,7 @@ export default function SevaGroupsManager() {
 
   const createMutation = useMutation({
     mutationFn: async (values: SevaGroupFormData) => {
+      console.log("Submitting data:", values);
       const response = await fetch("/api/admin/seva-groups", {
         method: "POST",
         headers: {
@@ -74,12 +75,14 @@ export default function SevaGroupsManager() {
         credentials: "include"
       });
 
+      const data = await response.json();
+      console.log("Server response:", data);
+
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create seva category");
+        throw new Error(data.message || "Failed to create seva category");
       }
 
-      return response.json();
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
@@ -91,6 +94,7 @@ export default function SevaGroupsManager() {
       });
     },
     onError: (error: Error) => {
+      console.error("Mutation error:", error);
       toast({
         variant: "destructive",
         title: "Error",
@@ -99,13 +103,24 @@ export default function SevaGroupsManager() {
     },
   });
 
-  const onSubmit = (data: SevaGroupFormData) => {
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const isValid = form.formState.isValid;
+    const values = form.getValues();
+    console.log("Form submission - isValid:", isValid, "values:", values);
+
+    if (!isValid) {
+      console.log("Form validation errors:", form.formState.errors);
+      return;
+    }
+
     toast({
       title: "Submitting...",
       description: "Creating new seva category",
     });
-    createMutation.mutate(data);
-  };
+
+    createMutation.mutate(values);
+  }
 
   return (
     <div className="space-y-4">
@@ -123,7 +138,7 @@ export default function SevaGroupsManager() {
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={onSubmit} className="space-y-4">
                 <FormField
                   control={form.control}
                   name="name"
@@ -144,7 +159,10 @@ export default function SevaGroupsManager() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Enter category description" {...field} />
+                        <Textarea 
+                          placeholder="Enter category description" 
+                          {...field} 
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
