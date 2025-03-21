@@ -1,11 +1,8 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import type { SevaGroup } from "@shared/schema";
-import { insertSevaGroupSchema } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,16 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -42,36 +30,27 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-type SevaGroupFormData = {
-  name: string;
-  description: string;
-};
-
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const { toast } = useToast();
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
 
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
   });
 
-  const form = useForm<SevaGroupFormData>({
-    resolver: zodResolver(insertSevaGroupSchema),
-    defaultValues: {
-      name: "",
-      description: "",
-    }
-  });
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    console.log("Form submitted with:", { name, description });
 
-  const createMutation = useMutation({
-    mutationFn: async (values: SevaGroupFormData) => {
-      console.log("Submitting data:", values);
+    try {
       const response = await fetch("/api/admin/seva-groups", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ name, description }),
         credentials: "include"
       });
 
@@ -82,44 +61,23 @@ export default function SevaGroupsManager() {
         throw new Error(data.message || "Failed to create seva category");
       }
 
-      return data;
-    },
-    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       setIsAddOpen(false);
-      form.reset();
+      setName("");
+      setDescription("");
+
       toast({
         title: "Success",
         description: "Seva category created successfully",
       });
-    },
-    onError: (error: Error) => {
-      console.error("Mutation error:", error);
+    } catch (error) {
+      console.error("Submit error:", error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.message || "Failed to create seva category",
+        description: error instanceof Error ? error.message : "Failed to create seva category",
       });
-    },
-  });
-
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const isValid = form.formState.isValid;
-    const values = form.getValues();
-    console.log("Form submission - isValid:", isValid, "values:", values);
-
-    if (!isValid) {
-      console.log("Form validation errors:", form.formState.errors);
-      return;
     }
-
-    toast({
-      title: "Submitting...",
-      description: "Creating new seva category",
-    });
-
-    createMutation.mutate(values);
   }
 
   return (
@@ -137,47 +95,29 @@ export default function SevaGroupsManager() {
                 Create a new seva category here.
               </DialogDescription>
             </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={onSubmit} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Enter category name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="text-sm font-medium">Name</label>
+                <Input 
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter category name"
+                  required
                 />
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Enter category description" 
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+              </div>
+              <div>
+                <label className="text-sm font-medium">Description</label>
+                <Textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Enter category description"
+                  required
                 />
-                <DialogFooter>
-                  <Button 
-                    type="submit" 
-                    disabled={createMutation.isPending}
-                  >
-                    {createMutation.isPending ? "Creating..." : "Create Category"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
+              </div>
+              <Button type="submit">
+                Create Category
+              </Button>
+            </form>
           </DialogContent>
         </Dialog>
       </div>
