@@ -100,6 +100,10 @@ export default function SevaGroupsManager() {
   });
 
   const onSubmit = (data: SevaGroupFormData) => {
+    toast({
+      title: "Submitting...",
+      description: "Creating new seva category",
+    });
     createMutation.mutate(data);
   };
 
@@ -159,6 +163,7 @@ export default function SevaGroupsManager() {
           </DialogContent>
         </Dialog>
       </div>
+
       <Card>
         <CardHeader>
           <CardTitle>All Seva Categories</CardTitle>
