@@ -15,6 +15,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Loader2 } from "lucide-react";
 import AnimatedTempleWelcome from "@/components/admin/AnimatedTempleWelcome";
 
 const loginSchema = z.object({
@@ -27,7 +28,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const login = useAdminAuth((state) => state.login);
+  const { login, isAuthenticated } = useAdminAuth();
 
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -37,20 +38,29 @@ export default function LoginPage() {
     },
   });
 
+  // Redirect if already logged in
+  if (isAuthenticated) {
+    setLocation("/admin");
+    return null;
+  }
+
   async function onSubmit(data: LoginForm) {
     try {
+      console.log("Attempting login with username:", data.username);
       await login(data.username, data.password);
-      setLocation("/admin");
+
       toast({
         title: "Login successful",
         description: "Welcome to the admin dashboard",
       });
+
+      setLocation("/admin");
     } catch (error) {
       console.error("Login error:", error);
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: "Invalid username or password",
+        description: error instanceof Error ? error.message : "Invalid username or password",
       });
     }
   }
@@ -103,8 +113,16 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 className="w-full bg-orange-600 hover:bg-orange-700"
+                disabled={form.formState.isSubmitting}
               >
-                Login
+                {form.formState.isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Logging in...
+                  </>
+                ) : (
+                  'Login'
+                )}
               </Button>
             </form>
           </Form>

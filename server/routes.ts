@@ -2,9 +2,9 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import session from "express-session";
-import { 
-  insertScheduleSchema, 
-  insertProgramSchema, 
+import {
+  insertScheduleSchema,
+  insertProgramSchema,
   insertActivitySchema,
   insertSurveySchema,
   insertQuestionSchema,
@@ -62,14 +62,14 @@ const authenticateAdmin = async (
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session middleware setup
   app.use(session({
-    secret: 'your-secret-key',
-    resave: true, 
-    saveUninitialized: true, 
+    secret: 'temple-admin-secret-key',
+    resave: true,
+    saveUninitialized: false,
     cookie: {
-      secure: false, 
+      secure: false,
       httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000, 
-      sameSite: 'lax' 
+      maxAge: 24 * 60 * 60 * 1000,
+      sameSite: 'lax'
     }
   }));
 
@@ -77,7 +77,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/login", async (req, res) => {
     try {
       console.log("Login attempt for:", req.body.username);
-      const admin = await storage.verifyAdmin(req.body.username, req.body.password);
+
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+
+      const admin = await storage.verifyAdmin(username, password);
+      console.log("Admin verification result:", admin ? "success" : "failed");
 
       if (!admin) {
         return res.status(401).json({ message: "Invalid credentials" });
@@ -103,7 +110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       console.log("Login successful, session:", req.session);
-      res.json({ 
+      res.json({
         message: "Login successful",
         admin: {
           id: admin.id,
@@ -704,8 +711,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const hashedPassword = await bcryptjs.hash(password, 10);
-      const admin = await storage.createAdmin({ 
-        username, 
+      const admin = await storage.createAdmin({
+        username,
         password: hashedPassword,
         name,
         email
@@ -755,8 +762,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Validate required fields
       if (!username || !password || !role || !department || !name || !email) {
-        return res.status(400).json({ 
-          message: "Missing required fields: username, password, role, department, name, and email are required" 
+        return res.status(400).json({
+          message: "Missing required fields: username, password, role, department, name, and email are required"
         });
       }
 
@@ -767,10 +774,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const hashedPassword = await bcryptjs.hash(password, 10);
-      const staff = await storage.createStaffUser({ 
-        username, 
-        password: hashedPassword, 
-        role, 
+      const staff = await storage.createStaffUser({
+        username,
+        password: hashedPassword,
+        role,
         department,
         name,
         email
@@ -876,7 +883,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Analytics Routes
   app.get("/api/analytics/seva-bookings", authenticateAdmin, async (req, res) => {
-        try {
+    try {
       const timeRange = req.query.timeRange as string || 'week';
       const bookings = await storage.getAllSevaBookings();
 
