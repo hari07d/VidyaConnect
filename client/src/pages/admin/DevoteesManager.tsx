@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { Devotee, InsertDevotee } from "@shared/schema";
+import type { Devotee } from "@shared/schema";
+import { insertDevoteeSchema } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,13 +33,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
@@ -58,6 +52,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import * as z from 'zod';
 
 export default function DevoteesManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -71,7 +66,7 @@ export default function DevoteesManager() {
 
   // Create devotee mutation
   const createMutation = useMutation({
-    mutationFn: async (values: InsertDevotee) => {
+    mutationFn: async (values: z.infer<typeof insertDevoteeSchema>) => {
       return apiRequest("/api/devotees", {
         method: "POST",
         body: values,
@@ -89,7 +84,7 @@ export default function DevoteesManager() {
 
   // Update devotee mutation
   const updateMutation = useMutation({
-    mutationFn: async ({ id, values }: { id: number; values: InsertDevotee }) => {
+    mutationFn: async ({ id, values }: { id: number; values: z.infer<typeof insertDevoteeSchema> }) => {
       return apiRequest(`/api/devotees/${id}`, {
         method: "PATCH",
         body: values,
@@ -122,7 +117,7 @@ export default function DevoteesManager() {
   });
 
   // Form definition
-  const form = useForm<InsertDevotee>({
+  const form = useForm({
     resolver: zodResolver(insertDevoteeSchema),
     defaultValues: {
       name: "",
@@ -135,7 +130,7 @@ export default function DevoteesManager() {
   });
 
   // Form submission handler
-  const onSubmit = (values: InsertDevotee) => {
+  const onSubmit = (values: z.infer<typeof insertDevoteeSchema>) => {
     if (selectedDevotee) {
       updateMutation.mutate({ id: selectedDevotee.id, values });
     } else {
@@ -196,11 +191,11 @@ export default function DevoteesManager() {
                     <FormItem>
                       <FormLabel>Mobile Number</FormLabel>
                       <FormControl>
-                        <Input 
-                          placeholder="Enter mobile number" 
-                          {...field}
+                        <Input
+                          placeholder="Enter mobile number"
                           type="tel"
                           pattern="[0-9]{10}"
+                          {...field}
                         />
                       </FormControl>
                       <FormDescription>
@@ -249,8 +244,8 @@ export default function DevoteesManager() {
                     </FormItem>
                   )}
                 />
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   className="w-full"
                   disabled={createMutation.isPending || updateMutation.isPending}
                 >
