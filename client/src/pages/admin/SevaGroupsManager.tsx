@@ -69,10 +69,10 @@ export default function SevaGroupsManager() {
   });
 
   async function onSubmit(values: SevaGroupFormData) {
-    console.log("Form submission started:", values);
-    setIsSubmitting(true);
-
     try {
+      setIsSubmitting(true);
+      console.log("Starting form submission with values:", values);
+
       const response = await fetch("/api/admin/seva-groups", {
         method: "POST",
         headers: {
@@ -82,15 +82,16 @@ export default function SevaGroupsManager() {
         credentials: "include"
       });
 
-      console.log("Server response status:", response.status);
+      console.log("Response status:", response.status);
       const data = await response.json();
-      console.log("Server response data:", data);
+      console.log("Response data:", data);
 
       if (!response.ok) {
         throw new Error(data.message || "Failed to create seva category");
       }
 
       // Success handling
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       await refetch();
       setIsAddOpen(false);
       form.reset();
@@ -99,10 +100,6 @@ export default function SevaGroupsManager() {
         title: "Success",
         description: "Seva category created successfully",
       });
-
-      // Force refresh the data
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
-
     } catch (error) {
       console.error("Submit error:", error);
       toast({

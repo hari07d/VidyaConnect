@@ -33,12 +33,22 @@ const authenticateAdmin = async (
   next: NextFunction
 ) => {
   try {
+    console.log("Checking admin authentication:", {
+      sessionExists: !!req.session,
+      adminInSession: !!req.session?.admin,
+      adminId: req.session?.admin?.id
+    });
+
     if (!req.session?.admin?.id) {
+      console.log("Authentication failed: No admin session");
       return res.status(401).json({ message: "Authentication required" });
     }
 
     const admin = await storage.getAdminById(req.session.admin.id);
+    console.log("Found admin:", { adminExists: !!admin });
+
     if (!admin) {
+      console.log("Authentication failed: Admin not found in database");
       return res.status(401).json({ message: "Admin not found" });
     }
 
@@ -568,28 +578,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
-      console.log("Creating seva group request received:", {
-        body: req.body,
-        session: req.session,
-        adminId: req.session?.admin?.id
+      console.log("Creating seva group:", {
+        adminId: req.session?.admin?.id,
+        requestBody: req.body
       });
-
-      if (!req.session?.admin?.id) {
-        console.log("No admin session found");
-        return res.status(401).json({ message: "Authentication required" });
-      }
 
       const data = insertSevaGroupSchema.parse(req.body);
-      const adminId = req.session.admin.id;
+      const group = await storage.createSevaGroup(data, req.session.admin.id);
 
-      console.log("Validated data, creating seva group:", {
-        data,
-        adminId
-      });
-
-      const group = await storage.createSevaGroup(data, adminId);
       console.log("Successfully created seva group:", group);
-
       res.json(group);
     } catch (error) {
       console.error("Error creating seva group:", error);
@@ -872,7 +869,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Search error:", error);
       res.status(500).json({ message: "Failed to perform search" });
-    }
+        }
   });
 
   // Analytics Routes
