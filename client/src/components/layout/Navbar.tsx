@@ -172,6 +172,17 @@ export default function Navbar() {
                     </Button>
                   </Link>
                 </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/devotee/register">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300"
+                    >
+                      Register as Devotee
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
 
