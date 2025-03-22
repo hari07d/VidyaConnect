@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import type { SevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -71,17 +71,6 @@ export default function SevaGroupsManager() {
   async function onSubmit(values: SevaGroupFormData) {
     try {
       setIsSubmitting(true);
-      console.log("Starting form submission with values:", values);
-
-      if (!isAuthenticated) {
-        toast({
-          variant: "destructive",
-          title: "Session Expired",
-          description: "Please log in again to continue",
-        });
-        setLocation("/admin/login");
-        return;
-      }
 
       const response = await fetch("/api/admin/seva-groups", {
         method: "POST",
@@ -89,24 +78,12 @@ export default function SevaGroupsManager() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(values),
-        credentials: 'include'
+        credentials: 'include',  // Important: Include credentials
       });
 
-      console.log("Response status:", response.status);
       const data = await response.json();
-      console.log("Response data:", data);
 
       if (!response.ok) {
-        if (response.status === 401) {
-          console.error("Authentication error - redirecting to login");
-          toast({
-            variant: "destructive",
-            title: "Session Expired",
-            description: "Please log in again to continue",
-          });
-          setLocation("/admin/login");
-          return;
-        }
         throw new Error(data.message || "Failed to create seva category");
       }
 
@@ -181,8 +158,8 @@ export default function SevaGroupsManager() {
                   </FormItem>
                 )}
               />
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 className="w-full"
                 disabled={isSubmitting}
               >

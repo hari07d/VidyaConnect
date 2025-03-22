@@ -33,31 +33,35 @@ const authenticateAdmin = async (
   next: NextFunction
 ) => {
   try {
-    console.log("Checking admin authentication:", {
-      sessionExists: !!req.session,
-      adminInSession: !!req.session?.admin,
+    console.log("Session in authenticateAdmin:", {
+      session: req.session,
       adminId: req.session?.admin?.id,
-      sessionId: req.session?.id
+      cookies: req.headers.cookie
     });
 
     if (!req.session?.admin?.id) {
-      console.log("Authentication failed: No admin session");
+      console.log("No admin session found");
       return res.status(401).json({ message: "Authentication required" });
     }
 
     const admin = await storage.getAdminById(req.session.admin.id);
-    console.log("Found admin:", { 
-      adminExists: !!admin,
-      adminId: admin?.id,
-      username: admin?.username 
-    });
 
     if (!admin) {
-      console.log("Authentication failed: Admin not found in database");
+      console.log("Admin not found in database");
       return res.status(401).json({ message: "Admin not found" });
     }
 
-    console.log("Authentication successful");
+    console.log("Admin authenticated successfully:", {
+      adminId: admin.id,
+      username: admin.username
+    });
+
+    // Add admin to request for use in routes
+    req.session.admin = {
+      id: admin.id,
+      username: admin.username
+    };
+
     next();
   } catch (error) {
     console.error("Authentication error:", error);
@@ -584,9 +588,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
-      console.log("Creating seva group:", {
+      console.log("Creating seva group with session:", {
         adminId: req.session?.admin?.id,
-        requestBody: req.body
+        body: req.body
       });
 
       const data = insertSevaGroupSchema.parse(req.body);
@@ -596,17 +600,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(group);
     } catch (error) {
       console.error("Error creating seva group:", error);
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ 
-          message: "Invalid data", 
-          errors: error.errors 
-        });
-      } else {
-        res.status(500).json({ 
-          message: "Failed to create seva group",
-          error: error instanceof Error ? error.message : "Unknown error"  
-        });
-      }
+      res.status(500).json({ 
+        message: "Failed to create seva group",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
@@ -878,7 +875,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  
 
   // Analytics Routes
   app.get("/api/analytics/seva-bookings", authenticateAdmin, async (req, res) => {
