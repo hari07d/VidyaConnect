@@ -73,14 +73,14 @@ export default function DevoteeRegistrationPage() {
     <div className="container mx-auto py-10">
       <Card className="max-w-2xl mx-auto">
         <CardHeader>
-          <CardTitle>Devotee Registration</CardTitle>
+          <CardTitle className="text-2xl">Devotee Registration</CardTitle>
           <CardDescription>
             Please enter your details to register as a devotee.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
                 name="name"
@@ -173,13 +173,15 @@ export default function DevoteeRegistrationPage() {
                 )}
               />
 
-              <Button 
-                type="submit" 
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Registering..." : "Register"}
-              </Button>
+              <div className="pt-6">
+                <Button 
+                  type="submit" 
+                  className="w-full h-12 text-lg font-semibold bg-primary text-primary-foreground hover:bg-primary/90"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Registering..." : "Submit Registration"}
+                </Button>
+              </div>
             </form>
           </Form>
         </CardContent>
