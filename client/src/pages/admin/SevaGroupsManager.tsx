@@ -48,16 +48,6 @@ export default function SevaGroupsManager() {
     e.preventDefault();
     console.log("1. Form submission started");
 
-    if (!isLoggedIn) {
-      toast({
-        variant: "destructive",
-        title: "Authentication Required",
-        description: "Please log in to create Seva categories",
-      });
-      setLocation("/admin/login");
-      return;
-    }
-
     if (!name || !description) {
       toast({
         variant: "destructive",
@@ -85,15 +75,6 @@ export default function SevaGroupsManager() {
       console.log("4. Response data:", data);
 
       if (!response.ok) {
-        if (response.status === 401) {
-          toast({
-            variant: "destructive",
-            title: "Session Expired",
-            description: "Please log in again",
-          });
-          setLocation("/admin/login");
-          return;
-        }
         throw new Error(data.message || "Failed to create seva category");
       }
 
@@ -119,56 +100,52 @@ export default function SevaGroupsManager() {
     }
   }
 
-  if (!isLoggedIn) {
-    setLocation("/admin/login");
-    return null;
-  }
-
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Seva Categories</h2>
-        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-          <DialogTrigger asChild>
-            <Button>Add New Category</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add New Seva Category</DialogTitle>
-              <DialogDescription>
-                Create a new seva category here.
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="text-sm font-medium">Name</label>
-                <Input 
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter category name"
-                  required
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium">Description</label>
-                <Textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Enter category description"
-                  required
-                />
-              </div>
-              <Button 
-                type="submit" 
-                className="w-full"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Creating..." : "Create Category"}
-              </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button onClick={() => setIsAddOpen(true)}>
+          Add New Category
+        </Button>
       </div>
+
+      <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add New Seva Category</DialogTitle>
+            <DialogDescription>
+              Create a new seva category here.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Name</label>
+              <Input 
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter category name"
+                required
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Description</label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Enter category description"
+                required
+              />
+            </div>
+            <Button 
+              type="submit" 
+              className="w-full"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Creating..." : "Create Category"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Card>
         <CardHeader>
