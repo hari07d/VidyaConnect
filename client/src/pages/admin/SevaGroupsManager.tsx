@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { queryClient } from "@/lib/queryClient";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { SevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
@@ -73,15 +73,7 @@ export default function SevaGroupsManager() {
       setIsSubmitting(true);
       console.log("Starting form submission with values:", values);
 
-      const response = await fetch("/api/admin/seva-groups", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(values),
-        credentials: "include"
-      });
-
+      const response = await apiRequest("POST", "/api/admin/seva-groups", values);
       console.log("Response status:", response.status);
       const data = await response.json();
       console.log("Response data:", data);
