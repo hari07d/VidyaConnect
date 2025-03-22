@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import type { SevaGroup } from "@shared/schema";
+import type { SevaGroup, InsertSevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -41,9 +41,11 @@ import {
 } from "@/components/ui/table";
 import { useLocation } from "wouter";
 
+// Match the schema from shared/schema.ts
 const sevaGroupSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
+  images: z.array(z.string()).default([]) // Default to empty array if not provided
 });
 
 type SevaGroupFormData = z.infer<typeof sevaGroupSchema>;
@@ -63,6 +65,7 @@ export default function SevaGroupsManager() {
     defaultValues: {
       name: "",
       description: "",
+      images: []
     },
   });
 
@@ -80,8 +83,9 @@ export default function SevaGroupsManager() {
         credentials: 'include'
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        const data = await response.json();
         if (response.status === 401) {
           toast({
             variant: "destructive",
@@ -91,6 +95,7 @@ export default function SevaGroupsManager() {
           setLocation("/admin/login");
           return;
         }
+
         throw new Error(data.message || "Failed to create seva category");
       }
 
