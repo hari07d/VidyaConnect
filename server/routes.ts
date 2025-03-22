@@ -36,7 +36,8 @@ const authenticateAdmin = async (
     console.log("Checking admin authentication:", {
       sessionExists: !!req.session,
       adminInSession: !!req.session?.admin,
-      adminId: req.session?.admin?.id
+      adminId: req.session?.admin?.id,
+      sessionId: req.session?.id
     });
 
     if (!req.session?.admin?.id) {
@@ -45,13 +46,18 @@ const authenticateAdmin = async (
     }
 
     const admin = await storage.getAdminById(req.session.admin.id);
-    console.log("Found admin:", { adminExists: !!admin });
+    console.log("Found admin:", { 
+      adminExists: !!admin,
+      adminId: admin?.id,
+      username: admin?.username 
+    });
 
     if (!admin) {
       console.log("Authentication failed: Admin not found in database");
       return res.status(401).json({ message: "Admin not found" });
     }
 
+    console.log("Authentication successful");
     next();
   } catch (error) {
     console.error("Authentication error:", error);
@@ -866,7 +872,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Search results:", results);
       res.json(results);
-    } catch (error) {
+    } catch(error) {
       console.error("Search error:", error);
       res.status(500).json({ message: "Failed to perform search" });
         }

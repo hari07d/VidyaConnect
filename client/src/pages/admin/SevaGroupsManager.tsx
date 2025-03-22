@@ -87,12 +87,22 @@ export default function SevaGroupsManager() {
       console.log("Response data:", data);
 
       if (!response.ok) {
+        if (response.status === 401) {
+          console.error("Authentication error - redirecting to login");
+          toast({
+            variant: "destructive",
+            title: "Session Expired",
+            description: "Please log in again to continue",
+          });
+          setLocation("/admin/login");
+          return;
+        }
         throw new Error(data.message || "Failed to create seva category");
       }
 
       // Success handling
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       await refetch();
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       setIsAddOpen(false);
       form.reset();
 
@@ -113,6 +123,7 @@ export default function SevaGroupsManager() {
   }
 
   if (!isAuthenticated) {
+    console.log("Not authenticated, redirecting to login");
     setLocation("/admin/login");
     return null;
   }
