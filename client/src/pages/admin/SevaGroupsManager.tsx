@@ -104,9 +104,7 @@ export default function SevaGroupsManager() {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Seva Categories</h2>
-        <Button onClick={() => setIsAddOpen(true)}>
-          Add New Category
-        </Button>
+        <Button onClick={() => setIsAddOpen(true)}>Add New Category</Button>
       </div>
 
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
