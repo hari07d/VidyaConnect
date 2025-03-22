@@ -39,7 +39,26 @@ export default function LoginPage() {
 
   async function onSubmit(data: LoginForm) {
     try {
+      console.log("Attempting login with username:", data.username);
+
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Login failed");
+      }
+
+      // Update local auth state
       await login(data.username, data.password);
+
       setLocation("/admin");
       toast({
         title: "Login successful",
@@ -50,7 +69,7 @@ export default function LoginPage() {
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: "Invalid username or password",
+        description: error instanceof Error ? error.message : "Invalid credentials",
       });
     }
   }
@@ -103,8 +122,9 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 className="w-full bg-orange-600 hover:bg-orange-700"
+                disabled={form.formState.isSubmitting}
               >
-                Login
+                {form.formState.isSubmitting ? "Logging in..." : "Login"}
               </Button>
             </form>
           </Form>
