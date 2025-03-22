@@ -59,10 +59,10 @@ export interface IStorage {
   deleteAdminUser(id: number): Promise<void>;
 
   // Staff Management
-  createStaffUser(staff: { 
-    username: string; 
-    password: string; 
-    role: string; 
+  createStaffUser(staff: {
+    username: string;
+    password: string;
+    role: string;
     department: string;
     name: string;
     email: string;
@@ -199,7 +199,22 @@ export interface IStorage {
   getAllYoutubeLinks(): Promise<YoutubeLink[]>;
   deleteYoutubeLink(id: number): Promise<void>;
 
-  // Search Methods
+  // Staff Management Methods
+  createStaffUser(staff: {
+    username: string;
+    password: string;
+    role: string;
+    department: string;
+    name: string;
+    email: string;
+  }): Promise<any>;
+  getStaffUserById(id: number): Promise<any | null>;
+  getStaffUserByUsername(username: string): Promise<any | null>;
+  getAllStaffUsers(): Promise<any[]>;
+  updateStaffUser(id: number, data: Partial<any>): Promise<any>;
+  deleteStaffUser(id: number): Promise<void>;
+
+  // Search Implementation Methods
   searchSchedules(searchTerm: string): Promise<Schedule[]>;
   searchPrograms(searchTerm: string): Promise<Program[]>;
   searchActivities(searchTerm: string): Promise<Activity[]>;
@@ -827,17 +842,33 @@ export class MemStorage implements IStorage {
 
   // Seva Group Management
   async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
-    const id = this.currentIds.sevaGroup++;
-    const now = new Date();
-    const newGroup: SevaGroup = {
-      ...group,
-      id,
-      createdAt: now,
-      updatedAt: now,
-      createdBy: adminId,
-    };
-    this.sevaGroups.set(id, newGroup);
-    return newGroup;
+    try {
+      if (!group.name || !group.description) {
+        throw new Error("Name and description are required");
+      }
+
+      const id = this.currentIds.sevaGroup++;
+      const now = new Date().toISOString();
+
+      // Ensure images is an array
+      const images = Array.isArray(group.images) ? group.images : [];
+
+      const newGroup: SevaGroup = {
+        id,
+        name: group.name,
+        description: group.description,
+        images: images,
+        createdAt: now,
+        updatedAt: now,
+        createdBy: adminId,
+      };
+
+      this.sevaGroups.set(id, newGroup);
+      return newGroup;
+    } catch (error) {
+      console.error("Error in createSevaGroup:", error);
+      throw error; // Propagate the error to be handled by the route
+    }
   }
 
   async getSevaGroupById(id: number): Promise<SevaGroup | null> {
@@ -1190,10 +1221,10 @@ export class MemStorage implements IStorage {
   }
 
   // Staff Management Methods
-  async createStaffUser(staff: { 
-    username: string; 
-    password: string; 
-    role: string; 
+  async createStaffUser(staff: {
+    username: string;
+    password: string;
+    role: string;
     department: string;
     name: string;
     email: string;
@@ -1259,7 +1290,7 @@ export class MemStorage implements IStorage {
       const description = program.description?.toLowerCase() || '';
       const eligibility = program.eligibility?.toLowerCase() || '';
       const duration = program.duration?.toLowerCase() || '';
-      return name.includes(term) || description.includes(term) || 
+      return name.includes(term) || description.includes(term) ||
              eligibility.includes(term) || duration.includes(term);
     });
   }
@@ -1271,7 +1302,7 @@ export class MemStorage implements IStorage {
       const description = activity.description?.toLowerCase() || '';
       const date = activity.date?.toLowerCase() || '';
       const impact = activity.impact?.toLowerCase() || '';
-      return title.includes(term) || description.includes(term) || 
+      return title.includes(term) || description.includes(term) ||
              date.includes(term) || impact.includes(term);
     });
   }
@@ -1285,7 +1316,6 @@ export class MemStorage implements IStorage {
       return title.includes(term) || description.includes(term) || date.includes(term);
     });
   }
-
 }
 
 export const storage = new MemStorage();
