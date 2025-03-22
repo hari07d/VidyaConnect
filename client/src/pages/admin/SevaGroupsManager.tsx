@@ -4,6 +4,9 @@ import { useLocation } from "wouter";
 import type { SevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAdminAuth } from "@/lib/adminAuth";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,8 +21,15 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -31,34 +41,35 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+const sevaGroupSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  description: z.string().min(1, "Description is required"),
+});
+
+type SevaGroupFormData = z.infer<typeof sevaGroupSchema>;
+
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const { toast } = useToast();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [, setLocation] = useLocation();
-  const { isLoggedIn } = useAdminAuth();
+  const { isAuthenticated } = useAdminAuth();
 
   const { data: sevaGroups = [], refetch } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
   });
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    console.log("1. Form submission started");
+  const form = useForm<SevaGroupFormData>({
+    resolver: zodResolver(sevaGroupSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+    },
+  });
 
-    if (!name || !description) {
-      toast({
-        variant: "destructive",
-        title: "Validation Error",
-        description: "Both name and description are required",
-      });
-      return;
-    }
-
+  async function onSubmit(values: SevaGroupFormData) {
+    console.log("Form submission started:", values);
     setIsSubmitting(true);
-    console.log("2. Sending data to server:", { name, description });
 
     try {
       const response = await fetch("/api/admin/seva-groups", {
@@ -66,30 +77,38 @@ export default function SevaGroupsManager() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name, description }),
+        body: JSON.stringify(values),
         credentials: "include"
       });
 
-      console.log("3. Server response received:", response.status);
+      console.log("Server response status:", response.status);
       const data = await response.json();
-      console.log("4. Response data:", data);
+      console.log("Server response data:", data);
 
       if (!response.ok) {
+        if (response.status === 401) {
+          toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "Please log in again to continue",
+          });
+          setLocation("/admin/login");
+          return;
+        }
         throw new Error(data.message || "Failed to create seva category");
       }
 
       // Success handling
       await refetch();
       setIsAddOpen(false);
-      setName("");
-      setDescription("");
+      form.reset();
 
       toast({
         title: "Success",
         description: "Seva category created successfully",
       });
     } catch (error) {
-      console.error("5. Submit error:", error);
+      console.error("Submit error:", error);
       toast({
         variant: "destructive",
         title: "Error",
@@ -98,6 +117,11 @@ export default function SevaGroupsManager() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (!isAuthenticated) {
+    setLocation("/admin/login");
+    return null;
   }
 
   return (
@@ -115,33 +139,43 @@ export default function SevaGroupsManager() {
               Create a new seva category here.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-sm font-medium">Name</label>
-              <Input 
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter category name"
-                required
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter category name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Description</label>
-              <Textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Enter category description"
-                required
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Enter category description" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <Button 
-              type="submit" 
-              className="w-full"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "Creating..." : "Create Category"}
-            </Button>
-          </form>
+              <Button 
+                type="submit" 
+                className="w-full"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Creating..." : "Create Category"}
+              </Button>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 
