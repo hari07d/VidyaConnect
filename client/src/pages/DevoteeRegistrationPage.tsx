@@ -80,7 +80,7 @@ export default function DevoteeRegistrationPage() {
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="max-w-xl mx-auto bg-card p-6 rounded-lg shadow">
-        <h1 className="text-2xl font-bold mb-6">Devotee Registration</h1>
+        <h1 className="text-2xl font-bold mb-6 text-orange-600">Devotee Registration</h1>
         <p className="text-muted-foreground mb-6">Please fill in your details below</p>
 
         <Form {...form}>
@@ -90,7 +90,7 @@ export default function DevoteeRegistrationPage() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel className="text-orange-700">Name</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter your name" {...field} />
                   </FormControl>
@@ -104,7 +104,7 @@ export default function DevoteeRegistrationPage() {
               name="devoteeGroup"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Devotee Group</FormLabel>
+                  <FormLabel className="text-orange-700">Devotee Group</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter devotee group" {...field} />
                   </FormControl>
@@ -118,7 +118,7 @@ export default function DevoteeRegistrationPage() {
               name="mobileNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Mobile Number</FormLabel>
+                  <FormLabel className="text-orange-700">Mobile Number</FormLabel>
                   <FormControl>
                     <Input
                       type="tel"
@@ -137,7 +137,7 @@ export default function DevoteeRegistrationPage() {
               name="rashi"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Rashi</FormLabel>
+                  <FormLabel className="text-orange-700">Rashi</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter your rashi" {...field} />
                   </FormControl>
@@ -151,7 +151,7 @@ export default function DevoteeRegistrationPage() {
               name="nakshatra"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nakshatra</FormLabel>
+                  <FormLabel className="text-orange-700">Nakshatra</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter your nakshatra" {...field} />
                   </FormControl>
@@ -165,7 +165,7 @@ export default function DevoteeRegistrationPage() {
               name="gotra"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Gotra</FormLabel>
+                  <FormLabel className="text-orange-700">Gotra</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter your gotra" {...field} />
                   </FormControl>
