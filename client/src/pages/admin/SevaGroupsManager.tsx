@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { SevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
+import { useAdminAuth } from "@/lib/adminAuth";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -40,7 +41,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useLocation } from "wouter";
-import { useAdminAuth } from "@/lib/adminAuth";
 
 const sevaGroupSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -73,7 +73,25 @@ export default function SevaGroupsManager() {
       setIsSubmitting(true);
       console.log("Starting form submission with values:", values);
 
-      const response = await apiRequest("POST", "/api/admin/seva-groups", values);
+      if (!isAuthenticated) {
+        toast({
+          variant: "destructive",
+          title: "Session Expired",
+          description: "Please log in again to continue",
+        });
+        setLocation("/admin/login");
+        return;
+      }
+
+      const response = await fetch("/api/admin/seva-groups", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+        credentials: 'include'
+      });
+
       console.log("Response status:", response.status);
       const data = await response.json();
       console.log("Response data:", data);

@@ -875,8 +875,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch(error) {
       console.error("Search error:", error);
       res.status(500).json({ message: "Failed to perform search" });
-        }
+    }
   });
+
+  
 
   // Analytics Routes
   app.get("/api/analytics/seva-bookings", authenticateAdmin, async (req, res) => {
