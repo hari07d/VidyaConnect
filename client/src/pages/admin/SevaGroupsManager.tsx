@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import type { SevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
-import { useAdminAuth } from "@/lib/adminAuth";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -54,7 +53,6 @@ export default function SevaGroupsManager() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [, setLocation] = useLocation();
-  const { isAuthenticated } = useAdminAuth();
 
   const { data: sevaGroups = [], refetch } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
@@ -73,32 +71,18 @@ export default function SevaGroupsManager() {
       setIsSubmitting(true);
       console.log("Submitting form with values:", values);
 
-      if (!isAuthenticated) {
-        console.log("Not authenticated, redirecting to login");
-        toast({
-          variant: "destructive",
-          title: "Session Expired",
-          description: "Please log in again to continue",
-        });
-        setLocation("/admin/login");
-        return;
-      }
-
       const response = await fetch("/api/admin/seva-groups", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(values),
-        credentials: 'include'  // Important: Include credentials
+        credentials: 'include'
       });
 
-      const data = await response.json();
-      console.log("Server response:", { status: response.status, data });
-
       if (!response.ok) {
+        const data = await response.json();
         if (response.status === 401) {
-          console.log("Authentication error, redirecting to login");
           toast({
             variant: "destructive",
             title: "Session Expired",
@@ -130,12 +114,6 @@ export default function SevaGroupsManager() {
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  if (!isAuthenticated) {
-    console.log("Not authenticated, redirecting to login");
-    setLocation("/admin/login");
-    return null;
   }
 
   return (

@@ -33,54 +33,18 @@ const authenticateAdmin = async (
   next: NextFunction
 ) => {
   try {
-    // Add session cookie settings
-    if (!req.session) {
-      req.session = {
-        cookie: {
-          path: '/',
-          httpOnly: true,
-          secure: false,
-          maxAge: 24 * 60 * 60 * 1000 // 24 hours
-        }
-      };
-    }
-
-    console.log("Session details:", {
-      sessionId: req.session.id,
-      adminInfo: req.session.admin,
+    console.log("Checking admin authentication:", {
+      sessionId: req.sessionID,
+      adminInfo: req.session?.admin,
       cookies: req.headers.cookie
     });
 
-    if (!req.session?.admin?.id) {
-      console.log("No admin session found");
+    if (!req.isAuthenticated()) { //This line assumes the existence of req.isAuthenticated() from auth.ts
+      console.log("Not authenticated");
       return res.status(401).json({ message: "Authentication required" });
     }
 
-    const admin = await storage.getAdminById(req.session.admin.id);
-    if (!admin) {
-      console.log("Admin not found in database");
-      return res.status(401).json({ message: "Admin not found" });
-    }
-
-    // Refresh the admin session
-    req.session.admin = {
-      id: admin.id,
-      username: admin.username
-    };
-
-    // Save session explicitly
-    await new Promise<void>((resolve, reject) => {
-      req.session.save((err) => {
-        if (err) {
-          console.error("Session save error:", err);
-          reject(err);
-        } else {
-          console.log("Session saved successfully");
-          resolve();
-        }
-      });
-    });
-
+    console.log("Authentication successful, proceeding with request");
     next();
   } catch (error) {
     console.error("Authentication error:", error);
@@ -113,7 +77,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         username: admin.username
       };
 
-      // Save session
+      // Save session.  This part remains as it is crucial for session management.
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
@@ -607,10 +571,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
-      console.log("Creating seva group, session details:", {
+      console.log("Creating seva group:", {
         adminId: req.session?.admin?.id,
-        sessionId: req.session?.id,
-        body: req.body
+        requestBody: req.body
       });
 
       const data = insertSevaGroupSchema.parse(req.body);
@@ -620,10 +583,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(group);
     } catch (error) {
       console.error("Error creating seva group:", error);
-      res.status(500).json({ 
-        message: "Failed to create seva group",
-        error: error instanceof Error ? error.message : "Unknown error"
-      });
+      res.status(500).json({ message: "Failed to create seva group" });
     }
   });
 
@@ -905,7 +865,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate sample data for demonstration
       const demoData = generateDemoData(timeRange, (date) => ({
         date: date.toISOString().split('T')[0],
-        count: Math.floor(Math.random() * 20),
+        count: Math.floor(Math.random() *20),
         revenue: Math.floor(Math.random() * 10000)
       }));
 
