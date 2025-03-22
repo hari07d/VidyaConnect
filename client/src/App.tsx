@@ -9,6 +9,7 @@ import TemplePage from "@/pages/TemplePage";
 import EducationPage from "@/pages/EducationPage";
 import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
 import ContactPage from "@/pages/ContactPage";
+import DevoteeRegistrationPage from "@/pages/DevoteeRegistrationPage";
 import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
 import SchedulesManager from "@/pages/admin/SchedulesManager";
@@ -194,6 +195,7 @@ function Router() {
                 <Route path="/education" component={EducationPage} />
                 <Route path="/activities" component={SocialActivitiesPage} />
                 <Route path="/contact" component={ContactPage} />
+                <Route path="/devotee/register" component={DevoteeRegistrationPage} />
                 <Route path="/preferences" component={UserPreferencesPage} />
                 <Route path="/fitness" component={FitnessPage} />
                 <Route path="/wellness" component={WellnessDashboardPage} />
