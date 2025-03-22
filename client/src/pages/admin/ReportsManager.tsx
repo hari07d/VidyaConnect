@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PerformanceDashboard } from "@/components/admin/widgets/PerformanceDashboard";
+import { Download } from "lucide-react";
 
 export default function ReportsManager() {
   const { toast } = useToast();
@@ -17,19 +18,40 @@ export default function ReportsManager() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Reports Management</h1>
+        <div>
+          <h1 className="text-3xl font-bold text-orange-800">Performance Analytics</h1>
+          <p className="text-muted-foreground mt-1">
+            Track temple activities and engagement metrics
+          </p>
+        </div>
+        <Button 
+          variant="outline" 
+          className="flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+          onClick={() => {
+            toast({
+              title: "Coming Soon",
+              description: "Report download feature will be available soon.",
+            });
+          }}
+        >
+          <Download className="h-4 w-4" />
+          Export Report
+        </Button>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Reports</CardTitle>
-          <CardDescription>
-            Generate and view temple reports and analytics.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p>Reports management interface coming soon...</p>
-        </CardContent>
-      </Card>
+
+      <div className="grid gap-6">
+        <Card className="border-orange-100">
+          <CardHeader>
+            <CardTitle className="text-orange-800">Performance Overview</CardTitle>
+            <CardDescription>
+              View and analyze temple metrics and engagement data
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <PerformanceDashboard />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

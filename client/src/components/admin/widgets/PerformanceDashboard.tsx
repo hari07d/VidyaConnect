@@ -16,30 +16,47 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 
+// Define types for our analytics data
+interface BookingData {
+  date: string;
+  count: number;
+  revenue: number;
+}
+
+interface DonationData {
+  date: string;
+  amount: number;
+}
+
+interface EventData {
+  name: string;
+  participants: number;
+}
+
 export function PerformanceDashboard() {
   const [timeRange, setTimeRange] = useState("week");
 
   // Fetch seva bookings data
-  const { data: sevaBookings = [] } = useQuery({
+  const { data: sevaBookings = [] } = useQuery<BookingData[]>({
     queryKey: ["/api/analytics/seva-bookings", timeRange],
   });
 
   // Fetch donations data
-  const { data: donations = [] } = useQuery({
+  const { data: donations = [] } = useQuery<DonationData[]>({
     queryKey: ["/api/analytics/donations", timeRange],
   });
 
   // Fetch event participation data
-  const { data: events = [] } = useQuery({
+  const { data: events = [] } = useQuery<EventData[]>({
     queryKey: ["/api/analytics/events", timeRange],
   });
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Performance Metrics</h2>
+        <h2 className="text-2xl font-bold text-orange-800">Performance Metrics</h2>
         <Select value={timeRange} onValueChange={setTimeRange}>
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-[180px] border-orange-200">
             <SelectValue placeholder="Select time range" />
           </SelectTrigger>
           <SelectContent>
@@ -51,7 +68,7 @@ export function PerformanceDashboard() {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList>
+        <TabsList className="bg-orange-50 text-orange-700">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="seva">Seva Bookings</TabsTrigger>
           <TabsTrigger value="donations">Donations</TabsTrigger>
@@ -60,55 +77,71 @@ export function PerformanceDashboard() {
 
         <TabsContent value="overview">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card>
+            <Card className="border-orange-100">
               <CardHeader>
-                <CardTitle>Seva Booking Trends</CardTitle>
+                <CardTitle className="text-orange-800">Seva Booking Trends</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-0">
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={sevaBookings}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="date" stroke="#94A3B8" />
+                    <YAxis stroke="#94A3B8" />
                     <Tooltip />
                     <Legend />
-                    <Line type="monotone" dataKey="count" stroke="#8884d8" />
+                    <Line 
+                      type="monotone" 
+                      dataKey="count" 
+                      stroke="#EA580C" 
+                      name="Bookings"
+                      strokeWidth={2}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="border-orange-100">
               <CardHeader>
-                <CardTitle>Donation Statistics</CardTitle>
+                <CardTitle className="text-orange-800">Donation Statistics</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-0">
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={donations}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="date" stroke="#94A3B8" />
+                    <YAxis stroke="#94A3B8" />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="amount" fill="#82ca9d" />
+                    <Bar 
+                      dataKey="amount" 
+                      fill="#EA580C" 
+                      name="Amount (₹)"
+                      radius={[4, 4, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="border-orange-100 md:col-span-2">
               <CardHeader>
-                <CardTitle>Event Participation</CardTitle>
+                <CardTitle className="text-orange-800">Event Participation</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-0">
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={events}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="name" stroke="#94A3B8" />
+                    <YAxis stroke="#94A3B8" />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="participants" fill="#8884d8" />
+                    <Bar 
+                      dataKey="participants" 
+                      fill="#EA580C" 
+                      name="Participants"
+                      radius={[4, 4, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -116,29 +149,88 @@ export function PerformanceDashboard() {
           </div>
         </TabsContent>
 
-        {/* Additional detailed tabs */}
         <TabsContent value="seva">
-          <Card>
+          <Card className="border-orange-100">
             <CardHeader>
-              <CardTitle>Detailed Seva Booking Analysis</CardTitle>
+              <CardTitle className="text-orange-800">Detailed Seva Booking Analysis</CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={400}>
                 <LineChart data={sevaBookings}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" />
-                  <YAxis />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="date" stroke="#94A3B8" />
+                  <YAxis stroke="#94A3B8" />
                   <Tooltip />
                   <Legend />
-                  <Line type="monotone" dataKey="count" stroke="#8884d8" />
-                  <Line type="monotone" dataKey="revenue" stroke="#82ca9d" />
+                  <Line 
+                    type="monotone" 
+                    dataKey="count" 
+                    stroke="#EA580C" 
+                    name="Bookings"
+                    strokeWidth={2}
+                  />
+                  <Line 
+                    type="monotone" 
+                    dataKey="revenue" 
+                    stroke="#FB923C" 
+                    name="Revenue (₹)"
+                    strokeWidth={2}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </TabsContent>
 
-        {/* Similar detailed views for donations and events */}
+        <TabsContent value="donations">
+          <Card className="border-orange-100">
+            <CardHeader>
+              <CardTitle className="text-orange-800">Donation Trends</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={400}>
+                <BarChart data={donations}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="date" stroke="#94A3B8" />
+                  <YAxis stroke="#94A3B8" />
+                  <Tooltip />
+                  <Legend />
+                  <Bar 
+                    dataKey="amount" 
+                    fill="#EA580C" 
+                    name="Amount (₹)"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="events">
+          <Card className="border-orange-100">
+            <CardHeader>
+              <CardTitle className="text-orange-800">Event Performance</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={400}>
+                <BarChart data={events}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="name" stroke="#94A3B8" />
+                  <YAxis stroke="#94A3B8" />
+                  <Tooltip />
+                  <Legend />
+                  <Bar 
+                    dataKey="participants" 
+                    fill="#EA580C" 
+                    name="Participants"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </TabsContent>
       </Tabs>
     </div>
   );
