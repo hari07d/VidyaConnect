@@ -33,9 +33,21 @@ const authenticateAdmin = async (
   next: NextFunction
 ) => {
   try {
-    console.log("Session in authenticateAdmin:", {
-      session: req.session,
-      adminId: req.session?.admin?.id,
+    // Add session cookie settings
+    if (!req.session) {
+      req.session = {
+        cookie: {
+          path: '/',
+          httpOnly: true,
+          secure: false,
+          maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        }
+      };
+    }
+
+    console.log("Session details:", {
+      sessionId: req.session.id,
+      adminInfo: req.session.admin,
       cookies: req.headers.cookie
     });
 
@@ -45,22 +57,29 @@ const authenticateAdmin = async (
     }
 
     const admin = await storage.getAdminById(req.session.admin.id);
-
     if (!admin) {
       console.log("Admin not found in database");
       return res.status(401).json({ message: "Admin not found" });
     }
 
-    console.log("Admin authenticated successfully:", {
-      adminId: admin.id,
-      username: admin.username
-    });
-
-    // Add admin to request for use in routes
+    // Refresh the admin session
     req.session.admin = {
       id: admin.id,
       username: admin.username
     };
+
+    // Save session explicitly
+    await new Promise<void>((resolve, reject) => {
+      req.session.save((err) => {
+        if (err) {
+          console.error("Session save error:", err);
+          reject(err);
+        } else {
+          console.log("Session saved successfully");
+          resolve();
+        }
+      });
+    });
 
     next();
   } catch (error) {
@@ -588,8 +607,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
-      console.log("Creating seva group with session:", {
+      console.log("Creating seva group, session details:", {
         adminId: req.session?.admin?.id,
+        sessionId: req.session?.id,
         body: req.body
       });
 

@@ -71,6 +71,18 @@ export default function SevaGroupsManager() {
   async function onSubmit(values: SevaGroupFormData) {
     try {
       setIsSubmitting(true);
+      console.log("Submitting form with values:", values);
+
+      if (!isAuthenticated) {
+        console.log("Not authenticated, redirecting to login");
+        toast({
+          variant: "destructive",
+          title: "Session Expired",
+          description: "Please log in again to continue",
+        });
+        setLocation("/admin/login");
+        return;
+      }
 
       const response = await fetch("/api/admin/seva-groups", {
         method: "POST",
@@ -78,12 +90,23 @@ export default function SevaGroupsManager() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(values),
-        credentials: 'include',  // Important: Include credentials
+        credentials: 'include'  // Important: Include credentials
       });
 
       const data = await response.json();
+      console.log("Server response:", { status: response.status, data });
 
       if (!response.ok) {
+        if (response.status === 401) {
+          console.log("Authentication error, redirecting to login");
+          toast({
+            variant: "destructive",
+            title: "Session Expired",
+            description: "Please log in again to continue",
+          });
+          setLocation("/admin/login");
+          return;
+        }
         throw new Error(data.message || "Failed to create seva category");
       }
 
@@ -98,7 +121,7 @@ export default function SevaGroupsManager() {
         description: "Seva category created successfully",
       });
     } catch (error) {
-      console.error("Submit error:", error);
+      console.error("Form submission error:", error);
       toast({
         variant: "destructive",
         title: "Error",
