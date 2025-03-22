@@ -521,17 +521,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/devotees", authenticateAdmin, async (req, res) => {
+  app.post("/api/devotees", async (req, res) => {
     try {
-      const data = insertDevoteeSchema.parse(req.body);
-      const devotee = await storage.createDevotee(data);
-      res.json(devotee);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        res.status(500).json({ message: "Failed to create devotee" });
+      console.log("Received devotee registration request:", req.body);
+
+      // Validate the request body
+      const validatedData = insertDevoteeSchema.safeParse(req.body);
+
+      if (!validatedData.success) {
+        console.log("Validation failed:", validatedData.error);
+        return res.status(400).json({ 
+          message: "Invalid data", 
+          errors: validatedData.error.errors 
+        });
       }
+
+      const devotee = await storage.createDevotee(validatedData.data);
+      console.log("Successfully created devotee:", devotee);
+      res.status(201).json(devotee);
+    } catch (error) {
+      console.error("Error creating devotee:", error);
+      res.status(500).json({ 
+        message: "Failed to register devotee",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 

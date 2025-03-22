@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { insertDevoteeSchema } from "@shared/schema";
+import type { InsertDevotee } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -16,23 +17,12 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-const devoteeRegistrationSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  devoteeGroup: z.string().min(1, "Devotee group is required"),
-  mobileNumber: z.string().min(10, "Mobile number must be 10 digits"),
-  rashi: z.string().min(1, "Rashi is required"),
-  nakshatra: z.string().min(1, "Nakshatra is required"),
-  gotra: z.string().min(1, "Gotra is required"),
-});
-
-type DevoteeRegistrationForm = z.infer<typeof devoteeRegistrationSchema>;
-
 export default function DevoteeRegistrationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  const form = useForm<DevoteeRegistrationForm>({
-    resolver: zodResolver(devoteeRegistrationSchema),
+  const form = useForm<InsertDevotee>({
+    resolver: zodResolver(insertDevoteeSchema),
     defaultValues: {
       name: "",
       devoteeGroup: "",
@@ -43,9 +33,10 @@ export default function DevoteeRegistrationPage() {
     },
   });
 
-  async function onSubmit(values: DevoteeRegistrationForm) {
+  async function onSubmit(values: InsertDevotee) {
     try {
       setIsSubmitting(true);
+      console.log("Submitting devotee registration:", values);
 
       const response = await fetch("/api/devotees", {
         method: "POST",
@@ -55,9 +46,10 @@ export default function DevoteeRegistrationPage() {
         body: JSON.stringify(values),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to register devotee");
+        throw new Error(data.message || "Failed to register devotee");
       }
 
       toast({
@@ -65,9 +57,10 @@ export default function DevoteeRegistrationPage() {
         description: "Your details have been saved successfully.",
       });
 
-      // Reset form
+      // Reset form after successful submission
       form.reset();
     } catch (error) {
+      console.error("Registration error:", error);
       toast({
         variant: "destructive",
         title: "Registration Failed",
