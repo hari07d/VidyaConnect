@@ -36,7 +36,6 @@ export default function DevoteeRegistrationPage() {
   async function onSubmit(values: InsertDevotee) {
     try {
       setIsSubmitting(true);
-      console.log("Submitting devotee registration:", values);
 
       const response = await fetch("/api/devotees", {
         method: "POST",
@@ -57,7 +56,6 @@ export default function DevoteeRegistrationPage() {
         description: "Your details have been saved successfully.",
       });
 
-      // Reset form after successful submission
       form.reset();
     } catch (error) {
       console.error("Registration error:", error);
@@ -119,14 +117,14 @@ export default function DevoteeRegistrationPage() {
                     <FormLabel>Mobile Number</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder="Enter 10-digit mobile number" 
+                        placeholder="Enter mobile number" 
                         type="tel"
                         pattern="[0-9]{10}"
-                        {...field} 
+                        {...field}
                       />
                     </FormControl>
                     <FormDescription>
-                      Please enter a valid 10-digit mobile number
+                      Enter 10-digit mobile number
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
