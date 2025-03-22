@@ -568,21 +568,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
+      console.log("Creating seva group request received:", {
+        body: req.body,
+        session: req.session,
+        adminId: req.session?.admin?.id
+      });
+
       if (!req.session?.admin?.id) {
+        console.log("No admin session found");
         return res.status(401).json({ message: "Authentication required" });
       }
 
       const data = insertSevaGroupSchema.parse(req.body);
       const adminId = req.session.admin.id;
 
-      console.log("Creating seva group:", {
+      console.log("Validated data, creating seva group:", {
         data,
-        adminId,
-        sessionId: req.session.id
+        adminId
       });
 
       const group = await storage.createSevaGroup(data, adminId);
-      console.log("Created seva group:", group);
+      console.log("Successfully created seva group:", group);
 
       res.json(group);
     } catch (error) {
