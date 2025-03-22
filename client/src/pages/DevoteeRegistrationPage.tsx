@@ -120,10 +120,10 @@ export default function DevoteeRegistrationPage() {
                 <FormItem>
                   <FormLabel>Mobile Number</FormLabel>
                   <FormControl>
-                    <Input 
+                    <Input
                       type="tel"
-                      placeholder="Enter mobile number" 
-                      {...field} 
+                      placeholder="Enter mobile number"
+                      {...field}
                     />
                   </FormControl>
                   <FormDescription>Enter 10-digit mobile number</FormDescription>
@@ -176,7 +176,7 @@ export default function DevoteeRegistrationPage() {
 
             <Button
               type="submit"
-              className="w-full mt-6 bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-lg font-medium"
+              className="w-full mt-6 bg-orange-500 text-white hover:bg-orange-600 h-12 text-lg font-medium shadow-lg transition-colors duration-200"
               disabled={isSubmitting}
             >
               {isSubmitting ? "Submitting..." : "Submit Registration"}
