@@ -858,6 +858,7 @@ export class MemStorage implements IStorage {
         name: group.name,
         description: group.description,
         images: images,
+        isEnabled: group.isEnabled !== undefined ? group.isEnabled : true, // Default to enabled if not specified
         createdAt: now,
         updatedAt: now,
         createdBy: adminId,

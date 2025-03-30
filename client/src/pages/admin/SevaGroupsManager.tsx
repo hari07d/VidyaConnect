@@ -25,6 +25,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -32,6 +33,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -51,11 +53,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useLocation } from "wouter";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, Eye, EyeOff } from "lucide-react";
 
 const sevaGroupSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  description: z.string().min(1, "Description is required")
+  description: z.string().min(1, "Description is required"),
+  isEnabled: z.boolean().optional().default(true)
 });
 
 type SevaGroupFormData = z.infer<typeof sevaGroupSchema>;
@@ -77,7 +80,8 @@ export default function SevaGroupsManager() {
     resolver: zodResolver(sevaGroupSchema),
     defaultValues: {
       name: "",
-      description: ""
+      description: "",
+      isEnabled: true
     },
   });
   
@@ -85,7 +89,8 @@ export default function SevaGroupsManager() {
     resolver: zodResolver(sevaGroupSchema),
     defaultValues: {
       name: "",
-      description: ""
+      description: "",
+      isEnabled: true
     },
   });
 
@@ -143,7 +148,8 @@ export default function SevaGroupsManager() {
     setSelectedGroup(group);
     editForm.reset({
       name: group.name,
-      description: group.description
+      description: group.description,
+      isEnabled: group.isEnabled !== undefined ? group.isEnabled : true
     });
     setIsEditOpen(true);
   }
@@ -296,6 +302,26 @@ export default function SevaGroupsManager() {
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="isEnabled"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Enable Online Booking</FormLabel>
+                      <FormDescription>
+                        When enabled, this category will be visible for online booking on the homepage.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
               <Button
                 type="submit"
                 className="w-full"
@@ -321,6 +347,7 @@ export default function SevaGroupsManager() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Description</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="w-[100px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -329,6 +356,19 @@ export default function SevaGroupsManager() {
                 <TableRow key={group.id}>
                   <TableCell>{group.name}</TableCell>
                   <TableCell>{group.description}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center">
+                      {group.isEnabled !== false ? (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          <Eye className="h-3 w-3 mr-1" /> Visible
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                          <EyeOff className="h-3 w-3 mr-1" /> Hidden
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Button
@@ -391,6 +431,26 @@ export default function SevaGroupsManager() {
                       <Textarea placeholder="Enter category description" {...field} />
                     </FormControl>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editForm.control}
+                name="isEnabled"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Enable Online Booking</FormLabel>
+                      <FormDescription>
+                        When enabled, this category will be visible for online booking on the homepage.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
                   </FormItem>
                 )}
               />
