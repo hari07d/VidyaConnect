@@ -308,9 +308,9 @@ export default function SevaGroupsManager() {
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                     <div className="space-y-0.5">
-                      <FormLabel>Enable Online Booking</FormLabel>
+                      <FormLabel>Show on Homepage</FormLabel>
                       <FormDescription>
-                        When enabled, this category will be visible for online booking on the homepage.
+                        When enabled, this category will be visible on the homepage.
                       </FormDescription>
                     </div>
                     <FormControl>
@@ -440,9 +440,9 @@ export default function SevaGroupsManager() {
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                     <div className="space-y-0.5">
-                      <FormLabel>Enable Online Booking</FormLabel>
+                      <FormLabel>Show on Homepage</FormLabel>
                       <FormDescription>
-                        When enabled, this category will be visible for online booking on the homepage.
+                        When enabled, this category will be visible on the homepage.
                       </FormDescription>
                     </div>
                     <FormControl>
