@@ -19,6 +19,100 @@
     font-size: 16px;
     @apply antialiased;
   }
+  
+  /* Accessibility: Font Size */
+  html.font-size-default {
+    font-size: 16px;
+  }
+  
+  html.font-size-large {
+    font-size: 18px;
+  }
+  
+  html.font-size-x-large {
+    font-size: 20px;
+  }
+  
+  /* Accessibility: High Contrast Mode */
+  html.high-contrast {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 98%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 24 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 24 100% 90%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+  }
+  
+  html.high-contrast .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 24 100% 50%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 24 100% 40%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+  }
+  
+  /* Accessibility: Screen Reader Optimizations */
+  html.screen-reader-optimized .sr-only-focus:not(:focus):not(:active) {
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+  
+  html.screen-reader-optimized a:focus,
+  html.screen-reader-optimized button:focus,
+  html.screen-reader-optimized input:focus,
+  html.screen-reader-optimized select:focus,
+  html.screen-reader-optimized textarea:focus {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  
+  html.screen-reader-optimized [aria-hidden="true"] {
+    display: none !important;
+  }
+  
+  html.high-contrast img,
+  html.high-contrast video {
+    filter: contrast(1.2);
+  }
+  
+  html.high-contrast input,
+  html.high-contrast textarea,
+  html.high-contrast select,
+  html.high-contrast button {
+    border: 2px solid currentColor !important;
+  }
 
   body {
     @apply font-sans bg-background text-foreground min-h-screen;

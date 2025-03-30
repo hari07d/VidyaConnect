@@ -11,6 +11,7 @@ import { useSeasonTheme } from "@/hooks/use-season-theme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import SunAnimation from "@/components/SunAnimation";
 import SeasonalSoundControl from "@/components/SeasonalSoundControl";
+import AccessibilityPanel from "@/components/AccessibilityPanel";
 import { Menu, X, Home } from "lucide-react";
 import { useState } from "react";
 import TranslatedText from "@/components/TranslatedText";
@@ -189,6 +190,7 @@ export default function Navbar() {
             <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
               <SeasonalSoundControl />
               <ThemeSwitcher />
+              <AccessibilityPanel />
               <Link href="/contact" className="w-full md:w-auto">
                 <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
                   <TranslatedText textKey="contact" />

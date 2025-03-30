@@ -28,6 +28,7 @@ import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
+import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import SevaGroupsManager from "@/pages/admin/SevaGroupsManager";
 import SevaItemsManager from "@/pages/admin/SevaItemsManager";
 import SevaBookingsManager from "@/pages/admin/SevaBookingsManager";
@@ -240,8 +241,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <JourneyProvider userId={tempUserId}>
-        <Router />
-        <Toaster />
+        <AccessibilityProvider>
+          <Router />
+          <Toaster />
+        </AccessibilityProvider>
       </JourneyProvider>
     </QueryClientProvider>
   );
