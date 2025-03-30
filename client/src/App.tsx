@@ -25,6 +25,8 @@ import { JourneyProvider } from "@/components/JourneyTracker";
 import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
 import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
+import OnlineServicesPage from "@/pages/OnlineServicesPage";
+import SevaBookingPage from "@/pages/SevaBookingPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
 import SevaGroupsManager from "@/pages/admin/SevaGroupsManager";
 import SevaItemsManager from "@/pages/admin/SevaItemsManager";
@@ -217,6 +219,11 @@ function Router() {
                 <Route path="/preferences" component={UserPreferencesPage} />
                 <Route path="/fitness" component={FitnessPage} />
                 <Route path="/wellness" component={WellnessDashboardPage} />
+                <Route path="/online-services" component={OnlineServicesPage} />
+                <Route path="/seva-booking" component={SevaBookingPage} />
+                <Route path="/seva-booking/:id">
+                  {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
+                </Route>
                 <Route component={NotFound} />
               </Switch>
             </main>

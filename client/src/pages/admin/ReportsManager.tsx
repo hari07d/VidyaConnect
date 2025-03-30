@@ -12,7 +12,7 @@ import {
 import { PerformanceDashboard } from "@/components/admin/widgets/PerformanceDashboard";
 import { Download, FileText, PieChart, BarChart as BarChartIcon, LineChart as LineChartIcon, Heart } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { WellnessDashboard } from "@/components/wellness/WellnessDashboard";
+import WellnessDashboard from "@/components/wellness/WellnessDashboard";
 import { Progress } from "@/components/ui/progress";
 
 export default function ReportsManager() {
