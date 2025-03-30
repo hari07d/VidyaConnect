@@ -39,13 +39,43 @@ const authenticateAdmin = async (
       cookies: req.headers.cookie
     });
 
-    if (!req.isAuthenticated()) { //This line assumes the existence of req.isAuthenticated() from auth.ts
-      console.log("Not authenticated");
-      return res.status(401).json({ message: "Authentication required" });
+    // First check if we have admin in session directly
+    if (req.session?.admin?.id) {
+      console.log("Found admin in session:", req.session.admin);
+      return next();
+    }
+    
+    // Otherwise check passport authentication
+    if (req.isAuthenticated && req.isAuthenticated()) {
+      console.log("User is authenticated via passport:", req.user);
+      
+      // Set admin in session for future requests
+      if (req.user) {
+        req.session.admin = {
+          id: req.user.id,
+          username: req.user.username
+        };
+        
+        // Save to session
+        await new Promise<void>((resolve, reject) => {
+          req.session.save((err) => {
+            if (err) {
+              console.error("Session save error in middleware:", err);
+              reject(err);
+            } else {
+              console.log("Session updated with admin data");
+              resolve();
+            }
+          });
+        });
+      }
+      
+      console.log("Authentication successful, proceeding with request");
+      return next();
     }
 
-    console.log("Authentication successful, proceeding with request");
-    next();
+    console.log("Not authenticated");
+    return res.status(401).json({ message: "Authentication required" });
   } catch (error) {
     console.error("Authentication error:", error);
     res.status(500).json({ message: "Authentication error" });
