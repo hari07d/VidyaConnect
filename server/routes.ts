@@ -891,15 +891,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/analytics/seva-bookings", authenticateAdmin, async (req, res) => {
     try {
       const timeRange = req.query.timeRange as string || 'week';
+      console.log(`Fetching seva bookings analytics for time range: ${timeRange}`);
+      
+      // If we have real bookings data, we could use it here
       const bookings = await storage.getAllSevaBookings();
 
       // Generate sample data for demonstration
       const demoData = generateDemoData(timeRange, (date) => ({
         date: date.toISOString().split('T')[0],
-        count: Math.floor(Math.random() *20),
-        revenue: Math.floor(Math.random() * 10000)
+        count: Math.floor(Math.random() * 20) + 5, // Ensure minimum 5 bookings
+        revenue: Math.floor(Math.random() * 10000) + 2000 // Ensure minimum 2000 revenue
       }));
 
+      console.log(`Generated ${demoData.length} data points for seva bookings`);
       res.json(demoData);
     } catch (error) {
       console.error("Analytics error:", error);
@@ -910,13 +914,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/analytics/donations", authenticateAdmin, async (req, res) => {
     try {
       const timeRange = req.query.timeRange as string || 'week';
+      console.log(`Fetching donations analytics for time range: ${timeRange}`);
 
       // Generate sample data for demonstration
       const demoData = generateDemoData(timeRange, (date) => ({
         date: date.toISOString().split('T')[0],
-        amount: Math.floor(Math.random() * 50000)
+        amount: Math.floor(Math.random() * 50000) + 10000 // Ensure minimum 10000 donation amount
       }));
 
+      console.log(`Generated ${demoData.length} data points for donations`);
       res.json(demoData);
     } catch (error) {
       console.error("Analytics error:", error);
@@ -927,16 +933,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/analytics/events", authenticateAdmin, async (req, res) => {
     try {
       const timeRange = req.query.timeRange as string || 'week';
+      console.log(`Fetching events analytics for time range: ${timeRange}`);
 
       // Generate sample data for demonstration
+      // For events, we use fixed event names but randomize the participation numbers
       const events = [
-        { name: "Morning Aarti", participants: Math.floor(Math.random() * 100) },
-        { name: "Bhajan Session", participants: Math.floor(Math.random() * 80) },
-        { name: "Cultural Program", participants: Math.floor(Math.random() * 150) },
-        { name: "Youth Workshop", participants: Math.floor(Math.random() * 60) },
-        { name: "Temple Tour", participants: Math.floor(Math.random() * 40) }
+        { name: "Morning Aarti", participants: Math.floor(Math.random() * 80) + 40 }, // 40-120 participants
+        { name: "Bhajan Session", participants: Math.floor(Math.random() * 60) + 30 }, // 30-90 participants
+        { name: "Cultural Program", participants: Math.floor(Math.random() * 100) + 75 }, // 75-175 participants
+        { name: "Youth Workshop", participants: Math.floor(Math.random() * 40) + 25 }, // 25-65 participants
+        { name: "Temple Tour", participants: Math.floor(Math.random() * 30) + 15 } // 15-45 participants
       ];
 
+      console.log(`Generated data for ${events.length} events`);
       res.json(events);
     } catch (error) {
       console.error("Analytics error:", error);
