@@ -958,6 +958,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Wellness Metrics Routes
+  app.get("/api/admin/wellness/metrics/all", authenticateAdmin, async (req, res) => {
+    try {
+      const metrics = await storage.getAllWellnessMetrics();
+      res.json(metrics);
+    } catch (error) {
+      console.error("Error fetching all wellness metrics:", error);
+      res.status(500).json({ message: "Failed to fetch all wellness metrics" });
+    }
+  });
+
+  app.post("/api/admin/wellness/metrics", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertWellnessMetricSchema.parse(req.body);
+      const metric = await storage.createWellnessMetric(data);
+      res.status(201).json(metric);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating wellness metric:", error);
+        res.status(500).json({ message: "Failed to create wellness metric" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/wellness/metrics/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid metric ID" });
+      }
+      
+      await storage.deleteWellnessMetric(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting wellness metric:", error);
+      res.status(500).json({ message: "Failed to delete wellness metric" });
+    }
+  });
+
   app.get("/api/wellness/goals/:userId", async (req, res) => {
     try {
       const goals = await storage.getWellnessGoals(req.params.userId);
@@ -969,6 +1010,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/wellness/goals", async (req, res) => {
+    try {
+      const data = insertWellnessGoalSchema.parse(req.body);
+      const goal = await storage.createWellnessGoal(data);
+      res.status(201).json(goal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating wellness goal:", error);
+        res.status(500).json({ message: "Failed to create wellness goal" });
+      }
+    }
+  });
+
+  // Admin Wellness Goals Routes
+  app.get("/api/admin/wellness/goals/all", authenticateAdmin, async (req, res) => {
+    try {
+      const goals = await storage.getAllWellnessGoals();
+      res.json(goals);
+    } catch (error) {
+      console.error("Error fetching all wellness goals:", error);
+      res.status(500).json({ message: "Failed to fetch all wellness goals" });
+    }
+  });
+
+  app.post("/api/admin/wellness/goals", authenticateAdmin, async (req, res) => {
     try {
       const data = insertWellnessGoalSchema.parse(req.body);
       const goal = await storage.createWellnessGoal(data);
@@ -1003,7 +1070,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/admin/wellness/goals/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid goal ID" });
+      }
+      
+      const data = insertWellnessGoalSchema.parse(req.body);
+      const goal = await storage.updateWellnessGoal(id, data);
+      res.json(goal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating wellness goal:", error);
+        res.status(500).json({ message: "Failed to update wellness goal" });
+      }
+    }
+  });
+
   app.delete("/api/wellness/goals/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid goal ID" });
+      }
+      
+      await storage.deleteWellnessGoal(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting wellness goal:", error);
+      res.status(500).json({ message: "Failed to delete wellness goal" });
+    }
+  });
+
+  app.delete("/api/admin/wellness/goals/:id", authenticateAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {

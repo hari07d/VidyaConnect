@@ -218,6 +218,20 @@ export interface IStorage {
   updateStaffUser(id: number, data: Partial<any>): Promise<any>;
   deleteStaffUser(id: number): Promise<void>;
 
+  // Wellness Metrics Management
+  getWellnessMetrics(userId: string): Promise<WellnessMetric[]>;
+  getWellnessMetricById(id: number): Promise<WellnessMetric | null>;
+  createWellnessMetric(metric: InsertWellnessMetric): Promise<WellnessMetric>;
+  updateWellnessMetric(id: number, metric: InsertWellnessMetric): Promise<WellnessMetric>;
+  deleteWellnessMetric(id: number): Promise<void>;
+
+  // Wellness Goals Management
+  getWellnessGoals(userId: string): Promise<WellnessGoal[]>;
+  getWellnessGoalById(id: number): Promise<WellnessGoal | null>;
+  createWellnessGoal(goal: InsertWellnessGoal): Promise<WellnessGoal>;
+  updateWellnessGoal(id: number, goal: InsertWellnessGoal): Promise<WellnessGoal>;
+  deleteWellnessGoal(id: number): Promise<void>;
+
   // Search Implementation Methods
   searchSchedules(searchTerm: string): Promise<Schedule[]>;
   searchPrograms(searchTerm: string): Promise<Program[]>;
@@ -1334,6 +1348,10 @@ export class MemStorage implements IStorage {
     return Array.from(this.wellnessMetrics.values())
       .filter(metric => metric.userId === userId);
   }
+  
+  async getAllWellnessMetrics(): Promise<WellnessMetric[]> {
+    return Array.from(this.wellnessMetrics.values());
+  }
 
   async getWellnessMetricById(id: number): Promise<WellnessMetric | null> {
     return this.wellnessMetrics.get(id) || null;
@@ -1373,6 +1391,10 @@ export class MemStorage implements IStorage {
   async getWellnessGoals(userId: string): Promise<WellnessGoal[]> {
     return Array.from(this.wellnessGoals.values())
       .filter(goal => goal.userId === userId);
+  }
+  
+  async getAllWellnessGoals(): Promise<WellnessGoal[]> {
+    return Array.from(this.wellnessGoals.values());
   }
 
   async getWellnessGoalById(id: number): Promise<WellnessGoal | null> {

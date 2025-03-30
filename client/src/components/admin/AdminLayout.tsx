@@ -17,6 +17,7 @@ import {
   HelpCircle,
   UserCog,
   Package,
+  Heart,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -98,6 +99,12 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       icon: Youtube,
       label: "YouTube Links",
       tourId: "youtube",
+    },
+    {
+      href: "/admin/wellness-metrics",
+      icon: Heart,
+      label: "Wellness Metrics",
+      tourId: "wellness-metrics",
     },
     { href: "/admin/reports", icon: FileText, label: "Reports", tourId: "reports" },
   ];

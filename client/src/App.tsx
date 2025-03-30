@@ -38,6 +38,7 @@ import CalendarBlocksManager from "@/pages/admin/CalendarBlocksManager";
 import YoutubeLinksManager from "@/pages/admin/YoutubeLinksManager";
 import ReportsManager from "@/pages/admin/ReportsManager";
 import AdminUsersManager from "@/pages/admin/AdminUsersManager";
+import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 
 
 // Generate a temporary user ID for demo purposes
@@ -142,6 +143,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(YoutubeLinksManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        
+        <Route path="/admin/wellness-metrics">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(WellnessMetricsManager)} />
             </Switch>
           </AdminLayout>
         </Route>
