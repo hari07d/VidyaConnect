@@ -11,8 +11,11 @@ import {
   insertFitnessProgramSchema,
   insertFitnessPreferenceSchema,
   insertSevaGroupSchema,
+  insertSevaItemSchema,
   insertSevaBookingSchema,
-  insertAdminSchema
+  insertAdminSchema,
+  insertWellnessMetricSchema,
+  insertWellnessGoalSchema
 } from "@shared/schema";
 import { z } from "zod";
 import { insertDevoteeSchema } from "@shared/schema";
@@ -672,6 +675,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add Seva Items Management Routes
+  app.get("/api/seva-items", async (_req, res) => {
+    try {
+      const items = await storage.getAllSevaItems();
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch seva items" });
+    }
+  });
+  
+  app.get("/api/seva-items/group/:groupId", async (req, res) => {
+    try {
+      const groupId = parseInt(req.params.groupId);
+      if (isNaN(groupId)) {
+        return res.status(400).json({ message: "Invalid group ID" });
+      }
+      
+      const items = await storage.getSevaItemsByGroup(groupId);
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch seva items for group" });
+    }
+  });
+  
+  app.post("/api/admin/seva-items", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Admin ID not found in session" });
+      }
+      
+      const data = insertSevaItemSchema.parse(req.body);
+      const item = await storage.createSevaItem(data, req.session.admin.id);
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error creating seva item:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create seva item" });
+      }
+    }
+  });
+  
+  app.patch("/api/admin/seva-items/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid item ID" });
+      }
+      
+      const data = insertSevaItemSchema.parse(req.body);
+      const item = await storage.updateSevaItem(id, data);
+      res.json(item);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update seva item" });
+      }
+    }
+  });
+  
+  app.delete("/api/admin/seva-items/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid item ID" });
+      }
+      
+      await storage.deleteSevaItem(id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete seva item" });
+    }
+  });
+
   // Add Seva Booking Management Routes
   app.get("/api/seva-bookings", async (_req, res) => {
     try {
@@ -850,6 +929,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Staff member deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete staff member" });
+    }
+  });
+  
+  // Wellness Routes
+  app.get("/api/wellness/metrics/:userId", async (req, res) => {
+    try {
+      const metrics = await storage.getWellnessMetrics(req.params.userId);
+      res.json(metrics);
+    } catch (error) {
+      console.error("Error fetching wellness metrics:", error);
+      res.status(500).json({ message: "Failed to fetch wellness metrics" });
+    }
+  });
+
+  app.post("/api/wellness/metrics", async (req, res) => {
+    try {
+      const data = insertWellnessMetricSchema.parse(req.body);
+      const metric = await storage.createWellnessMetric(data);
+      res.status(201).json(metric);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating wellness metric:", error);
+        res.status(500).json({ message: "Failed to create wellness metric" });
+      }
+    }
+  });
+
+  app.get("/api/wellness/goals/:userId", async (req, res) => {
+    try {
+      const goals = await storage.getWellnessGoals(req.params.userId);
+      res.json(goals);
+    } catch (error) {
+      console.error("Error fetching wellness goals:", error);
+      res.status(500).json({ message: "Failed to fetch wellness goals" });
+    }
+  });
+
+  app.post("/api/wellness/goals", async (req, res) => {
+    try {
+      const data = insertWellnessGoalSchema.parse(req.body);
+      const goal = await storage.createWellnessGoal(data);
+      res.status(201).json(goal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating wellness goal:", error);
+        res.status(500).json({ message: "Failed to create wellness goal" });
+      }
+    }
+  });
+
+  app.patch("/api/wellness/goals/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid goal ID" });
+      }
+      
+      const data = insertWellnessGoalSchema.parse(req.body);
+      const goal = await storage.updateWellnessGoal(id, data);
+      res.json(goal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating wellness goal:", error);
+        res.status(500).json({ message: "Failed to update wellness goal" });
+      }
+    }
+  });
+
+  app.delete("/api/wellness/goals/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid goal ID" });
+      }
+      
+      await storage.deleteWellnessGoal(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting wellness goal:", error);
+      res.status(500).json({ message: "Failed to delete wellness goal" });
     }
   });
 

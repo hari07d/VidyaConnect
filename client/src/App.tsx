@@ -27,6 +27,7 @@ import { SurveyModal } from "@/components/feedback/SurveyModal";
 import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
 import SevaGroupsManager from "@/pages/admin/SevaGroupsManager";
+import SevaItemsManager from "@/pages/admin/SevaItemsManager";
 import SevaBookingsManager from "@/pages/admin/SevaBookingsManager";
 import DonationsManager from "@/pages/admin/DonationsManager";
 import ProjectsManager from "@/pages/admin/ProjectsManager";
@@ -69,6 +70,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(SevaGroupsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        
+        <Route path="/admin/seva-items">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SevaItemsManager)} />
             </Switch>
           </AdminLayout>
         </Route>

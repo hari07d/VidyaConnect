@@ -9,6 +9,7 @@ import {
   Gift,
   Building2,
   FileText,
+  Package,
 } from "lucide-react";
 import { BaseWidget } from "./BaseWidget";
 
@@ -89,6 +90,21 @@ export function DonationsWidget({ onRemove }: { onRemove?: () => void }) {
 }
 
 // Example of how to create a custom widget
+export function SevaItemsWidget({ onRemove }: { onRemove?: () => void }) {
+  const { data: sevaItems = [] } = useQuery<{ length: number }>({ queryKey: ["/api/seva-items"] });
+  return (
+    <BaseWidget id="seva-items" title="Seva Items" onRemove={onRemove}>
+      <div>
+        <div className="text-2xl font-bold">{sevaItems.length}</div>
+        <p className="text-xs text-muted-foreground">Active seva items</p>
+        <Button variant="link" asChild className="p-0 h-auto mt-2">
+          <Link href="/admin/seva-items">Manage seva items →</Link>
+        </Button>
+      </div>
+    </BaseWidget>
+  );
+}
+
 export function CustomStatsWidget({ onRemove }: { onRemove?: () => void }) {
   return (
     <BaseWidget id="custom-stats" title="Custom Statistics" onRemove={onRemove}>
@@ -142,6 +158,12 @@ export const AVAILABLE_WIDGETS = {
     title: "Recent Donations",
     icon: Gift,
     component: DonationsWidget,
+  },
+  "seva-items": {
+    id: "seva-items",
+    title: "Seva Items",
+    icon: Package,
+    component: SevaItemsWidget,
   },
   "custom-stats": {
     id: "custom-stats", 

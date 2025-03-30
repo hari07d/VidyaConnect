@@ -16,6 +16,7 @@ import {
   LogOut,
   HelpCircle,
   UserCog,
+  Package,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -58,6 +59,12 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       icon: Bookmark,
       label: "Seva Categories",
       tourId: "seva-categories",
+    },
+    {
+      href: "/admin/seva-items",
+      icon: Package,
+      label: "Seva Items",
+      tourId: "seva-items",
     },
     {
       href: "/admin/seva-bookings",
