@@ -57,6 +57,13 @@ export interface IStorage {
   verifyAdmin(username: string, password: string): Promise<AdminUser | null>;
   getAllAdminUsers(): Promise<AdminUser[]>;
   deleteAdminUser(id: number): Promise<void>;
+  
+  // Analytics
+  getSevaBookingsAnalytics(timeRange: string): Promise<any[]>;
+  getDonationsAnalytics(timeRange: string): Promise<any[]>;
+  getEventsAnalytics(timeRange: string): Promise<any[]>;
+  getDevoteeAnalytics(): Promise<any>;
+  getCategoryDistributionAnalytics(): Promise<any[]>;
 
   // Staff Management
   createStaffUser(staff: {
@@ -1271,6 +1278,202 @@ export class MemStorage implements IStorage {
   async deleteStaffUser(id: number): Promise<void> {
     if (!this.staffUsers.has(id)) throw new Error("Staff user not found");
     this.staffUsers.delete(id);
+  }
+  
+  // Analytics Methods
+  async getSevaBookingsAnalytics(timeRange: string): Promise<any[]> {
+    const data: any[] = [];
+    const now = new Date();
+    let days = 7; // default for weekly
+
+    switch (timeRange) {
+      case 'month':
+        days = 30;
+        break;
+      case 'year':
+        days = 365;
+        break;
+      default:
+        days = 7; // weekly
+    }
+
+    // Create past dates for the specified time range
+    for (let i = 0; i < days; i++) {
+      const date = new Date(now);
+      date.setDate(date.getDate() - i);
+      const dateString = date.toISOString().split('T')[0];
+
+      // Find bookings for this date
+      const bookingsOnDate = Array.from(this.sevaBookings.values()).filter(booking => {
+        return booking.bookingDate.split('T')[0] === dateString;
+      });
+
+      data.unshift({
+        date: dateString,
+        count: bookingsOnDate.length,
+        value: bookingsOnDate.reduce((sum, booking) => sum + parseFloat(booking.amount), 0)
+      });
+    }
+
+    return data;
+  }
+
+  async getDonationsAnalytics(timeRange: string): Promise<any[]> {
+    const data: any[] = [];
+    const now = new Date();
+    let days = 7; // default for weekly
+
+    switch (timeRange) {
+      case 'month':
+        days = 30;
+        break;
+      case 'year':
+        days = 365;
+        break;
+      default:
+        days = 7; // weekly
+    }
+
+    // Create past dates for the specified time range
+    for (let i = 0; i < days; i++) {
+      const date = new Date(now);
+      date.setDate(date.getDate() - i);
+      const dateString = date.toISOString().split('T')[0];
+
+      // Find donations for this date
+      const donationsOnDate = Array.from(this.donations.values()).filter(donation => {
+        return donation.date.split('T')[0] === dateString;
+      });
+
+      data.unshift({
+        date: dateString,
+        count: donationsOnDate.length,
+        value: donationsOnDate.reduce((sum, donation) => sum + parseFloat(donation.amount), 0)
+      });
+    }
+
+    return data;
+  }
+
+  async getEventsAnalytics(timeRange: string): Promise<any[]> {
+    const data: any[] = [];
+    const now = new Date();
+    let days = 7; // default for weekly
+
+    switch (timeRange) {
+      case 'month':
+        days = 30;
+        break;
+      case 'year':
+        days = 365;
+        break;
+      default:
+        days = 7; // weekly
+    }
+
+    // Create past dates for the specified time range
+    for (let i = 0; i < days; i++) {
+      const date = new Date(now);
+      date.setDate(date.getDate() - i);
+      const dateString = date.toISOString().split('T')[0];
+
+      // Find events for this date
+      const eventsOnDate = Array.from(this.events.values()).filter(event => {
+        return event.date.split('T')[0] === dateString;
+      });
+
+      data.unshift({
+        date: dateString,
+        count: eventsOnDate.length
+      });
+    }
+
+    return data;
+  }
+
+  async getDevoteeAnalytics(): Promise<any> {
+    const devotees = Array.from(this.devotees.values());
+    
+    // Demographics 
+    const ageGroups = {
+      "Under 18": 0,
+      "18-30": 0,
+      "31-45": 0,
+      "46-60": 0,
+      "Above 60": 0
+    };
+    
+    // Count by gender
+    const genderDistribution = {
+      Male: 0,
+      Female: 0,
+      Other: 0
+    };
+
+    // Count by region
+    const regionDistribution: Record<string, number> = {};
+
+    devotees.forEach(devotee => {
+      // Age distribution
+      const dob = new Date(devotee.dateOfBirth || new Date());
+      const age = new Date().getFullYear() - dob.getFullYear();
+      
+      if (age < 18) ageGroups["Under 18"]++;
+      else if (age <= 30) ageGroups["18-30"]++;
+      else if (age <= 45) ageGroups["31-45"]++;
+      else if (age <= 60) ageGroups["46-60"]++;
+      else ageGroups["Above 60"]++;
+
+      // Gender distribution
+      if (devotee.gender === 'Male') genderDistribution.Male++;
+      else if (devotee.gender === 'Female') genderDistribution.Female++;
+      else genderDistribution.Other++;
+
+      // Region distribution
+      if (devotee.city) {
+        regionDistribution[devotee.city] = (regionDistribution[devotee.city] || 0) + 1;
+      }
+    });
+
+    return {
+      totalDevotees: devotees.length,
+      ageGroups: Object.entries(ageGroups).map(([name, value]) => ({ name, value })),
+      genderDistribution: Object.entries(genderDistribution).map(([name, value]) => ({ name, value })),
+      regionDistribution: Object.entries(regionDistribution).map(([name, value]) => ({ name, value }))
+    };
+  }
+
+  async getCategoryDistributionAnalytics(): Promise<any[]> {
+    const sevaGroups = Array.from(this.sevaGroups.values());
+    const sevaItems = Array.from(this.sevaItems.values());
+    const bookings = Array.from(this.sevaBookings.values());
+    
+    const categoryData: Record<string, { count: number, revenue: number }> = {};
+    
+    // Process each booking
+    bookings.forEach(booking => {
+      const sevaItem = sevaItems.find(item => item.id === booking.sevaItemId);
+      if (!sevaItem) return;
+      
+      const sevaGroup = sevaGroups.find(group => group.id === sevaItem.groupId);
+      if (!sevaGroup) return;
+      
+      // Initialize the category if not exist
+      if (!categoryData[sevaGroup.name]) {
+        categoryData[sevaGroup.name] = { count: 0, revenue: 0 };
+      }
+      
+      // Increment count and revenue
+      categoryData[sevaGroup.name].count++;
+      categoryData[sevaGroup.name].revenue += parseFloat(booking.amount || "0");
+    });
+    
+    // Convert to required format
+    return Object.entries(categoryData).map(([name, data]) => ({
+      name,
+      count: data.count,
+      revenue: data.revenue
+    }));
   }
 
   // Search Implementation Methods

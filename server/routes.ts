@@ -1009,6 +1009,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return data;
   }
 
+  // Analytics Routes
+  app.get('/api/analytics/seva-bookings', authenticateAdmin, async (req, res) => {
+    try {
+      const timeRange = req.query.timeRange as string || 'week';
+      const data = await storage.getSevaBookingsAnalytics(timeRange);
+      res.json(data);
+    } catch (error) {
+      console.error('Error fetching seva bookings analytics:', error);
+      res.status(500).json({ error: 'Failed to fetch analytics data' });
+    }
+  });
+
+  app.get('/api/analytics/donations', authenticateAdmin, async (req, res) => {
+    try {
+      const timeRange = req.query.timeRange as string || 'week';
+      const data = await storage.getDonationsAnalytics(timeRange);
+      res.json(data);
+    } catch (error) {
+      console.error('Error fetching donations analytics:', error);
+      res.status(500).json({ error: 'Failed to fetch analytics data' });
+    }
+  });
+
+  app.get('/api/analytics/events', authenticateAdmin, async (req, res) => {
+    try {
+      const timeRange = req.query.timeRange as string || 'week';
+      const data = await storage.getEventsAnalytics(timeRange);
+      res.json(data);
+    } catch (error) {
+      console.error('Error fetching events analytics:', error);
+      res.status(500).json({ error: 'Failed to fetch analytics data' });
+    }
+  });
+
+  app.get('/api/analytics/devotees', authenticateAdmin, async (req, res) => {
+    try {
+      const data = await storage.getDevoteeAnalytics();
+      res.json(data);
+    } catch (error) {
+      console.error('Error fetching devotee analytics:', error);
+      res.status(500).json({ error: 'Failed to fetch analytics data' });
+    }
+  });
+
+  app.get('/api/analytics/category-distribution', authenticateAdmin, async (req, res) => {
+    try {
+      const data = await storage.getCategoryDistributionAnalytics();
+      res.json(data);
+    } catch (error) {
+      console.error('Error fetching category distribution analytics:', error);
+      res.status(500).json({ error: 'Failed to fetch analytics data' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -24,20 +24,23 @@ import { useState } from "react";
 import { Users, CreditCard, TrendingUp, Calendar, Clock } from "lucide-react";
 
 // Define types for our analytics data
-interface BookingData {
+interface AnalyticsData {
   date: string;
+  count: number;
+  value: number;
+}
+
+interface CategoryData {
+  name: string;
   count: number;
   revenue: number;
 }
 
-interface DonationData {
-  date: string;
-  amount: number;
-}
-
-interface EventData {
-  name: string;
-  participants: number;
+interface DevoteeAnalytics {
+  totalDevotees: number;
+  ageGroups: Array<{name: string, value: number}>;
+  genderDistribution: Array<{name: string, value: number}>;
+  regionDistribution: Array<{name: string, value: number}>;
 }
 
 // Colors for charts
@@ -47,42 +50,55 @@ export function PerformanceDashboard() {
   const [timeRange, setTimeRange] = useState("week");
 
   // Fetch seva bookings data
-  const { data: sevaBookings = [], isLoading: isLoadingBookings } = useQuery<BookingData[]>({
+  const { data: sevaBookings = [], isLoading: isLoadingBookings } = useQuery<AnalyticsData[]>({
     queryKey: ["/api/analytics/seva-bookings", timeRange],
   });
 
   // Fetch donations data
-  const { data: donations = [], isLoading: isLoadingDonations } = useQuery<DonationData[]>({
+  const { data: donations = [], isLoading: isLoadingDonations } = useQuery<AnalyticsData[]>({
     queryKey: ["/api/analytics/donations", timeRange],
   });
 
   // Fetch event participation data
-  const { data: events = [], isLoading: isLoadingEvents } = useQuery<EventData[]>({
+  const { data: events = [], isLoading: isLoadingEvents } = useQuery<AnalyticsData[]>({
     queryKey: ["/api/analytics/events", timeRange],
+  });
+  
+  // Fetch seva category distribution
+  const { data: categoryDistribution = [] } = useQuery<CategoryData[]>({
+    queryKey: ["/api/analytics/category-distribution"],
+  });
+  
+  // Fetch devotee analytics
+  const { data: devoteeAnalytics } = useQuery<DevoteeAnalytics>({
+    queryKey: ["/api/analytics/devotees"],
   });
 
   // Calculate summary metrics
   const totalBookings = sevaBookings.reduce((sum, item) => sum + item.count, 0);
-  const totalRevenue = sevaBookings.reduce((sum, item) => sum + item.revenue, 0);
-  const totalDonations = donations.reduce((sum, item) => sum + item.amount, 0);
-  const totalParticipants = events.reduce((sum, item) => sum + item.participants, 0);
+  const totalRevenue = sevaBookings.reduce((sum, item) => sum + item.value, 0);
+  const totalDonations = donations.reduce((sum, item) => sum + item.value, 0);
+  const totalEvents = events.reduce((sum, item) => sum + item.count, 0);
+  const totalParticipants = totalEvents;
   
   // Calculate trends (comparing the first and last data points)
   const bookingTrend = sevaBookings.length > 1 
-    ? ((sevaBookings[sevaBookings.length - 1].count - sevaBookings[0].count) / sevaBookings[0].count * 100).toFixed(1)
+    ? ((sevaBookings[sevaBookings.length - 1].count - sevaBookings[0].count) / Math.max(1, sevaBookings[0].count) * 100).toFixed(1)
     : "0";
   
   const donationTrend = donations.length > 1 
-    ? ((donations[donations.length - 1].amount - donations[0].amount) / donations[0].amount * 100).toFixed(1)
+    ? ((donations[donations.length - 1].value - donations[0].value) / Math.max(1, donations[0].value) * 100).toFixed(1)
     : "0";
 
   // Prepare data for donut chart
-  const categoryData = [
-    { name: "Puja", value: 35 },
-    { name: "Prasad", value: 25 },
-    { name: "Cleaning", value: 20 },
-    { name: "Other", value: 20 },
-  ];
+  const categoryData = categoryDistribution.length > 0 
+    ? categoryDistribution.map(cat => ({ name: cat.name, value: cat.count }))
+    : [
+        { name: "Puja", value: 35 },
+        { name: "Prasad", value: 25 },
+        { name: "Cleaning", value: 20 },
+        { name: "Other", value: 20 },
+      ];
 
   return (
     <div className="space-y-6">
@@ -240,7 +256,7 @@ export function PerformanceDashboard() {
                     <Tooltip />
                     <Legend />
                     <Bar 
-                      dataKey="amount" 
+                      dataKey="value" 
                       fill="#EA580C" 
                       name="Amount (₹)"
                       radius={[4, 4, 0, 0]}
@@ -293,7 +309,7 @@ export function PerformanceDashboard() {
                     <Tooltip />
                     <Legend />
                     <Bar 
-                      dataKey="participants" 
+                      dataKey="count" 
                       fill="#EA580C" 
                       name="Participants"
                       radius={[0, 4, 4, 0]}
@@ -427,7 +443,7 @@ export function PerformanceDashboard() {
                     <Legend />
                     <Area 
                       type="monotone" 
-                      dataKey="amount" 
+                      dataKey="value" 
                       stroke="#EA580C" 
                       fillOpacity={1} 
                       fill="url(#colorDonations)" 
@@ -520,7 +536,7 @@ export function PerformanceDashboard() {
                     <Tooltip />
                     <Legend />
                     <Bar 
-                      dataKey="participants" 
+                      dataKey="count" 
                       fill="#EA580C" 
                       name="Participants"
                       radius={[4, 4, 0, 0]}
@@ -539,20 +555,20 @@ export function PerformanceDashboard() {
                 <CardContent>
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={[
-                      { day: "Mon", participants: 45 },
-                      { day: "Tue", participants: 38 },
-                      { day: "Wed", participants: 52 },
-                      { day: "Thu", participants: 40 },
-                      { day: "Fri", participants: 75 },
-                      { day: "Sat", participants: 120 },
-                      { day: "Sun", participants: 150 }
+                      { name: "Mon", value: 45 },
+                      { name: "Tue", value: 38 },
+                      { name: "Wed", value: 52 },
+                      { name: "Thu", value: 40 },
+                      { name: "Fri", value: 75 },
+                      { name: "Sat", value: 120 },
+                      { name: "Sun", value: 150 }
                     ]}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="day" stroke="#94A3B8" />
+                      <XAxis dataKey="name" stroke="#94A3B8" />
                       <YAxis stroke="#94A3B8" />
                       <Tooltip />
                       <Bar 
-                        dataKey="participants" 
+                        dataKey="value" 
                         fill="#EA580C" 
                         name="Participants"
                         radius={[4, 4, 0, 0]}
