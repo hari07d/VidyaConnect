@@ -20,6 +20,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -39,7 +40,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useLocation } from "wouter";
+import { Edit, Trash2 } from "lucide-react";
 
 const sevaGroupSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -50,6 +62,9 @@ type SevaGroupFormData = z.infer<typeof sevaGroupSchema>;
 
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState<SevaGroup | null>(null);
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [, setLocation] = useLocation();
@@ -59,6 +74,14 @@ export default function SevaGroupsManager() {
   });
 
   const form = useForm<SevaGroupFormData>({
+    resolver: zodResolver(sevaGroupSchema),
+    defaultValues: {
+      name: "",
+      description: ""
+    },
+  });
+  
+  const editForm = useForm<SevaGroupFormData>({
     resolver: zodResolver(sevaGroupSchema),
     defaultValues: {
       name: "",
@@ -110,6 +133,120 @@ export default function SevaGroupsManager() {
         variant: "destructive",
         title: "Error",
         description: error instanceof Error ? error.message : "Failed to create seva category",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+  
+  function handleEdit(group: SevaGroup) {
+    setSelectedGroup(group);
+    editForm.reset({
+      name: group.name,
+      description: group.description
+    });
+    setIsEditOpen(true);
+  }
+  
+  function handleDelete(group: SevaGroup) {
+    setSelectedGroup(group);
+    setIsDeleteOpen(true);
+  }
+  
+  async function onEditSubmit(values: SevaGroupFormData) {
+    if (!selectedGroup) return;
+    
+    try {
+      setIsSubmitting(true);
+      
+      const response = await fetch(`/api/admin/seva-groups/${selectedGroup.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+        credentials: 'include'
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          toast({
+            variant: "destructive",
+            title: "Session Expired",
+            description: "Please log in again to continue",
+          });
+          setLocation("/admin/login");
+          return;
+        }
+        throw new Error(data.message || "Failed to update seva category");
+      }
+      
+      // Success handling
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      setIsEditOpen(false);
+      setSelectedGroup(null);
+      
+      toast({
+        title: "Success",
+        description: "Seva category updated successfully",
+      });
+    } catch (error) {
+      console.error("Edit form submission error:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update seva category",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+  
+  async function confirmDelete() {
+    if (!selectedGroup) return;
+    
+    try {
+      setIsSubmitting(true);
+      
+      const response = await fetch(`/api/admin/seva-groups/${selectedGroup.id}`, {
+        method: "DELETE",
+        credentials: 'include'
+      });
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          toast({
+            variant: "destructive",
+            title: "Session Expired",
+            description: "Please log in again to continue",
+          });
+          setLocation("/admin/login");
+          return;
+        }
+        
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to delete seva category");
+      }
+      
+      // Success handling
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      setIsDeleteOpen(false);
+      setSelectedGroup(null);
+      
+      toast({
+        title: "Success",
+        description: "Seva category deleted successfully",
+      });
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to delete seva category",
       });
     } finally {
       setIsSubmitting(false);
@@ -184,6 +321,7 @@ export default function SevaGroupsManager() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Description</TableHead>
+                <TableHead className="w-[100px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -191,12 +329,107 @@ export default function SevaGroupsManager() {
                 <TableRow key={group.id}>
                   <TableCell>{group.name}</TableCell>
                   <TableCell>{group.description}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleEdit(group)}
+                        title="Edit"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleDelete(group)}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                        title="Delete"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+      
+      {/* Edit Dialog */}
+      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Seva Category</DialogTitle>
+            <DialogDescription>
+              Update the details of this seva category.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...editForm}>
+            <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-4">
+              <FormField
+                control={editForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter category name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editForm.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Enter category description" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Updating..." : "Update Category"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the 
+              seva category "{selectedGroup?.name}" and remove it from our servers.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={isSubmitting}
+              className="bg-red-600 hover:bg-red-700 text-white focus:ring-red-600"
+            >
+              {isSubmitting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

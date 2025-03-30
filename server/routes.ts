@@ -649,7 +649,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/seva-groups/:id", authenticateAdmin, async (req, res) => {
+  app.patch("/api/admin/seva-groups/:id", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSevaGroupSchema.parse(req.body);
       const group = await storage.updateSevaGroup(Number(req.params.id), data);
@@ -663,7 +663,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/seva-groups/:id", authenticateAdmin, async (req, res) => {
+  app.delete("/api/admin/seva-groups/:id", authenticateAdmin, async (req, res) => {
     try {
       await storage.deleteSevaGroup(Number(req.params.id));
       res.json({ message: "Seva group deleted successfully" });
