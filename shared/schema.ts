@@ -213,6 +213,7 @@ export const sevaGroups = pgTable("seva_groups", {
   name: text("name").notNull(),
   description: text("description").notNull(),
   images: jsonb("images").notNull(), // Array of image URLs/paths
+  isEnabled: boolean("is_enabled").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
   createdBy: serial("created_by").references(() => adminUsers.id),
@@ -468,6 +469,7 @@ export const insertSevaGroupSchema = createInsertSchema(sevaGroups).pick({
   name: true,
   description: true,
   images: true,
+  isEnabled: true,
 });
 
 export const insertSevaItemSchema = createInsertSchema(sevaItems).pick({

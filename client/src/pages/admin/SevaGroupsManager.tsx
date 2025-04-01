@@ -51,7 +51,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useLocation } from "wouter";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, Power, PowerOff } from "lucide-react";
 
 const sevaGroupSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -252,6 +252,50 @@ export default function SevaGroupsManager() {
       setIsSubmitting(false);
     }
   }
+  
+  async function toggleStatus(group: SevaGroup) {
+    try {
+      setIsSubmitting(true);
+      
+      const response = await fetch(`/api/admin/seva-groups/${group.id}/toggle-status`, {
+        method: "PATCH",
+        credentials: 'include'
+      });
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          toast({
+            variant: "destructive",
+            title: "Session Expired",
+            description: "Please log in again to continue",
+          });
+          setLocation("/admin/login");
+          return;
+        }
+        
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to update status");
+      }
+      
+      // Success handling
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      
+      toast({
+        title: "Success",
+        description: `Seva category ${group.isEnabled ? 'disabled' : 'enabled'} successfully`,
+      });
+    } catch (error) {
+      console.error("Toggle status error:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update status",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -326,8 +370,11 @@ export default function SevaGroupsManager() {
             </TableHeader>
             <TableBody>
               {sevaGroups.map((group) => (
-                <TableRow key={group.id}>
-                  <TableCell>{group.name}</TableCell>
+                <TableRow key={group.id} className={!group.isEnabled ? "opacity-60" : ""}>
+                  <TableCell>
+                    {group.name}
+                    {!group.isEnabled && <span className="ml-2 text-xs text-red-500">(Disabled)</span>}
+                  </TableCell>
                   <TableCell>{group.description}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -338,6 +385,15 @@ export default function SevaGroupsManager() {
                         title="Edit"
                       >
                         <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => toggleStatus(group)}
+                        className={group.isEnabled ? "text-amber-500 hover:text-amber-700 hover:bg-amber-50" : "text-green-500 hover:text-green-700 hover:bg-green-50"}
+                        title={group.isEnabled ? "Disable" : "Enable"}
+                      >
+                        {group.isEnabled ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
                       </Button>
                       <Button
                         variant="outline"

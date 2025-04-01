@@ -665,6 +665,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   });
+  
+  app.patch("/api/admin/seva-groups/:id/toggle-status", authenticateAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const group = await storage.getSevaGroupById(id);
+      
+      if (!group) {
+        return res.status(404).json({ message: "Seva group not found" });
+      }
+      
+      const updatedGroup = await storage.updateSevaGroup(id, {
+        ...group,
+        isEnabled: !group.isEnabled
+      });
+      
+      res.json(updatedGroup);
+    } catch (error) {
+      console.error("Error toggling seva group status:", error);
+      res.status(500).json({ message: "Failed to update seva group status" });
+    }
+  });
 
   app.delete("/api/admin/seva-groups/:id", authenticateAdmin, async (req, res) => {
     try {
