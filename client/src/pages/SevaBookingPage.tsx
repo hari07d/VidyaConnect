@@ -185,7 +185,10 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                   />
                 </div>
                 
-                <Select value={selectedGroup?.toString() || ""} onValueChange={(value) => setSelectedGroup(value ? Number(value) : null)}>
+                <Select 
+                  value={selectedGroup?.toString() || "all"} 
+                  onValueChange={(value) => setSelectedGroup(value === "all" ? null : Number(value))}
+                >
                   <SelectTrigger className="w-full md:w-48">
                     <div className="flex items-center">
                       <Filter className="mr-2 h-4 w-4" />
@@ -193,7 +196,7 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                     </div>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Categories</SelectItem>
+                    <SelectItem value="all">All Categories</SelectItem>
                     {sevaGroups.map((group) => (
                       <SelectItem key={group.id} value={group.id.toString()}>
                         {group.name}
