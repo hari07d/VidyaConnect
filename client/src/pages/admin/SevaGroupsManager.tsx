@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import type { SevaGroup } from "@shared/schema";
+import type { SevaGroup, SevaItem } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +13,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Dialog,
@@ -51,7 +52,21 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useLocation } from "wouter";
-import { Edit, Trash2, Power, PowerOff } from "lucide-react";
+import { Edit, Trash2, Power, PowerOff, Filter, Check, CheckSquare } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const sevaGroupSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -64,13 +79,34 @@ export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<SevaGroup | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selectedGroups, setSelectedGroups] = useState<Set<number>>(new Set());
+  const [selectAll, setSelectAll] = useState(false);
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [, setLocation] = useLocation();
 
   const { data: sevaGroups = [], refetch } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
+  });
+
+  const { data: sevaItems = [] } = useQuery<SevaItem[]>({
+    queryKey: ["/api/seva-items"],
+  });
+
+  // Get dependent seva items for a group
+  const getDependentItems = (groupId: number) => {
+    return sevaItems.filter(item => item.groupId === groupId);
+  };
+
+  // Filter groups based on status
+  const filteredGroups = sevaGroups.filter(group => {
+    if (statusFilter === "all") return true;
+    if (statusFilter === "enabled") return group.isEnabled;
+    if (statusFilter === "disabled") return !group.isEnabled;
+    return true;
   });
 
   const form = useForm<SevaGroupFormData>({
@@ -253,6 +289,11 @@ export default function SevaGroupsManager() {
     }
   }
   
+  function handleToggleStatus(group: SevaGroup) {
+    setSelectedGroup(group);
+    setIsStatusDialogOpen(true);
+  }
+  
   async function toggleStatus(group: SevaGroup) {
     try {
       setIsSubmitting(true);
@@ -280,6 +321,7 @@ export default function SevaGroupsManager() {
       // Success handling
       await refetch();
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      setIsStatusDialogOpen(false);
       
       toast({
         title: "Success",
@@ -296,6 +338,94 @@ export default function SevaGroupsManager() {
       setIsSubmitting(false);
     }
   }
+  
+  // Handle selection of a group
+  const handleSelectGroup = (groupId: number) => {
+    setSelectedGroups(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(groupId)) {
+        newSet.delete(groupId);
+      } else {
+        newSet.add(groupId);
+      }
+      return newSet;
+    });
+  };
+  
+  // Handle toggling all selections
+  const handleSelectAll = () => {
+    if (selectAll) {
+      setSelectedGroups(new Set());
+    } else {
+      setSelectedGroups(new Set(filteredGroups.map(g => g.id)));
+    }
+    setSelectAll(!selectAll);
+  };
+  
+  // Handle batch enable/disable
+  const handleBatchToggle = async (enable: boolean) => {
+    if (selectedGroups.size === 0) {
+      toast({
+        title: "No categories selected",
+        description: "Please select at least one category to perform this action.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsSubmitting(true);
+    let successCount = 0;
+    let failureCount = 0;
+
+    try {
+      // Process each selected group
+      for (const groupId of selectedGroups) {
+        const group = sevaGroups.find(g => g.id === groupId);
+        if (!group) continue;
+        
+        // Only process groups that need to be changed
+        if (group.isEnabled !== enable) {
+          const response = await fetch(`/api/admin/seva-groups/${groupId}/toggle-status`, {
+            method: "PATCH",
+            credentials: 'include'
+          });
+          
+          if (response.ok) {
+            successCount++;
+          } else {
+            failureCount++;
+          }
+        } else {
+          // Skip groups already in the desired state
+          successCount++;
+        }
+      }
+      
+      // Refresh data
+      await refetch();
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      
+      // Reset selections
+      setSelectedGroups(new Set());
+      setSelectAll(false);
+      
+      // Notify user
+      toast({
+        title: failureCount > 0 ? "Partial success" : "Success",
+        description: `${successCount} categories ${enable ? 'enabled' : 'disabled'} successfully${failureCount > 0 ? `, ${failureCount} failed` : ''}`,
+        variant: failureCount > 0 ? "destructive" : "default",
+      });
+    } catch (error) {
+      console.error("Batch toggle error:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to update categories",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -358,59 +488,164 @@ export default function SevaGroupsManager() {
           <CardDescription>
             Manage all seva categories and their details.
           </CardDescription>
+          <div className="flex flex-col sm:flex-row justify-between gap-4 mt-3">
+            <div className="flex items-center gap-2">
+              <Select 
+                value={statusFilter} 
+                onValueChange={setStatusFilter}
+              >
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="enabled">Enabled Only</SelectItem>
+                  <SelectItem value="disabled">Disabled Only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => handleBatchToggle(true)}
+                className="text-green-600"
+                disabled={selectedGroups.size === 0 || isSubmitting}
+              >
+                <Power className="h-4 w-4 mr-2" />
+                Enable Selected
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={() => handleBatchToggle(false)}
+                className="text-amber-600"
+                disabled={selectedGroups.size === 0 || isSubmitting}
+              >
+                <PowerOff className="h-4 w-4 mr-2" />
+                Disable Selected
+              </Button>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-[40px]">
+                  <input 
+                    type="checkbox" 
+                    className="h-4 w-4 rounded border-gray-300"
+                    checked={selectAll} 
+                    onChange={handleSelectAll}
+                  />
+                </TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Description</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="w-[100px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sevaGroups.map((group) => (
-                <TableRow key={group.id} className={!group.isEnabled ? "opacity-60" : ""}>
-                  <TableCell>
-                    {group.name}
-                    {!group.isEnabled && <span className="ml-2 text-xs text-red-500">(Disabled)</span>}
-                  </TableCell>
-                  <TableCell>{group.description}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => handleEdit(group)}
-                        title="Edit"
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => toggleStatus(group)}
-                        className={group.isEnabled ? "text-amber-500 hover:text-amber-700 hover:bg-amber-50" : "text-green-500 hover:text-green-700 hover:bg-green-50"}
-                        title={group.isEnabled ? "Disable" : "Enable"}
-                      >
-                        {group.isEnabled ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => handleDelete(group)}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                        title="Delete"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+              {filteredGroups.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                    No categories found with the selected filter.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                filteredGroups.map((group) => (
+                  <TableRow key={group.id} className={!group.isEnabled ? "opacity-60" : ""}>
+                    <TableCell>
+                      <input 
+                        type="checkbox" 
+                        className="h-4 w-4 rounded border-gray-300"
+                        checked={selectedGroups.has(group.id)} 
+                        onChange={() => handleSelectGroup(group.id)}
+                      />
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {group.name}
+                    </TableCell>
+                    <TableCell>{group.description}</TableCell>
+                    <TableCell>
+                      <Badge variant={group.isEnabled ? "outline" : "secondary"} className={group.isEnabled ? "bg-green-50 text-green-700 hover:bg-green-50" : "bg-red-50 text-red-700 hover:bg-red-50"}>
+                        {group.isEnabled ? "Enabled" : "Disabled"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={() => handleEdit(group)}
+                                title="Edit"
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Edit</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                        
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={() => handleToggleStatus(group)}
+                                className={group.isEnabled ? "text-amber-500 hover:text-amber-700 hover:bg-amber-50" : "text-green-500 hover:text-green-700 hover:bg-green-50"}
+                                title={group.isEnabled ? "Disable" : "Enable"}
+                              >
+                                {group.isEnabled ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>{group.isEnabled ? "Disable" : "Enable"}</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                        
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={() => handleDelete(group)}
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                title="Delete"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Delete</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>
+        <CardFooter className="flex justify-between border-t pt-4">
+          <div className="text-sm text-muted-foreground">
+            Showing {filteredGroups.length} of {sevaGroups.length} categories
+          </div>
+          {selectedGroups.size > 0 && (
+            <div className="text-sm text-muted-foreground">
+              {selectedGroups.size} {selectedGroups.size === 1 ? 'category' : 'categories'} selected
+            </div>
+          )}
+        </CardFooter>
       </Card>
       
       {/* Edit Dialog */}
@@ -482,6 +717,60 @@ export default function SevaGroupsManager() {
               className="bg-red-600 hover:bg-red-700 text-white focus:ring-red-600"
             >
               {isSubmitting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
+      {/* Status Toggle Confirmation Dialog */}
+      <AlertDialog open={isStatusDialogOpen} onOpenChange={setIsStatusDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {selectedGroup?.isEnabled ? "Disable" : "Enable"} Category
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {selectedGroup?.isEnabled ? (
+                <>
+                  <p className="mb-2">
+                    Are you sure you want to disable the "{selectedGroup?.name}" category? 
+                    Disabled categories will not be available for new seva bookings.
+                  </p>
+                  
+                  {selectedGroup && getDependentItems(selectedGroup.id).length > 0 && (
+                    <div className="mt-4">
+                      <p className="font-medium text-amber-600 mb-2">⚠️ This category has active seva items:</p>
+                      <ul className="list-disc pl-5 space-y-1 text-sm">
+                        {getDependentItems(selectedGroup.id).map(item => (
+                          <li key={item.id}>{item.name}</li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        These items will be hidden from booking pages if you disable this category.
+                      </p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p>
+                  Are you sure you want to enable the "{selectedGroup?.name}" category? 
+                  Enabled categories will be available for new seva bookings.
+                </p>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => selectedGroup && toggleStatus(selectedGroup)}
+              disabled={isSubmitting}
+              className={selectedGroup?.isEnabled 
+                ? "bg-amber-600 hover:bg-amber-700 text-white focus:ring-amber-600" 
+                : "bg-green-600 hover:bg-green-700 text-white focus:ring-green-600"}
+            >
+              {isSubmitting 
+                ? (selectedGroup?.isEnabled ? "Disabling..." : "Enabling...") 
+                : (selectedGroup?.isEnabled ? "Disable" : "Enable")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
