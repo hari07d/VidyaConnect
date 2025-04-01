@@ -73,7 +73,7 @@ export default function OnlineServicesPage() {
   });
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-amber-50">
       <HeroSection
         title="Online Temple Services"
         subtitle="Connect with the divine from anywhere through our comprehensive online services"
