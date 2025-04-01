@@ -88,8 +88,12 @@ export default function SevaGroupsManager() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [, setLocation] = useLocation();
 
+  // Local state to manage updates before server response
+  const [localGroups, setLocalGroups] = useState<SevaGroup[]>([]);
+  
   const { data: sevaGroups = [], refetch } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
+    onSuccess: (data) => setLocalGroups(data),
   });
 
   const { data: sevaItems = [] } = useQuery<SevaItem[]>({
@@ -303,11 +307,22 @@ export default function SevaGroupsManager() {
       
       const response = await fetch(`/api/admin/seva-groups/${group.id}/toggle-status`, {
         method: "PATCH",
-        credentials: 'include'
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        }
       });
       
-      const responseData = await response.json();
-      console.log("Toggle status response:", responseData);
+      // Safe JSON parsing with error handling
+      let responseData;
+      try {
+        const text = await response.text();
+        responseData = text ? JSON.parse(text) : {};
+        console.log("Toggle status response:", responseData);
+      } catch (parseError) {
+        console.error("Error parsing response:", parseError);
+        throw new Error("Invalid response from server");
+      }
       
       if (!response.ok) {
         if (response.status === 401) {
@@ -320,7 +335,7 @@ export default function SevaGroupsManager() {
           return;
         }
         
-        throw new Error(responseData.message || "Failed to update status");
+        throw new Error(responseData?.message || "Failed to update status");
       }
       
       // Success handling
@@ -328,8 +343,12 @@ export default function SevaGroupsManager() {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       setIsStatusDialogOpen(false);
       
-      // Force refresh with a small delay to ensure state updates
+      // Force a clean refetch with a small delay
       setTimeout(() => {
+        // Manually update our local state with the new status to ensure UI reflects changes
+        setLocalGroups(prevGroups => prevGroups.map(g => 
+          g.id === group.id ? { ...g, isEnabled: !g.isEnabled } : g
+        ));
         refetch();
         queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       }, 300);
@@ -398,13 +417,25 @@ export default function SevaGroupsManager() {
         if (group.isEnabled !== enable) {
           const response = await fetch(`/api/admin/seva-groups/${groupId}/toggle-status`, {
             method: "PATCH",
-            credentials: 'include'
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json'
+            }
           });
           
-          if (response.ok) {
-            successCount++;
-          } else {
+          try {
+            // Handle response with safety
+            const text = await response.text();
+            if (response.ok) {
+              successCount++;
+              console.log(`Successfully toggled group ${groupId} to ${enable ? 'enabled' : 'disabled'}`);
+            } else {
+              failureCount++;
+              console.error(`Failed to toggle group ${groupId}: ${text}`);
+            }
+          } catch (parseError) {
             failureCount++;
+            console.error(`Error processing response for group ${groupId}:`, parseError);
           }
         } else {
           // Skip groups already in the desired state
@@ -412,9 +443,22 @@ export default function SevaGroupsManager() {
         }
       }
       
-      // Refresh data
+      // Refresh data with delay to ensure updates are propagated
       await refetch();
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      
+      // Add a manual update to the UI for immediate feedback
+      setLocalGroups(prevGroups => prevGroups.map(g => {
+        if (selectedGroups.has(g.id) && g.isEnabled !== enable) {
+          return { ...g, isEnabled: enable };
+        }
+        return g;
+      }));
+      
+      // Force a second refresh after a delay
+      setTimeout(() => {
+        refetch();
+      }, 500);
       
       // Reset selections
       setSelectedGroups(new Set());
