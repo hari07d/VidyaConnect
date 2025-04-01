@@ -908,11 +908,20 @@ export class MemStorage implements IStorage {
   async updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup> {
     const existing = this.sevaGroups.get(id);
     if (!existing) throw new Error("Seva group not found");
+    
+    console.log("Updating seva group:", existing);
+    console.log("Update data:", group);
+    
+    // Explicitly handle the isEnabled property to ensure it's updated correctly
     const updated: SevaGroup = {
       ...existing,
       ...group,
+      isEnabled: group.isEnabled !== undefined ? group.isEnabled : existing.isEnabled,
       updatedAt: new Date(),
     };
+    
+    console.log("Final updated group:", updated);
+    
     this.sevaGroups.set(id, updated);
     return updated;
   }

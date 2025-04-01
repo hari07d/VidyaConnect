@@ -298,10 +298,16 @@ export default function SevaGroupsManager() {
     try {
       setIsSubmitting(true);
       
+      console.log("Toggling status for group:", group);
+      console.log("Current enabled status:", group.isEnabled);
+      
       const response = await fetch(`/api/admin/seva-groups/${group.id}/toggle-status`, {
         method: "PATCH",
         credentials: 'include'
       });
+      
+      const responseData = await response.json();
+      console.log("Toggle status response:", responseData);
       
       if (!response.ok) {
         if (response.status === 401) {
@@ -314,14 +320,19 @@ export default function SevaGroupsManager() {
           return;
         }
         
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to update status");
+        throw new Error(responseData.message || "Failed to update status");
       }
       
       // Success handling
       await refetch();
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
       setIsStatusDialogOpen(false);
+      
+      // Force refresh with a small delay to ensure state updates
+      setTimeout(() => {
+        refetch();
+        queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      }, 300);
       
       toast({
         title: "Success",

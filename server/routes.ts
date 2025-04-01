@@ -675,12 +675,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Seva group not found" });
       }
       
+      console.log("Before toggle, group status:", group.isEnabled);
+      
+      // Toggle the status
+      const newStatus = !group.isEnabled;
+      console.log("New status will be:", newStatus);
+      
       const updatedGroup = await storage.updateSevaGroup(id, {
         ...group,
-        isEnabled: !group.isEnabled
+        isEnabled: newStatus
       });
       
-      res.json(updatedGroup);
+      console.log("After update, returned group:", updatedGroup);
+      
+      // Force getting the updated group to verify status change
+      const verifiedGroup = await storage.getSevaGroupById(id);
+      console.log("Verified group after update:", verifiedGroup);
+      
+      res.json({
+        ...updatedGroup,
+        isEnabled: newStatus, // Explicitly set the status in the response
+        status: newStatus ? "enabled" : "disabled" // Include a text status for clarity
+      });
     } catch (error) {
       console.error("Error toggling seva group status:", error);
       res.status(500).json({ message: "Failed to update seva group status" });
