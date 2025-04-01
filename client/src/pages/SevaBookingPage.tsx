@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
@@ -87,12 +88,22 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
     return matchesGroup && matchesSearch;
   });
 
-  // Sample devotee IDs for demo
+  // Fetch actual devotees from the API
+  const { data: fetchedDevotees = [] } = useQuery<any[]>({
+    queryKey: ["/api/devotees"],
+  });
+
+  // Combine fetched devotees with a "New Devotee" option
   const devotees = [
-    { id: 1, name: "Ramesh Kumar" },
-    { id: 2, name: "Sunita Sharma" },
-    { id: 3, name: "Mohan Reddy" },
+    { id: -1, name: "New Devotee (Enter details below)" },
+    ...fetchedDevotees
   ];
+
+  const [isNewDevotee, setIsNewDevotee] = useState(false);
+  const [devoteeDetails, setDevoteeDetails] = useState({
+    name: "",
+    mobileNumber: "",
+  });
 
   // Set up the form
   const form = useForm<z.infer<typeof bookingFormSchema>>({
@@ -154,8 +165,45 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
   });
 
   // Handle form submission
-  const onSubmit = (values: z.infer<typeof bookingFormSchema>) => {
-    bookingMutation.mutate(values);
+  const onSubmit = async (values: z.infer<typeof bookingFormSchema>) => {
+    // Check if this is a new devotee
+    if (isNewDevotee && devoteeDetails.name) {
+      try {
+        // First create the new devotee
+        const newDevoteeResponse = await apiRequest("POST", "/api/devotees", {
+          name: devoteeDetails.name,
+          mobileNumber: devoteeDetails.mobileNumber,
+          devoteeGroup: "new"
+        });
+        
+        if (!newDevoteeResponse.ok) {
+          throw new Error("Failed to create new devotee");
+        }
+        
+        const newDevotee = await newDevoteeResponse.json();
+        
+        // Update the values with the new devotee ID
+        values.devoteeId = newDevotee.id;
+        
+        // Now submit the booking with the new devotee ID
+        bookingMutation.mutate(values);
+        
+        // Show success message
+        toast({
+          title: "New devotee registered",
+          description: "Successfully registered and connected to this booking.",
+        });
+      } catch (error) {
+        toast({
+          title: "Registration Failed",
+          description: "Could not register new devotee. Please try again.",
+          variant: "destructive",
+        });
+      }
+    } else {
+      // Regular submission with existing devotee
+      bookingMutation.mutate(values);
+    }
   };
 
   return (
@@ -327,7 +375,11 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                         <FormItem>
                           <FormLabel>Devotee</FormLabel>
                           <Select
-                            onValueChange={(value) => field.onChange(Number(value))}
+                            onValueChange={(value) => {
+                              const selectedId = Number(value);
+                              field.onChange(selectedId);
+                              setIsNewDevotee(selectedId === -1);
+                            }}
                             value={field.value?.toString()}
                           >
                             <FormControl>
@@ -347,6 +399,44 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                         </FormItem>
                       )}
                     />
+                    
+                    {isNewDevotee && (
+                      <>
+                        <div className="space-y-4 border p-3 rounded-md border-orange-200 bg-orange-50">
+                          <h4 className="text-sm font-medium">New Devotee Details</h4>
+                          
+                          <div className="grid gap-3">
+                            <div className="space-y-2">
+                              <Label htmlFor="devotee-name">Devotee Name</Label>
+                              <Input 
+                                id="devotee-name"
+                                placeholder="Enter devotee name" 
+                                value={devoteeDetails.name}
+                                onChange={(e) => setDevoteeDetails({...devoteeDetails, name: e.target.value})}
+                              />
+                            </div>
+                            
+                            <div className="space-y-2">
+                              <Label htmlFor="devotee-mobile">Mobile Number</Label>
+                              <Input 
+                                id="devotee-mobile"
+                                placeholder="Enter mobile number" 
+                                value={devoteeDetails.mobileNumber}
+                                onChange={(e) => setDevoteeDetails({...devoteeDetails, mobileNumber: e.target.value})}
+                              />
+                            </div>
+                          </div>
+                          
+                          <p className="text-xs text-muted-foreground">
+                            Note: For more detailed registration, please visit the{" "}
+                            <Link href="/devotee/register" className="text-orange-600 hover:underline">
+                              Devotee Registration
+                            </Link>{" "}
+                            page.
+                          </p>
+                        </div>
+                      </>
+                    )}
 
                     <FormField
                       control={form.control}
@@ -420,7 +510,14 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                         <FormItem>
                           <FormLabel>Transaction ID</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter transaction ID (if available)" {...field} />
+                            <Input 
+                              placeholder="Enter transaction ID (if available)" 
+                              value={field.value || ''}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur} 
+                              name={field.name}
+                              ref={field.ref}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
