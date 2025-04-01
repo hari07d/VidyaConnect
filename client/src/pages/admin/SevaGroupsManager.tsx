@@ -313,15 +313,30 @@ export default function SevaGroupsManager() {
         }
       });
       
-      // Safe JSON parsing with error handling
+      // Safe JSON parsing with enhanced error handling
       let responseData;
+      let responseText = '';
       try {
-        const text = await response.text();
-        responseData = text ? JSON.parse(text) : {};
-        console.log("Toggle status response:", responseData);
-      } catch (parseError) {
-        console.error("Error parsing response:", parseError);
-        throw new Error("Invalid response from server");
+        responseText = await response.text();
+        console.log("Raw response text:", responseText);
+        
+        // Only try to parse as JSON if there's content and it looks like JSON
+        if (responseText && responseText.trim() && 
+            (responseText.trim().startsWith('{') || responseText.trim().startsWith('['))) {
+          try {
+            responseData = JSON.parse(responseText);
+            console.log("Toggle status response:", responseData);
+          } catch (jsonError) {
+            console.warn("JSON parse failed, using text response instead");
+            responseData = { message: responseText, success: response.ok };
+          }
+        } else {
+          // Handle empty or non-JSON responses
+          responseData = { message: responseText || 'No response content', success: response.ok };
+        }
+      } catch (fetchError) {
+        console.error("Error getting response text:", fetchError);
+        responseData = { message: "Failed to read server response", success: false };
       }
       
       if (!response.ok) {
@@ -424,18 +439,51 @@ export default function SevaGroupsManager() {
           });
           
           try {
-            // Handle response with safety
-            const text = await response.text();
+            // Get response as text first to avoid JSON parse errors
+            let responseText = '';
+            try {
+              responseText = await response.text();
+              console.log(`Raw response for group ${groupId}:`, responseText);
+            } catch (fetchError) {
+              console.error(`Error getting response text for group ${groupId}:`, fetchError);
+              throw new Error("Failed to read server response");
+            }
+            
+            // Safely parse JSON if possible
+            let parsedData: any = {};
+            if (responseText && responseText.trim()) {
+              if (responseText.trim().startsWith('{') || responseText.trim().startsWith('[')) {
+                try {
+                  parsedData = JSON.parse(responseText);
+                  console.log(`Parsed response for group ${groupId}:`, parsedData);
+                } catch (jsonError) {
+                  console.warn(`JSON parse failed for group ${groupId}, using text response`);
+                  parsedData = { message: responseText, success: response.ok };
+                }
+              } else {
+                parsedData = { message: responseText, success: response.ok };
+              }
+            } else {
+              // Handle empty response
+              parsedData = { message: 'No content in response', success: response.ok };
+            }
+            
             if (response.ok) {
               successCount++;
               console.log(`Successfully toggled group ${groupId} to ${enable ? 'enabled' : 'disabled'}`);
+              
+              // Update our local record of this group's status
+              setLocalGroups(prevGroups => prevGroups.map(g => 
+                g.id === groupId ? { ...g, isEnabled: enable } : g
+              ));
             } else {
               failureCount++;
-              console.error(`Failed to toggle group ${groupId}: ${text}`);
+              const errorMsg = parsedData?.message || `Server returned ${response.status}`;
+              console.error(`Failed to toggle group ${groupId}: ${errorMsg}`);
             }
-          } catch (parseError) {
+          } catch (error) {
             failureCount++;
-            console.error(`Error processing response for group ${groupId}:`, parseError);
+            console.error(`Error processing response for group ${groupId}:`, error);
           }
         } else {
           // Skip groups already in the desired state

@@ -692,11 +692,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const verifiedGroup = await storage.getSevaGroupById(id);
       console.log("Verified group after update:", verifiedGroup);
       
-      res.json({
-        ...updatedGroup,
-        isEnabled: newStatus, // Explicitly set the status in the response
-        status: newStatus ? "enabled" : "disabled" // Include a text status for clarity
-      });
+      // Set Content-Type explicitly and send a compact JSON response
+      res.setHeader('Content-Type', 'application/json');
+      
+      // Create simplified response object and send it as JSON
+      const responseObject = {
+        id: updatedGroup.id,
+        name: updatedGroup.name,
+        isEnabled: newStatus,
+        status: newStatus ? "enabled" : "disabled"
+      };
+      
+      console.log("Sending simplified response:", responseObject);
+      res.json(responseObject);
     } catch (error) {
       console.error("Error toggling seva group status:", error);
       res.status(500).json({ message: "Failed to update seva group status" });
