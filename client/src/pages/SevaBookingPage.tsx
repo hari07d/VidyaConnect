@@ -78,14 +78,30 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
     queryKey: ["/api/seva-items"],
   });
 
-  // Filter seva items based on selected group and search query
+  // Get enabled seva groups only
+  const enabledSevaGroups = sevaGroups.filter(group => group.isEnabled);
+  
+  // Get set of enabled group IDs for efficient lookup
+  const enabledGroupIds = new Set(enabledSevaGroups.map(group => group.id));
+  
+  // Filter seva items based on:
+  // 1. Selected group (if any)
+  // 2. Search query
+  // 3. Only show items from enabled groups
   const filteredSevaItems = allSevaItems.filter((item) => {
+    // Check if item belongs to an enabled group
+    const belongsToEnabledGroup = enabledGroupIds.has(item.groupId);
+    
+    // Check if item matches selected group (if any)
     const matchesGroup = selectedGroup ? item.groupId === selectedGroup : true;
+    
+    // Check if item matches search query (if any)
     const matchesSearch = searchQuery
       ? item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.sevaType.toLowerCase().includes(searchQuery.toLowerCase())
       : true;
-    return matchesGroup && matchesSearch;
+    
+    return belongsToEnabledGroup && matchesGroup && matchesSearch;
   });
 
   // Fetch actual devotees from the API
@@ -245,7 +261,8 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Categories</SelectItem>
-                    {sevaGroups.map((group) => (
+                    {/* Only show enabled groups in the dropdown */}
+                    {enabledSevaGroups.map((group) => (
                       <SelectItem key={group.id} value={group.id.toString()}>
                         {group.name}
                       </SelectItem>
@@ -356,7 +373,10 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {allSevaItems.map((item) => (
+                              {/* Only show items from enabled groups in the dropdown */}
+                              {allSevaItems
+                                .filter(item => enabledGroupIds.has(item.groupId))
+                                .map((item) => (
                                 <SelectItem key={item.id} value={item.id.toString()}>
                                   {item.name} (₹{item.amount})
                                 </SelectItem>

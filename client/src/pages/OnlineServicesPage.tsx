@@ -67,10 +67,24 @@ function ServiceCard({ title, description, icon: Icon, href, isPremium, isNew }:
 }
 
 export default function OnlineServicesPage() {
+  // Fetch seva groups
+  const { data: sevaGroups = [] } = useQuery<any[]>({
+    queryKey: ["/api/seva-groups"],
+  });
+
+  // Get enabled seva groups only
+  const enabledSevaGroups = sevaGroups.filter(group => group.isEnabled);
+  
+  // Get set of enabled group IDs for efficient lookup
+  const enabledGroupIds = new Set(enabledSevaGroups.map(group => group.id));
+  
   // Fetch available seva items
-  const { data: sevaItems = [], isLoading } = useQuery<SevaItem[]>({
+  const { data: allSevaItems = [], isLoading } = useQuery<SevaItem[]>({
     queryKey: ["/api/seva-items"],
   });
+  
+  // Filter to only show items from enabled groups
+  const sevaItems = allSevaItems.filter(item => enabledGroupIds.has(item.groupId));
 
   return (
     <div className="min-h-screen bg-amber-50">
