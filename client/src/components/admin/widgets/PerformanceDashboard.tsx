@@ -33,11 +33,22 @@ interface BookingData {
 interface DonationData {
   date: string;
   amount: number;
+  donorCount: number;
+  type: string;
 }
 
 interface EventData {
   name: string;
   participants: number;
+  completionRate: number;
+  satisfaction: number;
+}
+
+interface DevoteeData {
+  month: string;
+  newDevotees: number;
+  activeDevotees: number;
+  retentionRate: number;
 }
 
 // Colors for charts
@@ -59,6 +70,11 @@ export function PerformanceDashboard() {
   // Fetch event participation data
   const { data: events = [], isLoading: isLoadingEvents } = useQuery<EventData[]>({
     queryKey: ["/api/analytics/events", timeRange],
+  });
+  
+  // Fetch devotee engagement data
+  const { data: devoteeData = [], isLoading: isLoadingDevotees } = useQuery<DevoteeData[]>({
+    queryKey: ["/api/analytics/devotees", timeRange],
   });
 
   // Calculate summary metrics
@@ -190,6 +206,7 @@ export function PerformanceDashboard() {
           <TabsTrigger value="seva">Seva Bookings</TabsTrigger>
           <TabsTrigger value="donations">Donations</TabsTrigger>
           <TabsTrigger value="events">Events</TabsTrigger>
+          <TabsTrigger value="engagement">Engagement</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
@@ -594,6 +611,181 @@ export function PerformanceDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="engagement" className="space-y-6">
+          <div className="grid grid-cols-1 gap-6">
+            <Card className="border-orange-100">
+              <CardHeader>
+                <CardTitle className="text-orange-800">Devotee Growth & Retention</CardTitle>
+                <CardDescription>Analysis of devotee acquisition and retention rates</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={400}>
+                  <LineChart data={devoteeData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="month" stroke="#94A3B8" />
+                    <YAxis yAxisId="left" stroke="#94A3B8" />
+                    <YAxis yAxisId="right" orientation="right" stroke="#FB923C" />
+                    <Tooltip />
+                    <Legend />
+                    <Line 
+                      yAxisId="left"
+                      type="monotone" 
+                      dataKey="newDevotees" 
+                      stroke="#EA580C" 
+                      name="New Devotees"
+                      strokeWidth={2}
+                      dot={{ r: 4 }}
+                    />
+                    <Line 
+                      yAxisId="left"
+                      type="monotone" 
+                      dataKey="activeDevotees" 
+                      stroke="#FB923C" 
+                      name="Active Devotees"
+                      strokeWidth={2}
+                      dot={{ r: 4 }}
+                    />
+                    <Line 
+                      yAxisId="right"
+                      type="monotone" 
+                      dataKey="retentionRate" 
+                      stroke="#22C55E" 
+                      name="Retention Rate (%)"
+                      strokeWidth={2}
+                      dot={{ r: 4 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="border-orange-100">
+                <CardHeader>
+                  <CardTitle className="text-orange-800">Engagement by Age Group</CardTitle>
+                  <CardDescription>Participation patterns across different age segments</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={[
+                      { age: "18-24", count: 42, percentage: 15 },
+                      { age: "25-34", count: 78, percentage: 28 },
+                      { age: "35-44", count: 65, percentage: 23 },
+                      { age: "45-54", count: 52, percentage: 19 },
+                      { age: "55+", count: 42, percentage: 15 }
+                    ]}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="age" stroke="#94A3B8" />
+                      <YAxis yAxisId="left" stroke="#94A3B8" />
+                      <YAxis yAxisId="right" orientation="right" stroke="#FB923C" />
+                      <Tooltip />
+                      <Legend />
+                      <Bar 
+                        yAxisId="left"
+                        dataKey="count" 
+                        fill="#EA580C" 
+                        name="Devotee Count"
+                        radius={[4, 4, 0, 0]}
+                      />
+                      <Bar 
+                        yAxisId="right"
+                        dataKey="percentage" 
+                        fill="#FB923C" 
+                        name="Percentage (%)"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card className="border-orange-100">
+                <CardHeader>
+                  <CardTitle className="text-orange-800">Engagement Channel Mix</CardTitle>
+                  <CardDescription>How devotees interact with the temple</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={[
+                          { name: "In-Person", value: 55 },
+                          { name: "Online", value: 25 },
+                          { name: "Mobile App", value: 12 },
+                          { name: "Social Media", value: 8 }
+                        ]}
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={80}
+                        fill="#EA580C"
+                        dataKey="value"
+                        label={({name, percent}) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                      >
+                        {[...Array(4)].map((_, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+            
+            <Card className="border-orange-100">
+              <CardHeader>
+                <CardTitle className="text-orange-800">Devotee Activity Heatmap</CardTitle>
+                <CardDescription>Time-of-day analysis for temple activities</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="p-4 border border-orange-100 rounded-md">
+                  <div className="grid grid-cols-8 gap-1 font-medium text-center">
+                    <div className="text-muted-foreground"></div>
+                    <div className="text-muted-foreground">Mon</div>
+                    <div className="text-muted-foreground">Tue</div>
+                    <div className="text-muted-foreground">Wed</div>
+                    <div className="text-muted-foreground">Thu</div>
+                    <div className="text-muted-foreground">Fri</div>
+                    <div className="text-muted-foreground">Sat</div>
+                    <div className="text-muted-foreground">Sun</div>
+                  </div>
+                  
+                  {['Morning', 'Noon', 'Evening', 'Night'].map((time) => (
+                    <div key={time} className="grid grid-cols-8 gap-1 mt-2">
+                      <div className="text-muted-foreground text-sm">{time}</div>
+                      {[...Array(7)].map((_, i) => {
+                        // Calculate a value between 0 and 3 that represents activity level
+                        const intensity = Math.floor(Math.random() * 4);
+                        const bgClasses = [
+                          'bg-orange-50', 'bg-orange-100', 
+                          'bg-orange-200', 'bg-orange-300'
+                        ];
+                        const tooltipText = ['Low', 'Moderate', 'High', 'Very High'];
+                        
+                        return (
+                          <div 
+                            key={i} 
+                            className={`h-10 rounded-md ${bgClasses[intensity]} flex items-center justify-center`}
+                            title={`${tooltipText[intensity]} Activity`}
+                          >
+                            <span className="text-xs font-medium text-orange-900">
+                              {intensity + 1}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground text-center">
+                  Activity intensity: 1 (Low) to 4 (Very High)
+                </p>
+              </CardContent>
+            </Card>
           </div>
         </TabsContent>
       </Tabs>

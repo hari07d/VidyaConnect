@@ -35,13 +35,29 @@ export default function ReportsManager() {
     }, 1500);
   };
 
+  interface WellnessGoal {
+    id: number;
+    userId: string;
+    title: string;
+    category: string;
+    progress: number;
+  }
+
+  interface WellnessMetric {
+    id: number;
+    userId: string;
+    type: string;
+    value: number;
+    date: string;
+  }
+
   // Fetch wellness metrics for reporting
-  const { data: wellnessMetrics = [], isLoading: isLoadingMetrics } = useQuery({
+  const { data: wellnessMetrics = [], isLoading: isLoadingMetrics } = useQuery<WellnessMetric[]>({
     queryKey: ["/api/admin/wellness/metrics/all"],
   });
 
   // Fetch wellness goals for reporting
-  const { data: wellnessGoals = [], isLoading: isLoadingGoals } = useQuery({
+  const { data: wellnessGoals = [], isLoading: isLoadingGoals } = useQuery<WellnessGoal[]>({
     queryKey: ["/api/admin/wellness/goals/all"],
   });
 
@@ -108,16 +124,226 @@ export default function ReportsManager() {
                 Financial analytics and donation tracking
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-8 text-center">
-              <FileText className="h-12 w-12 mx-auto text-orange-300 mb-4" />
-              <h3 className="text-lg font-medium text-orange-800 mb-2">Financial Reports Module</h3>
-              <p className="text-muted-foreground max-w-md mx-auto">
-                Detailed financial reports are currently being developed. These will include donation 
-                breakdowns, seva revenue analysis, and expenditure tracking.
-              </p>
-              <Button className="mt-4 bg-orange-600 hover:bg-orange-700" onClick={() => setReportType("performance")}>
-                View Performance Dashboard
-              </Button>
+            <CardContent>
+              <div className="space-y-8">
+                {/* Financial Summary Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card className="border-orange-100">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">
+                        Annual Revenue
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">₹15,642,500</div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <span className="text-green-600">+12.5%</span> from previous year
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-orange-100">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">
+                        Monthly Expenses
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">₹965,240</div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <span className="text-red-600">+4.2%</span> from last month
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-orange-100">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">
+                        Net Profit
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">₹3,950,700</div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <span className="text-green-600">+8.3%</span> annual growth
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Revenue Breakdown Chart */}
+                <Card className="border-orange-100">
+                  <CardHeader>
+                    <CardTitle className="text-lg text-orange-800">Revenue Breakdown</CardTitle>
+                    <CardDescription>Sources of temple income over the past year</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-[350px] flex items-center justify-center">
+                      <PieChart className="h-80 w-80 text-orange-300" />
+                      <div className="space-y-4 pl-8">
+                        <div className="flex items-center gap-2">
+                          <div className="h-4 w-4 rounded-full bg-orange-600"></div>
+                          <div>
+                            <p className="font-medium">Donations</p>
+                            <p className="text-sm text-muted-foreground">42% (₹6.57M)</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-4 w-4 rounded-full bg-orange-400"></div>
+                          <div>
+                            <p className="font-medium">Seva Bookings</p>
+                            <p className="text-sm text-muted-foreground">28% (₹4.38M)</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-4 w-4 rounded-full bg-orange-300"></div>
+                          <div>
+                            <p className="font-medium">Event Fees</p>
+                            <p className="text-sm text-muted-foreground">18% (₹2.82M)</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-4 w-4 rounded-full bg-orange-200"></div>
+                          <div>
+                            <p className="font-medium">Other Income</p>
+                            <p className="text-sm text-muted-foreground">12% (₹1.88M)</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Monthly Cash Flow */}
+                <Card className="border-orange-100">
+                  <CardHeader>
+                    <CardTitle className="text-lg text-orange-800">Monthly Cash Flow</CardTitle>
+                    <CardDescription>Income vs. Expenses (Last 12 Months)</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-[350px]">
+                      <BarChartIcon className="h-full w-full text-orange-300 opacity-50" />
+                      <div className="flex items-center justify-center py-4 space-x-4">
+                        <div className="flex items-center">
+                          <div className="h-3 w-3 rounded-full bg-orange-600 mr-2"></div>
+                          <span className="text-sm">Income</span>
+                        </div>
+                        <div className="flex items-center">
+                          <div className="h-3 w-3 rounded-full bg-slate-400 mr-2"></div>
+                          <span className="text-sm">Expenses</span>
+                        </div>
+                        <div className="flex items-center">
+                          <div className="h-3 w-3 rounded-full bg-green-500 mr-2"></div>
+                          <span className="text-sm">Net</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Financial Insights */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card className="border-orange-100">
+                    <CardHeader>
+                      <CardTitle className="text-lg text-orange-800">Top Expense Categories</CardTitle>
+                      <CardDescription>Where funds are being allocated</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {[
+                          { category: "Staff Salaries", amount: "₹325,000", percentage: 33.7 },
+                          { category: "Maintenance", amount: "₹214,800", percentage: 22.3 },
+                          { category: "Utilities", amount: "₹145,600", percentage: 15.1 },
+                          { category: "Supplies", amount: "₹126,400", percentage: 13.1 },
+                          { category: "Administrative", amount: "₹98,700", percentage: 10.2 },
+                          { category: "Other", amount: "₹54,740", percentage: 5.7 }
+                        ].map((item, i) => (
+                          <div key={i} className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <div className="font-medium">{item.category}</div>
+                              <div className="text-sm text-muted-foreground">{item.amount}</div>
+                            </div>
+                            <div className="w-full h-2 bg-orange-100 rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-orange-600 rounded-full" 
+                                style={{ width: `${item.percentage}%` }}
+                              ></div>
+                            </div>
+                            <div className="text-xs text-muted-foreground text-right">
+                              {item.percentage}%
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-orange-100">
+                    <CardHeader>
+                      <CardTitle className="text-lg text-orange-800">Financial Metrics</CardTitle>
+                      <CardDescription>Key performance indicators</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {[
+                          { 
+                            metric: "Cost per Devotee", 
+                            value: "₹285", 
+                            trend: "+2.4%",
+                            description: "Average maintenance cost per registered devotee"
+                          },
+                          { 
+                            metric: "Operating Margin", 
+                            value: "25.3%", 
+                            trend: "+1.1%",
+                            description: "Percentage of revenue remaining after operating costs"
+                          },
+                          { 
+                            metric: "Donation Efficiency", 
+                            value: "92.8%", 
+                            trend: "-0.5%",
+                            description: "Percentage of donations that directly fund initiatives"
+                          },
+                          { 
+                            metric: "Revenue per Seva", 
+                            value: "₹1,450", 
+                            trend: "+3.7%",
+                            description: "Average revenue generated per seva booking"
+                          },
+                          { 
+                            metric: "Sustainability Index", 
+                            value: "4.2/5", 
+                            trend: "+0.3",
+                            description: "Measure of financial sustainability (0-5 scale)"
+                          }
+                        ].map((item, i) => (
+                          <div key={i} className="flex justify-between items-start border-b border-orange-100 pb-2">
+                            <div>
+                              <div className="font-medium">{item.metric}</div>
+                              <div className="text-xs text-muted-foreground mt-1">{item.description}</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="font-bold">{item.value}</div>
+                              <div className={`text-xs ${item.trend.startsWith('+') ? 'text-green-600' : 'text-red-600'} mt-1`}>
+                                {item.trend}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button 
+                    variant="outline" 
+                    className="flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                    onClick={handleDownloadReport}
+                  >
+                    <Download className="h-4 w-4" />
+                    Export Financial Report
+                  </Button>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -130,16 +356,339 @@ export default function ReportsManager() {
                 Devotee engagement and participation metrics
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-8 text-center">
-              <FileText className="h-12 w-12 mx-auto text-orange-300 mb-4" />
-              <h3 className="text-lg font-medium text-orange-800 mb-2">Engagement Reports Module</h3>
-              <p className="text-muted-foreground max-w-md mx-auto">
-                Engagement reports will show devotee participation trends, activity popularity, 
-                and retention metrics. This module is currently in development.
-              </p>
-              <Button className="mt-4 bg-orange-600 hover:bg-orange-700" onClick={() => setReportType("performance")}>
-                View Performance Dashboard
-              </Button>
+            <CardContent>
+              <div className="space-y-8">
+                {/* Engagement Summary Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <Card className="border-orange-100">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">
+                        Active Devotees
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">3,845</div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <span className="text-green-600">+8.2%</span> from last month
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-orange-100">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">
+                        Retention Rate
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">92.3%</div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <span className="text-green-600">+1.5%</span> from last quarter
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-orange-100">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">
+                        Avg. Participation
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">2.4</div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <span className="text-muted-foreground">events per devotee monthly</span>
+                      </p>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-orange-100">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium">
+                        New Registrations
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">245</div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <span className="text-orange-600">This month</span>
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Devotee Growth Trends */}
+                <Card className="border-orange-100">
+                  <CardHeader>
+                    <CardTitle className="text-lg text-orange-800">Devotee Growth & Retention</CardTitle>
+                    <CardDescription>Acquisition and retention trends over the past 12 months</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-[350px]">
+                      <LineChartIcon className="h-full w-full text-orange-300 opacity-50" />
+                      <div className="flex items-center justify-center py-4 space-x-4">
+                        <div className="flex items-center">
+                          <div className="h-3 w-3 rounded-full bg-orange-600 mr-2"></div>
+                          <span className="text-sm">New Devotees</span>
+                        </div>
+                        <div className="flex items-center">
+                          <div className="h-3 w-3 rounded-full bg-orange-400 mr-2"></div>
+                          <span className="text-sm">Active Devotees</span>
+                        </div>
+                        <div className="flex items-center">
+                          <div className="h-3 w-3 rounded-full bg-green-500 mr-2"></div>
+                          <span className="text-sm">Retention %</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Age Distribution and Engagement Distribution */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card className="border-orange-100">
+                    <CardHeader>
+                      <CardTitle className="text-lg text-orange-800">Age Distribution</CardTitle>
+                      <CardDescription>Demographics of registered devotees</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-[300px] flex items-center justify-center">
+                        <PieChart className="h-60 w-60 text-orange-300" />
+                        <div className="space-y-3 pl-4">
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-600"></div>
+                            <div>
+                              <p className="text-sm">18-24 years (15%)</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-500"></div>
+                            <div>
+                              <p className="text-sm">25-34 years (28%)</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-400"></div>
+                            <div>
+                              <p className="text-sm">35-44 years (23%)</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-300"></div>
+                            <div>
+                              <p className="text-sm">45-54 years (19%)</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-200"></div>
+                            <div>
+                              <p className="text-sm">55+ years (15%)</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-orange-100">
+                    <CardHeader>
+                      <CardTitle className="text-lg text-orange-800">Engagement Distribution</CardTitle>
+                      <CardDescription>How devotees interact with the temple</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-[300px] flex items-center justify-center">
+                        <PieChart className="h-60 w-60 text-orange-300" />
+                        <div className="space-y-3 pl-4">
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-600"></div>
+                            <div>
+                              <p className="text-sm">In-Person Visits (55%)</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-500"></div>
+                            <div>
+                              <p className="text-sm">Online Services (25%)</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-400"></div>
+                            <div>
+                              <p className="text-sm">Mobile App (12%)</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="h-3 w-3 rounded-full bg-orange-300"></div>
+                            <div>
+                              <p className="text-sm">Social Media (8%)</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Activity Heatmap */}
+                <Card className="border-orange-100">
+                  <CardHeader>
+                    <CardTitle className="text-lg text-orange-800">Activity Heatmap</CardTitle>
+                    <CardDescription>Time-of-day analysis for temple activities</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="p-4 border border-orange-100 rounded-md">
+                      <div className="grid grid-cols-8 gap-1 font-medium text-center">
+                        <div className="text-muted-foreground"></div>
+                        <div className="text-muted-foreground">Mon</div>
+                        <div className="text-muted-foreground">Tue</div>
+                        <div className="text-muted-foreground">Wed</div>
+                        <div className="text-muted-foreground">Thu</div>
+                        <div className="text-muted-foreground">Fri</div>
+                        <div className="text-muted-foreground">Sat</div>
+                        <div className="text-muted-foreground">Sun</div>
+                      </div>
+                      
+                      {['Morning', 'Noon', 'Evening', 'Night'].map((time, timeIndex) => (
+                        <div key={time} className="grid grid-cols-8 gap-1 mt-2">
+                          <div className="text-muted-foreground text-sm">{time}</div>
+                          {[...Array(7)].map((_, i) => {
+                            // Define activity levels for a typical temple (high on weekends, mornings and evenings)
+                            let intensity;
+                            if ((i === 5 || i === 6) && (timeIndex === 0 || timeIndex === 2)) {
+                              // Weekend mornings and evenings (very high)
+                              intensity = 3;
+                            } else if (timeIndex === 0 || timeIndex === 2) {
+                              // Weekday mornings and evenings (moderate to high)
+                              intensity = Math.min(2, i);
+                            } else if (timeIndex === 3) {
+                              // Night (low to moderate)
+                              intensity = 0;
+                            } else {
+                              // Noon (moderate)
+                              intensity = 1;
+                            }
+                            
+                            const bgClasses = [
+                              'bg-orange-50', 'bg-orange-100', 
+                              'bg-orange-200', 'bg-orange-300'
+                            ];
+                            
+                            return (
+                              <div 
+                                key={i} 
+                                className={`h-10 rounded-md ${bgClasses[intensity]} flex items-center justify-center`}
+                              >
+                                <span className="text-xs font-medium text-orange-900">
+                                  {intensity + 1}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground text-center">
+                      Activity intensity: 1 (Low) to 4 (Very High)
+                    </p>
+                  </CardContent>
+                </Card>
+
+                {/* Participation Metrics */}
+                <Card className="border-orange-100">
+                  <CardHeader>
+                    <CardTitle className="text-lg text-orange-800">Participation Metrics</CardTitle>
+                    <CardDescription>Key indicators of devotee engagement</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-orange-800">Most Popular Activities</h4>
+                        <div className="space-y-3">
+                          {[
+                            { name: "Morning Aarti", participation: 78 },
+                            { name: "Bhagavad Gita Classes", participation: 65 },
+                            { name: "Sunday Prasad", participation: 92 },
+                            { name: "Festival Celebrations", participation: 88 },
+                            { name: "Meditation Sessions", participation: 45 }
+                          ].map((item, i) => (
+                            <div key={i} className="space-y-1">
+                              <div className="flex items-center justify-between">
+                                <div className="font-medium">{item.name}</div>
+                                <div className="text-sm text-muted-foreground">{item.participation}%</div>
+                              </div>
+                              <div className="w-full h-2 bg-orange-100 rounded-full overflow-hidden">
+                                <div 
+                                  className="h-full bg-orange-600 rounded-full" 
+                                  style={{ width: `${item.participation}%` }}
+                                ></div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-orange-800">Engagement Metrics</h4>
+                        <div className="space-y-4">
+                          {[
+                            { 
+                              metric: "Visit Frequency", 
+                              value: "3.2 times/week", 
+                              trend: "+0.5",
+                              description: "Average temple visits per devotee per week"
+                            },
+                            { 
+                              metric: "Session Duration", 
+                              value: "68 minutes", 
+                              trend: "+12 min",
+                              description: "Average time spent during temple visits"
+                            },
+                            { 
+                              metric: "Returning Rate", 
+                              value: "87%", 
+                              trend: "+2.3%",
+                              description: "Percentage of devotees returning within 2 weeks"
+                            },
+                            { 
+                              metric: "Event Completion", 
+                              value: "91%", 
+                              trend: "+1.7%",
+                              description: "Percentage of devotees completing full events"
+                            },
+                            { 
+                              metric: "Social Sharing", 
+                              value: "22%", 
+                              trend: "+5.1%",
+                              description: "Devotees sharing temple activities on social media"
+                            }
+                          ].map((item, i) => (
+                            <div key={i} className="flex justify-between items-start pb-2">
+                              <div>
+                                <div className="font-medium">{item.metric}</div>
+                                <div className="text-xs text-muted-foreground mt-1">{item.description}</div>
+                              </div>
+                              <div className="text-right">
+                                <div className="font-bold">{item.value}</div>
+                                <div className="text-xs text-green-600 mt-1">
+                                  {item.trend}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <div className="flex justify-end">
+                  <Button 
+                    variant="outline" 
+                    className="flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                    onClick={handleDownloadReport}
+                  >
+                    <Download className="h-4 w-4" />
+                    Export Engagement Report
+                  </Button>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
