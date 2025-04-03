@@ -15,13 +15,39 @@ import {
   Cell,
   AreaChart,
   Area,
+  ScatterChart,
+  Scatter,
+  ZAxis,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  Treemap,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { Users, CreditCard, TrendingUp, Calendar, Clock } from "lucide-react";
+import { 
+  Users, 
+  CreditCard, 
+  TrendingUp, 
+  Calendar, 
+  Clock, 
+  UserPlus, 
+  UserCheck, 
+  History, 
+  Map, 
+  MessageSquare,
+  Activity,
+  Share2,
+  Heart,
+  BarChart as BarChartIcon
+} from "lucide-react";
 
 // Define types for our analytics data
 interface BookingData {
@@ -615,6 +641,98 @@ export function PerformanceDashboard() {
         </TabsContent>
         
         <TabsContent value="engagement" className="space-y-6">
+          {/* Engagement Overview Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="border-orange-100">
+              <CardHeader className="pb-2">
+                <div className="flex justify-between items-start">
+                  <CardTitle className="text-sm font-medium text-orange-800">New Devotees</CardTitle>
+                  <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                    <UserPlus className="h-5 w-5 text-orange-800" />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {devoteeData.reduce((sum, item) => sum + item.newDevotees, 0)}
+                </div>
+                <div className="flex items-center mt-1">
+                  <Badge variant="default" className="bg-green-100 text-green-800 hover:bg-green-100">
+                    <TrendingUp className="mr-1 h-3 w-3" />
+                    12.5%
+                  </Badge>
+                  <span className="text-xs text-muted-foreground ml-2">vs. previous period</span>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="border-orange-100">
+              <CardHeader className="pb-2">
+                <div className="flex justify-between items-start">
+                  <CardTitle className="text-sm font-medium text-orange-800">Active Devotees</CardTitle>
+                  <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                    <UserCheck className="h-5 w-5 text-orange-800" />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {devoteeData.length > 0 ? devoteeData[devoteeData.length - 1].activeDevotees : 0}
+                </div>
+                <div className="flex items-center mt-1">
+                  <Badge variant="outline" className="bg-orange-50 text-orange-800 border-orange-200">
+                    Monthly active users
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="border-orange-100">
+              <CardHeader className="pb-2">
+                <div className="flex justify-between items-start">
+                  <CardTitle className="text-sm font-medium text-orange-800">Retention Rate</CardTitle>
+                  <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                    <History className="h-5 w-5 text-orange-800" />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {devoteeData.length > 0 
+                    ? Math.round(devoteeData.reduce((sum, item) => sum + item.retentionRate, 0) / devoteeData.length)
+                    : 0}%
+                </div>
+                <div className="flex items-center mt-1">
+                  <Badge variant="default" className="bg-green-100 text-green-800 hover:bg-green-100">
+                    <TrendingUp className="mr-1 h-3 w-3" />
+                    2.8%
+                  </Badge>
+                  <span className="text-xs text-muted-foreground ml-2">vs. previous period</span>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="border-orange-100">
+              <CardHeader className="pb-2">
+                <div className="flex justify-between items-start">
+                  <CardTitle className="text-sm font-medium text-orange-800">Engagement Score</CardTitle>
+                  <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                    <Activity className="h-5 w-5 text-orange-800" />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">8.4/10</div>
+                <div className="flex items-center mt-1">
+                  <Badge variant="outline" className="bg-orange-50 text-orange-800 border-orange-200">
+                    Community health
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          
+          {/* Devotee Growth & Activity Charts */}
           <div className="grid grid-cols-1 gap-6">
             <Card className="border-orange-100">
               <CardHeader>

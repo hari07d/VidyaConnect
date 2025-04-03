@@ -223,7 +223,7 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-b from-amber-50 to-amber-100">
       <HeroSection
         title="Seva Booking"
         subtitle="Book temple services and contribute to the temple's activities"
@@ -231,19 +231,43 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
         height="sm"
       />
 
-      <div className="container py-8 max-w-7xl mx-auto">
+      {/* Decorative elements */}
+      <div className="relative">
+        <div className="absolute top-0 left-0 w-32 h-32 bg-[url('/images/flower-decoration.svg')] bg-no-repeat bg-contain opacity-15 -rotate-12"></div>
+        <div className="absolute bottom-0 right-0 w-48 h-48 bg-[url('/images/om-symbol.svg')] bg-no-repeat bg-contain opacity-10"></div>
+      </div>
+
+      <div className="container py-12 max-w-7xl mx-auto relative z-10">
+        {/* Intro message */}
+        <div className="mb-8 text-center max-w-3xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-orange-800 mb-4">Sacred Seva Offerings</h2>
+          <p className="text-orange-700 mb-3">Participate in the divine through our temple services and contribute to the spiritual community</p>
+          <div className="flex items-center justify-center">
+            <div className="h-0.5 w-16 bg-orange-300"></div>
+            <div className="mx-2">
+              <Church className="h-6 w-6 text-orange-500" />
+            </div>
+            <div className="h-0.5 w-16 bg-orange-300"></div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main content - Seva items listing */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <h2 className="text-2xl font-bold text-orange-800">Available Sevas</h2>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-orange-50 p-4 rounded-lg shadow-sm border border-orange-100">
+              <h2 className="text-2xl font-bold text-orange-800 flex items-center">
+                <span className="bg-orange-100 p-2 rounded-full mr-2">
+                  <Church className="h-5 w-5 text-orange-700" />
+                </span>
+                Available Sevas
+              </h2>
               
               <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                 <div className="relative w-full md:w-64">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-orange-500" />
                   <Input
                     placeholder="Search by name or type..."
-                    className="pl-8 w-full"
+                    className="pl-8 w-full border-orange-200 focus-visible:ring-orange-500"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -253,9 +277,9 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                   value={selectedGroup?.toString() || "all"} 
                   onValueChange={(value) => setSelectedGroup(value === "all" ? null : Number(value))}
                 >
-                  <SelectTrigger className="w-full md:w-48">
+                  <SelectTrigger className="w-full md:w-48 border-orange-200">
                     <div className="flex items-center">
-                      <Filter className="mr-2 h-4 w-4" />
+                      <Filter className="mr-2 h-4 w-4 text-orange-500" />
                       <SelectValue placeholder="All Categories" />
                     </div>
                   </SelectTrigger>
@@ -273,39 +297,69 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
             </div>
 
             {isLoadingItems ? (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">Loading available sevas...</p>
+              <div className="text-center py-16 bg-amber-50/50 rounded-lg border border-amber-100">
+                <div className="relative mx-auto w-16 h-16 mb-4">
+                  <div className="absolute inset-0 bg-orange-200 rounded-full opacity-30 animate-ping"></div>
+                  <div className="absolute inset-2 bg-orange-100/80 rounded-full flex items-center justify-center animate-pulse">
+                    <Church className="h-6 w-6 text-orange-600" />
+                  </div>
+                </div>
+                <h3 className="text-lg font-medium text-orange-800 mb-2">Loading Sevas</h3>
+                <p className="text-muted-foreground">Please wait while we retrieve available temple sevas...</p>
               </div>
             ) : filteredSevaItems.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {filteredSevaItems.map((item) => (
-                  <Card key={item.id} className="hover:shadow-md transition-all duration-300 hover:border-orange-200">
-                    <CardHeader className="p-4 pb-2">
+                  <Card 
+                    key={item.id} 
+                    className="overflow-hidden hover:shadow-lg transition-all duration-300 border-orange-100 hover:border-orange-300 group bg-gradient-to-b from-white to-amber-50/30"
+                  >
+                    <div className="relative">
+                      {/* Decorative background element */}
+                      <div className="absolute top-0 right-0 w-24 h-24 bg-orange-100 rounded-bl-full opacity-30 group-hover:opacity-50 transition-opacity"></div>
+                      <div className="absolute top-6 right-6">
+                        <div className="flex items-center justify-center w-10 h-10 bg-amber-100 rounded-full opacity-30 group-hover:opacity-70 transition-opacity">
+                          <Church className="h-5 w-5 text-orange-700" />
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <CardHeader className="p-5 pb-2 relative">
                       <div className="flex justify-between items-start">
-                        <CardTitle className="text-lg font-medium text-orange-800">{item.name}</CardTitle>
-                        <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">
+                        <CardTitle className="text-lg font-medium text-orange-800 group-hover:text-orange-700 transition-colors">
+                          {item.name}
+                        </CardTitle>
+                        <Badge className="bg-orange-500 text-white hover:bg-orange-600 group-hover:shadow-sm transition-all">
                           ₹{item.amount}
                         </Badge>
                       </div>
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <Clock className="h-3 w-3" />
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
+                        <Clock className="h-3 w-3 text-orange-500" />
                         <span>{item.sevaTime}</span>
                       </div>
                     </CardHeader>
-                    <CardContent className="p-4 pt-1">
-                      <Badge variant="outline" className="mb-2 bg-orange-50 border-orange-200 text-orange-700">
-                        {item.sevaType}
-                      </Badge>
-                      <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
+                    
+                    <CardContent className="p-5 pt-2 relative">
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        <Badge variant="outline" className="bg-orange-50 border-orange-200 text-orange-700 group-hover:border-orange-300 transition-colors">
+                          {item.sevaType}
+                        </Badge>
+                        
+                        <Badge variant="outline" className="bg-amber-50 border-amber-200 text-amber-700">
+                          {sevaGroups.find(g => g.id === item.groupId)?.name}
+                        </Badge>
+                      </div>
+                      
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3 group-hover:text-orange-900/70 transition-colors">
                         {item.instructions || "No special instructions."}
                       </p>
-                      <div className="text-xs text-muted-foreground">
-                        {sevaGroups.find(g => g.id === item.groupId)?.name}
-                      </div>
+                      
+                      <div className="h-px w-full bg-gradient-to-r from-transparent via-orange-200 to-transparent opacity-50 my-3"></div>
                     </CardContent>
-                    <CardFooter className="p-4 pt-0">
+                    
+                    <CardFooter className="p-5 pt-0 relative">
                       <Button
-                        className="w-full bg-orange-600 hover:bg-orange-700"
+                        className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 transition-all shadow group-hover:shadow-md"
                         onClick={() => {
                           form.setValue("sevaItemId", item.id);
                           form.setValue("amount", item.amount);
@@ -314,25 +368,39 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                           document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
                         }}
                       >
-                        Book Now
+                        <div className="flex items-center justify-center">
+                          <Church className="h-4 w-4 mr-2 opacity-80" />
+                          Book Now
+                        </div>
                       </Button>
                     </CardFooter>
                   </Card>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 border rounded-lg bg-muted/20">
-                <Church className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No seva items found matching your criteria.</p>
+              <div className="text-center py-16 border rounded-lg bg-amber-50/50 border-amber-100">
+                <div className="relative mx-auto w-20 h-20 mb-4">
+                  <div className="absolute inset-0 bg-orange-200 rounded-full opacity-20 animate-pulse"></div>
+                  <div className="absolute inset-2 bg-orange-100 rounded-full flex items-center justify-center">
+                    <Church className="h-8 w-8 text-orange-500" />
+                  </div>
+                </div>
+                <h3 className="text-lg font-medium text-orange-800 mb-2">No Matching Sevas Found</h3>
+                <p className="text-muted-foreground max-w-md mx-auto mb-4">
+                  We couldn't find any seva items matching your current selection criteria. Please try adjusting your filters.
+                </p>
                 <Button
-                  variant="link"
-                  className="mt-2 text-orange-600"
+                  variant="outline"
+                  className="border-orange-200 text-orange-700 hover:bg-orange-100 hover:text-orange-800"
                   onClick={() => {
                     setSelectedGroup(null);
                     setSearchQuery("");
                   }}
                 >
-                  Clear filters
+                  <div className="flex items-center">
+                    Clear All Filters
+                    <div className="h-4 w-4 ml-2">×</div>
+                  </div>
                 </Button>
               </div>
             )}
@@ -340,9 +408,16 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
 
           {/* Sidebar - Booking form */}
           <div id="booking-form" className="space-y-6">
-            <Card className="border-orange-100 sticky top-4">
+            <Card className="border-orange-100 sticky top-4 bg-gradient-to-b from-white to-amber-50 shadow-md overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-orange-500"></div>
+              <div className="absolute top-0 right-0 w-16 h-16 bg-[url('/images/lotus-flower.svg')] bg-no-repeat bg-contain opacity-10"></div>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-orange-800">Book a Seva</CardTitle>
+                <CardTitle className="text-xl text-orange-800 flex items-center">
+                  <span className="bg-orange-100 p-1.5 rounded-full mr-2">
+                    <Church className="h-4 w-4 text-orange-700" />
+                  </span>
+                  Book a Seva
+                </CardTitle>
                 <CardDescription>
                   Fill out this form to book a seva at our temple
                 </CardDescription>
@@ -544,46 +619,91 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                       )}
                     />
 
-                    <Button 
-                      type="submit" 
-                      className="w-full bg-orange-600 hover:bg-orange-700"
-                      disabled={bookingMutation.isPending}
-                    >
-                      {bookingMutation.isPending ? "Processing..." : "Book Seva"}
-                    </Button>
+                    <div className="pt-2">
+                      <div className="relative">
+                        <div className="absolute inset-0 bg-orange-200 rounded-md blur opacity-30"></div>
+                        <Button 
+                          type="submit" 
+                          className="relative w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white shadow-md hover:shadow-lg transition-all font-medium py-2"
+                          disabled={bookingMutation.isPending}
+                        >
+                          {bookingMutation.isPending ? (
+                            <div className="flex items-center justify-center">
+                              <div className="animate-spin mr-2 h-4 w-4 border-2 border-white border-opacity-50 border-t-transparent rounded-full"></div>
+                              Processing...
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-center">
+                              <Church className="mr-2 h-4 w-4" />
+                              Book Seva
+                            </div>
+                          )}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-center text-muted-foreground mt-2">
+                        By booking, you agree to temple's terms and policies
+                      </p>
+                    </div>
                   </form>
                 </Form>
               </CardContent>
             </Card>
 
             {/* Additional information */}
-            <Card className="border-orange-100">
+            <Card className="border-orange-100 bg-gradient-to-b from-amber-50 to-white overflow-hidden">
+              <div className="absolute top-0 right-0 w-16 h-16 bg-[url('/images/om-symbol.svg')] bg-no-repeat bg-contain opacity-5"></div>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-orange-800">Need Help?</CardTitle>
+                <CardTitle className="text-lg text-orange-800 flex items-center">
+                  <span className="bg-orange-100 p-1.5 rounded-full mr-2">
+                    <Users className="h-4 w-4 text-orange-700" />
+                  </span>
+                  Need Help?
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <Users className="h-4 w-4 mt-1 text-orange-700" />
+              <CardContent className="space-y-4">
+                <div className="flex items-start gap-3 bg-amber-50 p-3 rounded-lg border border-amber-100">
+                  <div className="bg-white p-2 rounded-full shadow-sm">
+                    <Users className="h-5 w-5 text-orange-600" />
+                  </div>
                   <div>
-                    <p className="text-sm font-medium">New Devotee?</p>
+                    <p className="text-sm font-medium text-orange-900">New Devotee?</p>
                     <p className="text-xs text-muted-foreground">
                       Register as a devotee to book sevas and receive temple updates.
                     </p>
                     <Link href="/devotee/register">
-                      <Button variant="link" className="h-auto p-0 text-orange-600">
-                        Register Now
+                      <Button variant="link" className="h-auto p-0 text-orange-600 mt-1">
+                        Register Now →
                       </Button>
                     </Link>
                   </div>
                 </div>
-                <div className="flex items-start gap-2">
-                  <Church className="h-4 w-4 mt-1 text-orange-700" />
+                
+                <div className="flex items-start gap-3 bg-amber-50 p-3 rounded-lg border border-amber-100">
+                  <div className="bg-white p-2 rounded-full shadow-sm">
+                    <Church className="h-5 w-5 text-orange-600" />
+                  </div>
                   <div>
-                    <p className="text-sm font-medium">Seva Information</p>
+                    <p className="text-sm font-medium text-orange-900">Seva Information</p>
                     <p className="text-xs text-muted-foreground">
                       For special arrangements or group bookings, please contact the temple office.
                     </p>
+                    <p className="text-xs font-medium text-orange-700 mt-1">
+                      Temple Office: <span className="text-orange-800">+91 1234567890</span>
+                    </p>
                   </div>
+                </div>
+                
+                <div className="relative mt-2 pt-6 border-t border-orange-100">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3">
+                    <div className="flex items-center space-x-1">
+                      <div className="h-1 w-1 rounded-full bg-orange-300"></div>
+                      <div className="h-1 w-1 rounded-full bg-orange-400"></div>
+                      <div className="h-1 w-1 rounded-full bg-orange-500"></div>
+                    </div>
+                  </div>
+                  <p className="text-center text-xs text-orange-800 italic">
+                    "Seva is the path to divine connection and spiritual growth"
+                  </p>
                 </div>
               </CardContent>
             </Card>

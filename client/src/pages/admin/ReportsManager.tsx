@@ -10,10 +10,23 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { PerformanceDashboard } from "@/components/admin/widgets/PerformanceDashboard";
-import { Download, FileText, PieChart, BarChart as BarChartIcon, LineChart as LineChartIcon, Heart } from "lucide-react";
+import { 
+  Download, 
+  FileText, 
+  PieChart, 
+  BarChart as BarChartIcon, 
+  LineChart as LineChartIcon, 
+  Heart,
+  Activity,
+  Target,
+  TrendingUp,
+  Flower2,
+  Dumbbell
+} from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import WellnessDashboard from "@/components/wellness/WellnessDashboard";
 import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 
 export default function ReportsManager() {
   const { toast } = useToast();
@@ -696,52 +709,85 @@ export default function ReportsManager() {
         <TabsContent value="wellness" className="space-y-4">
           <Card className="border-orange-100">
             <CardHeader>
-              <CardTitle className="text-orange-800">Wellness Reports</CardTitle>
-              <CardDescription>
-                Spiritual and wellness metrics across devotee population
-              </CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-orange-800">Wellness Reports</CardTitle>
+                  <CardDescription>
+                    Spiritual and wellness metrics across devotee population
+                  </CardDescription>
+                </div>
+                <Button 
+                  variant="outline" 
+                  className="flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                  onClick={handleDownloadReport}
+                >
+                  <Download className="h-4 w-4" />
+                  Export Metrics
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
               {isLoadingGoals || isLoadingMetrics ? (
                 <div className="flex justify-center items-center p-8">
+                  <Activity className="h-8 w-8 text-orange-600 animate-pulse mx-auto mb-2" />
                   <p className="text-muted-foreground">Loading wellness data...</p>
                 </div>
               ) : (
                 <div className="space-y-8">
+                  {/* Summary Cards */}
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    <Card>
+                    <Card className="border-orange-100">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                          Active Goals
-                        </CardTitle>
+                        <div className="flex justify-between items-start">
+                          <CardTitle className="text-sm font-medium text-orange-800">
+                            Active Goals
+                          </CardTitle>
+                          <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                            <Target className="h-4 w-4 text-orange-600" />
+                          </div>
+                        </div>
                       </CardHeader>
                       <CardContent>
                         <div className="text-2xl font-bold">{wellnessGoals.length}</div>
-                        <p className="text-xs text-muted-foreground">
-                          Across {new Set(wellnessGoals.map(g => g.userId)).size} devotees
-                        </p>
+                        <div className="flex items-center mt-1">
+                          <Badge variant="outline" className="bg-orange-50 text-orange-800 border-orange-200">
+                            {new Set(wellnessGoals.map(g => g.userId)).size} Devotees
+                          </Badge>
+                        </div>
                       </CardContent>
                     </Card>
                     
-                    <Card>
+                    <Card className="border-orange-100">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                          Metrics Tracked
-                        </CardTitle>
+                        <div className="flex justify-between items-start">
+                          <CardTitle className="text-sm font-medium text-orange-800">
+                            Metrics Tracked
+                          </CardTitle>
+                          <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                            <Activity className="h-4 w-4 text-orange-600" />
+                          </div>
+                        </div>
                       </CardHeader>
                       <CardContent>
                         <div className="text-2xl font-bold">{wellnessMetrics.length}</div>
-                        <p className="text-xs text-muted-foreground">
-                          Data points collected
-                        </p>
+                        <div className="flex items-center mt-1">
+                          <Badge variant="outline" className="bg-orange-50 text-orange-800 border-orange-200">
+                            Data points collected
+                          </Badge>
+                        </div>
                       </CardContent>
                     </Card>
                     
-                    <Card>
+                    <Card className="border-orange-100">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                          Avg. Goal Progress
-                        </CardTitle>
+                        <div className="flex justify-between items-start">
+                          <CardTitle className="text-sm font-medium text-orange-800">
+                            Avg. Goal Progress
+                          </CardTitle>
+                          <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                            <TrendingUp className="h-4 w-4 text-orange-600" />
+                          </div>
+                        </div>
                       </CardHeader>
                       <CardContent>
                         <div className="text-2xl font-bold">
@@ -749,72 +795,217 @@ export default function ReportsManager() {
                             ? Math.round(wellnessGoals.reduce((sum, goal) => sum + goal.progress, 0) / wellnessGoals.length)
                             : 0}%
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Overall wellness achievement
-                        </p>
+                        <div className="flex items-center mt-1">
+                          <Badge variant="default" className="bg-green-100 text-green-800 hover:bg-green-100">
+                            <TrendingUp className="mr-1 h-3 w-3" />
+                            3.2%
+                          </Badge>
+                          <span className="text-xs text-muted-foreground ml-2">vs. last month</span>
+                        </div>
                       </CardContent>
                     </Card>
                     
-                    <Card>
+                    <Card className="border-orange-100">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                          Community Health
-                        </CardTitle>
+                        <div className="flex justify-between items-start">
+                          <CardTitle className="text-sm font-medium text-orange-800">
+                            Wellness Index
+                          </CardTitle>
+                          <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                            <Heart className="h-4 w-4 text-orange-600" />
+                          </div>
+                        </div>
                       </CardHeader>
                       <CardContent>
                         <div className="text-2xl font-bold">
-                          {wellnessGoals.length > 0 ? "Good" : "No Data"}
+                          {wellnessGoals.length > 0 ? "84/100" : "No Data"}
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Based on wellness metrics
-                        </p>
+                        <div className="flex items-center mt-1">
+                          <Badge variant="outline" className="bg-orange-50 text-orange-800 border-orange-200">
+                            Community health score
+                          </Badge>
+                        </div>
                       </CardContent>
                     </Card>
                   </div>
                   
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-orange-800">Top Wellness Goals</h3>
-                    <div className="space-y-4">
-                      {wellnessGoals.slice(0, 5).map((goal) => (
-                        <div key={goal.id} className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">{goal.title}</span>
-                            <span className="text-sm text-muted-foreground">
-                              {goal.progress}%
-                            </span>
-                          </div>
-                          <Progress value={goal.progress} className="h-2" />
-                          <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>User: {goal.userId}</span>
-                            <span>Category: {goal.category}</span>
+                  {/* Wellness Distribution Charts */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card className="border-orange-100">
+                      <CardHeader>
+                        <CardTitle className="text-orange-800">Goal Category Distribution</CardTitle>
+                        <CardDescription>
+                          Breakdown of wellness goals by category
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="pt-2">
+                        <div className="h-[300px] flex items-center justify-center">
+                          <PieChart className="h-56 w-56 text-orange-300" />
+                          <div className="space-y-4 pl-8">
+                            {['Meditation', 'Physical', 'Spiritual', 'Mental', 'Nutritional'].map((category, index) => {
+                              const count = wellnessGoals.filter(g => 
+                                g.category.toLowerCase() === category.toLowerCase()
+                              ).length;
+                              const percentage = wellnessGoals.length > 0 
+                                ? Math.round((count / wellnessGoals.length) * 100) 
+                                : 0;
+                                
+                              const colors = ['bg-orange-600', 'bg-orange-500', 'bg-orange-400', 'bg-orange-300', 'bg-orange-200'];
+                              
+                              return (
+                                <div key={category} className="flex items-center gap-2">
+                                  <div className={`h-4 w-4 rounded-full ${colors[index % colors.length]}`}></div>
+                                  <div>
+                                    <p className="font-medium">{category}</p>
+                                    <p className="text-sm text-muted-foreground">{percentage}% ({count})</p>
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
-                      ))}
-                    </div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card className="border-orange-100">
+                      <CardHeader>
+                        <CardTitle className="text-orange-800">Goal Completion Rates</CardTitle>
+                        <CardDescription>
+                          Progress distribution across different goal types
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-6 pt-4">
+                        {['Meditation', 'Physical', 'Spiritual'].map((category) => {
+                          const categoryGoals = wellnessGoals.filter(g => 
+                            g.category.toLowerCase() === category.toLowerCase()
+                          );
+                          
+                          const avgProgress = categoryGoals.length > 0 
+                            ? Math.round(categoryGoals.reduce((sum, goal) => sum + goal.progress, 0) / categoryGoals.length) 
+                            : 0;
+                            
+                          return (
+                            <div key={category} className="space-y-2">
+                              <div className="flex justify-between items-center">
+                                <span className="font-medium text-sm">{category}</span>
+                                <span className="text-sm font-semibold text-orange-800">{avgProgress}%</span>
+                              </div>
+                              <Progress value={avgProgress} className="h-2 bg-orange-100" />
+                              <div className="flex justify-between text-xs text-muted-foreground">
+                                <span>{categoryGoals.length} goals</span>
+                                <span>
+                                  {categoryGoals.filter(g => g.progress >= 80).length} near completion
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </CardContent>
+                    </Card>
                   </div>
                   
-                  <div className="border rounded-lg p-4 border-orange-100">
-                    <h3 className="text-lg font-semibold text-orange-800 mb-4">Wellness Category Distribution</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      {['Meditation', 'Physical', 'Spiritual'].map((category) => {
-                        const count = wellnessGoals.filter(g => g.category.toLowerCase() === category.toLowerCase()).length;
-                        const percentage = wellnessGoals.length > 0 
-                          ? Math.round((count / wellnessGoals.length) * 100) 
-                          : 0;
-                          
-                        return (
-                          <div key={category} className="space-y-2">
-                            <div className="flex justify-between items-center">
-                              <span>{category}</span>
-                              <span className="text-sm">{percentage}%</span>
+                  {/* Top Wellness Goals */}
+                  <Card className="border-orange-100">
+                    <CardHeader>
+                      <CardTitle className="text-orange-800">Top Wellness Goals</CardTitle>
+                      <CardDescription>
+                        Most popular and highest-performing wellness initiatives
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {wellnessGoals.slice(0, 5).map((goal) => (
+                          <div key={goal.id} className="space-y-2 border-b border-orange-100 pb-4 last:border-0">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <div className="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center">
+                                  {goal.category.toLowerCase() === 'meditation' ? (
+                                    <Flower2 className="h-4 w-4 text-orange-600" />
+                                  ) : goal.category.toLowerCase() === 'physical' ? (
+                                    <Dumbbell className="h-4 w-4 text-orange-600" />
+                                  ) : (
+                                    <Heart className="h-4 w-4 text-orange-600" />
+                                  )}
+                                </div>
+                                <div>
+                                  <span className="font-medium block">{goal.title}</span>
+                                  <span className="text-xs text-muted-foreground">User: {goal.userId}</span>
+                                </div>
+                              </div>
+                              <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">
+                                {goal.category}
+                              </Badge>
                             </div>
-                            <Progress value={percentage} className="h-2" />
-                            <p className="text-xs text-muted-foreground">{count} goals</p>
+                            <div className="pl-10">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-xs text-muted-foreground">Progress</span>
+                                <span className="text-xs font-medium">{goal.progress}%</span>
+                              </div>
+                              <Progress value={goal.progress} className="h-2 bg-orange-100" />
+                            </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                  
+                  {/* Wellness Demographics */}
+                  <Card className="border-orange-100">
+                    <CardHeader>
+                      <CardTitle className="text-orange-800">Devotee Wellness Participation</CardTitle>
+                      <CardDescription>
+                        Analysis of wellness program adoption across demographics
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-sm">Participation by Age Group</h4>
+                          <div className="space-y-3">
+                            {[
+                              { group: "18-30", percentage: 68 },
+                              { group: "31-45", percentage: 82 },
+                              { group: "46-60", percentage: 75 },
+                              { group: "60+", percentage: 62 }
+                            ].map((item) => (
+                              <div key={item.group} className="space-y-1">
+                                <div className="flex justify-between items-center text-sm">
+                                  <span>{item.group}</span>
+                                  <span>{item.percentage}%</span>
+                                </div>
+                                <div className="w-full h-2 bg-orange-100 rounded-full overflow-hidden">
+                                  <div 
+                                    className="h-full bg-orange-600 rounded-full" 
+                                    style={{ width: `${item.percentage}%` }}
+                                  ></div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-4">
+                          <h4 className="font-medium text-sm">Top Wellness Activities</h4>
+                          <div className="space-y-3">
+                            {[
+                              { activity: "Daily Meditation", count: 215 },
+                              { activity: "Yoga Practice", count: 187 },
+                              { activity: "Spiritual Reading", count: 156 },
+                              { activity: "Mindful Eating", count: 134 },
+                              { activity: "Temple Visits", count: 128 }
+                            ].map((item, i) => (
+                              <div key={i} className="flex justify-between items-center text-sm pb-2 border-b border-orange-100 last:border-0">
+                                <span>{item.activity}</span>
+                                <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">
+                                  {item.count} participants
+                                </Badge>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               )}
             </CardContent>
