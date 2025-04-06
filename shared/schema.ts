@@ -616,3 +616,39 @@ export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type InsertCalendarBlock = z.infer<typeof insertCalendarBlockSchema>;
 export type InsertYoutubeLink = z.infer<typeof insertYoutubeLinkSchema>;
+
+// Hero Images table
+export const heroImages = pgTable("hero_images", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 100 }).notNull(),
+  description: text("description"),
+  imageUrl: varchar("image_url", { length: 255 }).notNull(),
+  altText: varchar("alt_text", { length: 100 }),
+  page: varchar("page", { length: 50 }).notNull().default("home"),
+  position: integer("position").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Hero image schema
+export const insertHeroImageSchema = createInsertSchema(heroImages).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export interface HeroImage {
+  id: number;
+  title: string;
+  description: string | null;
+  imageUrl: string;
+  altText: string | null;
+  page: string;
+  position: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type InsertHeroImage = z.infer<typeof insertHeroImageSchema>;

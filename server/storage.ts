@@ -18,6 +18,8 @@ import {
   type Event,
   type Notification,
   type CalendarBlock,
+  type HeroImage,
+  type InsertHeroImage,
   type YoutubeLink,
   type WellnessMetric,
   type WellnessGoal,
@@ -202,6 +204,14 @@ export interface IStorage {
   getYoutubeLinkById(id: number): Promise<YoutubeLink | null>;
   getAllYoutubeLinks(): Promise<YoutubeLink[]>;
   deleteYoutubeLink(id: number): Promise<void>;
+  
+  // Hero Image Management
+  createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage>;
+  getHeroImageById(id: number): Promise<HeroImage | null>;
+  getAllHeroImages(): Promise<HeroImage[]>;
+  getHeroImagesByPage(page: string): Promise<HeroImage[]>;
+  updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage>;
+  deleteHeroImage(id: number): Promise<void>;
 
   // Staff Management Methods
   createStaffUser(staff: {
@@ -237,6 +247,14 @@ export interface IStorage {
   searchPrograms(searchTerm: string): Promise<Program[]>;
   searchActivities(searchTerm: string): Promise<Activity[]>;
   searchEvents(searchTerm: string): Promise<Event[]>;
+  
+  // Hero Image Management
+  createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage>;
+  getHeroImageById(id: number): Promise<HeroImage | null>;
+  getAllHeroImages(): Promise<HeroImage[]>;
+  getHeroImagesByPage(page: string): Promise<HeroImage[]>;
+  updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage>;
+  deleteHeroImage(id: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -267,6 +285,7 @@ export class MemStorage implements IStorage {
   private notifications: Map<number, Notification>;
   private calendarBlocks: Map<number, CalendarBlock>;
   private youtubeLinks: Map<number, YoutubeLink>;
+  private heroImages: Map<number, HeroImage>; 
   private staffUsers: Map<number, any>;
 
   private currentIds: {
@@ -297,6 +316,7 @@ export class MemStorage implements IStorage {
     notification: number;
     calendarBlock: number;
     youtubeLink: number;
+    heroImage: number;
   };
 
   constructor() {
@@ -327,6 +347,7 @@ export class MemStorage implements IStorage {
     this.notifications = new Map();
     this.calendarBlocks = new Map();
     this.youtubeLinks = new Map();
+    this.heroImages = new Map();
     this.staffUsers = new Map();
     this.currentIds = {
       admin: 1,
@@ -356,6 +377,7 @@ export class MemStorage implements IStorage {
       notification: 1,
       calendarBlock: 1,
       youtubeLink: 1,
+      heroImage: 1,
     };
 
     // Initialize with sample data
@@ -1350,6 +1372,67 @@ export class MemStorage implements IStorage {
       const date = event.date?.toLowerCase() || '';
       return title.includes(term) || description.includes(term) || date.includes(term);
     });
+  }
+  
+  // Hero Image Management
+  async createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage> {
+    const id = this.currentIds.heroImage++;
+    const now = new Date().toISOString();
+    
+    const newHeroImage: HeroImage = {
+      id,
+      title: image.title,
+      description: image.description || null,
+      imageUrl: image.imageUrl,
+      altText: image.altText || null,
+      page: image.page || 'home',
+      position: image.position || 0,
+      isActive: image.isActive !== undefined ? image.isActive : true,
+      createdAt: now,
+      updatedAt: now,
+    };
+    
+    this.heroImages.set(id, newHeroImage);
+    return newHeroImage;
+  }
+  
+  async getHeroImageById(id: number): Promise<HeroImage | null> {
+    return this.heroImages.get(id) || null;
+  }
+  
+  async getAllHeroImages(): Promise<HeroImage[]> {
+    return Array.from(this.heroImages.values());
+  }
+  
+  async getHeroImagesByPage(page: string): Promise<HeroImage[]> {
+    return Array.from(this.heroImages.values())
+      .filter(image => image.page === page && image.isActive)
+      .sort((a, b) => a.position - b.position);
+  }
+  
+  async updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage> {
+    const existing = this.heroImages.get(id);
+    if (!existing) throw new Error("Hero image not found");
+    
+    const updated: HeroImage = {
+      ...existing,
+      ...(image.title !== undefined && { title: image.title }),
+      ...(image.description !== undefined && { description: image.description }),
+      ...(image.imageUrl !== undefined && { imageUrl: image.imageUrl }),
+      ...(image.altText !== undefined && { altText: image.altText }),
+      ...(image.page !== undefined && { page: image.page }),
+      ...(image.position !== undefined && { position: image.position }),
+      ...(image.isActive !== undefined && { isActive: image.isActive }),
+      updatedAt: new Date().toISOString(),
+    };
+    
+    this.heroImages.set(id, updated);
+    return updated;
+  }
+  
+  async deleteHeroImage(id: number): Promise<void> {
+    if (!this.heroImages.has(id)) throw new Error("Hero image not found");
+    this.heroImages.delete(id);
   }
 
   // Wellness Metrics Management

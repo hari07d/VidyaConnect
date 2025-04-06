@@ -15,7 +15,8 @@ import {
   insertSevaBookingSchema,
   insertAdminSchema,
   insertWellnessMetricSchema,
-  insertWellnessGoalSchema
+  insertWellnessGoalSchema,
+  insertHeroImageSchema
 } from "@shared/schema";
 import { z } from "zod";
 import { insertDevoteeSchema } from "@shared/schema";
@@ -1320,6 +1321,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     return data;
   }
+
+  // Hero Images Management
+  app.get("/api/hero-images", async (req, res) => {
+    try {
+      const { page } = req.query;
+      let images;
+      
+      if (page) {
+        images = await storage.getHeroImagesByPage(page as string);
+      } else {
+        images = await storage.getAllHeroImages();
+      }
+      
+      res.json(images);
+    } catch (error) {
+      console.error("Error fetching hero images:", error);
+      res.status(500).json({ message: "Failed to fetch hero images" });
+    }
+  });
+
+  app.get("/api/hero-images/:id", async (req, res) => {
+    try {
+      const image = await storage.getHeroImageById(Number(req.params.id));
+      if (!image) {
+        return res.status(404).json({ message: "Hero image not found" });
+      }
+      res.json(image);
+    } catch (error) {
+      console.error("Error fetching hero image:", error);
+      res.status(500).json({ message: "Failed to fetch hero image" });
+    }
+  });
+
+  app.post("/api/admin/hero-images", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertHeroImageSchema.parse(req.body);
+      const image = await storage.createHeroImage(data, req.session.admin.id);
+      res.status(201).json(image);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating hero image:", error);
+        res.status(500).json({ message: "Failed to create hero image" });
+      }
+    }
+  });
+
+  app.put("/api/admin/hero-images/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertHeroImageSchema.partial().parse(req.body);
+      const image = await storage.updateHeroImage(Number(req.params.id), data);
+      res.json(image);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating hero image:", error);
+        res.status(500).json({ message: "Failed to update hero image" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/hero-images/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteHeroImage(Number(req.params.id));
+      res.json({ message: "Hero image deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting hero image:", error);
+      res.status(500).json({ message: "Failed to delete hero image" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
