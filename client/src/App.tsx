@@ -42,6 +42,7 @@ import YoutubeLinksManager from "@/pages/admin/YoutubeLinksManager";
 import ReportsManager from "@/pages/admin/ReportsManager";
 import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
+import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 
 
 // Generate a temporary user ID for demo purposes
@@ -154,6 +155,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(WellnessMetricsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/hero-images">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(HeroImagesManager)} />
             </Switch>
           </AdminLayout>
         </Route>
