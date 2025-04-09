@@ -1,6 +1,10 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import multer from "multer";
+import fs from "fs";
+import path from "path";
+import { z } from "zod";
 import { 
   insertScheduleSchema, 
   insertProgramSchema, 
@@ -16,10 +20,9 @@ import {
   insertAdminSchema,
   insertWellnessMetricSchema,
   insertWellnessGoalSchema,
-  insertHeroImageSchema
+  insertHeroImageSchema,
+  insertDevoteeSchema
 } from "@shared/schema";
-import { z } from "zod";
-import { insertDevoteeSchema } from "@shared/schema";
 import bcryptjs from 'bcryptjs';
 
 declare module 'express-session' {
@@ -87,6 +90,35 @@ const authenticateAdmin = async (
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Configure multer for file uploads
+  const uploadStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+      // Store uploads in the attached_assets folder
+      cb(null, path.join(process.cwd(), 'attached_assets'));
+    },
+    filename: (req, file, cb) => {
+      // Keep the original filename
+      cb(null, file.originalname);
+    }
+  });
+  
+  const upload = multer({ storage: uploadStorage });
+  
+  // File upload endpoint
+  app.post('/api/admin/upload', authenticateAdmin, upload.single('file'), (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'No file uploaded' });
+      }
+      
+      // Return the path to the uploaded file
+      const filePath = `/attached_assets/${req.file.filename}`;
+      res.json({ url: filePath });
+    } catch (error) {
+      console.error('File upload error:', error);
+      res.status(500).json({ message: 'File upload failed' });
+    }
+  });
   // Admin authentication
   app.post("/api/admin/login", async (req, res) => {
     try {

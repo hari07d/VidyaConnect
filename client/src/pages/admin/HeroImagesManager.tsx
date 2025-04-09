@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle } from "lucide-react";
+import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,15 +27,16 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
 
-// Form data type with all string fields (no nulls)
+// Simplified form data type
 type HeroImageFormData = {
   title: string;
-  description: string;
   imageUrl: string;
-  altText: string;
   page: string;
   position: number;
   isActive: boolean;
+  // We need to keep these for the InsertHeroImage compatibility
+  description: string | null;
+  altText: string | null;
 };
 
 export default function HeroImagesManager() {
@@ -44,15 +45,43 @@ export default function HeroImagesManager() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<HeroImage | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
   const [formData, setFormData] = useState<HeroImageFormData>({
     title: "",
-    description: "",
     imageUrl: "",
-    altText: "",
     page: "home",
     position: 0,
     isActive: true,
+    description: null,
+    altText: null,
   });
+  
+  // Function to upload a file and get back a URL
+  const uploadFile = async (file: File): Promise<string> => {
+    try {
+      // Create a FormData object to send the file
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      // Upload the file using fetch API
+      const response = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to upload file');
+      }
+      
+      const data = await response.json();
+      return data.url; // Return the URL of the uploaded file
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      throw error;
+    }
+  };
 
   // Fetch all hero images
   const { data: heroImages = [], isLoading } = useQuery<HeroImage[]>({
@@ -157,40 +186,90 @@ export default function HeroImagesManager() {
   const resetForm = () => {
     setFormData({
       title: "",
-      description: "",
+      description: null,
       imageUrl: "",
-      altText: "",
+      altText: null,
       page: "home",
       position: 0,
       isActive: true,
     });
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
-  const handleAddSubmit = (e: React.FormEvent) => {
+  const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Convert form data to InsertHeroImage format
-    const heroImageData: InsertHeroImage = {
-      ...formData,
-      // Convert empty strings to null for nullable fields
-      description: formData.description || null,
-      altText: formData.altText || null,
-    };
-    createMutation.mutate(heroImageData);
+    
+    try {
+      // If a file was selected, upload it first
+      let imageUrl = formData.imageUrl;
+      if (selectedFile) {
+        try {
+          // Upload the file to the server
+          imageUrl = await uploadFile(selectedFile);
+          console.log('File uploaded successfully:', imageUrl);
+        } catch (error) {
+          console.error('Error uploading file:', error);
+          throw new Error('Failed to upload image file');
+        }
+      }
+      
+      // Convert form data to InsertHeroImage format
+      const heroImageData: InsertHeroImage = {
+        ...formData,
+        imageUrl,
+        // Keep nullable fields
+        description: formData.description,
+        altText: formData.altText,
+      };
+      
+      createMutation.mutate(heroImageData);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to upload image",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleEditSubmit = (e: React.FormEvent) => {
+  const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedImage) return;
     
-    // Convert form data to InsertHeroImage format
-    const heroImageData: InsertHeroImage = {
-      ...formData,
-      // Convert empty strings to null for nullable fields
-      description: formData.description || null,
-      altText: formData.altText || null,
-    };
-    
-    updateMutation.mutate({ id: selectedImage.id, data: heroImageData });
+    try {
+      // If a file was selected, upload it first
+      let imageUrl = formData.imageUrl;
+      if (selectedFile) {
+        try {
+          // Upload the file to the server
+          imageUrl = await uploadFile(selectedFile);
+          console.log('File uploaded successfully:', imageUrl);
+        } catch (error) {
+          console.error('Error uploading file:', error);
+          throw new Error('Failed to upload image file');
+        }
+      }
+      
+      // Convert form data to InsertHeroImage format
+      const heroImageData: InsertHeroImage = {
+        ...formData,
+        imageUrl,
+        // Keep nullable fields
+        description: formData.description,
+        altText: formData.altText,
+      };
+      
+      updateMutation.mutate({ id: selectedImage.id, data: heroImageData });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to upload image",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleDelete = () => {
@@ -202,9 +281,9 @@ export default function HeroImagesManager() {
     setSelectedImage(image);
     setFormData({
       title: image.title,
-      description: image.description !== null ? image.description : "",
+      description: image.description,
       imageUrl: image.imageUrl,
-      altText: image.altText !== null ? image.altText : "",
+      altText: image.altText,
       page: image.page,
       position: image.position,
       isActive: image.isActive,
@@ -333,34 +412,39 @@ export default function HeroImagesManager() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="description">Description</Label>
-                <Input
-                  id="description"
-                  name="description"
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  type="text"
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="imageUrl">Image URL</Label>
-                <Input
-                  id="imageUrl"
-                  name="imageUrl"
-                  value={formData.imageUrl}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="altText">Alt Text</Label>
-                <Input
-                  id="altText"
-                  name="altText"
-                  value={formData.altText}
-                  onChange={handleInputChange}
-                  type="text"
-                />
+                <Label htmlFor="imageUpload">Image Upload</Label>
+                <div className="border border-input p-2 rounded-md">
+                  <Input
+                    id="imageUpload"
+                    type="file"
+                    accept="image/*"
+                    ref={fileInputRef}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setSelectedFile(file);
+                        // Create URL for preview
+                        const imageUrl = URL.createObjectURL(file);
+                        setFormData((prev) => ({ ...prev, imageUrl }));
+                      }
+                    }}
+                  />
+                </div>
+                {formData.imageUrl && (
+                  <div className="mt-2">
+                    <p className="text-sm text-muted-foreground mb-1">Preview:</p>
+                    <div className="relative h-32 w-full overflow-hidden rounded-md border">
+                      <img 
+                        src={formData.imageUrl} 
+                        alt="Preview" 
+                        className="h-full w-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "/placeholder-image.png";
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
@@ -432,34 +516,38 @@ export default function HeroImagesManager() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="edit-description">Description</Label>
-                <Input
-                  id="edit-description"
-                  name="description"
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  type="text"
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="edit-imageUrl">Image URL</Label>
-                <Input
-                  id="edit-imageUrl"
-                  name="imageUrl"
-                  value={formData.imageUrl}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="edit-altText">Alt Text</Label>
-                <Input
-                  id="edit-altText"
-                  name="altText"
-                  value={formData.altText}
-                  onChange={handleInputChange}
-                  type="text"
-                />
+                <Label htmlFor="edit-imageUpload">Image Upload</Label>
+                <div className="border border-input p-2 rounded-md">
+                  <Input
+                    id="edit-imageUpload"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setSelectedFile(file);
+                        // Create URL for preview
+                        const imageUrl = URL.createObjectURL(file);
+                        setFormData((prev) => ({ ...prev, imageUrl }));
+                      }
+                    }}
+                  />
+                </div>
+                {formData.imageUrl && (
+                  <div className="mt-2">
+                    <p className="text-sm text-muted-foreground mb-1">Preview:</p>
+                    <div className="relative h-32 w-full overflow-hidden rounded-md border">
+                      <img 
+                        src={formData.imageUrl} 
+                        alt="Preview" 
+                        className="h-full w-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "/placeholder-image.png";
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
