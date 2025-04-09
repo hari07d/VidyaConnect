@@ -24,13 +24,13 @@ export default function WellnessDashboardPage() {
       <div className="relative container pt-10 pb-16">
         {/* Decorative elements */}
         <div className="absolute right-0 -top-10 opacity-10">
-          <FormattedImage src="/images/lotus-flower.svg" alt="" className="w-52 h-52" />
+          <FormattedImage src="/attached_assets/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg" alt="" className="w-52 h-52" />
         </div>
         <div className="absolute left-0 bottom-0 opacity-10">
-          <FormattedImage src="/images/om-symbol.svg" alt="" className="w-40 h-40" />
+          <FormattedImage src="/attached_assets/balaji-shankha-1024x1024.jpg" alt="" className="w-40 h-40" />
         </div>
         <div className="absolute right-0 bottom-0 opacity-10 rotate-180">
-          <FormattedImage src="/images/flower-decoration.svg" alt="" className="w-40 h-40" />
+          <FormattedImage src="/attached_assets/balaji-chakra.jpg" alt="" className="w-40 h-40" />
         </div>
         
         {/* Page header with animated background glow */}
