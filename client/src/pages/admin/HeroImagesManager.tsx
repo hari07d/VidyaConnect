@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { FormattedImage } from "@/components/ui/formatted-image";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
 
 // Simplified form data type
@@ -305,14 +306,10 @@ export default function HeroImagesManager() {
         <div className="flex justify-center">
           <div className="relative h-12 w-20 overflow-hidden rounded-md border">
             {row.original.imageUrl ? (
-              <img
-                src={row.original.imageUrl.startsWith('/') ? row.original.imageUrl : `/${row.original.imageUrl}`}
+              <FormattedImage
+                src={row.original.imageUrl}
                 alt={row.original.title}
-                className="object-cover"
-                onError={(e) => {
-                  console.error("Failed to load image preview:", row.original.imageUrl);
-                  (e.target as HTMLImageElement).src = "/placeholder-image.png";
-                }}
+                className="h-full w-full object-cover"
               />
             ) : (
               <div className="flex h-full items-center justify-center bg-muted">
@@ -435,13 +432,10 @@ export default function HeroImagesManager() {
                   <div className="mt-2">
                     <p className="text-sm text-muted-foreground mb-1">Preview:</p>
                     <div className="relative h-32 w-full overflow-hidden rounded-md border">
-                      <img 
+                      <FormattedImage 
                         src={formData.imageUrl} 
                         alt="Preview" 
                         className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = "/placeholder-image.png";
-                        }}
                       />
                     </div>
                   </div>
@@ -538,13 +532,10 @@ export default function HeroImagesManager() {
                   <div className="mt-2">
                     <p className="text-sm text-muted-foreground mb-1">Preview:</p>
                     <div className="relative h-32 w-full overflow-hidden rounded-md border">
-                      <img 
+                      <FormattedImage 
                         src={formData.imageUrl} 
                         alt="Preview" 
                         className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = "/placeholder-image.png";
-                        }}
                       />
                     </div>
                   </div>

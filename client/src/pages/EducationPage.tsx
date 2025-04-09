@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { FormattedImage } from "@/components/ui/formatted-image";
 import type { Program, HeroImage } from "@shared/schema";
 
 export default function EducationPage() {
@@ -32,15 +33,11 @@ export default function EducationPage() {
           <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[400px]"></div>
         ) : heroImages.length > 0 ? (
           <div className="relative">
-            <img 
-              src={heroImages[0].imageUrl.startsWith('/') ? heroImages[0].imageUrl : `/${heroImages[0].imageUrl}`} 
+            <FormattedImage 
+              src={heroImages[0].imageUrl} 
               alt={heroImages[0].altText || heroImages[0].title} 
               className="w-full h-[400px] object-cover rounded-lg"
-              onError={(e) => {
-                console.error("Failed to load image:", heroImages[0].imageUrl);
-                // Fallback in case the image fails to load
-                (e.target as HTMLImageElement).src = "/attached_assets/FB_IMG_1621519563855.jpg";
-              }}
+              fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
               <div className="p-6 text-white">
@@ -54,7 +51,7 @@ export default function EducationPage() {
         ) : (
           // Fallback if no hero images are found
           <div className="relative">
-            <img 
+            <FormattedImage 
               src="/attached_assets/FB_IMG_1621519563855.jpg"
               alt="Temple Teaching Session" 
               className="w-full h-[400px] object-cover rounded-lg"

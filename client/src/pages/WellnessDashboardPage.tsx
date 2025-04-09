@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { FormattedImage } from "@/components/ui/formatted-image";
 
 // For demo purposes, using a static userId. In a real app, this would come from authentication
 const DEMO_USER_ID = "demo-user-123";
@@ -23,13 +24,13 @@ export default function WellnessDashboardPage() {
       <div className="relative container pt-10 pb-16">
         {/* Decorative elements */}
         <div className="absolute right-0 -top-10 opacity-10">
-          <img src="/images/lotus-flower.svg" alt="" className="w-52 h-52" />
+          <FormattedImage src="/images/lotus-flower.svg" alt="" className="w-52 h-52" />
         </div>
         <div className="absolute left-0 bottom-0 opacity-10">
-          <img src="/images/om-symbol.svg" alt="" className="w-40 h-40" />
+          <FormattedImage src="/images/om-symbol.svg" alt="" className="w-40 h-40" />
         </div>
         <div className="absolute right-0 bottom-0 opacity-10 rotate-180">
-          <img src="/images/flower-decoration.svg" alt="" className="w-40 h-40" />
+          <FormattedImage src="/images/flower-decoration.svg" alt="" className="w-40 h-40" />
         </div>
         
         {/* Page header with animated background glow */}

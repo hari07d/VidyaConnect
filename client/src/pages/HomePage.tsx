@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormattedImage } from "@/components/ui/formatted-image";
 import {
   CalendarDays,
   BookOpen,
@@ -85,15 +86,11 @@ export default function HomePage() {
           ) : heroImages.length > 0 ? (
             // Display the first hero image (or you could map through them if you want to show multiple)
             <div className="relative rounded-xl overflow-hidden shadow-lg">
-              <img 
-                src={heroImages[0].imageUrl.startsWith('/') ? heroImages[0].imageUrl : `/${heroImages[0].imageUrl}`} 
+              <FormattedImage 
+                src={heroImages[0].imageUrl} 
                 alt={heroImages[0].altText || heroImages[0].title} 
                 className="w-full h-[450px] object-cover"
-                onError={(e) => {
-                  console.error("Failed to load image:", heroImages[0].imageUrl);
-                  // Fallback in case the image fails to load
-                  (e.target as HTMLImageElement).src = "/attached_assets/FB_IMG_1621519563855.jpg";
-                }}
+                fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
                 <div className="p-8 text-white">
@@ -109,7 +106,7 @@ export default function HomePage() {
           ) : (
             // Fallback if no hero images are found
             <div className="relative rounded-xl overflow-hidden shadow-lg">
-              <img 
+              <FormattedImage 
                 src="/attached_assets/FB_IMG_1621519563855.jpg" 
                 alt="Temple teaching session" 
                 className="w-full h-[450px] object-cover"
