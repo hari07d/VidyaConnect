@@ -306,10 +306,11 @@ export default function HeroImagesManager() {
           <div className="relative h-12 w-20 overflow-hidden rounded-md border">
             {row.original.imageUrl ? (
               <img
-                src={row.original.imageUrl}
+                src={row.original.imageUrl.startsWith('/') ? row.original.imageUrl : `/${row.original.imageUrl}`}
                 alt={row.original.title}
                 className="object-cover"
                 onError={(e) => {
+                  console.error("Failed to load image preview:", row.original.imageUrl);
                   (e.target as HTMLImageElement).src = "/placeholder-image.png";
                 }}
               />

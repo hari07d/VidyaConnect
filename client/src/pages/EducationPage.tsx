@@ -33,10 +33,11 @@ export default function EducationPage() {
         ) : heroImages.length > 0 ? (
           <div className="relative">
             <img 
-              src={heroImages[0].imageUrl}
+              src={heroImages[0].imageUrl.startsWith('/') ? heroImages[0].imageUrl : `/${heroImages[0].imageUrl}`} 
               alt={heroImages[0].altText || heroImages[0].title} 
               className="w-full h-[400px] object-cover rounded-lg"
               onError={(e) => {
+                console.error("Failed to load image:", heroImages[0].imageUrl);
                 // Fallback in case the image fails to load
                 (e.target as HTMLImageElement).src = "/attached_assets/FB_IMG_1621519563855.jpg";
               }}
