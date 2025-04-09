@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { Schedule, Program, Activity } from "@shared/schema";
+import type { Schedule, Program, Activity, HeroImage } from "@shared/schema";
 
 export default function HomePage() {
   const { data: schedules = [] } = useQuery<Schedule[]>({
@@ -40,6 +40,16 @@ export default function HomePage() {
 
   const { data: activities = [] } = useQuery<Activity[]>({
     queryKey: ["/api/activities"],
+  });
+  
+  // Fetch hero images for the home page
+  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<HeroImage[]>({
+    queryKey: ["/api/hero-images", "home"],
+    queryFn: async () => {
+      const res = await fetch("/api/hero-images?page=home");
+      if (!res.ok) throw new Error("Failed to fetch hero images");
+      return res.json();
+    },
   });
 
   const quickLinks = [
@@ -70,21 +80,49 @@ export default function HomePage() {
       {/* Hero Image Section */}
       <section className="bg-[#FFF8E7] py-6 px-4">
         <div className="container max-w-[1400px] mx-auto">
-          <div className="relative rounded-xl overflow-hidden shadow-lg">
-            <img 
-              src="/attached_assets/FB_IMG_1621519563855.jpg" 
-              alt="Temple teaching session" 
-              className="w-full h-[450px] object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
-              <div className="p-8 text-white">
-                <h2 className="text-3xl font-bold mb-2">Traditional Teachings</h2>
-                <p className="text-xl max-w-3xl text-white/90">
-                  Experience the depth of ancient wisdom through authentic traditional education
-                </p>
+          {isLoadingHeroImages ? (
+            <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[450px]"></div>
+          ) : heroImages.length > 0 ? (
+            // Display the first hero image (or you could map through them if you want to show multiple)
+            <div className="relative rounded-xl overflow-hidden shadow-lg">
+              <img 
+                src={heroImages[0].imageUrl} 
+                alt={heroImages[0].altText || heroImages[0].title} 
+                className="w-full h-[450px] object-cover"
+                onError={(e) => {
+                  // Fallback in case the image fails to load
+                  (e.target as HTMLImageElement).src = "/attached_assets/FB_IMG_1621519563855.jpg";
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
+                <div className="p-8 text-white">
+                  <h2 className="text-3xl font-bold mb-2">{heroImages[0].title}</h2>
+                  {heroImages[0].description && (
+                    <p className="text-xl max-w-3xl text-white/90">
+                      {heroImages[0].description}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            // Fallback if no hero images are found
+            <div className="relative rounded-xl overflow-hidden shadow-lg">
+              <img 
+                src="/attached_assets/FB_IMG_1621519563855.jpg" 
+                alt="Temple teaching session" 
+                className="w-full h-[450px] object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
+                <div className="p-8 text-white">
+                  <h2 className="text-3xl font-bold mb-2">Traditional Teachings</h2>
+                  <p className="text-xl max-w-3xl text-white/90">
+                    Experience the depth of ancient wisdom through authentic traditional education
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
