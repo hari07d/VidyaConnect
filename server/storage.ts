@@ -317,6 +317,7 @@ export class MemStorage implements IStorage {
     calendarBlock: number;
     youtubeLink: number;
     heroImage: number;
+    staffUser: number;
   };
 
   constructor() {
@@ -378,6 +379,7 @@ export class MemStorage implements IStorage {
       calendarBlock: 1,
       youtubeLink: 1,
       heroImage: 1,
+      staffUser: 1,
     };
 
     // Initialize with sample data
@@ -470,6 +472,50 @@ export class MemStorage implements IStorage {
 
     for (const activity of sampleActivities) {
       await this.createActivity(activity, 1);
+    }
+    
+    // Sample hero images
+    const sampleHeroImages: InsertHeroImage[] = [
+      {
+        title: "SVT",
+        description: "Temple Main View",
+        imageUrl: "/attached_assets/FB_IMG_1621519563855.jpg",
+        altText: "Temple Main View",
+        page: "home",
+        position: 1,
+        isActive: true,
+      },
+      {
+        title: "SVT1",
+        description: "Temple Interior",
+        imageUrl: "/attached_assets/balaji-chakra.jpg",
+        altText: "Temple Interior View",
+        page: "temple",
+        position: 1,
+        isActive: true,
+      },
+      {
+        title: "SVPT@",
+        description: "Seva Services",
+        imageUrl: "/attached_assets/balaji-shankha-1024x1024.jpg",
+        altText: "Seva Services",
+        page: "seva",
+        position: 1,
+        isActive: true,
+      },
+      {
+        title: "SVT@",
+        description: "Temple Education Programs",
+        imageUrl: "/attached_assets/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg",
+        altText: "Education Programs",
+        page: "education",
+        position: 1,
+        isActive: true,
+      },
+    ];
+
+    for (const heroImage of sampleHeroImages) {
+      await this.createHeroImage(heroImage, 1);
     }
   }
 
@@ -1286,7 +1332,7 @@ export class MemStorage implements IStorage {
     name: string;
     email: string;
   }): Promise<any> {
-    const id = this.currentIds.admin++;
+    const id = this.currentIds.staffUser++;
     const now = new Date();
     const newStaff = {
       id,
