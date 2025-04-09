@@ -66,6 +66,27 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      
+      {/* Hero Image Section */}
+      <section className="bg-[#FFF8E7] py-6 px-4">
+        <div className="container max-w-[1400px] mx-auto">
+          <div className="relative rounded-xl overflow-hidden shadow-lg">
+            <img 
+              src="/attached_assets/FB_IMG_1621519563855.jpg" 
+              alt="Temple teaching session" 
+              className="w-full h-[450px] object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
+              <div className="p-8 text-white">
+                <h2 className="text-3xl font-bold mb-2">Traditional Teachings</h2>
+                <p className="text-xl max-w-3xl text-white/90">
+                  Experience the depth of ancient wisdom through authentic traditional education
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Quick Links Grid */}
       <section className="py-8 px-4 bg-[#FFF5E1]">

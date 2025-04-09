@@ -7,14 +7,32 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import type { Program } from "@shared/schema";
 
 export default function EducationPage() {
-  const { data: programs, isLoading } = useQuery({
+  const { data: programs = [], isLoading } = useQuery<Program[]>({
     queryKey: ["/api/programs"],
   });
 
   return (
     <div className="container py-16 space-y-12">
+      {/* Hero Image Section */}
+      <section className="relative overflow-hidden rounded-lg mb-8">
+        <div className="relative">
+          <img 
+            src="/attached_assets/FB_IMG_1621519563855.jpg"
+            alt="Temple Teaching Session" 
+            className="w-full h-[400px] object-cover rounded-lg"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+            <div className="p-6 text-white">
+              <h2 className="text-3xl font-bold">Temple Teaching</h2>
+              <p className="text-white/80 mt-2">Traditional wisdom passed through generations</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
       <section className="space-y-4">
         <h1 className="text-4xl font-bold">Education</h1>
         <p className="text-xl text-muted-foreground">
@@ -28,7 +46,7 @@ export default function EducationPage() {
           <div>Loading programs...</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {programs?.map((program) => (
+            {programs.map((program: Program) => (
               <Card key={program.id}>
                 <CardHeader>
                   <CardTitle>{program.name}</CardTitle>
