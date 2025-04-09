@@ -81,6 +81,7 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "projects",
     },
     { href: "/admin/gallery", icon: ImageIcon, label: "Gallery", tourId: "gallery" },
+    { href: "/admin/hero-images", icon: ImageIcon, label: "Hero Images", tourId: "hero-images" },
     { href: "/admin/events", icon: CalendarClock, label: "Upcoming Events", tourId: "events" },
     {
       href: "/admin/notifications",
