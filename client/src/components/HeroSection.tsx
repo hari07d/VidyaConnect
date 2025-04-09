@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import TranslatedText from "@/components/TranslatedText";
 import { formatImageUrl } from "@/lib/utils";
+import { FormattedImage } from "@/components/ui/formatted-image";
 
 interface HeroSectionProps {
   title?: string;
@@ -16,7 +17,7 @@ export default function HeroSection({
   title,
   subtitle,
   description,
-  imageUrl = '/images/temple-bg.jpg',
+  imageUrl = '/attached_assets/FB_IMG_1621519563855.jpg',
   showButton = true,
   buttonText,
   height = 'lg',
@@ -69,10 +70,13 @@ export default function HeroSection({
       </div>
       
       <div className="absolute inset-0 z-0">
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-20"
-          style={{ backgroundImage: `url(${formatImageUrl(imageUrl)})` }}
-        />
+        <div className="absolute inset-0 opacity-20">
+          <FormattedImage 
+            src={imageUrl} 
+            alt="Hero background" 
+            className="w-full h-full object-cover"
+          />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-background/0 via-background/50 to-background" />
       </div>
     </div>
