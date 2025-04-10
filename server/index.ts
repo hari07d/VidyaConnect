@@ -46,6 +46,10 @@ app.use((req, res, next) => {
 
   // Set up authentication
   setupAuth(app);
+  
+  // Serve static files from attached_assets directory
+  app.use('/attached_assets', express.static('attached_assets'));
+  console.log("Set up route to serve files from attached_assets directory");
 
   // Register routes after auth setup
   const server = await registerRoutes(app);
