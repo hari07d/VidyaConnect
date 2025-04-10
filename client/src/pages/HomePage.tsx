@@ -87,24 +87,28 @@ export default function HomePage() {
           {isLoadingHeroImages ? (
             <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[450px]"></div>
           ) : heroImages.length > 0 ? (
-            // Display the first hero image (or you could map through them if you want to show multiple)
-            <div className="relative rounded-xl overflow-hidden shadow-lg">
-              <FormattedImage 
-                src={heroImages[0].imageUrl} 
-                alt={heroImages[0].altText || heroImages[0].title} 
-                className="w-full h-[450px] object-cover"
-                fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
-                <div className="p-8 text-white">
-                  <h2 className="text-3xl font-bold mb-2">{heroImages[0].title}</h2>
-                  {heroImages[0].description && (
-                    <p className="text-xl max-w-3xl text-white/90">
-                      {heroImages[0].description}
-                    </p>
-                  )}
+            // Display all hero images in a grid layout
+            <div className={`grid ${heroImages.length > 1 ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-1'}`}>
+              {heroImages.map((heroImage, index) => (
+                <div key={heroImage.id} className="relative rounded-xl overflow-hidden shadow-lg">
+                  <FormattedImage 
+                    src={heroImage.imageUrl} 
+                    alt={heroImage.altText || heroImage.title} 
+                    className="w-full h-[450px] object-cover"
+                    fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
+                    <div className="p-8 text-white">
+                      <h2 className="text-3xl font-bold mb-2">{heroImage.title}</h2>
+                      {heroImage.description && (
+                        <p className="text-xl max-w-3xl text-white/90">
+                          {heroImage.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
           ) : (
             // Fallback if no hero images are found

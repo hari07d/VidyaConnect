@@ -23,7 +23,7 @@ import {
   Users,
   LucideIcon
 } from "lucide-react";
-import type { SevaItem } from "@shared/schema";
+import type { SevaItem, HeroImage } from "@shared/schema";
 import HeroSection from "@/components/HeroSection";
 
 interface ServiceCardProps {
@@ -84,14 +84,27 @@ export default function OnlineServicesPage() {
   });
   
   // Fetch hero images for the services page
-  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<any[]>({
-    queryKey: ["/api/hero-images", "seva"],
+  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<HeroImage[]>({
+    queryKey: ["/api/hero-images", "services"],
     queryFn: async () => {
       console.log("Fetching hero images for services page");
-      const res = await fetch("/api/hero-images?page=seva");
+      // First try services page, then fallback to seva (for compatibility)
+      const res = await fetch("/api/hero-images?page=services");
       if (!res.ok) throw new Error("Failed to fetch hero images");
       const data = await res.json();
       console.log("Hero images fetched for services page:", data);
+      
+      // If no services images found, try seva as fallback
+      if (data.length === 0) {
+        console.log("No services images found, trying seva images as fallback");
+        const sevaRes = await fetch("/api/hero-images?page=seva");
+        if (sevaRes.ok) {
+          const sevaData = await sevaRes.json();
+          console.log("Seva images fetched as fallback:", sevaData);
+          return sevaData;
+        }
+      }
+      
       return data;
     },
   });
