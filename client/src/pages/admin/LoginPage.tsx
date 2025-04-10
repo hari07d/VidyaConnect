@@ -41,24 +41,10 @@ export default function LoginPage() {
     try {
       console.log("Attempting login with username:", data.username);
 
-      const response = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-        credentials: "include",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Login failed");
-      }
-
-      // Update local auth state
+      // Use the login function from our auth store which handles the API call
       await login(data.username, data.password);
 
+      // If login is successful, redirect to admin dashboard
       setLocation("/admin");
       toast({
         title: "Login successful",

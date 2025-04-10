@@ -21,10 +21,11 @@ export const useAdminAuth = create<AdminAuthState>()(
         try {
           const res = await apiRequest("POST", "/api/admin/login", { username, password });
           const data = await res.json();
-          if (!data.username) {
+          if (!data.admin || !data.admin.username) {
+            console.error("Invalid server response:", data);
             throw new Error("Invalid response from server");
           }
-          set({ isAuthenticated: true, username: data.username });
+          set({ isAuthenticated: true, username: data.admin.username });
         } catch (error) {
           console.error("Login error:", error);
           throw error;
