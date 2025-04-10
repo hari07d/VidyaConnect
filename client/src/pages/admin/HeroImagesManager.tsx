@@ -27,6 +27,7 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
+import { withAdminAuth } from "@/lib/adminAuth";
 
 // Simplified form data type
 type HeroImageFormData = {
@@ -40,7 +41,7 @@ type HeroImageFormData = {
   altText: string | null;
 };
 
-export default function HeroImagesManager() {
+function HeroImagesManager() {
   const { toast } = useToast();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -613,3 +614,5 @@ export default function HeroImagesManager() {
     </AdminLayout>
   );
 }
+
+export default withAdminAuth(HeroImagesManager);
