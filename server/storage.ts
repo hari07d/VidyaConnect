@@ -1451,9 +1451,19 @@ export class MemStorage implements IStorage {
   }
   
   async getHeroImagesByPage(page: string): Promise<HeroImage[]> {
-    return Array.from(this.heroImages.values())
-      .filter(image => image.page === page && image.isActive)
-      .sort((a, b) => a.position - b.position);
+    console.log(`Fetching hero images for page: "${page}"`);
+    const allImages = Array.from(this.heroImages.values());
+    console.log(`Total hero images available: ${allImages.length}`);
+    
+    const filteredImages = allImages.filter(image => {
+      const match = image.page === page && image.isActive;
+      console.log(`Image ID ${image.id}, page: "${image.page}", active: ${image.isActive}, match: ${match}`);
+      return match;
+    });
+    
+    console.log(`Filtered hero images for page "${page}": ${filteredImages.length}`);
+    
+    return filteredImages.sort((a, b) => a.position - b.position);
   }
   
   async updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage> {

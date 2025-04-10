@@ -18,21 +18,28 @@ export function FormattedImage({
 
   useEffect(() => {
     // Normalize the image URL when the component mounts or src changes
-    const formattedSrc = formatImageUrl(src);
-    console.log("FormattedImage: Trying to load", formattedSrc);
-    setImageSrc(formattedSrc);
-    setError(false);
-  }, [src]);
+    try {
+      console.log("FormattedImage: Original src:", src);
+      const formattedSrc = formatImageUrl(src);
+      console.log("FormattedImage: Formatted src:", formattedSrc);
+      setImageSrc(formattedSrc);
+      setError(false);
+    } catch (err) {
+      console.error("Error formatting image URL:", err);
+      setError(true);
+      setImageSrc(fallbackSrc);
+    }
+  }, [src, fallbackSrc]);
 
   const handleError = () => {
-    console.error("Failed to load image:", imageSrc);
+    console.error("Failed to load image:", imageSrc, "Falling back to:", fallbackSrc);
     setError(true);
-    setImageSrc(fallbackSrc);
+    setImageSrc(formatImageUrl(fallbackSrc));
   };
 
   return (
     <img
-      src={error ? fallbackSrc : imageSrc}
+      src={error ? formatImageUrl(fallbackSrc) : imageSrc}
       alt={alt}
       onError={handleError}
       {...props}

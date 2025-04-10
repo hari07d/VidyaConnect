@@ -47,9 +47,12 @@ export default function HomePage() {
   const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images", "home"],
     queryFn: async () => {
+      console.log("Fetching hero images for home page");
       const res = await fetch("/api/hero-images?page=home");
       if (!res.ok) throw new Error("Failed to fetch hero images");
-      return res.json();
+      const data = await res.json();
+      console.log("Hero images fetched:", data);
+      return data;
     },
   });
 
