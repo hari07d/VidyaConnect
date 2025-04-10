@@ -83,17 +83,41 @@ export default function OnlineServicesPage() {
     queryKey: ["/api/seva-items"],
   });
   
+  // Fetch hero images for the services page
+  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<any[]>({
+    queryKey: ["/api/hero-images", "seva"],
+    queryFn: async () => {
+      console.log("Fetching hero images for services page");
+      const res = await fetch("/api/hero-images?page=seva");
+      if (!res.ok) throw new Error("Failed to fetch hero images");
+      const data = await res.json();
+      console.log("Hero images fetched for services page:", data);
+      return data;
+    },
+  });
+  
   // Filter to only show items from enabled groups
   const sevaItems = allSevaItems.filter(item => enabledGroupIds.has(item.groupId));
 
   return (
     <div className="min-h-screen bg-amber-50">
-      <HeroSection
-        title="Online Temple Services"
-        subtitle="Connect with the divine from anywhere through our comprehensive online services"
-        imageUrl="/images/temple-services-bg.jpg"
-        height="sm"
-      />
+      {isLoadingHeroImages ? (
+        <div className="animate-pulse h-[30vh] bg-gray-300"></div>
+      ) : heroImages.length > 0 ? (
+        <HeroSection
+          title="Online Temple Services"
+          subtitle="Connect with the divine from anywhere through our comprehensive online services"
+          imageUrl={heroImages[0].imageUrl}
+          height="sm"
+        />
+      ) : (
+        <HeroSection
+          title="Online Temple Services"
+          subtitle="Connect with the divine from anywhere through our comprehensive online services"
+          imageUrl="/attached_assets/FB_IMG_1621519563855.jpg"
+          height="sm"
+        />
+      )}
 
       <div className="container py-8 max-w-7xl mx-auto">
         <Tabs defaultValue="all" className="space-y-8">
