@@ -29,9 +29,9 @@ export default function HeroSection({
 }: HeroSectionProps) {
   // Map height prop to responsive heights based on viewport
   const heightClasses = {
-    sm: 'h-[280px] sm:h-[350px] md:h-[400px]',
-    md: 'h-[350px] sm:h-[450px] md:h-[550px] lg:h-[650px]',
-    lg: 'h-[400px] sm:h-[550px] md:h-[650px] lg:h-[800px]',
+    sm: 'h-[320px] sm:h-[350px] md:h-[400px]',
+    md: 'h-[400px] sm:h-[450px] md:h-[550px] lg:h-[650px]',
+    lg: 'h-[500px] sm:h-[550px] md:h-[650px] lg:h-[800px]',
   };
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -98,13 +98,13 @@ export default function HeroSection({
   return (
     <div className="flex flex-col w-full">
       {/* Hero Image Container */}
-      <div className={`relative ${heightClasses[height]} overflow-hidden`}>
+      <div className={`relative ${heightClasses[height]} overflow-hidden bg-orange-50/30`}>
         <div className="absolute inset-0 z-0">
           <div className={`absolute inset-0 transition-all duration-1000 overflow-hidden ${isAnimating ? 'opacity-80 scale-[1.05]' : 'opacity-100'}`}>
             <FormattedImage 
               src={currentImageUrl} 
               alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-              className={`w-full h-full object-cover transform scale-[1.05] transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
+              className={`w-full h-full object-scale-down sm:object-contain md:object-cover transform transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />
