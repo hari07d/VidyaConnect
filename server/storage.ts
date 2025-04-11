@@ -1455,14 +1455,21 @@ export class MemStorage implements IStorage {
     const allImages = Array.from(this.heroImages.values());
     console.log(`Total hero images available: ${allImages.length}`);
     
+    // Strict filtering: only return images with exact page match and active status
     const filteredImages = allImages.filter(image => {
-      const match = image.page === page && image.isActive;
-      console.log(`Image ID ${image.id}, page: "${image.page}", active: ${image.isActive}, match: ${match}`);
+      // Convert both to lowercase for case-insensitive comparison
+      const pageMatch = image.page.toLowerCase() === page.toLowerCase();
+      const isActive = image.isActive === true;
+      
+      const match = pageMatch && isActive;
+      console.log(`Image ID ${image.id}, page: "${image.page}", active: ${image.isActive}, pageMatch: ${pageMatch}, match: ${match}`);
+      
       return match;
     });
     
     console.log(`Filtered hero images for page "${page}": ${filteredImages.length}`);
     
+    // If no images found for this page, don't fall back to other pages (that was causing the issue)
     return filteredImages.sort((a, b) => a.position - b.position);
   }
   
