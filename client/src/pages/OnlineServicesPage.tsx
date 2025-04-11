@@ -120,8 +120,9 @@ export default function OnlineServicesPage() {
         <HeroSection
           title="Online Temple Services"
           subtitle="Connect with the divine from anywhere through our comprehensive online services"
-          imageUrl={heroImages[0].imageUrl}
+          images={heroImages}
           height="sm"
+          showButton={false}
         />
       ) : (
         <HeroSection
@@ -129,6 +130,7 @@ export default function OnlineServicesPage() {
           subtitle="Connect with the divine from anywhere through our comprehensive online services"
           imageUrl="/attached_assets/FB_IMG_1621519563855.jpg"
           height="sm"
+          showButton={false}
         />
       )}
 

@@ -1,13 +1,17 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import TranslatedText from "@/components/TranslatedText";
 import { formatImageUrl } from "@/lib/utils";
 import { FormattedImage } from "@/components/ui/formatted-image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { HeroImage } from "@shared/schema";
 
 interface HeroSectionProps {
   title?: string;
   subtitle?: string;
   description?: string;
   imageUrl?: string;
+  images?: HeroImage[];
   showButton?: boolean;
   buttonText?: string;
   height?: 'sm' | 'md' | 'lg';
@@ -18,6 +22,7 @@ export default function HeroSection({
   subtitle,
   description,
   imageUrl = '/attached_assets/FB_IMG_1621519563855.jpg',
+  images = [],
   showButton = true,
   buttonText,
   height = 'lg',
@@ -28,6 +33,35 @@ export default function HeroSection({
     md: 'min-h-[50vh]',
     lg: 'min-h-[70vh]',
   };
+
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const hasMultipleImages = images && images.length > 1;
+  
+  // Auto-rotate images if we have multiple
+  useEffect(() => {
+    if (!hasMultipleImages) return;
+    
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
+    }, 5000); // Change image every 5 seconds
+    
+    return () => clearInterval(interval);
+  }, [hasMultipleImages, images?.length]);
+  
+  const nextImage = () => {
+    if (!hasMultipleImages) return;
+    setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
+  };
+  
+  const prevImage = () => {
+    if (!hasMultipleImages) return;
+    setCurrentImageIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length);
+  };
+  
+  // Get the current image URL or use the fallback
+  const currentImageUrl = hasMultipleImages 
+    ? images[currentImageIndex]?.imageUrl 
+    : imageUrl;
 
   return (
     <div className={`relative ${heightClasses[height]} flex items-center justify-center overflow-hidden`}>
@@ -70,15 +104,49 @@ export default function HeroSection({
       </div>
       
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 opacity-20">
+        <div className="absolute inset-0 opacity-20 transition-opacity duration-1000">
           <FormattedImage 
-            src={imageUrl} 
-            alt="Hero background" 
+            src={currentImageUrl} 
+            alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
             className="w-full h-full object-cover"
           />
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-background/0 via-background/50 to-background" />
       </div>
+      
+      {/* Image navigation controls */}
+      {hasMultipleImages && (
+        <>
+          <button 
+            onClick={prevImage} 
+            className="absolute left-4 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/70 hover:bg-orange-600 text-white p-2 rounded-full"
+            aria-label="Previous image"
+          >
+            <ChevronLeft size={24} />
+          </button>
+          <button 
+            onClick={nextImage} 
+            className="absolute right-4 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/70 hover:bg-orange-600 text-white p-2 rounded-full"
+            aria-label="Next image"
+          >
+            <ChevronRight size={24} />
+          </button>
+          
+          {/* Image indicators */}
+          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-30 flex space-x-2">
+            {images.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentImageIndex(index)}
+                className={`w-3 h-3 rounded-full ${
+                  index === currentImageIndex ? 'bg-orange-600' : 'bg-orange-300'
+                }`}
+                aria-label={`Go to image ${index + 1}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

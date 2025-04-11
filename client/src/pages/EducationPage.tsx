@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { FormattedImage } from "@/components/ui/formatted-image";
+import HeroSection from "@/components/HeroSection";
 import type { Program, HeroImage } from "@shared/schema";
 
 export default function EducationPage() {
@@ -32,37 +33,21 @@ export default function EducationPage() {
         {isLoadingHeroImages ? (
           <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[400px]"></div>
         ) : heroImages.length > 0 ? (
-          <div className="relative">
-            <FormattedImage 
-              src={heroImages[0].imageUrl} 
-              alt={heroImages[0].altText || heroImages[0].title} 
-              className="w-full h-[400px] object-cover rounded-lg"
-              fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
-              <div className="p-6 text-white">
-                <h2 className="text-3xl font-bold">{heroImages[0].title}</h2>
-                {heroImages[0].description && (
-                  <p className="text-white/80 mt-2">{heroImages[0].description}</p>
-                )}
-              </div>
-            </div>
-          </div>
+          <HeroSection
+            title="Education Programs"
+            subtitle="Traditional wisdom passed through generations"
+            images={heroImages}
+            height="sm"
+            showButton={false}
+          />
         ) : (
-          // Fallback if no hero images are found
-          <div className="relative">
-            <FormattedImage 
-              src="/attached_assets/FB_IMG_1621519563855.jpg"
-              alt="Temple Teaching Session" 
-              className="w-full h-[400px] object-cover rounded-lg"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
-              <div className="p-6 text-white">
-                <h2 className="text-3xl font-bold">Temple Teaching</h2>
-                <p className="text-white/80 mt-2">Traditional wisdom passed through generations</p>
-              </div>
-            </div>
-          </div>
+          <HeroSection
+            title="Education Programs"
+            subtitle="Traditional wisdom passed through generations"
+            imageUrl="/attached_assets/FB_IMG_1621519563855.jpg"
+            height="sm"
+            showButton={false}
+          />
         )}
       </section>
       
