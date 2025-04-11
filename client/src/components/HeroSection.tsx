@@ -35,6 +35,7 @@ export default function HeroSection({
   };
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
   const hasMultipleImages = images && images.length > 1;
   
   // Auto-rotate images if we have multiple
@@ -42,20 +43,51 @@ export default function HeroSection({
     if (!hasMultipleImages) return;
     
     const interval = setInterval(() => {
-      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
-    }, 5000); // Change image every 5 seconds
+      setIsAnimating(true);
+      
+      // Change image after animation starts
+      setTimeout(() => {
+        setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
+      }, 300);
+      
+      // Reset animation state after transition completes
+      setTimeout(() => {
+        setIsAnimating(false);
+      }, 1500);
+      
+    }, 7000); // Change image every 7 seconds
     
     return () => clearInterval(interval);
   }, [hasMultipleImages, images?.length]);
   
   const nextImage = () => {
-    if (!hasMultipleImages) return;
-    setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
+    if (!hasMultipleImages || isAnimating) return;
+    setIsAnimating(true);
+    
+    // Change image after animation starts
+    setTimeout(() => {
+      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
+    }, 200);
+    
+    // Reset animation state after transition completes
+    setTimeout(() => {
+      setIsAnimating(false);
+    }, 1000);
   };
   
   const prevImage = () => {
-    if (!hasMultipleImages) return;
-    setCurrentImageIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length);
+    if (!hasMultipleImages || isAnimating) return;
+    setIsAnimating(true);
+    
+    // Change image after animation starts
+    setTimeout(() => {
+      setCurrentImageIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length);
+    }, 200);
+    
+    // Reset animation state after transition completes
+    setTimeout(() => {
+      setIsAnimating(false);
+    }, 1000);
   };
   
   // Get the current image URL or use the fallback
@@ -65,19 +97,19 @@ export default function HeroSection({
 
   return (
     <div className={`relative ${heightClasses[height]} flex items-center justify-center overflow-hidden`}>
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-black/60 z-10" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/70 z-10" />
       
       <div className="container mx-auto px-4 relative z-20">
-        <div className="text-center max-w-3xl mx-auto space-y-6">
+        <div className="text-center max-w-3xl mx-auto space-y-6 bg-black/30 backdrop-blur-sm p-8 rounded-xl shadow-2xl">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter text-white drop-shadow-lg">
             {title ? (
-              <span className="block">{title}</span>
+              <span className="block bg-gradient-to-r from-orange-400 to-orange-200 text-transparent bg-clip-text">{title}</span>
             ) : (
-              <TranslatedText textKey="heroTitle" as="span" className="block" />
+              <TranslatedText textKey="heroTitle" as="span" className="block bg-gradient-to-r from-orange-400 to-orange-200 text-transparent bg-clip-text" />
             )}
           </h1>
           
-          <h2 className="text-xl md:text-2xl lg:text-3xl text-white/90 drop-shadow-md">
+          <h2 className="text-xl md:text-2xl lg:text-3xl text-white drop-shadow-md">
             {subtitle ? (
               <span className="block">{subtitle}</span>
             ) : (
@@ -86,7 +118,7 @@ export default function HeroSection({
           </h2>
           
           {(description || !title) && (
-            <p className="text-lg text-white/80 drop-shadow-md">
+            <p className="text-lg text-white drop-shadow-md">
               {description ? (
                 <span className="block">{description}</span>
               ) : (
@@ -96,7 +128,7 @@ export default function HeroSection({
           )}
           
           {showButton && (
-            <Button size="lg" className="mt-8">
+            <Button size="lg" className="mt-8 bg-orange-600 hover:bg-orange-700 text-white font-bold px-8 py-6 shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
               {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
             </Button>
           )}
@@ -104,14 +136,14 @@ export default function HeroSection({
       </div>
       
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 transition-opacity duration-1000">
+        <div className="absolute inset-0 transition-opacity duration-1000 overflow-hidden">
           <FormattedImage 
             src={currentImageUrl} 
             alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transform scale-105 hover:scale-110 transition-transform duration-10000"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/0 via-black/10 to-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/60" />
       </div>
       
       {/* Image navigation controls */}
@@ -119,27 +151,29 @@ export default function HeroSection({
         <>
           <button 
             onClick={prevImage} 
-            className="absolute left-4 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/80 hover:bg-orange-700 text-white p-3 rounded-full shadow-md transition-all duration-200 hover:scale-110"
+            className="absolute left-8 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white p-4 rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-2 border-white/20 hover:border-white/40"
             aria-label="Previous image"
           >
-            <ChevronLeft size={24} />
+            <ChevronLeft size={28} strokeWidth={3} />
           </button>
           <button 
             onClick={nextImage} 
-            className="absolute right-4 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/80 hover:bg-orange-700 text-white p-3 rounded-full shadow-md transition-all duration-200 hover:scale-110"
+            className="absolute right-8 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white p-4 rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-2 border-white/20 hover:border-white/40"
             aria-label="Next image"
           >
-            <ChevronRight size={24} />
+            <ChevronRight size={28} strokeWidth={3} />
           </button>
           
           {/* Image indicators */}
-          <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-30 flex space-x-3 bg-black/20 px-4 py-2 rounded-full">
+          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-30 flex space-x-4 bg-black/40 backdrop-blur-sm px-6 py-3 rounded-full border border-white/10 shadow-lg">
             {images.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentImageIndex(index)}
-                className={`w-4 h-4 rounded-full transition-all duration-300 ${
-                  index === currentImageIndex ? 'bg-orange-600 scale-110' : 'bg-white/70 hover:bg-white'
+                className={`w-5 h-5 rounded-full transition-all duration-300 ${
+                  index === currentImageIndex 
+                    ? 'bg-orange-600 scale-125 ring-2 ring-white' 
+                    : 'bg-white/70 hover:bg-white hover:scale-110'
                 }`}
                 aria-label={`Go to image ${index + 1}`}
               />
