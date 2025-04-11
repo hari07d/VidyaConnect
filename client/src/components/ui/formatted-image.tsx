@@ -24,6 +24,7 @@ export function FormattedImage({
 }: FormattedImageProps) {
   const [imageSrc, setImageSrc] = useState<string>("");
   const [error, setError] = useState<boolean>(false);
+  const [imageLoaded, setImageLoaded] = useState<boolean>(false);
   
   // Make sure we have a valid fallback
   const ensureValidFallback = (fallback: string): string => {
@@ -39,13 +40,32 @@ export function FormattedImage({
   // Our verified fallback
   const verifiedFallback = ensureValidFallback(fallbackSrc);
 
+  // Verify if a string is a valid image URL
+  const isValidImageUrl = (url: string): boolean => {
+    if (!url) return false;
+    
+    // Check if it's a string and not empty
+    if (typeof url !== 'string' || url.trim() === '') {
+      return false;
+    }
+    
+    // Verify it starts with common image paths
+    const isAssetPath = url.startsWith('/attached_assets/') || 
+                        url.startsWith('http://') || 
+                        url.startsWith('https://') ||
+                        url.startsWith('/');
+    
+    return isAssetPath;
+  };
+
   useEffect(() => {
     // Normalize the image URL when the component mounts or src changes
     try {
       console.log("FormattedImage: Original src:", src);
       
-      // If the source is empty or undefined, immediately use fallback
-      if (!src) {
+      // If the source is empty, undefined, or invalid, immediately use fallback
+      if (!isValidImageUrl(src)) {
+        console.warn("Invalid image URL detected:", src);
         setError(true);
         setImageSrc(formatImageUrl(verifiedFallback));
         return;
@@ -55,6 +75,19 @@ export function FormattedImage({
       console.log("FormattedImage: Formatted src:", formattedSrc);
       setImageSrc(formattedSrc);
       setError(false);
+      
+      // Pre-load the image to check if it exists
+      const img = new Image();
+      img.onload = () => {
+        setImageLoaded(true);
+      };
+      img.onerror = () => {
+        console.error("Failed to pre-load image:", formattedSrc);
+        setError(true);
+        setImageSrc(formatImageUrl(verifiedFallback));
+      };
+      img.src = formattedSrc;
+      
     } catch (err) {
       console.error("Error formatting image URL:", err);
       setError(true);
@@ -65,7 +98,12 @@ export function FormattedImage({
   const handleError = () => {
     console.error("Failed to load image:", imageSrc, "Falling back to:", verifiedFallback);
     setError(true);
+    setImageLoaded(false);
     setImageSrc(formatImageUrl(verifiedFallback));
+  };
+  
+  const handleLoad = () => {
+    setImageLoaded(true);
   };
 
   return (
@@ -73,6 +111,7 @@ export function FormattedImage({
       src={error ? formatImageUrl(verifiedFallback) : imageSrc}
       alt={alt}
       onError={handleError}
+      onLoad={handleLoad}
       {...props}
     />
   );

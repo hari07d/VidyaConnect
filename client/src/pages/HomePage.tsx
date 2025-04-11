@@ -53,7 +53,15 @@ export default function HomePage() {
       if (!res.ok) throw new Error("Failed to fetch hero images");
       const data = await res.json();
       console.log("Hero images fetched:", data);
-      return data;
+      
+      // Only return valid, active images for this specific page
+      return data.filter((img: HeroImage) => 
+        img && 
+        typeof img.imageUrl === 'string' && 
+        img.imageUrl.trim() !== '' && 
+        img.isActive === true && 
+        img.page === 'home'
+      );
     },
   });
 

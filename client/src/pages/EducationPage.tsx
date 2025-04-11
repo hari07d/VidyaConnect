@@ -20,9 +20,20 @@ export default function EducationPage() {
   const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images", "education"],
     queryFn: async () => {
+      console.log("Fetching hero images for education page");
       const res = await fetch("/api/hero-images?page=education");
       if (!res.ok) throw new Error("Failed to fetch hero images");
-      return res.json();
+      const data = await res.json();
+      console.log("Hero images fetched for education page:", data);
+      
+      // Only return valid, active images for this specific page
+      return data.filter((img: HeroImage) => 
+        img && 
+        typeof img.imageUrl === 'string' && 
+        img.imageUrl.trim() !== '' && 
+        img.isActive === true && 
+        img.page === 'education'
+      );
     },
   });
 
