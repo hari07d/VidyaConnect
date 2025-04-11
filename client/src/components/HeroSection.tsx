@@ -27,11 +27,11 @@ export default function HeroSection({
   buttonText,
   height = 'lg',
 }: HeroSectionProps) {
-  // Map height prop to exact pixel heights
+  // Map height prop to responsive heights based on viewport
   const heightClasses = {
-    sm: 'h-[400px]',
-    md: 'h-[650px]',
-    lg: 'h-[800px]',
+    sm: 'h-[280px] sm:h-[350px] md:h-[400px]',
+    md: 'h-[350px] sm:h-[450px] md:h-[550px] lg:h-[650px]',
+    lg: 'h-[400px] sm:h-[550px] md:h-[650px] lg:h-[800px]',
   };
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -115,21 +115,21 @@ export default function HeroSection({
           <>
             <button 
               onClick={prevImage} 
-              className="absolute left-[60px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[80px] w-[80px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-[3px] border-white/20 hover:border-white/40"
+              className="absolute left-[16px] sm:left-[30px] md:left-[60px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[40px] w-[40px] sm:h-[56px] sm:w-[56px] md:h-[80px] md:w-[80px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-[2px] md:border-[3px] border-white/20 hover:border-white/40"
               aria-label="Previous image"
             >
-              <ChevronLeft size={40} strokeWidth={3} />
+              <ChevronLeft className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
             </button>
             <button 
               onClick={nextImage} 
-              className="absolute right-[60px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[80px] w-[80px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-[3px] border-white/20 hover:border-white/40"
+              className="absolute right-[16px] sm:right-[30px] md:right-[60px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[40px] w-[40px] sm:h-[56px] sm:w-[56px] md:h-[80px] md:w-[80px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-[2px] md:border-[3px] border-white/20 hover:border-white/40"
               aria-label="Next image"
             >
-              <ChevronRight size={40} strokeWidth={3} />
+              <ChevronRight className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
             </button>
             
             {/* Image indicators */}
-            <div className="absolute bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex space-x-[20px] bg-black/40 backdrop-blur-sm px-[32px] py-[16px] rounded-full border border-white/10 shadow-lg">
+            <div className="absolute bottom-[16px] sm:bottom-[24px] md:bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex space-x-[10px] sm:space-x-[16px] md:space-x-[20px] bg-black/40 backdrop-blur-sm px-[16px] py-[8px] sm:px-[24px] sm:py-[12px] md:px-[32px] md:py-[16px] rounded-full border border-white/10 shadow-lg">
               {images.map((_, index) => (
                 <button
                   key={index}
@@ -145,9 +145,9 @@ export default function HeroSection({
                       setIsAnimating(false);
                     }, 1000);
                   }}
-                  className={`w-[24px] h-[24px] rounded-full transition-all duration-300 ${
+                  className={`w-[12px] h-[12px] sm:w-[16px] sm:h-[16px] md:w-[24px] md:h-[24px] rounded-full transition-all duration-300 ${
                     index === currentImageIndex 
-                      ? 'bg-orange-600 scale-125 ring-[3px] ring-white' 
+                      ? 'bg-orange-600 scale-125 ring-[2px] md:ring-[3px] ring-white' 
                       : 'bg-white/70 hover:bg-white hover:scale-110'
                   } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   aria-label={`Go to image ${index + 1}`}
@@ -160,21 +160,21 @@ export default function HeroSection({
       </div>
       
       {/* Text Content - Below the image */}
-      <div className="w-full bg-amber-50 border-t-[4px] border-orange-600">
-        <div className="container mx-auto px-[20px] py-[48px]">
-          <div className="text-center max-w-[1000px] mx-auto space-y-[32px]">
-            <div className="relative h-[40px]">
+      <div className="w-full bg-amber-50 border-t-[3px] sm:border-t-[4px] border-orange-600">
+        <div className="container mx-auto px-[16px] sm:px-[20px] py-[24px] sm:py-[32px] md:py-[48px]">
+          <div className="text-center max-w-[1000px] mx-auto space-y-[16px] sm:space-y-[24px] md:space-y-[32px]">
+            <div className="relative h-[30px] sm:h-[36px] md:h-[40px]">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-orange-300"></div>
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-amber-50 px-[24px] text-[32px] text-orange-600">
+                <span className="bg-amber-50 px-[16px] sm:px-[20px] md:px-[24px] text-[24px] sm:text-[28px] md:text-[32px] text-orange-600">
                   🕉️
                 </span>
               </div>
             </div>
             
-            <h1 className="text-[32px] md:text-[40px] lg:text-[48px] font-bold tracking-tighter text-orange-800 mt-[24px]">
+            <h1 className="text-[24px] sm:text-[28px] md:text-[36px] lg:text-[48px] font-bold tracking-tighter text-orange-800 mt-[16px] sm:mt-[20px] md:mt-[24px]">
               {title ? (
                 <span className="block">{title}</span>
               ) : (
@@ -182,7 +182,7 @@ export default function HeroSection({
               )}
             </h1>
             
-            <h2 className="text-[20px] md:text-[24px] lg:text-[28px] text-orange-700">
+            <h2 className="text-[18px] sm:text-[20px] md:text-[24px] lg:text-[28px] text-orange-700">
               {subtitle ? (
                 <span className="block">{subtitle}</span>
               ) : (
@@ -191,7 +191,7 @@ export default function HeroSection({
             </h2>
             
             {(description || !title) && (
-              <p className="text-[18px] leading-[28px] text-orange-900/80 max-w-[800px] mx-auto">
+              <p className="text-[16px] sm:text-[17px] md:text-[18px] leading-[24px] md:leading-[28px] text-orange-900/80 max-w-[800px] mx-auto">
                 {description ? (
                   <span className="block">{description}</span>
                 ) : (
@@ -201,7 +201,7 @@ export default function HeroSection({
             )}
             
             {showButton && (
-              <Button size="lg" className="mt-[32px] h-[56px] w-[200px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
+              <Button size="lg" className="mt-[20px] sm:mt-[24px] md:mt-[32px] h-[40px] sm:h-[48px] md:h-[56px] w-[160px] sm:w-[180px] md:w-[200px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[16px] sm:text-[17px] md:text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
                 {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
               </Button>
             )}
