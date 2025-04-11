@@ -161,20 +161,20 @@ export default function HeroSection({
       
       {/* Text Content - Below the image */}
       <div className="w-full bg-amber-50 border-t-[3px] sm:border-t-[4px] border-orange-600">
-        <div className="container mx-auto px-[16px] sm:px-[20px] py-[24px] sm:py-[32px] md:py-[48px]">
-          <div className="text-center max-w-[1000px] mx-auto space-y-[16px] sm:space-y-[24px] md:space-y-[32px]">
-            <div className="relative h-[30px] sm:h-[36px] md:h-[40px]">
+        <div className="container mx-auto px-[16px] sm:px-[20px] py-[16px] sm:py-[20px] md:py-[32px]">
+          <div className="text-center max-w-[1000px] mx-auto space-y-[12px] sm:space-y-[16px] md:space-y-[24px]">
+            <div className="relative h-[24px] sm:h-[30px] md:h-[36px]">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-orange-300"></div>
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-amber-50 px-[16px] sm:px-[20px] md:px-[24px] text-[24px] sm:text-[28px] md:text-[32px] text-orange-600">
+                <span className="bg-amber-50 px-[12px] sm:px-[16px] md:px-[20px] text-[20px] sm:text-[24px] md:text-[28px] text-orange-600">
                   🕉️
                 </span>
               </div>
             </div>
             
-            <h1 className="text-[24px] sm:text-[28px] md:text-[36px] lg:text-[48px] font-bold tracking-tighter text-orange-800 mt-[16px] sm:mt-[20px] md:mt-[24px]">
+            <h1 className="text-[22px] sm:text-[26px] md:text-[32px] lg:text-[40px] font-bold tracking-tighter text-orange-800 mt-[12px] sm:mt-[16px] md:mt-[20px]">
               {title ? (
                 <span className="block">{title}</span>
               ) : (
@@ -182,7 +182,7 @@ export default function HeroSection({
               )}
             </h1>
             
-            <h2 className="text-[18px] sm:text-[20px] md:text-[24px] lg:text-[28px] text-orange-700">
+            <h2 className="text-[16px] sm:text-[18px] md:text-[22px] lg:text-[26px] text-orange-700">
               {subtitle ? (
                 <span className="block">{subtitle}</span>
               ) : (
@@ -191,7 +191,7 @@ export default function HeroSection({
             </h2>
             
             {(description || !title) && (
-              <p className="text-[16px] sm:text-[17px] md:text-[18px] leading-[24px] md:leading-[28px] text-orange-900/80 max-w-[800px] mx-auto">
+              <p className="text-[14px] sm:text-[16px] md:text-[18px] leading-[20px] sm:leading-[24px] md:leading-[28px] text-orange-900/80 max-w-[800px] mx-auto">
                 {description ? (
                   <span className="block">{description}</span>
                 ) : (
@@ -201,7 +201,7 @@ export default function HeroSection({
             )}
             
             {showButton && (
-              <Button size="lg" className="mt-[20px] sm:mt-[24px] md:mt-[32px] h-[40px] sm:h-[48px] md:h-[56px] w-[160px] sm:w-[180px] md:w-[200px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[16px] sm:text-[17px] md:text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
+              <Button size="lg" className="mt-[14px] sm:mt-[18px] md:mt-[24px] h-[36px] sm:h-[42px] md:h-[48px] w-[140px] sm:w-[160px] md:w-[180px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[14px] sm:text-[16px] md:text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
                 {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
               </Button>
             )}
