@@ -65,11 +65,11 @@ export default function HeroSection({
 
   return (
     <div className={`relative ${heightClasses[height]} flex items-center justify-center overflow-hidden`}>
-      <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/50 to-background/90 z-10" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-black/60 z-10" />
       
       <div className="container mx-auto px-4 relative z-20">
         <div className="text-center max-w-3xl mx-auto space-y-6">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter text-white drop-shadow-lg">
             {title ? (
               <span className="block">{title}</span>
             ) : (
@@ -77,7 +77,7 @@ export default function HeroSection({
             )}
           </h1>
           
-          <h2 className="text-xl md:text-2xl lg:text-3xl text-muted-foreground">
+          <h2 className="text-xl md:text-2xl lg:text-3xl text-white/90 drop-shadow-md">
             {subtitle ? (
               <span className="block">{subtitle}</span>
             ) : (
@@ -86,7 +86,7 @@ export default function HeroSection({
           </h2>
           
           {(description || !title) && (
-            <p className="text-lg text-muted-foreground">
+            <p className="text-lg text-white/80 drop-shadow-md">
               {description ? (
                 <span className="block">{description}</span>
               ) : (
@@ -104,14 +104,14 @@ export default function HeroSection({
       </div>
       
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 opacity-20 transition-opacity duration-1000">
+        <div className="absolute inset-0 transition-opacity duration-1000">
           <FormattedImage 
             src={currentImageUrl} 
             alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-background/0 via-background/50 to-background" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/0 via-black/10 to-black/40" />
       </div>
       
       {/* Image navigation controls */}
@@ -119,27 +119,27 @@ export default function HeroSection({
         <>
           <button 
             onClick={prevImage} 
-            className="absolute left-4 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/70 hover:bg-orange-600 text-white p-2 rounded-full"
+            className="absolute left-4 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/80 hover:bg-orange-700 text-white p-3 rounded-full shadow-md transition-all duration-200 hover:scale-110"
             aria-label="Previous image"
           >
             <ChevronLeft size={24} />
           </button>
           <button 
             onClick={nextImage} 
-            className="absolute right-4 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/70 hover:bg-orange-600 text-white p-2 rounded-full"
+            className="absolute right-4 top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/80 hover:bg-orange-700 text-white p-3 rounded-full shadow-md transition-all duration-200 hover:scale-110"
             aria-label="Next image"
           >
             <ChevronRight size={24} />
           </button>
           
           {/* Image indicators */}
-          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-30 flex space-x-2">
+          <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-30 flex space-x-3 bg-black/20 px-4 py-2 rounded-full">
             {images.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentImageIndex(index)}
-                className={`w-3 h-3 rounded-full ${
-                  index === currentImageIndex ? 'bg-orange-600' : 'bg-orange-300'
+                className={`w-4 h-4 rounded-full transition-all duration-300 ${
+                  index === currentImageIndex ? 'bg-orange-600 scale-110' : 'bg-white/70 hover:bg-white'
                 }`}
                 aria-label={`Go to image ${index + 1}`}
               />
