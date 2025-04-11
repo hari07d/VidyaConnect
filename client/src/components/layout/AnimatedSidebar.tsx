@@ -164,6 +164,12 @@ export default function AnimatedSidebar({
       scale: [0.8, 1.1, 0.95, 1],
     }
   };
+  
+  const decorationTransition = {
+    duration: 2,
+    repeat: Infinity,
+    repeatType: "reverse" as const
+  };
 
   return (
     <AnimatePresence mode="wait">
@@ -194,6 +200,7 @@ export default function AnimatedSidebar({
                 initial="init"
                 animate="animate"
                 variants={decorationVariants}
+                transition={decorationTransition}
               />
               <motion.div 
                 className="absolute top-1/4 -left-10 w-20 h-20 rounded-full bg-orange-300 opacity-20"
@@ -353,28 +360,42 @@ export default function AnimatedSidebar({
                   whileTap={{ scale: 0.95 }}
                   className="flex justify-center"
                 >
-                  <AccessibilityPanel buttonClassName="bg-orange-100 hover:bg-orange-200 text-orange-800" />
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800"
+                    aria-label="Accessibility settings"
+                    onClick={() => {
+                      // Create a fake click on the accessibility panel trigger
+                      const button = document.querySelector('[aria-label="Accessibility settings"]');
+                      if (button) {
+                        (button as HTMLButtonElement).click();
+                      }
+                    }}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
                 </motion.div>
                 <motion.div 
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className="flex justify-center"
                 >
-                  <ThemeSwitcher buttonClassName="bg-orange-100 hover:bg-orange-200 text-orange-800" />
+                  <ThemeSwitcher />
                 </motion.div>
                 <motion.div 
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className="flex justify-center"
                 >
-                  <SeasonalSoundControl buttonClassName="bg-orange-100 hover:bg-orange-200 text-orange-800" />
+                  <SeasonalSoundControl />
                 </motion.div>
                 <motion.div 
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className="flex justify-center"
                 >
-                  <LanguageToggle buttonClassName="bg-orange-100 hover:bg-orange-200 text-orange-800" />
+                  <LanguageToggle />
                 </motion.div>
               </div>
 
