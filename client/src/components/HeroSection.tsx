@@ -136,11 +136,11 @@ export default function HeroSection({
       </div>
       
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 transition-opacity duration-1000 overflow-hidden">
+        <div className={`absolute inset-0 transition-all duration-1000 overflow-hidden ${isAnimating ? 'opacity-80 scale-105' : 'opacity-100'}`}>
           <FormattedImage 
             src={currentImageUrl} 
             alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-            className="w-full h-full object-cover transform scale-105 hover:scale-110 transition-transform duration-10000"
+            className={`w-full h-full object-cover transform scale-105 transition-all duration-3000 ${isAnimating ? 'blur-sm' : ''}`}
           />
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/60" />
@@ -169,13 +169,27 @@ export default function HeroSection({
             {images.map((_, index) => (
               <button
                 key={index}
-                onClick={() => setCurrentImageIndex(index)}
+                onClick={() => {
+                  if (index === currentImageIndex || isAnimating) return;
+                  setIsAnimating(true);
+                  
+                  // Change image after animation starts
+                  setTimeout(() => {
+                    setCurrentImageIndex(index);
+                  }, 200);
+                  
+                  // Reset animation state after transition completes
+                  setTimeout(() => {
+                    setIsAnimating(false);
+                  }, 1000);
+                }}
                 className={`w-5 h-5 rounded-full transition-all duration-300 ${
                   index === currentImageIndex 
                     ? 'bg-orange-600 scale-125 ring-2 ring-white' 
                     : 'bg-white/70 hover:bg-white hover:scale-110'
-                }`}
+                } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                 aria-label={`Go to image ${index + 1}`}
+                disabled={isAnimating}
               />
             ))}
           </div>
