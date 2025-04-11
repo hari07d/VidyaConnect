@@ -17,7 +17,11 @@ import {
   ChevronRight, 
   Moon, 
   Sun,
-  X
+  X,
+  Eye,
+  Settings,
+  Volume2,
+  Languages
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useClickAway } from "@/hooks/use-click-away";

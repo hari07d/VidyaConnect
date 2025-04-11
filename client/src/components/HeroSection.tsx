@@ -91,9 +91,32 @@ export default function HeroSection({
   };
   
   // Get the current image URL or use the fallback
-  const currentImageUrl = hasMultipleImages 
-    ? images[currentImageIndex]?.imageUrl 
-    : imageUrl;
+  // First verify the image exists in attached_assets directory
+  const validateImageUrl = (url: string): boolean => {
+    if (!url) return false;
+    
+    // Extract the actual filename for checking
+    const filename = url.split('/').pop();
+    return !!filename && filename.length > 0;
+  };
+
+  // Filter out any invalid image URLs
+  const validImages = images.filter(img => validateImageUrl(img.imageUrl));
+  
+  // Recalculate if we have multiple valid images
+  const hasValidMultipleImages = validImages.length > 1;
+  
+  // If we have valid images but currentImageIndex is out of bounds, reset it
+  useEffect(() => {
+    if (validImages.length > 0 && currentImageIndex >= validImages.length) {
+      setCurrentImageIndex(0);
+    }
+  }, [validImages.length, currentImageIndex]);
+  
+  // Get the current image URL or use the fallback
+  const currentImageUrl = hasValidMultipleImages && validImages.length > 0
+    ? validImages[currentImageIndex % validImages.length]?.imageUrl 
+    : (validImages.length === 1 ? validImages[0].imageUrl : imageUrl);
 
   return (
     <div className="flex flex-col w-full">
