@@ -29,9 +29,9 @@ export default function HeroSection({
 }: HeroSectionProps) {
   // Map height prop to exact pixel heights
   const heightClasses = {
-    sm: 'h-[300px]',
-    md: 'h-[500px]',
-    lg: 'h-[600px]',
+    sm: 'h-[400px]',
+    md: 'h-[650px]',
+    lg: 'h-[800px]',
   };
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -104,7 +104,7 @@ export default function HeroSection({
             <FormattedImage 
               src={currentImageUrl} 
               alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-              className={`w-full h-full object-cover transform scale-[1.05] transition-all duration-[3s] ${isAnimating ? 'blur-[4px]' : ''}`}
+              className={`w-full h-full object-cover transform scale-[1.05] transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />
@@ -115,21 +115,21 @@ export default function HeroSection({
           <>
             <button 
               onClick={prevImage} 
-              className="absolute left-[40px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[56px] w-[56px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-2 border-white/20 hover:border-white/40"
+              className="absolute left-[60px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[80px] w-[80px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-[3px] border-white/20 hover:border-white/40"
               aria-label="Previous image"
             >
-              <ChevronLeft size={32} strokeWidth={3} />
+              <ChevronLeft size={40} strokeWidth={3} />
             </button>
             <button 
               onClick={nextImage} 
-              className="absolute right-[40px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[56px] w-[56px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-2 border-white/20 hover:border-white/40"
+              className="absolute right-[60px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[80px] w-[80px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-[3px] border-white/20 hover:border-white/40"
               aria-label="Next image"
             >
-              <ChevronRight size={32} strokeWidth={3} />
+              <ChevronRight size={40} strokeWidth={3} />
             </button>
             
             {/* Image indicators */}
-            <div className="absolute bottom-[32px] left-1/2 transform -translate-x-1/2 z-30 flex space-x-[16px] bg-black/40 backdrop-blur-sm px-[24px] py-[12px] rounded-full border border-white/10 shadow-lg">
+            <div className="absolute bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex space-x-[20px] bg-black/40 backdrop-blur-sm px-[32px] py-[16px] rounded-full border border-white/10 shadow-lg">
               {images.map((_, index) => (
                 <button
                   key={index}
@@ -145,9 +145,9 @@ export default function HeroSection({
                       setIsAnimating(false);
                     }, 1000);
                   }}
-                  className={`w-[20px] h-[20px] rounded-full transition-all duration-300 ${
+                  className={`w-[24px] h-[24px] rounded-full transition-all duration-300 ${
                     index === currentImageIndex 
-                      ? 'bg-orange-600 scale-125 ring-2 ring-white' 
+                      ? 'bg-orange-600 scale-125 ring-[3px] ring-white' 
                       : 'bg-white/70 hover:bg-white hover:scale-110'
                   } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   aria-label={`Go to image ${index + 1}`}
