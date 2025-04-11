@@ -90,59 +90,10 @@ export default function HeroSection({
     }, 1000);
   };
   
-  // More comprehensive validation of image URLs
-  const validateImage = (img: HeroImage): boolean => {
-    if (!img) return false;
-    
-    // Check if the image object is valid
-    if (!img.imageUrl || typeof img.imageUrl !== 'string' || img.imageUrl.trim() === '') {
-      console.warn("Invalid hero image detected (no URL):", img);
-      return false;
-    }
-    
-    // Verify the image is active
-    if (img.isActive !== true) {
-      console.warn("Inactive hero image detected:", img);
-      return false;
-    }
-    
-    // Make sure the image URL is properly formatted
-    const isValidUrl = img.imageUrl.startsWith('/attached_assets/') || 
-                       img.imageUrl.startsWith('http://') || 
-                       img.imageUrl.startsWith('https://');
-                       
-    if (!isValidUrl) {
-      console.warn("Malformed image URL detected:", img.imageUrl);
-      return false;
-    }
-    
-    // Extract the actual filename for checking
-    const filename = img.imageUrl.split('/').pop();
-    if (!filename || filename.length === 0) {
-      console.warn("Empty filename in image URL:", img.imageUrl);
-      return false;
-    }
-    
-    return true;
-  };
-
-  // Filter out any invalid images
-  const validImages = images.filter(img => validateImage(img));
-  
-  // Recalculate if we have multiple valid images
-  const hasValidMultipleImages = validImages.length > 1;
-  
-  // If we have valid images but currentImageIndex is out of bounds, reset it
-  useEffect(() => {
-    if (validImages.length > 0 && currentImageIndex >= validImages.length) {
-      setCurrentImageIndex(0);
-    }
-  }, [validImages.length, currentImageIndex]);
-  
   // Get the current image URL or use the fallback
-  const currentImageUrl = hasValidMultipleImages && validImages.length > 0
-    ? validImages[currentImageIndex % validImages.length]?.imageUrl 
-    : (validImages.length === 1 ? validImages[0].imageUrl : imageUrl);
+  const currentImageUrl = hasMultipleImages 
+    ? images[currentImageIndex]?.imageUrl 
+    : imageUrl;
 
   return (
     <div className="flex flex-col w-full">

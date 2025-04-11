@@ -88,20 +88,24 @@ export default function OnlineServicesPage() {
     queryKey: ["/api/hero-images", "services"],
     queryFn: async () => {
       console.log("Fetching hero images for services page");
-      // We're only looking for services page images specifically - no cross-page fallbacks
+      // First try services page, then fallback to seva (for compatibility)
       const res = await fetch("/api/hero-images?page=services");
       if (!res.ok) throw new Error("Failed to fetch hero images");
       const data = await res.json();
       console.log("Hero images fetched for services page:", data);
       
-      // Only return valid, active images for this specific page
-      return data.filter((img: HeroImage) => 
-        img && 
-        typeof img.imageUrl === 'string' && 
-        img.imageUrl.trim() !== '' && 
-        img.isActive === true && 
-        img.page === 'services'
-      );
+      // If no services images found, try seva as fallback
+      if (data.length === 0) {
+        console.log("No services images found, trying seva images as fallback");
+        const sevaRes = await fetch("/api/hero-images?page=seva");
+        if (sevaRes.ok) {
+          const sevaData = await sevaRes.json();
+          console.log("Seva images fetched as fallback:", sevaData);
+          return sevaData;
+        }
+      }
+      
+      return data;
     },
   });
   
