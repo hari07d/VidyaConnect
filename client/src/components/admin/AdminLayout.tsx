@@ -74,33 +74,8 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "seva-bookings",
     },
     { href: "/admin/donations", icon: Gift, label: "Donations", tourId: "donations" },
-    {
-      href: "/admin/projects",
-      icon: Building2,
-      label: "Present Projects",
-      tourId: "projects",
-    },
-    { href: "/admin/gallery", icon: ImageIcon, label: "Gallery", tourId: "gallery" },
     { href: "/admin/hero-images", icon: ImageIcon, label: "Hero Images", tourId: "hero-images" },
     { href: "/admin/events", icon: CalendarClock, label: "Upcoming Events", tourId: "events" },
-    {
-      href: "/admin/notifications",
-      icon: Bell,
-      label: "Notifications",
-      tourId: "notifications",
-    },
-    {
-      href: "/admin/calendar-blocks",
-      icon: Calendar,
-      label: "Calendar Blocks",
-      tourId: "calendar",
-    },
-    {
-      href: "/admin/youtube-links",
-      icon: Youtube,
-      label: "YouTube Links",
-      tourId: "youtube",
-    },
     {
       href: "/admin/wellness-metrics",
       icon: Heart,
