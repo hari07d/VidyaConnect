@@ -125,7 +125,7 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/about">
+                  <Link href="/temple">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="aboutUs" />
                     </Button>
@@ -139,9 +139,9 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/temple">
+                  <Link href="/education">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="temples" />
+                      <TranslatedText textKey="education" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
