@@ -98,16 +98,29 @@ export default function HeroSection({
   return (
     <div className="flex flex-col w-full">
       {/* Hero Image Container */}
-      <div className={`relative ${heightClasses[height]} overflow-hidden bg-orange-50/30`}>
+      <div className={`relative ${heightClasses[height]} overflow-hidden bg-gradient-to-r from-amber-100 to-orange-100`}>
         <div className="absolute inset-0 z-0">
-          <div className={`absolute inset-0 transition-all duration-1000 overflow-hidden ${isAnimating ? 'opacity-80 scale-[1.05]' : 'opacity-100'}`}>
+          {/* New decorative elements */}
+          <div className="absolute inset-0 z-10 pointer-events-none">
+            <div className="absolute top-0 left-0 w-24 h-24 md:w-32 md:h-32 bg-orange-500/10 rounded-full transform -translate-x-1/2 -translate-y-1/2 blur-xl"></div>
+            <div className="absolute bottom-0 right-0 w-32 h-32 md:w-40 md:h-40 bg-orange-600/10 rounded-full transform translate-x-1/4 translate-y-1/4 blur-xl"></div>
+            <div className="absolute top-1/4 right-1/4 w-16 h-16 md:w-24 md:h-24 bg-amber-500/10 rounded-full blur-lg"></div>
+          </div>
+          
+          {/* Frame around image */}
+          <div className="absolute inset-[12px] sm:inset-[16px] md:inset-[24px] border-[3px] sm:border-[4px] md:border-[6px] border-orange-600/30 rounded-lg z-20 pointer-events-none shadow-inner"></div>
+          
+          {/* Image with animation */}
+          <div className={`absolute inset-[8px] sm:inset-[12px] md:inset-[16px] transition-all duration-1000 overflow-hidden rounded-lg ${isAnimating ? 'opacity-80 scale-[1.03]' : 'opacity-100'}`}>
             <FormattedImage 
               src={currentImageUrl} 
-              alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-              className={`w-full h-full object-scale-down sm:object-contain md:object-cover transform transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
+              alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Temple Image") : "Temple Image"} 
+              className={`w-full h-full object-scale-down sm:object-contain md:object-cover transform transition-all duration-1000 ${isAnimating ? 'blur-[3px]' : ''}`}
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />
+          
+          {/* Overlay gradient */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-black/15 to-black/30" />
         </div>
         
         {/* Navigation Controls - Only show inside image */}
@@ -160,29 +173,27 @@ export default function HeroSection({
       </div>
       
       {/* Text Content - Below the image */}
-      <div className="w-full bg-amber-50 border-t-[3px] sm:border-t-[4px] border-orange-600">
-        <div className="container mx-auto px-[16px] sm:px-[20px] py-[16px] sm:py-[20px] md:py-[32px]">
-          <div className="text-center max-w-[1000px] mx-auto space-y-[12px] sm:space-y-[16px] md:space-y-[24px]">
-            <div className="relative h-[24px] sm:h-[30px] md:h-[36px]">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-orange-300"></div>
-              </div>
-              <div className="relative flex justify-center">
-                <span className="bg-amber-50 px-[12px] sm:px-[16px] md:px-[20px] text-[20px] sm:text-[24px] md:text-[28px] text-orange-600">
+      <div className="w-full bg-gradient-to-r from-amber-100 to-amber-50 border-t-[3px] sm:border-t-[4px] border-orange-600">
+        <div className="container mx-auto px-[16px] sm:px-[20px] py-[16px] sm:py-[20px] md:py-[24px]">
+          <div className="text-center max-w-[900px] mx-auto space-y-[10px] sm:space-y-[12px] md:space-y-[16px]">
+            {/* Decorative Om Symbol */}
+            <div className="flex justify-center">
+              <div className="bg-gradient-to-r from-orange-500 to-orange-600 rounded-full w-[40px] h-[40px] sm:w-[50px] sm:h-[50px] md:w-[60px] md:h-[60px] flex items-center justify-center shadow-lg transform rotate-3">
+                <span className="text-white text-[20px] sm:text-[24px] md:text-[30px]">
                   🕉️
                 </span>
               </div>
             </div>
             
-            <h1 className="text-[22px] sm:text-[26px] md:text-[32px] lg:text-[40px] font-bold tracking-tighter text-orange-800 mt-[12px] sm:mt-[16px] md:mt-[20px]">
+            <h1 className="text-[20px] sm:text-[24px] md:text-[30px] lg:text-[36px] font-bold tracking-tight text-orange-800 mt-[10px] sm:mt-[12px] md:mt-[16px]">
               {title ? (
-                <span className="block">{title}</span>
+                <span className="block">✨ {title} ✨</span>
               ) : (
-                <TranslatedText textKey="heroTitle" as="span" className="block" />
+                <span className="block">✨ <TranslatedText textKey="heroTitle" as="span" /> ✨</span>
               )}
             </h1>
             
-            <h2 className="text-[16px] sm:text-[18px] md:text-[22px] lg:text-[26px] text-orange-700">
+            <h2 className="text-[15px] sm:text-[17px] md:text-[20px] lg:text-[24px] text-orange-700 bg-amber-100/50 inline-block px-4 py-1 rounded-lg">
               {subtitle ? (
                 <span className="block">{subtitle}</span>
               ) : (
@@ -191,7 +202,7 @@ export default function HeroSection({
             </h2>
             
             {(description || !title) && (
-              <p className="text-[14px] sm:text-[16px] md:text-[18px] leading-[20px] sm:leading-[24px] md:leading-[28px] text-orange-900/80 max-w-[800px] mx-auto">
+              <p className="text-[14px] sm:text-[15px] md:text-[16px] leading-[20px] sm:leading-[22px] md:leading-[24px] text-orange-900/80 max-w-[700px] mx-auto bg-white/40 p-3 rounded-lg shadow-sm">
                 {description ? (
                   <span className="block">{description}</span>
                 ) : (
@@ -201,7 +212,7 @@ export default function HeroSection({
             )}
             
             {showButton && (
-              <Button size="lg" className="mt-[14px] sm:mt-[18px] md:mt-[24px] h-[36px] sm:h-[42px] md:h-[48px] w-[140px] sm:w-[160px] md:w-[180px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[14px] sm:text-[16px] md:text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
+              <Button size="lg" className="mt-[12px] sm:mt-[14px] md:mt-[18px] h-[36px] sm:h-[40px] md:h-[44px] w-[130px] sm:w-[150px] md:w-[170px] bg-gradient-to-r from-orange-500 to-orange-700 hover:from-orange-600 hover:to-orange-800 text-white font-bold text-[14px] sm:text-[15px] md:text-[16px] shadow-lg border border-orange-300/20 hover:scale-105 transition-all rounded-full">
                 {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
               </Button>
             )}
