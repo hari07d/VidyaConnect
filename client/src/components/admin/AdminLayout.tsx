@@ -136,17 +136,18 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
                 const Icon = item.icon;
                 const isActive = location === item.href;
                 return (
-                  <Link key={item.href} href={item.href}>
-                    <a
-                      data-tour={item.tourId}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
-                        isActive ? "bg-accent" : ""
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {item.label}
-                    </a>
-                  </Link>
+                  <div key={item.href} data-tour={item.tourId}>
+                    <Link href={item.href}>
+                      <div
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent cursor-pointer ${
+                          isActive ? "bg-accent" : ""
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
+                        {item.label}
+                      </div>
+                    </Link>
+                  </div>
                 );
               })}
             </nav>
