@@ -132,9 +132,9 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/online-services">
+                  <Link href="/devotee/register">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="onlineServices" />
+                      <TranslatedText textKey="devoteeRegister" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
@@ -160,13 +160,13 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/devotee/register">
+                  <Link href="/online-services">
                     <Button 
                       variant="ghost" 
                       size="sm" 
                       className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500 text-white hover:bg-orange-600 transition-all duration-300 shadow-sm"
                     >
-                      Register as Devotee
+                      <TranslatedText textKey="bookSeva" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>

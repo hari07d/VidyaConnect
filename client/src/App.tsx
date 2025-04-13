@@ -153,7 +153,7 @@ function Router() {
             <Navbar />
             <main className="flex-1">
               <Switch>
-                <Route path="/">
+                <Route path="/" exact>
                   <HomePage />
                 </Route>
                 <Route path="/temple">
@@ -177,11 +177,8 @@ function Router() {
                 <Route path="/online-services">
                   <OnlineServicesPage />
                 </Route>
-                <Route path="/seva-booking">
-                  <SevaBookingPage />
-                </Route>
-                <Route path="/seva-booking/:id">
-                  {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
+                <Route path="/seva-booking/:id?">
+                  {(params) => <SevaBookingPage sevaItemId={params.id ? Number(params.id) : undefined} />}
                 </Route>
                 <Route>
                   <NotFound />
