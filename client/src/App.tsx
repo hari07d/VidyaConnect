@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -30,39 +30,96 @@ import ReportsManager from "@/pages/admin/ReportsManager";
 import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
-import { ProtectedRoute } from "./lib/protected-route";
+import { useAdminAuth } from "@/lib/adminAuth";
+import { useEffect } from "react";
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
 
-// Higher-order component to wrap admin pages with the AdminLayout
-const withAdminLayout = (Component: React.ComponentType<any>) => {
-  return () => (
+// Protected route component
+function AdminRoute({ component: Component }: { component: React.ComponentType }) {
+  const isAuthenticated = useAdminAuth((state) => state.isAuthenticated);
+  const [, navigate] = useLocation();
+  
+  useEffect(() => {
+    if (!isAuthenticated) {
+      console.log("Not authenticated, redirecting to login page");
+      navigate("/admin/login");
+    }
+  }, [isAuthenticated, navigate]);
+  
+  if (!isAuthenticated) return null;
+  
+  return (
     <AdminLayout>
       <Component />
     </AdminLayout>
   );
-};
+}
 
 function Router() {
   return (
     <div className="min-h-screen flex flex-col">
       <Switch>
-        {/* Admin Login Route (Unprotected) */}
-        <Route path="/admin/login" component={AdminLoginPage} />
+        {/* Admin Login Route */}
+        <Route path="/admin/login">
+          <AdminLoginPage />
+        </Route>
 
-        {/* Protected Admin Routes */}
-        <ProtectedRoute path="/admin" component={withAdminLayout(AdminDashboard)} />
-        <ProtectedRoute path="/admin/users" component={withAdminLayout(AdminUsersManager)} />
-        <ProtectedRoute path="/admin/devotees" component={withAdminLayout(DevoteesManager)} />
-        <ProtectedRoute path="/admin/seva-groups" component={withAdminLayout(SevaGroupsManager)} />
-        <ProtectedRoute path="/admin/seva-items" component={withAdminLayout(SevaItemsManager)} />
-        <ProtectedRoute path="/admin/seva-bookings" component={withAdminLayout(SevaBookingsManager)} />
-        <ProtectedRoute path="/admin/donations" component={withAdminLayout(DonationsManager)} />
-        <ProtectedRoute path="/admin/events" component={withAdminLayout(EventsManager)} />
-        <ProtectedRoute path="/admin/wellness-metrics" component={withAdminLayout(WellnessMetricsManager)} />
-        <ProtectedRoute path="/admin/hero-images" component={withAdminLayout(HeroImagesManager)} />
-        <ProtectedRoute path="/admin/reports" component={withAdminLayout(ReportsManager)} />
+        {/* Admin Dashboard */}
+        <Route path="/admin">
+          <AdminRoute component={AdminDashboard} />
+        </Route>
+
+        {/* Admin Users Manager */}
+        <Route path="/admin/users">
+          <AdminRoute component={AdminUsersManager} />
+        </Route>
+
+        {/* Admin Devotees Manager */}
+        <Route path="/admin/devotees">
+          <AdminRoute component={DevoteesManager} />
+        </Route>
+
+        {/* Admin Seva Groups Manager */}
+        <Route path="/admin/seva-groups">
+          <AdminRoute component={SevaGroupsManager} />
+        </Route>
+
+        {/* Admin Seva Items Manager */}
+        <Route path="/admin/seva-items">
+          <AdminRoute component={SevaItemsManager} />
+        </Route>
+
+        {/* Admin Seva Bookings Manager */}
+        <Route path="/admin/seva-bookings">
+          <AdminRoute component={SevaBookingsManager} />
+        </Route>
+
+        {/* Admin Donations Manager */}
+        <Route path="/admin/donations">
+          <AdminRoute component={DonationsManager} />
+        </Route>
+
+        {/* Admin Events Manager */}
+        <Route path="/admin/events">
+          <AdminRoute component={EventsManager} />
+        </Route>
+
+        {/* Admin Wellness Metrics Manager */}
+        <Route path="/admin/wellness-metrics">
+          <AdminRoute component={WellnessMetricsManager} />
+        </Route>
+
+        {/* Admin Hero Images Manager */}
+        <Route path="/admin/hero-images">
+          <AdminRoute component={HeroImagesManager} />
+        </Route>
+
+        {/* Admin Reports Manager */}
+        <Route path="/admin/reports">
+          <AdminRoute component={ReportsManager} />
+        </Route>
 
         {/* Public Routes */}
         <Route>
@@ -70,21 +127,39 @@ function Router() {
             <Navbar />
             <main className="flex-1">
               <Switch>
-                <Route path="/" component={HomePage} />
-                <Route path="/temple" component={TemplePage} />
-                <Route path="/education" component={EducationPage} />
-                <Route path="/activities" component={SocialActivitiesPage} />
-                <Route path="/contact" component={ContactPage} />
-                <Route path="/devotee/register" component={DevoteeRegistrationPage} />
-                <Route path="/wellness" component={WellnessDashboardPage} />
-                <Route path="/online-services" component={OnlineServicesPage} />
+                <Route path="/">
+                  <HomePage />
+                </Route>
+                <Route path="/temple">
+                  <TemplePage />
+                </Route>
+                <Route path="/education">
+                  <EducationPage />
+                </Route>
+                <Route path="/activities">
+                  <SocialActivitiesPage />
+                </Route>
+                <Route path="/contact">
+                  <ContactPage />
+                </Route>
+                <Route path="/devotee/register">
+                  <DevoteeRegistrationPage />
+                </Route>
+                <Route path="/wellness">
+                  <WellnessDashboardPage />
+                </Route>
+                <Route path="/online-services">
+                  <OnlineServicesPage />
+                </Route>
                 <Route path="/seva-booking">
                   <SevaBookingPage />
                 </Route>
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
-                <Route component={NotFound} />
+                <Route>
+                  <NotFound />
+                </Route>
               </Switch>
             </main>
             <Footer />
