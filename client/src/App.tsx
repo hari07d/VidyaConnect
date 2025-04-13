@@ -114,7 +114,9 @@ function Router() {
 
         {/* Admin Hero Images Manager */}
         <Route path="/admin/hero-images">
-          <AdminRoute component={HeroImagesManager} />
+          <AdminLayout>
+            <HeroImagesManager />
+          </AdminLayout>
         </Route>
 
         {/* Admin Reports Manager */}

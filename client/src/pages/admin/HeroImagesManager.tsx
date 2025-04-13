@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -26,7 +26,8 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
-import { withAdminAuth } from "@/lib/adminAuth";
+import { useAdminAuth } from "@/lib/adminAuth";
+import { useLocation } from "wouter";
 
 // Simplified form data type
 type HeroImageFormData = {
@@ -48,6 +49,15 @@ function HeroImagesManager() {
   const [selectedImage, setSelectedImage] = useState<HeroImage | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isAuthenticated = useAdminAuth((state) => state.isAuthenticated);
+  const [, navigate] = useLocation();
+  
+  useEffect(() => {
+    if (!isAuthenticated) {
+      console.log("Not authenticated in HeroImagesManager, redirecting to login page");
+      navigate("/admin/login");
+    }
+  }, [isAuthenticated, navigate]);
   
   const [formData, setFormData] = useState<HeroImageFormData>({
     title: "",
@@ -614,4 +624,4 @@ function HeroImagesManager() {
   );
 }
 
-export default withAdminAuth(HeroImagesManager);
+export default HeroImagesManager;
