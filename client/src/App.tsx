@@ -171,13 +171,18 @@ function Router() {
   );
 }
 
+// Import the new language transition provider
+import { LanguageTransitionProvider } from "./components/LanguageTransitionProvider";
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <JourneyProvider userId={tempUserId}>
         <AccessibilityProvider>
-          <Router />
-          <Toaster />
+          <LanguageTransitionProvider defaultStyle="classic">
+            <Router />
+            <Toaster />
+          </LanguageTransitionProvider>
         </AccessibilityProvider>
       </JourneyProvider>
     </QueryClientProvider>
