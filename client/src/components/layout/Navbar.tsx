@@ -15,7 +15,6 @@ import AccessibilityPanel from "@/components/AccessibilityPanel";
 import { Menu, X, Home } from "lucide-react";
 import { useState } from "react";
 import TranslatedText from "@/components/TranslatedText";
-import LanguageTransitionSettings from "@/components/LanguageTransitionSettings";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -140,23 +139,37 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/temple">
+                  <Link href="/live-stream">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      <TranslatedText textKey="liveStream" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/temples">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="temples" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/activities">
+                  <Link href="/social-service">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="socialService" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/wellness">
+                  <Link href="/seva-history">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="wellness" />
+                      <TranslatedText textKey="sevaHistory" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/videos">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                      <TranslatedText textKey="videos" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
@@ -184,10 +197,7 @@ export default function Navbar() {
                 </Button>
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
-              <div className="flex items-center gap-1">
-                <LanguageToggle />
-                <LanguageTransitionSettings />
-              </div>
+              <LanguageToggle />
               <Button 
                 variant="ghost" 
                 size="sm"

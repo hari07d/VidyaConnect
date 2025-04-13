@@ -1,4 +1,4 @@
-import { Switch, Route, useLocation } from "wouter";
+import { Switch, Route } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -12,9 +12,17 @@ import ContactPage from "@/pages/ContactPage";
 import DevoteeRegistrationPage from "@/pages/DevoteeRegistrationPage";
 import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
+import SchedulesManager from "@/pages/admin/SchedulesManager";
+import ProgramsManager from "@/pages/admin/ProgramsManager";
+import ActivitiesManager from "@/pages/admin/ActivitiesManager";
+import SurveyManager from "@/pages/admin/SurveyManager";
+import UserPreferencesPage from "@/pages/UserPreferencesPage";
+import FitnessPage from "@/pages/FitnessPage";
 import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
+import { withAdminAuth } from "@/lib/adminAuth";
 import { JourneyProvider } from "@/components/JourneyTracker";
+import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
 import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
@@ -25,104 +33,186 @@ import SevaGroupsManager from "@/pages/admin/SevaGroupsManager";
 import SevaItemsManager from "@/pages/admin/SevaItemsManager";
 import SevaBookingsManager from "@/pages/admin/SevaBookingsManager";
 import DonationsManager from "@/pages/admin/DonationsManager";
+import ProjectsManager from "@/pages/admin/ProjectsManager";
+import GalleryManager from "@/pages/admin/GalleryManager";
 import EventsManager from "@/pages/admin/EventsManager";
+import NotificationsManager from "@/pages/admin/NotificationsManager";
+import CalendarBlocksManager from "@/pages/admin/CalendarBlocksManager";
+import YoutubeLinksManager from "@/pages/admin/YoutubeLinksManager";
 import ReportsManager from "@/pages/admin/ReportsManager";
 import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
-import { useAdminAuth } from "@/lib/adminAuth";
-import { useEffect } from "react";
-import { LanguageTransitionProvider } from "@/components/LanguageTransitionProvider";
+
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
-
-// Protected route component
-function AdminRoute({ component: Component }: { component: React.ComponentType }) {
-  const isAuthenticated = useAdminAuth((state) => state.isAuthenticated);
-  const [, navigate] = useLocation();
-  
-  useEffect(() => {
-    if (!isAuthenticated) {
-      console.log("Not authenticated, redirecting to login page");
-      navigate("/admin/login");
-    }
-  }, [isAuthenticated, navigate]);
-  
-  if (!isAuthenticated) return null;
-  
-  return (
-    <AdminLayout>
-      <Component />
-    </AdminLayout>
-  );
-}
 
 function Router() {
   return (
     <div className="min-h-screen flex flex-col">
       <Switch>
-        {/* Admin Login Route */}
-        <Route path="/admin/login">
-          <AdminLoginPage />
-        </Route>
+        {/* Admin Routes */}
+        <Route path="/admin/login" component={AdminLoginPage} />
 
-        {/* Admin Dashboard */}
-        <Route path="/admin">
-          <AdminRoute component={AdminDashboard} />
-        </Route>
-
-        {/* Admin Users Manager */}
         <Route path="/admin/users">
-          <AdminRoute component={AdminUsersManager} />
-        </Route>
-
-        {/* Admin Devotees Manager */}
-        <Route path="/admin/devotees">
-          <AdminRoute component={DevoteesManager} />
-        </Route>
-
-        {/* Admin Seva Groups Manager */}
-        <Route path="/admin/seva-groups">
-          <AdminRoute component={SevaGroupsManager} />
-        </Route>
-
-        {/* Admin Seva Items Manager */}
-        <Route path="/admin/seva-items">
-          <AdminRoute component={SevaItemsManager} />
-        </Route>
-
-        {/* Admin Seva Bookings Manager */}
-        <Route path="/admin/seva-bookings">
-          <AdminRoute component={SevaBookingsManager} />
-        </Route>
-
-        {/* Admin Donations Manager */}
-        <Route path="/admin/donations">
-          <AdminRoute component={DonationsManager} />
-        </Route>
-
-        {/* Admin Events Manager */}
-        <Route path="/admin/events">
-          <AdminRoute component={EventsManager} />
-        </Route>
-
-        {/* Admin Wellness Metrics Manager */}
-        <Route path="/admin/wellness-metrics">
-          <AdminRoute component={WellnessMetricsManager} />
-        </Route>
-
-        {/* Admin Hero Images Manager */}
-        <Route path="/admin/hero-images">
           <AdminLayout>
-            <HeroImagesManager />
+            <Switch>
+              <Route component={withAdminAuth(AdminUsersManager)} />
+            </Switch>
           </AdminLayout>
         </Route>
 
-        {/* Admin Reports Manager */}
-        <Route path="/admin/reports">
-          <AdminRoute component={ReportsManager} />
+        <Route path="/admin/devotees">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(DevoteesManager)} />
+            </Switch>
+          </AdminLayout>
         </Route>
+
+        <Route path="/admin/seva-groups">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SevaGroupsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        
+        <Route path="/admin/seva-items">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SevaItemsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/seva-bookings">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SevaBookingsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/donations">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(DonationsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/projects">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ProjectsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/gallery">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(GalleryManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/events">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(EventsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/notifications">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(NotificationsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/calendar-blocks">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(CalendarBlocksManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/youtube-links">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(YoutubeLinksManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        
+        <Route path="/admin/wellness-metrics">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(WellnessMetricsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/hero-images">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(HeroImagesManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/reports">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ReportsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/schedules">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SchedulesManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        <Route path="/admin/programs">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ProgramsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        <Route path="/admin/activities">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ActivitiesManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        <Route path="/admin/surveys">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SurveyManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+        <Route path="/admin">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(AdminDashboard)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        {/* Add Onboarding Route */}
+        <Route path="/onboarding" component={OnboardingPage} />
 
         {/* Public Routes */}
         <Route>
@@ -130,39 +220,21 @@ function Router() {
             <Navbar />
             <main className="flex-1">
               <Switch>
-                <Route path="/">
-                  <HomePage />
-                </Route>
-                <Route path="/temple">
-                  <TemplePage />
-                </Route>
-                <Route path="/education">
-                  <EducationPage />
-                </Route>
-                <Route path="/activities">
-                  <SocialActivitiesPage />
-                </Route>
-                <Route path="/contact">
-                  <ContactPage />
-                </Route>
-                <Route path="/devotee/register">
-                  <DevoteeRegistrationPage />
-                </Route>
-                <Route path="/wellness">
-                  <WellnessDashboardPage />
-                </Route>
-                <Route path="/online-services">
-                  <OnlineServicesPage />
-                </Route>
-                <Route path="/seva-booking">
-                  <SevaBookingPage />
-                </Route>
+                <Route path="/" component={HomePage} />
+                <Route path="/temple" component={TemplePage} />
+                <Route path="/education" component={EducationPage} />
+                <Route path="/activities" component={SocialActivitiesPage} />
+                <Route path="/contact" component={ContactPage} />
+                <Route path="/devotee/register" component={DevoteeRegistrationPage} />
+                <Route path="/preferences" component={UserPreferencesPage} />
+                <Route path="/fitness" component={FitnessPage} />
+                <Route path="/wellness" component={WellnessDashboardPage} />
+                <Route path="/online-services" component={OnlineServicesPage} />
+                <Route path="/seva-booking" component={SevaBookingPage} />
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
-                <Route>
-                  <NotFound />
-                </Route>
+                <Route component={NotFound} />
               </Switch>
             </main>
             <Footer />
@@ -179,10 +251,8 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <JourneyProvider userId={tempUserId}>
         <AccessibilityProvider>
-          <LanguageTransitionProvider defaultStyle="classic">
-            <Router />
-            <Toaster />
-          </LanguageTransitionProvider>
+          <Router />
+          <Toaster />
         </AccessibilityProvider>
       </JourneyProvider>
     </QueryClientProvider>

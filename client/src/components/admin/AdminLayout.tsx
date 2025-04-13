@@ -74,8 +74,33 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "seva-bookings",
     },
     { href: "/admin/donations", icon: Gift, label: "Donations", tourId: "donations" },
+    {
+      href: "/admin/projects",
+      icon: Building2,
+      label: "Present Projects",
+      tourId: "projects",
+    },
+    { href: "/admin/gallery", icon: ImageIcon, label: "Gallery", tourId: "gallery" },
     { href: "/admin/hero-images", icon: ImageIcon, label: "Hero Images", tourId: "hero-images" },
     { href: "/admin/events", icon: CalendarClock, label: "Upcoming Events", tourId: "events" },
+    {
+      href: "/admin/notifications",
+      icon: Bell,
+      label: "Notifications",
+      tourId: "notifications",
+    },
+    {
+      href: "/admin/calendar-blocks",
+      icon: Calendar,
+      label: "Calendar Blocks",
+      tourId: "calendar",
+    },
+    {
+      href: "/admin/youtube-links",
+      icon: Youtube,
+      label: "YouTube Links",
+      tourId: "youtube",
+    },
     {
       href: "/admin/wellness-metrics",
       icon: Heart,
@@ -111,18 +136,17 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
                 const Icon = item.icon;
                 const isActive = location === item.href;
                 return (
-                  <div key={item.href} data-tour={item.tourId}>
-                    <Link href={item.href}>
-                      <div
-                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent cursor-pointer ${
-                          isActive ? "bg-accent" : ""
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {item.label}
-                      </div>
-                    </Link>
-                  </div>
+                  <Link key={item.href} href={item.href}>
+                    <a
+                      data-tour={item.tourId}
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
+                        isActive ? "bg-accent" : ""
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      {item.label}
+                    </a>
+                  </Link>
                 );
               })}
             </nav>

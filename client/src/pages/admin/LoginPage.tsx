@@ -41,12 +41,6 @@ export default function LoginPage() {
     try {
       console.log("Attempting login with username:", data.username);
 
-      // Display a loading message
-      toast({
-        title: "Logging in...",
-        description: "Verifying your credentials",
-      });
-
       // Use the login function from our auth store which handles the API call
       await login(data.username, data.password);
 
@@ -55,22 +49,13 @@ export default function LoginPage() {
       toast({
         title: "Login successful",
         description: "Welcome to the admin dashboard",
-        variant: "default",
       });
     } catch (error) {
       console.error("Login error:", error);
-      
-      // Show a more detailed error message
-      let errorMessage = "Invalid credentials or server error";
-      
-      if (error instanceof Error) {
-        errorMessage = error.message;
-      }
-      
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: errorMessage,
+        description: error instanceof Error ? error.message : "Invalid credentials",
       });
     }
   }
@@ -81,9 +66,6 @@ export default function LoginPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-orange-900">Admin Login</CardTitle>
-          <p className="text-sm text-muted-foreground mt-2">
-            Use username <span className="font-semibold">admin</span> and password <span className="font-semibold">admin123</span> to access the admin dashboard.
-          </p>
         </CardHeader>
         <CardContent>
           <Form {...form}>

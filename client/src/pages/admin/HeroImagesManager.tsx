@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle } from "lucide-react";
+import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import AdminLayout from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
@@ -26,8 +27,7 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
-import { useAdminAuth } from "@/lib/adminAuth";
-import { useLocation } from "wouter";
+import { withAdminAuth } from "@/lib/adminAuth";
 
 // Simplified form data type
 type HeroImageFormData = {
@@ -49,15 +49,6 @@ function HeroImagesManager() {
   const [selectedImage, setSelectedImage] = useState<HeroImage | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const isAuthenticated = useAdminAuth((state) => state.isAuthenticated);
-  const [, navigate] = useLocation();
-  
-  useEffect(() => {
-    if (!isAuthenticated) {
-      console.log("Not authenticated in HeroImagesManager, redirecting to login page");
-      navigate("/admin/login");
-    }
-  }, [isAuthenticated, navigate]);
   
   const [formData, setFormData] = useState<HeroImageFormData>({
     title: "",
@@ -360,38 +351,24 @@ function HeroImagesManager() {
     {
       id: "actions",
       cell: ({ row }: any) => (
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            className="h-8 w-8 p-0" 
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              openEditDialog(row.original);
-            }}
-          >
-            <span className="sr-only">Edit</span>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button 
-            variant="ghost" 
-            className="h-8 w-8 p-0 text-red-500" 
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              openDeleteDialog(row.original);
-            }}
-          >
-            <span className="sr-only">Delete</span>
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0">
+              <span className="sr-only">Open menu</span>
+              <Pencil className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => openEditDialog(row.original)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => openDeleteDialog(row.original)}>Delete</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ),
     },
   ];
 
   return (
-    <>
+    <AdminLayout>
       <div className="container mx-auto p-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
@@ -468,37 +445,19 @@ function HeroImagesManager() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="page">Page</Label>
-                  <div className="relative">
-                    <Select 
-                      value={formData.page} 
-                      onValueChange={(value) => {
-                        handleSelectChange("page", value);
-                      }}
-                    >
-                      <SelectTrigger id="page">
-                        <SelectValue placeholder="Select a page" />
-                      </SelectTrigger>
-                      <SelectContent 
-                        position="popper" 
-                        side="bottom" 
-                        align="start"
-                        onCloseAutoFocus={(e) => {
-                          e.preventDefault();
-                        }}
-                        onClick={(e: React.MouseEvent) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                        }}
-                      >
-                        <SelectItem value="home">Home</SelectItem>
-                        <SelectItem value="temple">Temple</SelectItem>
-                        <SelectItem value="seva">Seva</SelectItem>
-                        <SelectItem value="education">Education</SelectItem>
-                        <SelectItem value="wellness">Wellness</SelectItem>
-                        <SelectItem value="contact">Contact</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  <Select value={formData.page} onValueChange={(value) => handleSelectChange("page", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a page" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="home">Home</SelectItem>
+                      <SelectItem value="temple">Temple</SelectItem>
+                      <SelectItem value="seva">Seva</SelectItem>
+                      <SelectItem value="education">Education</SelectItem>
+                      <SelectItem value="wellness">Wellness</SelectItem>
+                      <SelectItem value="contact">Contact</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="position">Position</Label>
@@ -586,37 +545,19 @@ function HeroImagesManager() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="edit-page">Page</Label>
-                  <div className="relative">
-                    <Select 
-                      value={formData.page} 
-                      onValueChange={(value) => {
-                        handleSelectChange("page", value);
-                      }}
-                    >
-                      <SelectTrigger id="edit-page">
-                        <SelectValue placeholder="Select a page" />
-                      </SelectTrigger>
-                      <SelectContent 
-                        position="popper" 
-                        side="bottom" 
-                        align="start"
-                        onCloseAutoFocus={(e) => {
-                          e.preventDefault();
-                        }}
-                        onClick={(e: React.MouseEvent) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                        }}
-                      >
-                        <SelectItem value="home">Home</SelectItem>
-                        <SelectItem value="temple">Temple</SelectItem>
-                        <SelectItem value="seva">Seva</SelectItem>
-                        <SelectItem value="education">Education</SelectItem>
-                        <SelectItem value="wellness">Wellness</SelectItem>
-                        <SelectItem value="contact">Contact</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  <Select value={formData.page} onValueChange={(value) => handleSelectChange("page", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a page" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="home">Home</SelectItem>
+                      <SelectItem value="temple">Temple</SelectItem>
+                      <SelectItem value="seva">Seva</SelectItem>
+                      <SelectItem value="education">Education</SelectItem>
+                      <SelectItem value="wellness">Wellness</SelectItem>
+                      <SelectItem value="contact">Contact</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="edit-position">Position</Label>
@@ -670,8 +611,8 @@ function HeroImagesManager() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </AdminLayout>
   );
 }
 
-export default HeroImagesManager;
+export default withAdminAuth(HeroImagesManager);
