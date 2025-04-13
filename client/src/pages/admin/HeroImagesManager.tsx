@@ -468,19 +468,37 @@ function HeroImagesManager() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="page">Page</Label>
-                  <Select value={formData.page} onValueChange={(value) => handleSelectChange("page", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a page" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="home">Home</SelectItem>
-                      <SelectItem value="temple">Temple</SelectItem>
-                      <SelectItem value="seva">Seva</SelectItem>
-                      <SelectItem value="education">Education</SelectItem>
-                      <SelectItem value="wellness">Wellness</SelectItem>
-                      <SelectItem value="contact">Contact</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="relative">
+                    <Select 
+                      value={formData.page} 
+                      onValueChange={(value) => {
+                        handleSelectChange("page", value);
+                      }}
+                    >
+                      <SelectTrigger id="page">
+                        <SelectValue placeholder="Select a page" />
+                      </SelectTrigger>
+                      <SelectContent 
+                        position="popper" 
+                        side="bottom" 
+                        align="start"
+                        onCloseAutoFocus={(e) => {
+                          e.preventDefault();
+                        }}
+                        onClick={(e: React.MouseEvent) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                      >
+                        <SelectItem value="home">Home</SelectItem>
+                        <SelectItem value="temple">Temple</SelectItem>
+                        <SelectItem value="seva">Seva</SelectItem>
+                        <SelectItem value="education">Education</SelectItem>
+                        <SelectItem value="wellness">Wellness</SelectItem>
+                        <SelectItem value="contact">Contact</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="position">Position</Label>
@@ -568,19 +586,37 @@ function HeroImagesManager() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="edit-page">Page</Label>
-                  <Select value={formData.page} onValueChange={(value) => handleSelectChange("page", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a page" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="home">Home</SelectItem>
-                      <SelectItem value="temple">Temple</SelectItem>
-                      <SelectItem value="seva">Seva</SelectItem>
-                      <SelectItem value="education">Education</SelectItem>
-                      <SelectItem value="wellness">Wellness</SelectItem>
-                      <SelectItem value="contact">Contact</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="relative">
+                    <Select 
+                      value={formData.page} 
+                      onValueChange={(value) => {
+                        handleSelectChange("page", value);
+                      }}
+                    >
+                      <SelectTrigger id="edit-page">
+                        <SelectValue placeholder="Select a page" />
+                      </SelectTrigger>
+                      <SelectContent 
+                        position="popper" 
+                        side="bottom" 
+                        align="start"
+                        onCloseAutoFocus={(e) => {
+                          e.preventDefault();
+                        }}
+                        onClick={(e: React.MouseEvent) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                      >
+                        <SelectItem value="home">Home</SelectItem>
+                        <SelectItem value="temple">Temple</SelectItem>
+                        <SelectItem value="seva">Seva</SelectItem>
+                        <SelectItem value="education">Education</SelectItem>
+                        <SelectItem value="wellness">Wellness</SelectItem>
+                        <SelectItem value="contact">Contact</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="edit-position">Position</Label>
