@@ -368,7 +368,7 @@ function HeroImagesManager() {
   ];
 
   return (
-    <AdminLayout>
+    <>
       <div className="container mx-auto p-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
@@ -611,7 +611,7 @@ function HeroImagesManager() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </AdminLayout>
+    </>
   );
 }
 
