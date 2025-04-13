@@ -1,5 +1,4 @@
-import { Switch, Route, useLocation } from "wouter";
-import { useEffect } from "react";
+import { Switch, Route } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -15,7 +14,6 @@ import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
 import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
-import { useAdminAuth } from "@/lib/adminAuth";
 import { JourneyProvider } from "@/components/JourneyTracker";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
 import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
@@ -32,120 +30,39 @@ import ReportsManager from "@/pages/admin/ReportsManager";
 import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
+import { ProtectedRoute } from "./lib/protected-route";
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
 
+// Higher-order component to wrap admin pages with the AdminLayout
+const withAdminLayout = (Component: React.ComponentType<any>) => {
+  return () => (
+    <AdminLayout>
+      <Component />
+    </AdminLayout>
+  );
+};
+
 function Router() {
-  const { isAuthenticated } = useAdminAuth();
-  const [, setLocation] = useLocation();
-
-  // Redirect to login if not authenticated (for admin routes)
-  const RequireAuth = ({ children }: { children: React.ReactNode }) => {
-    useEffect(() => {
-      if (!isAuthenticated) {
-        setLocation('/admin/login');
-      }
-    }, [isAuthenticated, setLocation]);
-    
-    return isAuthenticated ? <>{children}</> : null;
-  };
-
   return (
     <div className="min-h-screen flex flex-col">
       <Switch>
-        {/* Admin Routes */}
-        <Route path="/admin/login">
-          <AdminLoginPage />
-        </Route>
+        {/* Admin Login Route (Unprotected) */}
+        <Route path="/admin/login" component={AdminLoginPage} />
 
-        <Route path="/admin/users">
-          <RequireAuth>
-            <AdminLayout>
-              <AdminUsersManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-
-        <Route path="/admin/devotees">
-          <RequireAuth>
-            <AdminLayout>
-              <DevoteesManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-
-        <Route path="/admin/seva-groups">
-          <RequireAuth>
-            <AdminLayout>
-              <SevaGroupsManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-        
-        <Route path="/admin/seva-items">
-          <RequireAuth>
-            <AdminLayout>
-              <SevaItemsManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-
-        <Route path="/admin/seva-bookings">
-          <RequireAuth>
-            <AdminLayout>
-              <SevaBookingsManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-
-        <Route path="/admin/donations">
-          <RequireAuth>
-            <AdminLayout>
-              <DonationsManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-
-        <Route path="/admin/events">
-          <RequireAuth>
-            <AdminLayout>
-              <EventsManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-        
-        <Route path="/admin/wellness-metrics">
-          <RequireAuth>
-            <AdminLayout>
-              <WellnessMetricsManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-
-        <Route path="/admin/hero-images">
-          <RequireAuth>
-            <AdminLayout>
-              <HeroImagesManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-
-        <Route path="/admin/reports">
-          <RequireAuth>
-            <AdminLayout>
-              <ReportsManager />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
-
-        <Route path="/admin">
-          <RequireAuth>
-            <AdminLayout>
-              <AdminDashboard />
-            </AdminLayout>
-          </RequireAuth>
-        </Route>
+        {/* Protected Admin Routes */}
+        <ProtectedRoute path="/admin" component={withAdminLayout(AdminDashboard)} />
+        <ProtectedRoute path="/admin/users" component={withAdminLayout(AdminUsersManager)} />
+        <ProtectedRoute path="/admin/devotees" component={withAdminLayout(DevoteesManager)} />
+        <ProtectedRoute path="/admin/seva-groups" component={withAdminLayout(SevaGroupsManager)} />
+        <ProtectedRoute path="/admin/seva-items" component={withAdminLayout(SevaItemsManager)} />
+        <ProtectedRoute path="/admin/seva-bookings" component={withAdminLayout(SevaBookingsManager)} />
+        <ProtectedRoute path="/admin/donations" component={withAdminLayout(DonationsManager)} />
+        <ProtectedRoute path="/admin/events" component={withAdminLayout(EventsManager)} />
+        <ProtectedRoute path="/admin/wellness-metrics" component={withAdminLayout(WellnessMetricsManager)} />
+        <ProtectedRoute path="/admin/hero-images" component={withAdminLayout(HeroImagesManager)} />
+        <ProtectedRoute path="/admin/reports" component={withAdminLayout(ReportsManager)} />
 
         {/* Public Routes */}
         <Route>
@@ -153,39 +70,21 @@ function Router() {
             <Navbar />
             <main className="flex-1">
               <Switch>
-                <Route path="/">
-                  <HomePage />
-                </Route>
-                <Route path="/temple">
-                  <TemplePage />
-                </Route>
-                <Route path="/education">
-                  <EducationPage />
-                </Route>
-                <Route path="/activities">
-                  <SocialActivitiesPage />
-                </Route>
-                <Route path="/contact">
-                  <ContactPage />
-                </Route>
-                <Route path="/devotee/register">
-                  <DevoteeRegistrationPage />
-                </Route>
-                <Route path="/wellness">
-                  <WellnessDashboardPage />
-                </Route>
-                <Route path="/online-services">
-                  <OnlineServicesPage />
-                </Route>
+                <Route path="/" component={HomePage} />
+                <Route path="/temple" component={TemplePage} />
+                <Route path="/education" component={EducationPage} />
+                <Route path="/activities" component={SocialActivitiesPage} />
+                <Route path="/contact" component={ContactPage} />
+                <Route path="/devotee/register" component={DevoteeRegistrationPage} />
+                <Route path="/wellness" component={WellnessDashboardPage} />
+                <Route path="/online-services" component={OnlineServicesPage} />
                 <Route path="/seva-booking">
                   <SevaBookingPage />
                 </Route>
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
-                <Route>
-                  <NotFound />
-                </Route>
+                <Route component={NotFound} />
               </Switch>
             </main>
             <Footer />

@@ -81,6 +81,9 @@ export default function LoginPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-orange-900">Admin Login</CardTitle>
+          <p className="text-sm text-muted-foreground mt-2">
+            Use username <span className="font-semibold">admin</span> and password <span className="font-semibold">admin123</span> to access the admin dashboard.
+          </p>
         </CardHeader>
         <CardContent>
           <Form {...form}>
