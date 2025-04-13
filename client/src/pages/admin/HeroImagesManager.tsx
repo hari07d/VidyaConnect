@@ -360,18 +360,32 @@ function HeroImagesManager() {
     {
       id: "actions",
       cell: ({ row }: any) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <Pencil className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => openEditDialog(row.original)}>Edit</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => openDeleteDialog(row.original)}>Delete</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="ghost" 
+            className="h-8 w-8 p-0" 
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              openEditDialog(row.original);
+            }}
+          >
+            <span className="sr-only">Edit</span>
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button 
+            variant="ghost" 
+            className="h-8 w-8 p-0 text-red-500" 
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              openDeleteDialog(row.original);
+            }}
+          >
+            <span className="sr-only">Delete</span>
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       ),
     },
   ];
