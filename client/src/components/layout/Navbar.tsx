@@ -15,6 +15,7 @@ import AccessibilityPanel from "@/components/AccessibilityPanel";
 import { Menu, X, Home } from "lucide-react";
 import { useState } from "react";
 import TranslatedText from "@/components/TranslatedText";
+import LanguageTransitionSettings from "@/components/LanguageTransitionSettings";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -183,7 +184,10 @@ export default function Navbar() {
                 </Button>
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
-              <LanguageToggle />
+              <div className="flex items-center gap-1">
+                <LanguageToggle />
+                <LanguageTransitionSettings />
+              </div>
               <Button 
                 variant="ghost" 
                 size="sm"

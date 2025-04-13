@@ -32,6 +32,7 @@ import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import { useAdminAuth } from "@/lib/adminAuth";
 import { useEffect } from "react";
+import { LanguageTransitionProvider } from "@/components/LanguageTransitionProvider";
 
 // Generate a temporary user ID for demo purposes
 const tempUserId = Math.random().toString(36).substring(7);
@@ -170,9 +171,6 @@ function Router() {
     </div>
   );
 }
-
-// Import the new language transition provider
-import { LanguageTransitionProvider } from "./components/LanguageTransitionProvider";
 
 function App() {
   return (
