@@ -50,7 +50,7 @@ export default function Navbar() {
                 className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
-                Sri Pejawara Adhokshaja Matha
+                <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
               </span>
               <div className="flex items-center gap-2">
                 <SunAnimation />
@@ -58,7 +58,7 @@ export default function Navbar() {
                   className="text-sm sm:text-base md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
                   style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
                 >
-                  श्री पेजावर अधोक्षज मठः
+                  <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
                 </span>
               </div>
             </div>
@@ -88,13 +88,13 @@ export default function Navbar() {
                 className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
-                Poornaprajna Vidyapeetha
+                <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
                 className="text-sm sm:text-base md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
                 style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
               >
-                पूर्णप्रज्ञ विद्यापीठम्
+                <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
               </span>
             </div>
             <div className="relative group">

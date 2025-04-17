@@ -20,6 +20,12 @@ export const languageLabels: Record<Language, string> = {
 // Extended translations for all text content
 export const translations: Record<Language, Record<string, string>> = {
   en: {
+    // Temple Names in Navbar
+    templeMainName: 'Sri Pejawara Adhokshaja Matha',
+    templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
+    vidyapeethName: 'Poornaprajna Vidyapeetha',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    
     // Hero Section
     heroTitle: 'Welcome to Sri Pejawara Adhokshaja Matha',
     heroSubtitle: 'A Sacred Space for Spiritual Growth',
@@ -87,6 +93,12 @@ export const translations: Record<Language, Record<string, string>> = {
     videos: 'Videos'
   },
   kn: {
+    // Temple Names in Navbar
+    templeMainName: 'ಶ್ರೀ ಪೇಜಾವರ ಅಧೋಕ್ಷಜ ಮಠ',
+    templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
+    vidyapeethName: 'ಪೂರ್ಣಪ್ರಜ್ಞ ವಿದ್ಯಾಪೀಠ',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    
     // Hero Section
     heroTitle: 'ಶ್ರೀ ಪೇಜಾವರ ಅಧೋಕ್ಷಜ ಮಠಕ್ಕೆ ಸ್ವಾಗತ',
     heroSubtitle: 'ಆಧ್ಯಾತ್ಮಿಕ ಬೆಳವಣಿಗೆಗೆ ಪವಿತ್ರ ಸ್ಥಳ',
