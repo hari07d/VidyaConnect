@@ -77,7 +77,7 @@ export default function HomePage() {
               <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
             </h1>
             <p className="text-lg text-orange-700/80 max-w-3xl mx-auto">
-              <TranslatedText textKey="vidyapeethDescription" defaultText="A center of excellence in Vedic education and spiritual guidance" />
+              <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
             </p>
           </div>
         </div>
