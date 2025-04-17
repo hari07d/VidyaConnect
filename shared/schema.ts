@@ -615,6 +615,7 @@ export type InsertProgram = z.infer<typeof insertProgramSchema>;
 export type InsertActivity = z.infer<typeof insertActivitySchema>;
 export type InsertContact = z.infer<typeof insertContactSchema>;
 export type InsertPreference = z.infer<typeof insertPreferencesSchema>;
+export type InsertOnboarding = z.infer<typeof insertOnboardingSchema>;
 export type InsertJourney = z.infer<typeof insertJourneySchema>;
 export type InsertPersonalizedContent = z.infer<typeof insertPersonalizedContentSchema>;
 export type InsertSurvey = z.infer<typeof insertSurveySchema>;

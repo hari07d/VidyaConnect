@@ -6,6 +6,7 @@ import {
   type Activity,
   type ContactMessage,
   type UserPreference,
+  type UserOnboarding,
   type JourneyTracking,
   type PersonalizedContent,
   type Devotee,
@@ -50,6 +51,7 @@ import {
   type InsertNotification,
   type InsertCalendarBlock,
   type InsertYoutubeLink,
+  type InsertOnboarding,
   type FeedbackSurvey,
   type SurveyQuestion,
   type SurveyResponse,
@@ -103,6 +105,12 @@ export interface IStorage {
   updateUserPreferences(userId: string, preferences: any): Promise<UserPreference>;
   getPersonalizedContent(userId: string): Promise<PersonalizedContent[]>;
   trackUserJourney(userId: string, type: string, data: any): Promise<void>;
+  
+  // User Onboarding Management
+  getUserOnboarding(userId: string): Promise<UserOnboarding | null>;
+  createUserOnboarding(userId: string, data: InsertOnboarding): Promise<UserOnboarding>;
+  updateUserOnboarding(userId: string, data: Partial<InsertOnboarding>): Promise<UserOnboarding>;
+  completeUserOnboarding(userId: string): Promise<UserOnboarding>;
 
   // Feedback Survey Methods
   createSurvey(survey: InsertSurvey, adminId: number): Promise<FeedbackSurvey>;
@@ -264,6 +272,7 @@ export class MemStorage implements IStorage {
   private activities: Map<number, Activity>;
   private messages: Map<number, ContactMessage>;
   private userPreferences: Map<string, UserPreference>;
+  private userOnboarding: Map<string, UserOnboarding>;
   private journeyTracking: Map<string, JourneyTracking[]>;
   private personalizedContent: Map<string, PersonalizedContent[]>;
   private surveys: Map<number, FeedbackSurvey>;
@@ -327,6 +336,7 @@ export class MemStorage implements IStorage {
     this.activities = new Map();
     this.messages = new Map();
     this.userPreferences = new Map();
+    this.userOnboarding = new Map();
     this.journeyTracking = new Map();
     this.personalizedContent = new Map();
     this.surveys = new Map();
@@ -729,6 +739,68 @@ export class MemStorage implements IStorage {
     const userJourneys = this.journeyTracking.get(userId) || [];
     userJourneys.push(journey);
     this.journeyTracking.set(userId, userJourneys);
+  }
+
+  // User Onboarding Methods
+  async getUserOnboarding(userId: string): Promise<UserOnboarding | null> {
+    return this.userOnboarding.get(userId) || null;
+  }
+
+  async createUserOnboarding(userId: string, data: InsertOnboarding): Promise<UserOnboarding> {
+    const now = new Date();
+    const newOnboarding: UserOnboarding = {
+      id: 0, // Auto-incremented in real DB
+      userId,
+      completedSteps: data.completedSteps || [],
+      currentStep: data.currentStep || 'welcome',
+      isCompleted: data.isCompleted || false,
+      preferences: data.preferences || {},
+      lastActivity: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+    
+    this.userOnboarding.set(userId, newOnboarding);
+    return newOnboarding;
+  }
+
+  async updateUserOnboarding(userId: string, data: Partial<InsertOnboarding>): Promise<UserOnboarding> {
+    const existing = this.userOnboarding.get(userId);
+    if (!existing) {
+      throw new Error('User onboarding not found');
+    }
+
+    const now = new Date();
+    const updated: UserOnboarding = {
+      ...existing,
+      ...(data.completedSteps !== undefined && { completedSteps: data.completedSteps }),
+      ...(data.currentStep !== undefined && { currentStep: data.currentStep }),
+      ...(data.isCompleted !== undefined && { isCompleted: data.isCompleted }),
+      ...(data.preferences !== undefined && { preferences: data.preferences }),
+      lastActivity: now,
+      updatedAt: now,
+    };
+
+    this.userOnboarding.set(userId, updated);
+    return updated;
+  }
+
+  async completeUserOnboarding(userId: string): Promise<UserOnboarding> {
+    const existing = this.userOnboarding.get(userId);
+    if (!existing) {
+      throw new Error('User onboarding not found');
+    }
+
+    const now = new Date();
+    const completed: UserOnboarding = {
+      ...existing,
+      isCompleted: true,
+      lastActivity: now,
+      updatedAt: now,
+    };
+
+    this.userOnboarding.set(userId, completed);
+    return completed;
   }
 
   // Feedback Survey Methods
