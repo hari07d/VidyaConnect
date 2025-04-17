@@ -22,13 +22,25 @@ import {
   Globe, 
   ChevronDown 
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
+import { useLanguage, useTranslation } from "@/hooks/use-language";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
   const seasonTheme = useSeasonTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { currentLanguage } = useLanguage();
+  const { t } = useTranslation();
+  
+  // Debug translations
+  useEffect(() => {
+    console.log("Current language:", currentLanguage);
+    console.log("Temple name translation:", t("templeMainName"));
+    console.log("Temple Sanskrit name translation:", t("templeMainNameSanskrit"));
+    console.log("Vidyapeeth name translation:", t("vidyapeethName"));
+    console.log("Vidyapeeth Sanskrit name translation:", t("vidyapeethNameSanskrit"));
+  }, [currentLanguage, t]);
 
   const combinedGradient = `${timeTheme.gradient} ${seasonTheme.gradient}`;
 
