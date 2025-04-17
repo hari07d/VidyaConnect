@@ -1,4 +1,4 @@
-import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
+import OnboardingWizard from "@/components/onboarding";
 
 export default function OnboardingPage() {
   return <OnboardingWizard />;

@@ -21,7 +21,8 @@ import {
   insertWellnessMetricSchema,
   insertWellnessGoalSchema,
   insertHeroImageSchema,
-  insertDevoteeSchema
+  insertDevoteeSchema,
+  insertOnboardingSchema
 } from "@shared/schema";
 import bcryptjs from 'bcryptjs';
 
@@ -426,6 +427,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ message: "Failed to track journey" });
+    }
+  });
+
+  // User Onboarding Routes
+  app.get("/api/onboarding/:userId", async (req, res) => {
+    try {
+      const onboarding = await storage.getUserOnboarding(req.params.userId);
+      res.json(onboarding);
+    } catch (error) {
+      console.error("Error fetching user onboarding:", error);
+      res.status(500).json({ message: "Failed to fetch onboarding data" });
+    }
+  });
+
+  app.post("/api/onboarding/:userId", async (req, res) => {
+    try {
+      const data = insertOnboardingSchema.parse(req.body);
+      const onboarding = await storage.createUserOnboarding(req.params.userId, data);
+      res.json(onboarding);
+    } catch (error) {
+      console.error("Error creating user onboarding:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create onboarding data" });
+      }
+    }
+  });
+
+  app.put("/api/onboarding/:userId", async (req, res) => {
+    try {
+      const data = insertOnboardingSchema.partial().parse(req.body);
+      const onboarding = await storage.updateUserOnboarding(req.params.userId, data);
+      res.json(onboarding);
+    } catch (error) {
+      console.error("Error updating user onboarding:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update onboarding data" });
+      }
+    }
+  });
+
+  app.post("/api/onboarding/:userId/complete", async (req, res) => {
+    try {
+      const onboarding = await storage.completeUserOnboarding(req.params.userId);
+      res.json(onboarding);
+    } catch (error) {
+      console.error("Error completing user onboarding:", error);
+      res.status(500).json({ message: "Failed to complete onboarding" });
     }
   });
 
