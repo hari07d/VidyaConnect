@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { UserOnboarding } from "@shared/schema";
 
 export type OnboardingStep = 
   | "welcome" 
@@ -8,6 +7,18 @@ export type OnboardingStep =
   | "journey-goals" 
   | "guided-tour"
   | "completed";
+
+export interface UserOnboarding {
+  id: number;
+  userId: string;
+  completedSteps: string[];
+  currentStep: OnboardingStep;
+  isCompleted: boolean;
+  preferences: Record<string, any>;
+  lastActivity: Date | null;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+}
 
 export interface OnboardingContextType {
   startOnboarding: (userId: string) => void;

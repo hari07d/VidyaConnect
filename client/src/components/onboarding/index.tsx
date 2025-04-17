@@ -1,4 +1,5 @@
 import { OnboardingProvider, useOnboarding } from './OnboardingWizard';
+import { OnboardingStep, UserOnboarding, OnboardingContextType, OnboardingProviderProps, OnboardingDialogProps } from './types';
 
 export default function OnboardingWizard() {
   return (
@@ -9,5 +10,12 @@ export default function OnboardingWizard() {
   );
 }
 
-// Re-export components and hooks from the module
+// Re-export components, hooks, and types from the module
 export { useOnboarding };
+export type { 
+  OnboardingStep, 
+  UserOnboarding, 
+  OnboardingContextType, 
+  OnboardingProviderProps, 
+  OnboardingDialogProps 
+};
