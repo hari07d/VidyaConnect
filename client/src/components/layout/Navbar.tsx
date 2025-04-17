@@ -189,7 +189,7 @@ export default function Navbar() {
                       size="sm" 
                       className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500 text-white hover:bg-orange-600 transition-all duration-300 shadow-sm"
                     >
-                      Register as Devotee
+                      <TranslatedText textKey="registerAsDevotee" defaultText="Register as Devotee" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
@@ -207,10 +207,6 @@ export default function Navbar() {
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               <div className="flex items-center">
-                <Button variant="ghost" size="sm" className="flex gap-1.5 items-center">
-                  <Globe className="h-4 w-4" />
-                  <span className="hidden md:inline ml-1"><TranslatedText textKey="language" /></span>
-                </Button>
                 <LanguageToggle />
               </div>
               <div className="hidden md:block h-4 w-px bg-border/50" />
