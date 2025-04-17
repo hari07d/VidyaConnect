@@ -43,6 +43,7 @@ export const translations: Record<Language, Record<string, string>> = {
     logout: 'Log Out',
     language: 'Language',
     selectLanguage: 'Select Language',
+    registerAsDevotee: 'Register as Devotee',
     
     // Language Settings
     languageSettings: 'Language Settings',
@@ -108,7 +109,7 @@ export const translations: Record<Language, Record<string, string>> = {
     logout: 'ನಿರ್ಗಮಿಸು',
     language: 'ಭಾಷೆ',
     selectLanguage: 'ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
-    
+    registerAsDevotee: 'ಭಕ್ತರಾಗಿ ನೋಂದಾಯಿಸಿಕೊಳ್ಳಿ',
     // Language Settings
     languageSettings: 'ಭಾಷಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
     languageSettingsDesc: 'ವೈಯಕ್ತಿಕೃತ ಅನುಭವಕ್ಕಾಗಿ ನಿಮ್ಮ ಭಾಷಾ ಆದ್ಯತೆಯನ್ನು ಕಸ್ಟಮೈಸ್ ಮಾಡಿ',
@@ -164,7 +165,7 @@ export const translations: Record<Language, Record<string, string>> = {
     logout: 'లాగ్అవుట్',
     language: 'భాష',
     selectLanguage: 'భాషను ఎంచుకోండి',
-    
+    registerAsDevotee: 'భక్తునిగా నమోదు చేసుకోండి',
     // Language Settings
     languageSettings: 'భాషా సెట్టింగ్‌లు',
     languageSettingsDesc: 'వ్యక్తిగతీకృత అనుభవం కోసం మీ భాషా ప్రాధాన్యతను మార్చుకోండి',
@@ -213,7 +214,7 @@ export const translations: Record<Language, Record<string, string>> = {
     logout: 'வெளியேறு',
     language: 'மொழி',
     selectLanguage: 'மொழியைத் தேர்ந்தெடுக்கவும்',
-    
+    registerAsDevotee: 'பக்தராக பதிவு செய்யவும்',
     // Language Settings
     languageSettings: 'மொழி அமைப்புகள்',
     languageSettingsDesc: 'தனிப்பயனாக்கப்பட்ட அனுபவத்திற்கு உங்கள் மொழி விருப்பத்தை தனிப்பயனாக்கவும்',
@@ -262,7 +263,7 @@ export const translations: Record<Language, Record<string, string>> = {
     logout: 'लॉग आउट',
     language: 'भाषा',
     selectLanguage: 'भाषा चुनें',
-    
+    registerAsDevotee: 'भक्त के रूप में पंजीकरण करें',
     // Language Settings
     languageSettings: 'भाषा सेटिंग्स',
     languageSettingsDesc: 'व्यक्तिगत अनुभव के लिए अपनी भाषा प्राथमिकता को अनुकूलित करें',
@@ -311,7 +312,7 @@ export const translations: Record<Language, Record<string, string>> = {
     logout: 'निर्गमनम्',
     language: 'भाषा',
     selectLanguage: 'भाषां चिनोतु',
-    
+    registerAsDevotee: 'भक्तरूपेण पञ्जीकरणं कुर्वन्तु',
     // Language Settings
     languageSettings: 'भाषा-व्यवस्था',
     languageSettingsDesc: 'वैयक्तिकृत अनुभवार्थं स्वस्य भाषा-वरीयतां परिवर्तयतु',
