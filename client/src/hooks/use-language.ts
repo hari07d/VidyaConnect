@@ -25,6 +25,7 @@ export const translations: Record<Language, Record<string, string>> = {
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
     vidyapeethName: 'Poornaprajna Vidyapeetha',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    vidyapeethTagline: 'A center of excellence in Vedic education and spiritual guidance',
     
     // Hero Section
     heroTitle: 'Welcome to Sri Pejawara Adhokshaja Matha',
@@ -99,6 +100,7 @@ export const translations: Record<Language, Record<string, string>> = {
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
     vidyapeethName: 'ಪೂರ್ಣಪ್ರಜ್ಞ ವಿದ್ಯಾಪೀಠ',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    vidyapeethTagline: 'ವೈದಿಕ ಶಿಕ್ಷಣ ಮತ್ತು ಆಧ್ಯಾತ್ಮಿಕ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಉತ್ಕೃಷ್ಟತೆಯ ಕೇಂದ್ರ',
     
     // Hero Section
     heroTitle: 'ಶ್ರೀ ಪೇಜಾವರ ಅಧೋಕ್ಷಜ ಮಠಕ್ಕೆ ಸ್ವಾಗತ',
@@ -162,6 +164,7 @@ export const translations: Record<Language, Record<string, string>> = {
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
     vidyapeethName: 'పూర్ణప్రజ్ఞ విద్యాపీఠం',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    vidyapeethTagline: 'వైదిక విద్య మరియు ఆధ్యాత్మిక మార్గదర్శకత్వంలో ఉన్నత కేంద్రం',
     
     // Hero Section
     heroTitle: 'శ్రీ పేజావర అధోక్షజ మఠానికి స్వాగతం',
@@ -218,6 +221,7 @@ export const translations: Record<Language, Record<string, string>> = {
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
     vidyapeethName: 'பூர்ணப்ரஜ்ஞ வித்யாபீடம்',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    vidyapeethTagline: 'வேத கல்வி மற்றும் ஆன்மீக வழிகாட்டுதலில் சிறந்த மையம்',
     
     // Hero Section
     heroTitle: 'ஸ்ரீ பேஜாவர அதோக்ஷஜ மடத்திற்கு வரவேற்கிறோம்',
