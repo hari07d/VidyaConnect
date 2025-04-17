@@ -96,7 +96,7 @@ export const translations: Record<Language, Record<string, string>> = {
     
     // Quick Links Section
     quickLinks: 'Quick Links',
-    onlineServices: 'Online Services',
+    quickLinksOnlineServices: 'Online Services',
     templeInformation: 'Temple Information',
     donations: 'Donations',
     bookEvents: 'Book Events',
@@ -138,7 +138,7 @@ export const translations: Record<Language, Record<string, string>> = {
 
     home: 'ಮುಖಪುಟ',
     aboutUs: 'ನಮ್ಮ ಬಗ್ಗೆ',
-    onlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆಗಳು',
+    navOnlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆಗಳು',
     liveStream: 'ನೇರ ಪ್ರಸಾರ',
     temples: 'ದೇವಾಲಯಗಳು',
     socialService: 'ಸಾಮಾಜಿಕ ಸೇವೆ',
@@ -187,7 +187,7 @@ export const translations: Record<Language, Record<string, string>> = {
     
     // Quick Links Section
     quickLinks: 'ತ್ವರಿತ ಲಿಂಕ್‌ಗಳು',
-    onlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆಗಳು',
+    quickLinksOnlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆಗಳು',
     templeInformation: 'ದೇವಾಲಯದ ಮಾಹಿತಿ',
     donations: 'ದಾನಗಳು',
     bookEvents: 'ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಬುಕ್ ಮಾಡಿ',
@@ -206,7 +206,7 @@ export const translations: Record<Language, Record<string, string>> = {
     time: 'ಸಮಯ',
     service: 'ಸೇವೆ',
     description: 'ವಿವರಣೆ',
-    morningAarti: 'ಬೆಳಗಿನ ಆರತಿ',
+    scheduleAarti: 'ಬೆಳಗಿನ ಆರತಿ',
     dailyMorningPrayer: 'ದೈನಂದಿನ ಬೆಳಗಿನ ಪ್ರಾರ್ಥನೆ ಮತ್ತು ಪೂಜಾವಿಧಿ',
     eveningAarti: 'ಸಂಜೆ ಆರತಿ',
     eveningPrayerCeremony: 'ಸಂಜೆ ಪ್ರಾರ್ಥನಾ ಸಮಾರಂಭ',
