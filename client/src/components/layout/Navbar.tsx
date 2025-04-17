@@ -104,12 +104,6 @@ export default function Navbar() {
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-[0.6rem] sm:text-xs md:text-sm italic text-amber-100/90 transition-all duration-300 hover:text-amber-100 cursor-default"
-                style={{ fontFamily: 'Cormorant Garamond, serif', letterSpacing: '0.02em' }}
-              >
-                <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
-              </span>
-              <span 
                 className="text-sm sm:text-base md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
                 style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
               >
