@@ -40,6 +40,7 @@ export default function Navbar() {
     console.log("Temple Sanskrit name translation:", t("templeMainNameSanskrit"));
     console.log("Vidyapeeth name translation:", t("vidyapeethName"));
     console.log("Vidyapeeth Sanskrit name translation:", t("vidyapeethNameSanskrit"));
+    console.log("Vidyapeeth tagline translation:", t("vidyapeethTagline"));
   }, [currentLanguage, t]);
 
   const combinedGradient = `${timeTheme.gradient} ${seasonTheme.gradient}`;
@@ -101,6 +102,12 @@ export default function Navbar() {
                 style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
               >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
+              </span>
+              <span 
+                className="text-[0.6rem] sm:text-xs md:text-sm italic text-amber-100/90 transition-all duration-300 hover:text-amber-100 cursor-default"
+                style={{ fontFamily: 'Cormorant Garamond, serif', letterSpacing: '0.02em' }}
+              >
+                <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
               </span>
               <span 
                 className="text-sm sm:text-base md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"

@@ -278,6 +278,7 @@ export const translations: Record<Language, Record<string, string>> = {
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
     vidyapeethName: 'पूर्णप्रज्ञ विद्यापीठ',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    vidyapeethTagline: 'वैदिक शिक्षा और आध्यात्मिक मार्गदर्शन में उत्कृष्टता का केंद्र',
     
     // Hero Section
     heroTitle: 'श्री पेजावर अधोक्षज मठ में आपका स्वागत है',
@@ -334,6 +335,7 @@ export const translations: Record<Language, Record<string, string>> = {
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
     vidyapeethName: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    vidyapeethTagline: 'वैदिक शिक्षायां आध्यात्मिक मार्गदर्शने च उत्कृष्टतायाः केन्द्रम्',
     
     // Hero Section
     heroTitle: 'श्री पेजावर अधोक्षज मठे स्वागतम्',
