@@ -115,9 +115,9 @@ export const translations: Record<Language, Record<string, string>> = {
     time: 'Time',
     service: 'Service',
     description: 'Description',
-    aartiMorning: 'Morning Aarti',
+    scheduleAarti: 'Morning Aarti',
     dailyMorningPrayer: 'Daily morning prayer and ritual',
-    aartiEvening: 'Evening Aarti',
+    eveningAarti: 'Evening Aarti',
     eveningPrayerCeremony: 'Evening prayer ceremony',
     viewAll: 'View All',
     
@@ -535,7 +535,38 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip2: 'विवर्धनाय/ह्रासाय मूषक चक्रं वा पिञ्च जेस्चर उपयुज्यताम्',
     tourTip3: 'सूचनां द्रष्टुं विभिन्नक्षेत्रेषु गन्तुं वा हॉटस्पॉट् क्लिक् कुर्वन्तु',
     tourTip4: 'विभिन्न देवालय स्थानेषु शीघ्रं गमनाय दृश्य बटन् उपयुज्यताम्',
-    videos: 'दृश्यावलिः'
+    videos: 'दृश्यावलिः',
+    
+    // Quick Links Section
+    quickLinks: 'शीघ्र-संयोजनानि',
+    quickLinksOnlineServices: 'अन्तर्जालीय-सेवाः',
+    templeInformation: 'देवालय-सूचना',
+    donations: 'दानम्',
+    bookEvents: 'कार्यक्रमान् आरक्षयतु',
+    paymentHistory: 'भुगतान-इतिहासः',
+    downloads: 'अवतारणानि',
+    
+    // Temple Statistics
+    templeStatistics: 'देवालय-सांख्यिकी',
+    dailyVisitors: 'दैनिक-आगन्तुकाः',
+    activePrograms: 'सक्रिय-कार्यक्रमाः',
+    dailyEvents: 'दैनिक-कार्यक्रमाः',
+    monthlyDonations: 'मासिक-दानानि',
+    
+    // Today's Schedule
+    todaysTempleSchedule: 'अद्य देवालयस्य कार्यक्रमः',
+    time: 'समयः',
+    service: 'सेवा',
+    description: 'विवरणम्',
+    scheduleAarti: 'प्रातः आरती',
+    dailyMorningPrayer: 'दैनिक प्रातः प्रार्थना एवं पूजा समारोहः',
+    eveningAarti: 'सायं आरती',
+    eveningPrayerCeremony: 'सायं प्रार्थना समारोहः',
+    viewAll: 'सर्वं पश्यतु',
+    
+    // Important Information & Contact Us
+    importantInformation: 'महत्त्वपूर्ण सूचना',
+    contactUs: 'सम्पर्कं कुर्वन्तु'
   }
 };
 
