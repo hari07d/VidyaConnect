@@ -37,7 +37,7 @@ export const translations: Record<Language, Record<string, string>> = {
     // Navigation
     home: 'Home',
     aboutUs: 'About Us',
-    onlineServices: 'Online Services',
+    navOnlineServices: 'Online Services',
     liveStream: 'Live Stream',
     temples: 'Temples',
     socialService: 'Social Service',
@@ -92,7 +92,34 @@ export const translations: Record<Language, Record<string, string>> = {
     close: 'Close',
     next: 'Next',
     previous: 'Previous',
-    videos: 'Videos'
+    videos: 'Videos',
+    
+    // Quick Links Section
+    quickLinks: 'Quick Links',
+    onlineServices: 'Online Services',
+    templeInformation: 'Temple Information',
+    donations: 'Donations',
+    bookEvents: 'Book Events',
+    paymentHistory: 'Payment History',
+    downloads: 'Downloads',
+    
+    // Temple Statistics
+    templeStatistics: 'Temple Statistics',
+    dailyVisitors: 'Daily Visitors',
+    activePrograms: 'Active Programs',
+    dailyEvents: 'Daily Events',
+    monthlyDonations: 'Monthly Donations',
+    
+    // Today's Schedule
+    todaysTempleSchedule: 'Today\'s Temple Schedule',
+    time: 'Time',
+    service: 'Service',
+    description: 'Description',
+    aartiMorning: 'Morning Aarti',
+    dailyMorningPrayer: 'Daily morning prayer and ritual',
+    aartiEvening: 'Evening Aarti',
+    eveningPrayerCeremony: 'Evening prayer ceremony',
+    viewAll: 'View All'
   },
   kn: {
     // Temple Names in Navbar
@@ -156,7 +183,34 @@ export const translations: Record<Language, Record<string, string>> = {
     courtyardDesc: 'ಭಕ್ತರು ಸೇರುವ ಪ್ರಶಾಂತ ಅಂಗಳ',
     loadingText: 'ಪನೋರಮಿಕ್ ವೀಕ್ಷಣೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
     scenePrefix: 'ದೃಶ್ಯ',
-    videos: 'ವೀಡಿಯೊಗಳು'
+    videos: 'ವೀಡಿಯೊಗಳು',
+    
+    // Quick Links Section
+    quickLinks: 'ತ್ವರಿತ ಲಿಂಕ್‌ಗಳು',
+    onlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆಗಳು',
+    templeInformation: 'ದೇವಾಲಯದ ಮಾಹಿತಿ',
+    donations: 'ದಾನಗಳು',
+    bookEvents: 'ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಬುಕ್ ಮಾಡಿ',
+    paymentHistory: 'ಪಾವತಿ ಇತಿಹಾಸ',
+    downloads: 'ಡೌನ್‌ಲೋಡ್‌ಗಳು',
+    
+    // Temple Statistics
+    templeStatistics: 'ದೇವಾಲಯದ ಅಂಕಿಅಂಶಗಳು',
+    dailyVisitors: 'ದೈನಂದಿನ ಭೇಟಿಗಾರರು',
+    activePrograms: 'ಸಕ್ರಿಯ ಕಾರ್ಯಕ್ರಮಗಳು',
+    dailyEvents: 'ದೈನಂದಿನ ಕಾರ್ಯಕ್ರಮಗಳು',
+    monthlyDonations: 'ಮಾಸಿಕ ದಾನಗಳು',
+    
+    // Today's Schedule
+    todaysTempleSchedule: 'ಇಂದಿನ ದೇವಾಲಯದ ವೇಳಾಪಟ್ಟಿ',
+    time: 'ಸಮಯ',
+    service: 'ಸೇವೆ',
+    description: 'ವಿವರಣೆ',
+    morningAarti: 'ಬೆಳಗಿನ ಆರತಿ',
+    dailyMorningPrayer: 'ದೈನಂದಿನ ಬೆಳಗಿನ ಪ್ರಾರ್ಥನೆ ಮತ್ತು ಪೂಜಾವಿಧಿ',
+    eveningAarti: 'ಸಂಜೆ ಆರತಿ',
+    eveningPrayerCeremony: 'ಸಂಜೆ ಪ್ರಾರ್ಥನಾ ಸಮಾರಂಭ',
+    viewAll: 'ಎಲ್ಲವನ್ನೂ ವೀಕ್ಷಿಸಿ'
   },
   te: {
     // Temple Names in Navbar
@@ -175,7 +229,7 @@ export const translations: Record<Language, Record<string, string>> = {
 
     home: 'హోమ్',
     aboutUs: 'మా గురించి',
-    onlineServices: 'ఆన్‌లైన్ సేవలు',
+    navOnlineServices: 'ఆన్‌లైన్ సేవలు',
     liveStream: 'లైవ్ స్ట్రీమ్',
     temples: 'దేవాలయాలు',
     socialService: 'సామాజిక సేవ',
@@ -232,7 +286,7 @@ export const translations: Record<Language, Record<string, string>> = {
 
     home: 'முகப்பு',
     aboutUs: 'எங்களை பற்றி',
-    onlineServices: 'ஆன்லைன் சேவைகள்',
+    navOnlineServices: 'ஆன்லைன் சேவைகள்',
     liveStream: 'நேரலை',
     temples: 'கோயில்கள்',
     socialService: 'சமூக சேவை',
@@ -289,7 +343,7 @@ export const translations: Record<Language, Record<string, string>> = {
 
     home: 'मुख्यपृष्ठ',
     aboutUs: 'हमारे बारे में',
-    onlineServices: 'ऑनलाइन सेवाएं',
+    navOnlineServices: 'ऑनलाइन सेवाएं',
     liveStream: 'लाइव स्ट्रीम',
     temples: 'मंदिर',
     socialService: 'समाज सेवा',
@@ -346,7 +400,7 @@ export const translations: Record<Language, Record<string, string>> = {
 
     home: 'मुख्यपृष्ठम्',
     aboutUs: 'अस्माकं विषये',
-    onlineServices: 'अन्तर्जालीय-सेवाः',
+    navOnlineServices: 'अन्तर्जालीय-सेवाः',
     liveStream: 'साक्षात्-प्रसारणम्',
     temples: 'देवालयाः',
     socialService: 'समाज-सेवा',
