@@ -119,7 +119,11 @@ export const translations: Record<Language, Record<string, string>> = {
     dailyMorningPrayer: 'Daily morning prayer and ritual',
     aartiEvening: 'Evening Aarti',
     eveningPrayerCeremony: 'Evening prayer ceremony',
-    viewAll: 'View All'
+    viewAll: 'View All',
+    
+    // Important Information & Contact Us
+    importantInformation: 'Important Information',
+    contactUs: 'Contact Us'
   },
   kn: {
     // Temple Names in Navbar
@@ -267,7 +271,38 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip2: 'జూమ్ ఇన్/అవుట్ చేయడానికి మౌస్ వీల్ లేదా పించ్ జెస్చర్లను ఉపయోగించండి',
     tourTip3: 'సమాచారాన్ని వీక్షించడానికి లేదా వేరే ప్రాంతాలకు వెళ్లడానికి హాట్‌స్పాట్‌లపై క్లిక్ చేయండి',
     tourTip4: 'వివిధ దేవాలయ ప్రాంతాల మధ్య త్వరగా నావిగేట్ చేయడానికి సీన్ బటన్‌లను ఉపయోగించండి',
-    videos: 'వీడియోలు'
+    videos: 'వీడియోలు',
+    
+    // Quick Links Section
+    quickLinks: 'త్వరిత లింకులు',
+    quickLinksOnlineServices: 'ఆన్‌లైన్ సేవలు',
+    templeInformation: 'దేవాలయ సమాచారం',
+    donations: 'విరాళాలు',
+    bookEvents: 'కార్యక్రమాలను బుక్ చేయండి',
+    paymentHistory: 'చెల్లింపు చరిత్ర',
+    downloads: 'డౌన్‌లోడ్‌లు',
+    
+    // Temple Statistics
+    templeStatistics: 'దేవాలయ గణాంకాలు',
+    dailyVisitors: 'రోజువారీ సందర్శకులు',
+    activePrograms: 'క్రియాశీల కార్యక్రమాలు',
+    dailyEvents: 'రోజువారీ కార్యక్రమాలు',
+    monthlyDonations: 'నెలవారీ విరాళాలు',
+    
+    // Today's Schedule
+    todaysTempleSchedule: 'నేటి దేవాలయ షెడ్యూల్',
+    time: 'సమయం',
+    service: 'సేవ',
+    description: 'వివరణ',
+    scheduleAarti: 'ఉదయం ఆరతి',
+    dailyMorningPrayer: 'రోజువారీ ఉదయ ప్రార్థన మరియు పూజా కార్యక్రమం',
+    eveningAarti: 'సాయంత్రం ఆరతి',
+    eveningPrayerCeremony: 'సాయంత్రం ప్రార్థన కార్యక్రమం',
+    viewAll: 'అన్నింటినీ చూడండి',
+    
+    // Important Information & Contact Us
+    importantInformation: 'ముఖ్యమైన సమాచారం',
+    contactUs: 'మమ్మల్ని సంప్రదించండి'
   },
   ta: {
     // Temple Names in Navbar
@@ -324,7 +359,38 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip2: 'பெரிதாக்க/சிறிதாக்க சுட்டி சக்கரம் அல்லது பிஞ்ச் ஜெஸ்ச்சர்களை பயன்படுத்தவும்',
     tourTip3: 'தகவலைப் பார்க்க அல்லது வெவ்வேறு பகுதிகளுக்கு நகர ஹாட்ஸ்பாட்களை கிளிக் செய்யவும்',
     tourTip4: 'வெவ்வேறு கோயில் இடங்களுக்கு விரைவாக செல்ல காட்சி பொத்தான்களை பயன்படுத்தவும்',
-    videos: 'வீடியோக்கள்'
+    videos: 'வீடியோக்கள்',
+    
+    // Quick Links Section
+    quickLinks: 'விரைவு இணைப்புகள்',
+    quickLinksOnlineServices: 'ஆன்லைன் சேவைகள்',
+    templeInformation: 'கோயில் தகவல்',
+    donations: 'நன்கொடைகள்',
+    bookEvents: 'நிகழ்வுகளை பதிவு செய்யவும்',
+    paymentHistory: 'பணம் செலுத்திய வரலாறு',
+    downloads: 'பதிவிறக்கங்கள்',
+    
+    // Temple Statistics
+    templeStatistics: 'கோயில் புள்ளிவிவரங்கள்',
+    dailyVisitors: 'தினசரி வருகையாளர்கள்',
+    activePrograms: 'செயலில் உள்ள நிகழ்ச்சிகள்',
+    dailyEvents: 'தினசரி நிகழ்வுகள்',
+    monthlyDonations: 'மாதாந்திர நன்கொடைகள்',
+    
+    // Today's Schedule
+    todaysTempleSchedule: 'இன்றைய கோயில் அட்டவணை',
+    time: 'நேரம்',
+    service: 'சேவை',
+    description: 'விளக்கம்',
+    scheduleAarti: 'காலை ஆரத்தி',
+    dailyMorningPrayer: 'தினசரி காலை பிரார்த்தனை மற்றும் வழிபாடு',
+    eveningAarti: 'மாலை ஆரத்தி',
+    eveningPrayerCeremony: 'மாலை பிரார்த்தனை நிகழ்வு',
+    viewAll: 'அனைத்தையும் காண',
+    
+    // Important Information & Contact Us
+    importantInformation: 'முக்கிய தகவல்',
+    contactUs: 'எங்களை தொடர்பு கொள்ளவும்'
   },
   hi: {
     // Temple Names in Navbar
@@ -381,7 +447,38 @@ export const translations: Record<Language, Record<string, string>> = {
     tourTip2: 'जूम इन/आउट के लिए माउस व्हील या पिंच जेस्चर का उपयोग करें',
     tourTip3: 'जानकारी देखने या अलग-अलग क्षेत्रों में जाने के लिए हॉटस्पॉट पर क्लिक करें',
     tourTip4: 'विभिन्न मंदिर स्थानों के बीच तेजी से नेविगेट करने के लिए सीन बटन का उपयोग करें',
-    videos: 'वीडियो'
+    videos: 'वीडियो',
+    
+    // Quick Links Section
+    quickLinks: 'त्वरित लिंक',
+    quickLinksOnlineServices: 'ऑनलाइन सेवाएं',
+    templeInformation: 'मंदिर की जानकारी',
+    donations: 'दान',
+    bookEvents: 'कार्यक्रम बुक करें',
+    paymentHistory: 'भुगतान इतिहास',
+    downloads: 'डाउनलोड',
+    
+    // Temple Statistics
+    templeStatistics: 'मंदिर आंकड़े',
+    dailyVisitors: 'दैनिक आगंतुक',
+    activePrograms: 'सक्रिय कार्यक्रम',
+    dailyEvents: 'दैनिक कार्यक्रम',
+    monthlyDonations: 'मासिक दान',
+    
+    // Today's Schedule
+    todaysTempleSchedule: 'आज का मंदिर कार्यक्रम',
+    time: 'समय',
+    service: 'सेवा',
+    description: 'विवरण',
+    scheduleAarti: 'सुबह की आरती',
+    dailyMorningPrayer: 'दैनिक सुबह की प्रार्थना और पूजा समारोह',
+    eveningAarti: 'शाम की आरती',
+    eveningPrayerCeremony: 'शाम की प्रार्थना समारोह',
+    viewAll: 'सभी देखें',
+    
+    // Important Information & Contact Us
+    importantInformation: 'महत्वपूर्ण जानकारी',
+    contactUs: 'संपर्क करें'
   },
   sa: {
     // Temple Names in Navbar
