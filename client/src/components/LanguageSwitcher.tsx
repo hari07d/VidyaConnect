@@ -1,28 +1,18 @@
-import React from 'react';
-import { useLanguage, type Language, languageLabels } from '@/hooks/use-language';
-import { Button } from '@/components/ui/button';
-import { Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
-
-// Language flag emojis corresponding to each language
-const languageFlags: Record<Language, string> = {
-  en: "🇬🇧",
-  kn: "🇮🇳",
-  te: "🇮🇳",
-  ta: "🇮🇳",
-  hi: "🇮🇳",
-  sa: "🇮🇳",
-};
-
-// Display names for regions
-const regionNames: Record<Language, string> = {
-  en: "English",
-  kn: "Karnataka",
-  te: "Andhra/Telangana",
-  ta: "Tamil Nadu",
-  hi: "Hindi",
-  sa: "Sanskrit",
-};
+import { useLanguage, languageLabels, Language } from "@/hooks/use-language";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { Globe, Check, Settings } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import TranslatedText from "./TranslatedText";
 
 interface LanguageSwitcherProps {
   className?: string;
@@ -33,38 +23,84 @@ interface LanguageSwitcherProps {
 export default function LanguageSwitcher({ className = '', buttonClassName = '', compact = false }: LanguageSwitcherProps) {
   const { currentLanguage, setLanguage } = useLanguage();
   
+  const getLanguageLabel = (lang: Language): string => {
+    return languageLabels[lang];
+  };
+  
+  const getLanguageFlag = (lang: Language): string => {
+    switch (lang) {
+      case 'en': return '🇺🇸';
+      case 'hi': return '🇮🇳';
+      case 'kn': return '🇮🇳';
+      case 'te': return '🇮🇳';
+      case 'ta': return '🇮🇳';
+      case 'sa': return '🇮🇳';
+      default: return '🌐';
+    }
+  };
+
+  const getFontClass = (lang: Language): string => {
+    switch (lang) {
+      case 'kn': return 'font-kannada';
+      case 'te': return 'font-telugu';
+      case 'ta': return 'font-tamil';
+      case 'hi': return 'font-hindi';
+      case 'sa': return 'font-sanskrit';
+      default: return '';
+    }
+  };
+
+  const availableLanguages: Language[] = ['en', 'kn', 'te', 'ta', 'hi', 'sa'];
+
   return (
-    <div className={cn('flex flex-wrap gap-2', className)}>
-      {(Object.keys(languageLabels) as Language[]).map((lang) => (
-        <Button
-          key={lang}
-          variant={currentLanguage === lang ? 'default' : 'outline'} 
-          size="sm"
-          onClick={() => setLanguage(lang)}
-          className={cn(
-            'relative transition-all',
-            currentLanguage === lang 
-              ? 'bg-orange-600 hover:bg-orange-700 text-white' 
-              : 'hover:border-orange-300 hover:bg-orange-50',
-            compact ? 'px-2 py-1 h-8' : 'px-3 py-2 h-10',
-            buttonClassName
-          )}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button 
+          variant="ghost" 
+          size={compact ? "sm" : "default"} 
+          className={cn("flex items-center gap-2", buttonClassName)}
         >
-          <span className="mr-2 text-lg">{languageFlags[lang]}</span>
+          <Globe className={cn("h-4 w-4", compact ? "h-3.5 w-3.5" : "")} />
           {!compact && (
-            <div className="flex flex-col items-start">
-              <span className="text-sm font-medium">{languageLabels[lang]}</span>
-              <span className="text-[10px] opacity-80">{regionNames[lang]}</span>
-            </div>
-          )}
-          {compact && <span className="text-xs font-medium">{languageLabels[lang]}</span>}
-          {currentLanguage === lang && (
-            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-orange-100 text-orange-600 shadow-sm border border-orange-200">
-              <Check className="h-2.5 w-2.5" />
+            <span className="hidden md:inline-block">
+              <TranslatedText textKey="language" defaultText="Language" />
             </span>
           )}
+          <Badge variant="outline" className="ml-1 px-1 py-0 text-xs font-normal">
+            {currentLanguage.toUpperCase()}
+          </Badge>
         </Button>
-      ))}
-    </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuLabel>
+          <TranslatedText textKey="selectLanguage" defaultText="Select language" />
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {availableLanguages.map((lang) => (
+          <DropdownMenuItem
+            key={lang}
+            className="flex justify-between cursor-pointer"
+            onClick={() => setLanguage(lang)}
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-base">{getLanguageFlag(lang)}</span>
+              <span className={getFontClass(lang)}>{getLanguageLabel(lang)}</span>
+            </div>
+            {currentLanguage === lang && (
+              <Check className="h-4 w-4 text-primary" />
+            )}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <Link href="/language-settings">
+          <DropdownMenuItem className="flex justify-between cursor-pointer">
+            <div className="flex items-center gap-2">
+              <Settings className="h-4 w-4" />
+              <TranslatedText textKey="languageSettings" defaultText="Language Settings" />
+            </div>
+          </DropdownMenuItem>
+        </Link>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

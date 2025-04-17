@@ -5,14 +5,6 @@ import {
   NavigationMenuItem,
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useTimeTheme } from "@/hooks/use-time-theme";
 import { useSeasonTheme } from "@/hooks/use-season-theme";
@@ -217,35 +209,28 @@ export default function Navbar() {
               <LanguageToggle />
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="flex gap-1.5 items-center">
-                    <User className="h-4 w-4" />
-                    <ChevronDown className="h-3 w-3 opacity-50" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <Link href="/preferences">
-                    <DropdownMenuItem className="cursor-pointer">
-                      <Settings className="mr-2 h-4 w-4" />
-                      <span>User Preferences</span>
-                    </DropdownMenuItem>
-                  </Link>
-                  <Link href="/language-settings">
-                    <DropdownMenuItem className="cursor-pointer">
-                      <Globe className="mr-2 h-4 w-4" />
-                      <span>Language Settings</span>
-                    </DropdownMenuItem>
-                  </Link>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-primary">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <TranslatedText textKey="logout" />
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Link href="/language-settings">
+                <Button variant="ghost" size="sm" className="flex gap-1.5 items-center">
+                  <Globe className="h-4 w-4" />
+                  <span className="hidden md:inline ml-1">Language Settings</span>
+                </Button>
+              </Link>
+              
+              <Link href="/preferences">
+                <Button variant="ghost" size="sm" className="flex gap-1.5 items-center">
+                  <Settings className="h-4 w-4" />
+                  <span className="hidden md:inline ml-1">Preferences</span>
+                </Button>
+              </Link>
+              
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300 flex gap-1.5 items-center"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden md:inline ml-1"><TranslatedText textKey="logout" /></span>
+              </Button>
             </div>
           </nav>
         </div>

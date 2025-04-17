@@ -1,150 +1,204 @@
-import React from 'react';
+import { useState } from "react";
+import { useLanguage, Language, languageLabels, translations } from "@/hooks/use-language";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { InfoIcon } from "lucide-react";
-import LanguageSwitcher from '@/components/LanguageSwitcher';
-import LanguageIndicator from '@/components/LanguageIndicator';
-import TranslatedText from '@/components/TranslatedText';
-import { useLanguage, languageLabels, type Language } from '@/hooks/use-language';
+import { Button } from "@/components/ui/button";
+import { 
+  Tabs, 
+  TabsContent, 
+  TabsList, 
+  TabsTrigger 
+} from "@/components/ui/tabs";
+import { 
+  Check, 
+  Globe,
+  Languages
+} from "lucide-react";
+import { useTranslation } from "@/hooks/use-language";
+import TranslatedText from "@/components/TranslatedText";
 
-// Sample temple-specific terms in different languages
-const templateTerms: Record<Language, Record<string, string>> = {
-  en: {
-    temple: "Temple",
-    deity: "Deity",
-    prayer: "Prayer",
-    offering: "Offering",
-    ritual: "Ritual",
-    blessing: "Blessing",
-  },
-  kn: {
-    temple: "ದೇವಾಲಯ",
-    deity: "ದೇವರು",
-    prayer: "ಪ್ರಾರ್ಥನೆ",
-    offering: "ನೈವೇದ್ಯ",
-    ritual: "ಪೂಜಾ ವಿಧಿ",
-    blessing: "ಆಶೀರ್ವಾದ",
-  },
-  te: {
-    temple: "దేవాలయం",
-    deity: "దేవుడు",
-    prayer: "ప్రార్థన",
-    offering: "నైవేద్యం",
-    ritual: "పూజా విధానం",
-    blessing: "ఆశీర్వాదం",
-  },
-  ta: {
-    temple: "கோயில்",
-    deity: "கடவுள்",
-    prayer: "பிரார்த்தனை",
-    offering: "நைவேத்தியம்",
-    ritual: "பூஜை முறை",
-    blessing: "ஆசிர்வாதம்",
-  },
-  hi: {
-    temple: "मंदिर",
-    deity: "देवता",
-    prayer: "प्रार्थना",
-    offering: "नैवेद्य",
-    ritual: "पूजा विधि",
-    blessing: "आशीर्वाद",
-  },
-  sa: {
-    temple: "देवालयः",
-    deity: "देवः",
-    prayer: "प्रार्थना",
-    offering: "नैवेद्यम्",
-    ritual: "पूजाविधिः",
-    blessing: "आशीर्वादः",
-  }
-};
+// Component for displaying language flags with selection functionality
+const LanguageOption = ({ 
+  language, 
+  isSelected, 
+  onSelect 
+}: { 
+  language: Language; 
+  isSelected: boolean; 
+  onSelect: () => void 
+}) => {
+  const getFlag = (lang: Language) => {
+    switch (lang) {
+      case 'en': return '🇺🇸';
+      case 'hi': return '🇮🇳';
+      case 'kn': return '🇮🇳';
+      case 'te': return '🇮🇳';
+      case 'ta': return '🇮🇳';
+      case 'sa': return '🇮🇳';
+      default: return '🌐';
+    }
+  };
+
+  const getRegion = (lang: Language) => {
+    switch (lang) {
+      case 'en': return 'English';
+      case 'hi': return 'Hindi - India';
+      case 'kn': return 'Kannada - Karnataka';
+      case 'te': return 'Telugu - Andhra Pradesh & Telangana';
+      case 'ta': return 'Tamil - Tamil Nadu';
+      case 'sa': return 'Sanskrit - Classical';
+      default: return '';
+    }
+  };
+
+  const getFontClass = (lang: Language) => {
+    switch (lang) {
+      case 'hi': return 'font-hindi';
+      case 'kn': return 'font-kannada';
+      case 'te': return 'font-telugu';
+      case 'ta': return 'font-tamil';
+      case 'sa': return 'font-sanskrit';
+      default: return '';
+    }
+  };
+
+  return (
+    <div 
+      className={`p-4 border rounded-lg flex items-center gap-3 cursor-pointer transition-all duration-300 ${
+        isSelected ? 'bg-primary/10 border-primary/30' : 'hover:bg-muted/50'
+      }`}
+      onClick={onSelect}
+    >
+      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-muted/30 text-2xl">
+        {getFlag(language)}
+      </div>
+      <div className="flex-1">
+        <div className="font-medium">{languageLabels[language]}</div>
+        <div className="text-sm text-muted-foreground">{getRegion(language)}</div>
+      </div>
+      {isSelected && <Check className="h-5 w-5 text-primary" />}
+    </div>
+  );
+}
+
+// Sample text preview component
+const LanguagePreview = ({ language }: { language: Language }) => {
+  // Get text samples for the selected language
+  const getFontClass = (lang: Language) => {
+    switch (lang) {
+      case 'hi': return 'font-hindi';
+      case 'kn': return 'font-kannada';
+      case 'te': return 'font-telugu';
+      case 'ta': return 'font-tamil';
+      case 'sa': return 'font-sanskrit';
+      default: return '';
+    }
+  };
+
+  const getTextDirection = (lang: Language) => {
+    // Most Indian languages are LTR, but keeping this for future RTL language support
+    return 'ltr';
+  };
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className={getFontClass(language)}>
+            {translations[language].sampleText || translations['en'].sampleText}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className={`${getFontClass(language)}`} dir={getTextDirection(language)}>
+          <p className="text-lg mb-4">
+            {translations[language].templeDescription || translations['en'].templeDescription}
+          </p>
+          <div className="space-y-2">
+            <h3 className="font-medium">
+              {translations[language].dailySchedule || translations['en'].dailySchedule}
+            </h3>
+            <ul className="list-disc list-inside space-y-1">
+              <li>{translations[language].morningAarti || translations['en'].morningAarti}</li>
+              <li>{translations[language].noonPrayer || translations['en'].noonPrayer}</li>
+              <li>{translations[language].eveningCeremony || translations['en'].eveningCeremony}</li>
+            </ul>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 export default function LanguageSettingsPage() {
-  const { currentLanguage } = useLanguage();
+  const { t } = useTranslation();
+  const { currentLanguage, setLanguage } = useLanguage();
+  const [selectedLanguage, setSelectedLanguage] = useState<Language>(currentLanguage);
   
+  const handleLanguageChange = (language: Language) => {
+    setSelectedLanguage(language);
+    setLanguage(language);
+  };
+
+  const availableLanguages: Language[] = ['en', 'hi', 'kn', 'te', 'ta', 'sa'];
+
   return (
-    <div className="container mx-auto py-8 px-4 md:px-6">
-      <Card className="bg-gradient-to-br from-orange-50 to-amber-50 border-orange-100">
-        <CardHeader className="pb-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-            <div>
-              <CardTitle className="text-2xl md:text-3xl font-bold text-orange-800">
-                <TranslatedText textKey="languageSettings" as="h1" />
-              </CardTitle>
-              <CardDescription className="text-orange-700/80 mt-1">
-                <TranslatedText textKey="languageSettingsDesc" />
-              </CardDescription>
-            </div>
-            <LanguageIndicator size="lg" className="self-start" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="selection" className="w-full">
-            <TabsList className="w-full mb-6">
-              <TabsTrigger value="selection" className="flex-1"><TranslatedText textKey="languageSelection" /></TabsTrigger>
-              <TabsTrigger value="preview" className="flex-1"><TranslatedText textKey="textPreview" /></TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="selection" className="space-y-6">
-              <div>
-                <h3 className="text-lg font-semibold mb-3 text-orange-800">
-                  <TranslatedText textKey="selectYourLanguage" />
-                </h3>
-                <LanguageSwitcher />
-              </div>
-              
-              <Alert className="bg-blue-50 border-blue-200 text-blue-800">
-                <InfoIcon className="h-5 w-5 text-blue-500" />
-                <AlertTitle className="text-blue-700 font-medium">
-                  <TranslatedText textKey="languageNoteTitle" />
-                </AlertTitle>
-                <AlertDescription className="text-blue-600">
-                  <TranslatedText textKey="languageNoteDesc" />
-                </AlertDescription>
-              </Alert>
-            </TabsContent>
-            
-            <TabsContent value="preview" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {Object.entries(templateTerms[currentLanguage]).map(([key, term]) => (
-                  <Card key={key} className="overflow-hidden">
-                    <CardHeader className="bg-orange-100 py-2 px-4">
-                      <CardTitle className="text-sm text-orange-800 font-medium capitalize">{key}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-4">
-                      <p className={`text-lg ${currentLanguage !== 'en' ? `font-${currentLanguage}` : ''}`}>{term}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-              
-              <div className="mt-6 p-4 rounded-lg bg-muted">
-                <h3 className="font-semibold mb-2"><TranslatedText textKey="sampleText" /></h3>
-                <p className="mb-4">
-                  <TranslatedText textKey="templeDescription" />
-                </p>
-                <h4 className="font-medium mb-1"><TranslatedText textKey="dailySchedule" /></h4>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li><TranslatedText textKey="morningAarti" /></li>
-                  <li><TranslatedText textKey="noonPrayer" /></li>
-                  <li><TranslatedText textKey="eveningCeremony" /></li>
-                </ul>
-              </div>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-        <CardFooter className="bg-orange-50 border-t border-orange-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <p className="text-sm text-orange-700">
-            <TranslatedText textKey="languagePreferenceStored" />
+    <div className="container py-10 max-w-6xl">
+      <div className="flex items-center gap-3 mb-6">
+        <Languages className="h-8 w-8 text-primary" />
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">
+            <TranslatedText textKey="languageSettings" />
+          </h1>
+          <p className="text-muted-foreground">
+            <TranslatedText textKey="languageSettingsDesc" />
           </p>
-          <div className="flex flex-wrap gap-1">
-            {(Object.keys(languageLabels) as Language[]).map((lang) => (
-              <LanguageIndicator key={lang} className="!bg-white" />
+        </div>
+      </div>
+
+      <Tabs defaultValue="selection" className="w-full">
+        <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsTrigger value="selection">
+            <TranslatedText textKey="languageSelection" />
+          </TabsTrigger>
+          <TabsTrigger value="preview">
+            <TranslatedText textKey="textPreview" />
+          </TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="selection" className="mt-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {availableLanguages.map((language) => (
+              <LanguageOption
+                key={language}
+                language={language}
+                isSelected={selectedLanguage === language}
+                onSelect={() => handleLanguageChange(language)}
+              />
             ))}
           </div>
-        </CardFooter>
-      </Card>
+          
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle>
+                <div className="flex items-center gap-2">
+                  <Globe className="h-5 w-5" />
+                  <TranslatedText textKey="languageNoteTitle" />
+                </div>
+              </CardTitle>
+              <CardDescription>
+                <TranslatedText textKey="languageNoteDesc" />
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                <TranslatedText textKey="languagePreferenceStored" />
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="preview" className="mt-6">
+          <LanguagePreview language={selectedLanguage} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
