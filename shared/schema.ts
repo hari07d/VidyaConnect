@@ -77,6 +77,19 @@ export const userPreferences = pgTable("user_preferences", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Onboarding progress tracking
+export const userOnboarding = pgTable("user_onboarding", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull().unique(),
+  completedSteps: jsonb("completed_steps").notNull().default([]),
+  currentStep: varchar("current_step", { length: 100 }).notNull().default('welcome'),
+  isCompleted: boolean("is_completed").notNull().default(false),
+  preferences: jsonb("preferences").notNull().default({}),
+  lastActivity: timestamp("last_activity").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const journeyTracking = pgTable("journey_tracking", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id", { length: 255 }).notNull(),
@@ -367,6 +380,14 @@ export const insertPreferencesSchema = createInsertSchema(userPreferences).pick(
   preferences: true,
 });
 
+export const insertOnboardingSchema = createInsertSchema(userOnboarding).pick({
+  userId: true,
+  completedSteps: true,
+  currentStep: true,
+  isCompleted: true,
+  preferences: true,
+});
+
 export const insertJourneySchema = createInsertSchema(journeyTracking).pick({
   userId: true,
   pageVisited: true,
@@ -557,6 +578,7 @@ export type ContactMessage = typeof contactMessages.$inferSelect;
 
 // Export types for the new tables
 export type UserPreference = typeof userPreferences.$inferSelect;
+export type UserOnboarding = typeof userOnboarding.$inferSelect;
 export type JourneyTracking = typeof journeyTracking.$inferSelect;
 export type PersonalizedContent = typeof personalizedContent.$inferSelect;
 export type FeedbackSurvey = typeof feedbackSurveys.$inferSelect;
