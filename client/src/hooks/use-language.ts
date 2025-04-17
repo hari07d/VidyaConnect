@@ -41,6 +41,8 @@ export const translations: Record<Language, Record<string, string>> = {
     virtualTour: 'Virtual Tour',
     contact: 'Contact',
     logout: 'Log Out',
+    language: 'Language',
+    selectLanguage: 'Select Language',
     
     // Language Settings
     languageSettings: 'Language Settings',
@@ -104,6 +106,8 @@ export const translations: Record<Language, Record<string, string>> = {
     virtualTour: 'ವರ್ಚುವಲ್ ಪ್ರವಾಸ',
     contact: 'ಸಂಪರ್ಕ',
     logout: 'ನಿರ್ಗಮಿಸು',
+    language: 'ಭಾಷೆ',
+    selectLanguage: 'ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
     
     // Language Settings
     languageSettings: 'ಭಾಷಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
@@ -158,6 +162,8 @@ export const translations: Record<Language, Record<string, string>> = {
     virtualTour: 'వర్చువల్ టూర్',
     contact: 'సంప్రదించండి',
     logout: 'లాగ్అవుట్',
+    language: 'భాష',
+    selectLanguage: 'భాషను ఎంచుకోండి',
     
     // Language Settings
     languageSettings: 'భాషా సెట్టింగ్‌లు',
@@ -205,6 +211,8 @@ export const translations: Record<Language, Record<string, string>> = {
     virtualTour: 'மெய்நிகர் சுற்றுலா',
     contact: 'தொடர்பு',
     logout: 'வெளியேறு',
+    language: 'மொழி',
+    selectLanguage: 'மொழியைத் தேர்ந்தெடுக்கவும்',
     
     // Language Settings
     languageSettings: 'மொழி அமைப்புகள்',
@@ -252,6 +260,8 @@ export const translations: Record<Language, Record<string, string>> = {
     virtualTour: 'आभासी यात्रा',
     contact: 'संपर्क',
     logout: 'लॉग आउट',
+    language: 'भाषा',
+    selectLanguage: 'भाषा चुनें',
     
     // Language Settings
     languageSettings: 'भाषा सेटिंग्स',
@@ -299,6 +309,8 @@ export const translations: Record<Language, Record<string, string>> = {
     virtualTour: 'आभासी-भ्रमणम्',
     contact: 'सम्पर्कः',
     logout: 'निर्गमनम्',
+    language: 'भाषा',
+    selectLanguage: 'भाषां चिनोतु',
     
     // Language Settings
     languageSettings: 'भाषा-व्यवस्था',

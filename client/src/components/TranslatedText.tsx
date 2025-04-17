@@ -1,59 +1,24 @@
-import { ReactNode } from "react";
 import { useTranslation } from "@/hooks/use-language";
-import AnimatedText from "./AnimatedText";
-import { cn } from "@/lib/utils";
-import type { Language } from "@/hooks/use-language";
 
 interface TranslatedTextProps {
   textKey: string;
-  as?: keyof JSX.IntrinsicElements;
+  defaultText?: string;
   className?: string;
-  animate?: boolean;
 }
 
-// Font family and style mapping for different languages
-const languageFontStyles: Record<Language, string> = {
-  en: "font-sans",
-  kn: "font-kannada",
-  te: "font-telugu",
-  ta: "font-tamil",
-  hi: "font-hindi",
-  sa: "font-sanskrit"
-};
-
-// Font size adjustments for certain languages that need larger text
-const languageSizeAdjustments: Partial<Record<Language, string>> = {
-  kn: "text-[105%]",
-  ta: "text-[105%]",
-  sa: "text-[105%]"
-};
-
+/**
+ * Component for displaying translated text based on the current language
+ * Falls back to defaultText or the key itself if translation is not found
+ */
 export default function TranslatedText({ 
   textKey, 
-  as = "span", 
-  className = "",
-  animate = true
+  defaultText,
+  className 
 }: TranslatedTextProps) {
-  const { t, currentLanguage } = useTranslation();
-  const Component = as;
+  const { t } = useTranslation();
   
-  // Apply language-specific font styles
-  const fontClass = languageFontStyles[currentLanguage] || "";
-  const sizeClass = languageSizeAdjustments[currentLanguage] || "";
+  // Get the translated text or fall back to default or key
+  const translatedText = t(textKey) || defaultText || textKey;
   
-  const combinedClassName = cn(
-    className,
-    fontClass,
-    sizeClass
-  );
-
-  return (
-    <Component className={combinedClassName}>
-      {animate ? (
-        <AnimatedText>{t(textKey)}</AnimatedText>
-      ) : (
-        t(textKey)
-      )}
-    </Component>
-  );
+  return <span className={className}>{translatedText}</span>;
 }
