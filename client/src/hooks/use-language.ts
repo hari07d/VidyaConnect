@@ -168,6 +168,7 @@ export const translations: Record<Language, Record<string, string>> = {
     heroSubtitle: 'ఆధ్యాత్మిక వృద్ధికి పవిత్ర స్థలం',
     heroDescription: 'మా దేవాలయంలో దైవిక ఉనికిని మరియు పురాతన జ్ఞానాన్ని అనుభవించండి',
     heroCTA: 'మీ ప్రయాణాన్ని ప్రారంభించండి',
+    spiritualJourneyBegins: 'మీ ఆధ్యాత్మిక ప్రయాణం ఇక్కడ ప్రారంభమవుతుంది',
 
     home: 'హోమ్',
     aboutUs: 'మా గురించి',
@@ -223,6 +224,7 @@ export const translations: Record<Language, Record<string, string>> = {
     heroSubtitle: 'ஆன்மீக வளர்ச்சிக்கான புனித இடம்',
     heroDescription: 'எங்கள் கோயிலில் தெய்வீக பிரசன்னத்தையும் பழமையான ஞானத்தையும் அனுபவியுங்கள்',
     heroCTA: 'உங்கள் பயணத்தை தொடங்குங்கள்',
+    spiritualJourneyBegins: 'உங்கள் ஆன்மீக பயணம் இங்கே தொடங்குகிறது',
 
     home: 'முகப்பு',
     aboutUs: 'எங்களை பற்றி',
@@ -278,6 +280,7 @@ export const translations: Record<Language, Record<string, string>> = {
     heroSubtitle: 'आध्यात्मिक विकास के लिए एक पवित्र स्थान',
     heroDescription: 'हमारे मंदिर में दैवीय उपस्थिति और प्राचीन ज्ञान का अनुभव करें',
     heroCTA: 'अपनी यात्रा शुरू करें',
+    spiritualJourneyBegins: 'आपकी आध्यात्मिक यात्रा यहां से शुरू होती है',
 
     home: 'मुख्यपृष्ठ',
     aboutUs: 'हमारे बारे में',
@@ -333,6 +336,7 @@ export const translations: Record<Language, Record<string, string>> = {
     heroSubtitle: 'आध्यात्मिक विकासाय पवित्रस्थानम्',
     heroDescription: 'अस्माकं देवालये दैवीयां उपस्थितिं प्राचीनज्ञानं च अनुभवन्तु',
     heroCTA: 'यात्रां प्रारभन्तु',
+    spiritualJourneyBegins: 'भवतः आध्यात्मिक यात्रा अत्र प्रारभते',
 
     home: 'मुख्यपृष्ठम्',
     aboutUs: 'अस्माकं विषये',

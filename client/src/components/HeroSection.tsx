@@ -203,9 +203,14 @@ export default function HeroSection({
             )}
             
             {showButton && (
-              <Button size="lg" className="mt-[20px] sm:mt-[24px] md:mt-[32px] h-[40px] sm:h-[48px] md:h-[56px] w-[160px] sm:w-[180px] md:w-[200px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[16px] sm:text-[17px] md:text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
-                {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
-              </Button>
+              <div className="flex flex-col items-center gap-6">
+                <Button size="lg" className="mt-[20px] sm:mt-[24px] md:mt-[32px] h-[40px] sm:h-[48px] md:h-[56px] w-[160px] sm:w-[180px] md:w-[200px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[16px] sm:text-[17px] md:text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
+                  {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
+                </Button>
+                <div className="mt-2 text-orange-700 italic font-medium">
+                  <TranslatedText textKey="spiritualJourneyBegins" className="text-[16px] sm:text-[18px]" />
+                </div>
+              </div>
             )}
           </div>
         </div>
