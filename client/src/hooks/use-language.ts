@@ -41,6 +41,22 @@ export const translations: Record<Language, Record<string, string>> = {
     virtualTour: 'Virtual Tour',
     contact: 'Contact',
     logout: 'Log Out',
+    
+    // Language Settings
+    languageSettings: 'Language Settings',
+    languageSettingsDesc: 'Customize your language preference for a personalized experience',
+    selectYourLanguage: 'Select Your Preferred Language',
+    languageSelection: 'Language Selection',
+    textPreview: 'Text Preview',
+    languageNoteTitle: 'Multi-language Support',
+    languageNoteDesc: 'All content will be displayed in your selected language throughout the site. Your preference is saved automatically.',
+    languagePreferenceStored: 'Your language preference is stored on this device and will persist across visits.',
+    sampleText: 'Sample Temple Text',
+    templeDescription: 'Sri Pejawara Adhokshaja Matha is a sacred space dedicated to spiritual growth and cultural preservation. Founded centuries ago, it serves as a beacon of knowledge and divine connection.',
+    dailySchedule: 'Daily Temple Schedule',
+    morningAarti: 'Morning Aarti at 6:00 AM with recitation of Vedic mantras',
+    noonPrayer: 'Noon prayer service at 12:00 PM with special offerings',
+    eveningCeremony: 'Evening ceremony at 6:00 PM with devotional songs and lamp lighting',
 
     // Virtual Tour
     tourTitle: 'Virtual Temple Tour',
@@ -88,6 +104,22 @@ export const translations: Record<Language, Record<string, string>> = {
     virtualTour: 'ವರ್ಚುವಲ್ ಪ್ರವಾಸ',
     contact: 'ಸಂಪರ್ಕ',
     logout: 'ನಿರ್ಗಮಿಸು',
+    
+    // Language Settings
+    languageSettings: 'ಭಾಷಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+    languageSettingsDesc: 'ವೈಯಕ್ತಿಕೃತ ಅನುಭವಕ್ಕಾಗಿ ನಿಮ್ಮ ಭಾಷಾ ಆದ್ಯತೆಯನ್ನು ಕಸ್ಟಮೈಸ್ ಮಾಡಿ',
+    selectYourLanguage: 'ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    languageSelection: 'ಭಾಷಾ ಆಯ್ಕೆ',
+    textPreview: 'ಪಠ್ಯ ಪೂರ್ವವೀಕ್ಷಣೆ',
+    languageNoteTitle: 'ಬಹುಭಾಷಾ ಬೆಂಬಲ',
+    languageNoteDesc: 'ಎಲ್ಲಾ ವಿಷಯವು ಸೈಟ್ ಅಡ್ಡಲಾಗಿ ನಿಮ್ಮ ಆಯ್ಕೆಮಾಡಿದ ಭಾಷೆಯಲ್ಲಿ ಪ್ರದರ್ಶಿಸಲಾಗುತ್ತದೆ. ನಿಮ್ಮ ಆದ್ಯತೆಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ.',
+    languagePreferenceStored: 'ನಿಮ್ಮ ಭಾಷಾ ಆದ್ಯತೆಯನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ ಮತ್ತು ಭೇಟಿಗಳಾದ್ಯಂತ ಅದು ಉಳಿಯುತ್ತದೆ.',
+    sampleText: 'ದೇವಾಲಯದ ಮಾದರಿ ಪಠ್ಯ',
+    templeDescription: 'ಶ್ರೀ ಪೇಜಾವರ ಅಧೋಕ್ಷಜ ಮಠವು ಆಧ್ಯಾತ್ಮಿಕ ಬೆಳವಣಿಗೆ ಮತ್ತು ಸಾಂಸ್ಕೃತಿಕ ಸಂರಕ್ಷಣೆಗೆ ಸಮರ್ಪಿತವಾದ ಪವಿತ್ರ ಸ್ಥಳವಾಗಿದೆ. ಶತಮಾನಗಳ ಹಿಂದೆ ಸ್ಥಾಪಿಸಲಾದ ಇದು ಜ್ಞಾನ ಮತ್ತು ದೈವಿಕ ಸಂಪರ್ಕದ ಬೀಕನ್ ಆಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.',
+    dailySchedule: 'ದೈನಂದಿನ ದೇವಾಲಯದ ವೇಳಾಪಟ್ಟಿ',
+    morningAarti: 'ವೈದಿಕ ಮಂತ್ರಗಳ ಪಠಣದೊಂದಿಗೆ ಬೆಳಗಿನ ಆರತಿ ಬೆಳಗ್ಗೆ 6:00 ಕ್ಕೆ',
+    noonPrayer: 'ಮಧ್ಯಾಹ್ನ 12:00 ಗಂಟೆಗೆ ವಿಶೇಷ ಕಾಣಿಕೆಗಳೊಂದಿಗೆ ಮಧ್ಯಾಹ್ನದ ಪ್ರಾರ್ಥನಾ ಸೇವೆ',
+    eveningCeremony: 'ಸಾಯಂಕಾಲ 6:00 ಗಂಟೆಗೆ ಭಕ್ತಿಗೀತೆಗಳು ಮತ್ತು ದೀಪ ಬೆಳಗಿಸುವುದರೊಂದಿಗೆ ಸಂಜೆಯ ಸಮಾರಂಭ',
 
     tourTitle: 'ದೇವಾಲಯದ ವರ್ಚುವಲ್ ಪ್ರವಾಸ',
     tourDescription: 'ಶ್ರೀ ಪೇಜಾವರ ಅಧೋಕ್ಷಜ ಮಠದ 360-ಡಿಗ್ರಿ ಅನುಭವಾತ್ಮಕ ಪ್ರವಾಸ',
