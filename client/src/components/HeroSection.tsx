@@ -6,10 +6,12 @@ import { FormattedImage } from "@/components/ui/formatted-image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { HeroImage } from "@shared/schema";
 
+import { ReactNode } from "react";
+
 interface HeroSectionProps {
-  title?: string;
-  subtitle?: string;
-  description?: string;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  description?: ReactNode;
   imageUrl?: string;
   images?: HeroImage[];
   showButton?: boolean;

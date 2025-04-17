@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import HeroSection from "@/components/HeroSection";
+import TranslatedText from "@/components/TranslatedText";
 import {
   CalendarDays,
   BookOpen,
@@ -73,10 +74,10 @@ export default function HomePage() {
         <div className="container max-w-[1400px] mx-auto">
           <div className="text-center space-y-4">
             <h1 className="text-3xl sm:text-4xl font-bold text-orange-800">
-              Poornaprajna Vidyapeetha
+              <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
             </h1>
             <p className="text-lg text-orange-700/80 max-w-3xl mx-auto">
-              A center of excellence in Vedic education and spiritual guidance
+              <TranslatedText textKey="vidyapeethDescription" defaultText="A center of excellence in Vedic education and spiritual guidance" />
             </p>
           </div>
         </div>
@@ -91,8 +92,8 @@ export default function HomePage() {
             // Use the enhanced HeroSection with carousel functionality
             <div className="rounded-xl overflow-hidden shadow-lg">
               <HeroSection
-                title="Poornaprajna Vidyapeetha"
-                subtitle="Your Spiritual Journey Begins Here"
+                title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
+                subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
                 images={heroImages}
                 height="md"
                 showButton={false}

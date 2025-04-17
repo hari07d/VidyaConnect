@@ -31,6 +31,7 @@ export const translations: Record<Language, Record<string, string>> = {
     heroSubtitle: 'A Sacred Space for Spiritual Growth',
     heroDescription: 'Experience the divine presence and ancient wisdom in our temple',
     heroCTA: 'Begin Your Journey',
+    spiritualJourneyBegins: 'Your Spiritual Journey Begins Here',
 
     // Navigation
     home: 'Home',
@@ -104,6 +105,7 @@ export const translations: Record<Language, Record<string, string>> = {
     heroSubtitle: 'ಆಧ್ಯಾತ್ಮಿಕ ಬೆಳವಣಿಗೆಗೆ ಪವಿತ್ರ ಸ್ಥಳ',
     heroDescription: 'ನಮ್ಮ ದೇವಾಲಯದಲ್ಲಿ ದೈವಿಕ ಉಪಸ್ಥಿತಿ ಮತ್ತು ಪ್ರಾಚೀನ ಜ್ಞಾನವನ್ನು ಅನುಭವಿಸಿ',
     heroCTA: 'ನಿಮ್ಮ ಪ್ರಯಾಣವನ್ನು ಆರಂಭಿಸಿ',
+    spiritualJourneyBegins: 'ನಿಮ್ಮ ಆಧ್ಯಾತ್ಮಿಕ ಪ್ರಯಾಣವು ಇಲ್ಲಿ ಆರಂಭವಾಗುತ್ತದೆ',
 
     home: 'ಮುಖಪುಟ',
     aboutUs: 'ನಮ್ಮ ಬಗ್ಗೆ',
