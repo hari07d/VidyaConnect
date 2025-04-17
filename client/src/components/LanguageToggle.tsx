@@ -7,8 +7,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Check, Globe, Languages } from "lucide-react";
-import { useLanguage, type Language, languageLabels } from "@/hooks/use-language";
+import { useLanguage, type Language, languageLabels, useTranslation } from "@/hooks/use-language";
 import { cn } from "@/lib/utils";
+import TranslatedText from "@/components/TranslatedText";
 
 // Language flag emojis corresponding to each language
 const languageFlags: Record<Language, string> = {
@@ -32,6 +33,7 @@ const regionNames: Record<Language, string> = {
 
 export default function LanguageToggle() {
   const { currentLanguage, setLanguage } = useLanguage();
+  const { t } = useTranslation();
 
   return (
     <DropdownMenu>
@@ -48,7 +50,7 @@ export default function LanguageToggle() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[240px] p-2">
         <div className="mb-2 px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-          Select Language / भाषा चुनें
+          {t('selectLanguage')}
         </div>
         <DropdownMenuSeparator />
         {(Object.keys(languageLabels) as Language[]).map((lang) => (

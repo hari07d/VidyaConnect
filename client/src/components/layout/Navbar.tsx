@@ -206,15 +206,14 @@ export default function Navbar() {
                 </Button>
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
-              <LanguageToggle />
-              <div className="hidden md:block h-4 w-px bg-border/50" />
-              
-              <Link href="/language-settings">
+              <div className="flex items-center">
                 <Button variant="ghost" size="sm" className="flex gap-1.5 items-center">
                   <Globe className="h-4 w-4" />
-                  <span className="hidden md:inline ml-1">Language Settings</span>
+                  <span className="hidden md:inline ml-1"><TranslatedText textKey="language" /></span>
                 </Button>
-              </Link>
+                <LanguageToggle />
+              </div>
+              <div className="hidden md:block h-4 w-px bg-border/50" />
               
               <Link href="/preferences">
                 <Button variant="ghost" size="sm" className="flex gap-1.5 items-center">
