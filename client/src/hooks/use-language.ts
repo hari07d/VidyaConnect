@@ -123,7 +123,13 @@ export const translations: Record<Language, Record<string, string>> = {
     
     // Important Information & Contact Us
     importantInformation: 'Important Information',
-    contactUs: 'Contact Us'
+    contactUs: 'Contact Us',
+    location: 'Location',
+    templeTimings: 'Temple Timings',
+    latestUpdates: 'Latest Updates',
+    phone: 'Phone',
+    email: 'Email',
+    submit: 'Submit'
   },
   kn: {
     // Temple Names in Navbar
@@ -214,7 +220,17 @@ export const translations: Record<Language, Record<string, string>> = {
     dailyMorningPrayer: 'ದೈನಂದಿನ ಬೆಳಗಿನ ಪ್ರಾರ್ಥನೆ ಮತ್ತು ಪೂಜಾವಿಧಿ',
     eveningAarti: 'ಸಂಜೆ ಆರತಿ',
     eveningPrayerCeremony: 'ಸಂಜೆ ಪ್ರಾರ್ಥನಾ ಸಮಾರಂಭ',
-    viewAll: 'ಎಲ್ಲವನ್ನೂ ವೀಕ್ಷಿಸಿ'
+    viewAll: 'ಎಲ್ಲವನ್ನೂ ವೀಕ್ಷಿಸಿ',
+    
+    // Important Information & Contact Us
+    importantInformation: 'ಮುಖ್ಯ ಮಾಹಿತಿ',
+    contactUs: 'ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ',
+    location: 'ಸ್ಥಳ',
+    templeTimings: 'ದೇವಾಲಯದ ಸಮಯಗಳು',
+    latestUpdates: 'ಇತ್ತೀಚಿನ ನವೀಕರಣಗಳು',
+    phone: 'ಫೋನ್',
+    email: 'ಇಮೇಲ್',
+    submit: 'ಸಲ್ಲಿಸು'
   },
   te: {
     // Temple Names in Navbar
@@ -302,7 +318,13 @@ export const translations: Record<Language, Record<string, string>> = {
     
     // Important Information & Contact Us
     importantInformation: 'ముఖ్యమైన సమాచారం',
-    contactUs: 'మమ్మల్ని సంప్రదించండి'
+    contactUs: 'మమ్మల్ని సంప్రదించండి',
+    location: 'స్థానం',
+    templeTimings: 'దేవాలయ సమయాలు',
+    latestUpdates: 'తాజా నవీకరణలు',
+    phone: 'ఫోన్',
+    email: 'ఇమెయిల్',
+    submit: 'సమర్పించు'
   },
   ta: {
     // Temple Names in Navbar
@@ -390,7 +412,13 @@ export const translations: Record<Language, Record<string, string>> = {
     
     // Important Information & Contact Us
     importantInformation: 'முக்கிய தகவல்',
-    contactUs: 'எங்களை தொடர்பு கொள்ளவும்'
+    contactUs: 'எங்களை தொடர்பு கொள்ளவும்',
+    location: 'இடம்',
+    templeTimings: 'கோயில் நேரங்கள்',
+    latestUpdates: 'சமீபத்திய புதுப்பிப்புகள்',
+    phone: 'தொலைபேசி',
+    email: 'மின்னஞ்சல்',
+    submit: 'சமர்ப்பிக்கவும்'
   },
   hi: {
     // Temple Names in Navbar
@@ -478,7 +506,13 @@ export const translations: Record<Language, Record<string, string>> = {
     
     // Important Information & Contact Us
     importantInformation: 'महत्वपूर्ण जानकारी',
-    contactUs: 'संपर्क करें'
+    contactUs: 'संपर्क करें',
+    location: 'स्थान',
+    templeTimings: 'मंदिर समय',
+    latestUpdates: 'नवीनतम अपडेट',
+    phone: 'फोन',
+    email: 'ईमेल',
+    submit: 'सबमिट करें'
   },
   sa: {
     // Temple Names in Navbar
@@ -566,7 +600,13 @@ export const translations: Record<Language, Record<string, string>> = {
     
     // Important Information & Contact Us
     importantInformation: 'महत्त्वपूर्ण सूचना',
-    contactUs: 'सम्पर्कं कुर्वन्तु'
+    contactUs: 'सम्पर्कं कुर्वन्तु',
+    location: 'स्थानम्',
+    templeTimings: 'देवालय-समयः',
+    latestUpdates: 'नवीनतम अद्यतनानि',
+    phone: 'दूरभाषः',
+    email: 'ईमेल्',
+    submit: 'प्रेषयतु'
   }
 };
 
