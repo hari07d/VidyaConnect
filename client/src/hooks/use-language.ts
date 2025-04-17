@@ -155,6 +155,12 @@ export const translations: Record<Language, Record<string, string>> = {
     videos: 'ವೀಡಿಯೊಗಳು'
   },
   te: {
+    // Temple Names in Navbar
+    templeMainName: 'శ్రీ పేజావర అధోక్షజ మఠం',
+    templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
+    vidyapeethName: 'పూర్ణప్రజ్ఞ విద్యాపీఠం',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    
     // Hero Section
     heroTitle: 'శ్రీ పేజావర అధోక్షజ మఠానికి స్వాగతం',
     heroSubtitle: 'ఆధ్యాత్మిక వృద్ధికి పవిత్ర స్థలం',
@@ -204,6 +210,12 @@ export const translations: Record<Language, Record<string, string>> = {
     videos: 'వీడియోలు'
   },
   ta: {
+    // Temple Names in Navbar
+    templeMainName: 'ஸ்ரீ பேஜாவர அதோக்ஷஜ மடம்',
+    templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
+    vidyapeethName: 'பூர்ணப்ரஜ்ஞ வித்யாபீடம்',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    
     // Hero Section
     heroTitle: 'ஸ்ரீ பேஜாவர அதோக்ஷஜ மடத்திற்கு வரவேற்கிறோம்',
     heroSubtitle: 'ஆன்மீக வளர்ச்சிக்கான புனித இடம்',
@@ -253,6 +265,12 @@ export const translations: Record<Language, Record<string, string>> = {
     videos: 'வீடியோக்கள்'
   },
   hi: {
+    // Temple Names in Navbar
+    templeMainName: 'श्री पेजावर अधोक्षज मठ',
+    templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
+    vidyapeethName: 'पूर्णप्रज्ञ विद्यापीठ',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    
     // Hero Section
     heroTitle: 'श्री पेजावर अधोक्षज मठ में आपका स्वागत है',
     heroSubtitle: 'आध्यात्मिक विकास के लिए एक पवित्र स्थान',
@@ -302,6 +320,12 @@ export const translations: Record<Language, Record<string, string>> = {
     videos: 'वीडियो'
   },
   sa: {
+    // Temple Names in Navbar
+    templeMainName: 'श्री पेजावर अधोक्षज मठः',
+    templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
+    vidyapeethName: 'पूर्णप्रज्ञ विद्यापीठम्',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
+    
     // Hero Section
     heroTitle: 'श्री पेजावर अधोक्षज मठे स्वागतम्',
     heroSubtitle: 'आध्यात्मिक विकासाय पवित्रस्थानम्',
