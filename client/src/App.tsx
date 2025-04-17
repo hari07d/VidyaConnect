@@ -43,6 +43,7 @@ import ReportsManager from "@/pages/admin/ReportsManager";
 import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
+import TranslationTestPage from "@/pages/TranslationTestPage";
 
 
 // Generate a temporary user ID for demo purposes
@@ -234,6 +235,7 @@ function Router() {
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
+                <Route path="/translation-test" component={TranslationTestPage} />
                 <Route component={NotFound} />
               </Switch>
             </main>
