@@ -5,6 +5,14 @@ export default {
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        kannada: ['Noto Sans Kannada', 'system-ui', 'sans-serif'],
+        telugu: ['Noto Sans Telugu', 'system-ui', 'sans-serif'],
+        tamil: ['Noto Sans Tamil', 'system-ui', 'sans-serif'],
+        hindi: ['Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+        sanskrit: ['Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
