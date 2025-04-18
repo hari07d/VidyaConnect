@@ -237,14 +237,18 @@ export default function HomePage() {
         <div className="container max-w-[1400px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
-              <h2 className="text-2xl font-bold mb-6 text-orange-800">Important Information</h2>
+              <h2 className="text-2xl font-bold mb-6 text-orange-800">
+                <TranslatedText textKey="importantInformation" />
+              </h2>
               <div className="space-y-4">
                 <Card className="border-orange-100 bg-[#FFF5E1]">
                   <CardContent className="p-6">
                     <div className="flex items-center space-x-4">
                       <MapPin className="h-6 w-6 text-orange-600" />
                       <div>
-                        <h3 className="font-medium text-orange-800">Location</h3>
+                        <h3 className="font-medium text-orange-800">
+                          <TranslatedText textKey="location" />
+                        </h3>
                         <p className="text-sm text-orange-600">123 Temple Street, City, State</p>
                       </div>
                     </div>
@@ -255,7 +259,9 @@ export default function HomePage() {
                     <div className="flex items-center space-x-4">
                       <Clock className="h-6 w-6 text-orange-600" />
                       <div>
-                        <h3 className="font-medium text-orange-800">Temple Timings</h3>
+                        <h3 className="font-medium text-orange-800">
+                          <TranslatedText textKey="templeTimings" />
+                        </h3>
                         <p className="text-sm text-orange-600">6:00 AM - 8:00 PM Daily</p>
                       </div>
                     </div>
@@ -266,7 +272,9 @@ export default function HomePage() {
                     <div className="flex items-center space-x-4">
                       <Bell className="h-6 w-6 text-orange-600" />
                       <div>
-                        <h3 className="font-medium text-orange-800">Latest Updates</h3>
+                        <h3 className="font-medium text-orange-800">
+                          <TranslatedText textKey="latestUpdates" />
+                        </h3>
                         <p className="text-sm text-orange-600">Check our calendar for upcoming festivals</p>
                       </div>
                     </div>
@@ -276,25 +284,33 @@ export default function HomePage() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold mb-6 text-orange-800">Contact Us</h2>
+              <h2 className="text-2xl font-bold mb-6 text-orange-800">
+                <TranslatedText translationKey="contactUs" />
+              </h2>
               <Card className="border-orange-100 bg-[#FFF5E1]">
                 <CardContent className="p-6 space-y-6">
                   <div className="flex items-center space-x-4">
                     <Phone className="h-6 w-6 text-orange-600" />
                     <div>
-                      <h3 className="font-medium text-orange-800">Phone</h3>
+                      <h3 className="font-medium text-orange-800">
+                        <TranslatedText translationKey="phone" />
+                      </h3>
                       <p className="text-sm text-orange-600">+1 (555) 123-4567</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-4">
                     <Mail className="h-6 w-6 text-orange-600" />
                     <div>
-                      <h3 className="font-medium text-orange-800">Email</h3>
+                      <h3 className="font-medium text-orange-800">
+                        <TranslatedText translationKey="email" />
+                      </h3>
                       <p className="text-sm text-orange-600">info@poornaprajna.org</p>
                     </div>
                   </div>
                   <Button className="w-full bg-orange-500 text-white hover:bg-orange-600" asChild>
-                    <Link href="/contact">Contact Us</Link>
+                    <Link href="/contact">
+                      <TranslatedText translationKey="submit" />
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>
