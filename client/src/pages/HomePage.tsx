@@ -58,7 +58,15 @@ export default function HomePage() {
     },
   });
 
-  const quickLinks = [
+  // Define the type for quick links with translation keys
+  interface QuickLink {
+    icon: React.ComponentType<any>;
+    labelKey: string;
+    defaultLabel: string;
+    href: string;
+  }
+  
+  const quickLinks: QuickLink[] = [
     { icon: FileText, labelKey: "onlineServices", defaultLabel: "Online Services", href: "/services" },
     { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
     { icon: Heart, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
@@ -109,9 +117,11 @@ export default function HomePage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
                 <div className="p-8 text-white">
-                  <h2 className="text-3xl font-bold mb-2">Traditional Teachings</h2>
+                  <h2 className="text-3xl font-bold mb-2">
+                    <TranslatedText textKey="traditionalTeachings" defaultText="Traditional Teachings" />
+                  </h2>
                   <p className="text-xl max-w-3xl text-white/90">
-                    Experience the depth of ancient wisdom through authentic traditional education
+                    <TranslatedText textKey="traditionalTeachingsDesc" defaultText="Experience the depth of ancient wisdom through authentic traditional education" />
                   </p>
                 </div>
               </div>
@@ -271,7 +281,9 @@ export default function HomePage() {
                         <h3 className="font-medium text-orange-800">
                           <TranslatedText textKey="location" />
                         </h3>
-                        <p className="text-sm text-orange-600">123 Temple Street, City, State</p>
+                        <p className="text-sm text-orange-600">
+                          <TranslatedText textKey="templeAddress" defaultText="123 Temple Street, City, State" />
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -284,7 +296,9 @@ export default function HomePage() {
                         <h3 className="font-medium text-orange-800">
                           <TranslatedText textKey="templeTimings" />
                         </h3>
-                        <p className="text-sm text-orange-600">6:00 AM - 8:00 PM Daily</p>
+                        <p className="text-sm text-orange-600">
+                          <TranslatedText textKey="templeTiming" defaultText="6:00 AM - 8:00 PM Daily" />
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -297,7 +311,9 @@ export default function HomePage() {
                         <h3 className="font-medium text-orange-800">
                           <TranslatedText textKey="latestUpdates" />
                         </h3>
-                        <p className="text-sm text-orange-600">Check our calendar for upcoming festivals</p>
+                        <p className="text-sm text-orange-600">
+                          <TranslatedText textKey="checkCalendar" defaultText="Check our calendar for upcoming festivals" />
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -317,7 +333,9 @@ export default function HomePage() {
                       <h3 className="font-medium text-orange-800">
                         <TranslatedText textKey="phone" />
                       </h3>
-                      <p className="text-sm text-orange-600">+1 (555) 123-4567</p>
+                      <p className="text-sm text-orange-600">
+                        <TranslatedText textKey="phoneNumber" defaultText="+1 (555) 123-4567" />
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-4">
@@ -326,7 +344,9 @@ export default function HomePage() {
                       <h3 className="font-medium text-orange-800">
                         <TranslatedText textKey="email" />
                       </h3>
-                      <p className="text-sm text-orange-600">info@poornaprajna.org</p>
+                      <p className="text-sm text-orange-600">
+                        <TranslatedText textKey="emailAddress" defaultText="info@poornaprajna.org" />
+                      </p>
                     </div>
                   </div>
                   <Button className="w-full bg-orange-500 text-white hover:bg-orange-600" asChild>
