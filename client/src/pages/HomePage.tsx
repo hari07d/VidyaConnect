@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import HeroSection from "@/components/HeroSection";
 import TranslatedText from "@/components/TranslatedText";
+import { useLanguage } from "@/hooks/use-language";
 import {
   CalendarDays,
   BookOpen,
@@ -32,7 +33,43 @@ import {
 } from "@/components/ui/table";
 import type { Schedule, Program, Activity, HeroImage } from "@shared/schema";
 
+// Helper function to get translated value with proper fallback
+function getTranslatedValue(text: string, prefix: string, language: string): string {
+  // For demo, we'll only translate a few common schedule items
+  const translations: Record<string, Record<string, string>> = {
+    "Morning Aarti": {
+      hi: "प्रातः आरती",
+      kn: "ಬೆಳಗಿನ ಆರತಿ",
+      ta: "காலை ஆரத்தி",
+      te: "ఉదయం ఆరతి",
+      sa: "प्रातः आरातिः"
+    },
+    "Evening Aarti": {
+      hi: "संध्या आरती",
+      kn: "ಸಂಜೆ ಆರತಿ",
+      ta: "மாலை ஆரத்தி",
+      te: "సాయంత్రం ఆరతి",
+      sa: "सायं आरातिः"
+    },
+    "Vedic Chanting": {
+      hi: "वैदिक मंत्रोच्चार",
+      kn: "ವೈದಿಕ ಮಂತ್ರಪಠನ",
+      ta: "வேத ஓதுதல்",
+      te: "వేద పఠనం",
+      sa: "वैदिक मन्त्रोच्चारणम्"
+    }
+  };
+  
+  // Return translated text if available, otherwise return the original text
+  if (language !== 'en' && translations[text] && translations[text][language]) {
+    return translations[text][language];
+  }
+  return text;
+}
+
 export default function HomePage() {
+  const { currentLanguage } = useLanguage();
+  
   const { data: schedules = [] } = useQuery<Schedule[]>({
     queryKey: ["/api/schedules"],
   });
@@ -253,8 +290,12 @@ export default function HomePage() {
                   {schedules.map((schedule) => (
                     <TableRow key={schedule.id} className="hover:bg-[#FFF8E7]">
                       <TableCell className="font-medium text-orange-800">{schedule.time}</TableCell>
-                      <TableCell className="text-orange-700">{schedule.title}</TableCell>
-                      <TableCell className="hidden md:table-cell text-orange-600">{schedule.description}</TableCell>
+                      <TableCell className="text-orange-700">
+                        {getTranslatedValue(schedule.title, 'schedule_title_', currentLanguage)}
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell text-orange-600">
+                        {getTranslatedValue(schedule.description, 'schedule_desc_', currentLanguage)}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
