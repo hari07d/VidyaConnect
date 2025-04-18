@@ -1,34 +1,76 @@
 import { useTranslation } from "@/hooks/use-language";
+import { ReactNode } from "react";
+
+type AllowedElements = 'span' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div' | 'label' | 'button';
 
 interface TranslatedTextProps {
   textKey: string;
   defaultText?: string;
   className?: string;
-  as?: string;
+  as?: AllowedElements;
+  values?: Record<string, string | number>;
+  children?: ReactNode; // Allow for nested components
 }
 
 /**
  * Component for displaying translated text based on the current language
  * Falls back to defaultText or the key itself if translation is not found
+ * 
+ * Examples:
+ * 
+ * Basic usage: 
+ * <TranslatedText textKey="greeting" defaultText="Hello" />
+ * 
+ * With values:
+ * <TranslatedText textKey="welcome" defaultText="Welcome, {name}!" values={{ name: user.name }} />
+ * 
+ * With a specific element:
+ * <TranslatedText textKey="pageTitle" defaultText="Dashboard" as="h1" className="text-2xl font-bold" />
  */
 export default function TranslatedText({ 
   textKey, 
   defaultText,
   className,
-  as = 'span'
+  as = 'span',
+  values = {},
+  children
 }: TranslatedTextProps) {
   const { t } = useTranslation();
   
   // Get the translated text or fall back to default or key
-  const translatedText = t(textKey) || defaultText || textKey;
+  let translatedText = t(textKey) || defaultText || textKey;
   
-  // Dynamically create the appropriate element based on the 'as' prop
-  if (as === 'h1') return <h1 className={className}>{translatedText}</h1>;
-  if (as === 'h2') return <h2 className={className}>{translatedText}</h2>;
-  if (as === 'h3') return <h3 className={className}>{translatedText}</h3>;
-  if (as === 'p') return <p className={className}>{translatedText}</p>;
-  if (as === 'div') return <div className={className}>{translatedText}</div>;
+  // Replace any placeholders with actual values
+  if (values && Object.keys(values).length > 0) {
+    Object.entries(values).forEach(([key, value]) => {
+      const regex = new RegExp(`{${key}}`, 'g');
+      translatedText = translatedText.replace(regex, String(value));
+    });
+  }
   
-  // Default to span
-  return <span className={className}>{translatedText}</span>;
+  // Element mapping for dynamic component creation
+  const ElementMap: Record<AllowedElements, (props: any) => JSX.Element> = {
+    span: (props) => <span {...props} />,
+    h1: (props) => <h1 {...props} />,
+    h2: (props) => <h2 {...props} />,
+    h3: (props) => <h3 {...props} />,
+    h4: (props) => <h4 {...props} />,
+    h5: (props) => <h5 {...props} />,
+    h6: (props) => <h6 {...props} />,
+    p: (props) => <p {...props} />,
+    div: (props) => <div {...props} />,
+    label: (props) => <label {...props} />,
+    button: (props) => <button {...props} />
+  };
+  
+  // Get the appropriate element from the map
+  const Element = ElementMap[as];
+  
+  // Render the component
+  return (
+    <Element className={className}>
+      {translatedText}
+      {children}
+    </Element>
+  );
 }
