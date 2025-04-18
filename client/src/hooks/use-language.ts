@@ -18,7 +18,7 @@ export const languageLabels: Record<Language, string> = {
 };
 
 // Extended translations for all text content
-export const translations: Record<Language, Record<string, string>> = {
+export const translations: Record<Language, Record<string, string | Record<string, string>>> = {
   en: {
     // Temple Names in Navbar
     templeMainName: 'Sri Pejawara Adhokshaja Matha',
@@ -129,7 +129,37 @@ export const translations: Record<Language, Record<string, string>> = {
     latestUpdates: 'Latest Updates',
     phone: 'Phone',
     email: 'Email',
-    submit: 'Submit'
+    submit: 'Submit',
+    
+    // Common Buttons
+    buttons: {
+      submit: 'Submit',
+      cancel: 'Cancel',
+      save: 'Save',
+      update: 'Update',
+      delete: 'Delete',
+      create: 'Create',
+      confirm: 'Confirm',
+      back: 'Back'
+    },
+    
+    // Translation Test Page
+    translationTest: {
+      title: 'Translation Test Page',
+      subtitle: 'Test all translations and components in one place',
+      basicComponents: 'Basic Component Tests',
+      heading1: 'This is heading 1',
+      heading2: 'This is heading 2',
+      heading3: 'This is heading 3',
+      paragraph: 'This is a paragraph of text that demonstrates how longer content is translated across different languages. Translation systems need to account for text expansion and contraction depending on the language.',
+      dynamicTitle: 'Dynamic Content Translation',
+      counter: 'Current count: {count}',
+      dateTime: 'The current date and time is: {datetime}',
+      welcomeMessage: 'Welcome, {name}! You have {notifications} new notifications.',
+      backendTitle: 'Backend Data Translation',
+      languageSelector: 'Language Selection',
+      currentLanguage: 'Current language: {language}'
+    }
   },
   kn: {
     // Temple Names in Navbar
@@ -230,7 +260,37 @@ export const translations: Record<Language, Record<string, string>> = {
     latestUpdates: 'ಇತ್ತೀಚಿನ ನವೀಕರಣಗಳು',
     phone: 'ಫೋನ್',
     email: 'ಇಮೇಲ್',
-    submit: 'ಸಲ್ಲಿಸು'
+    submit: 'ಸಲ್ಲಿಸು',
+    
+    // Common Buttons
+    buttons: {
+      submit: 'ಸಲ್ಲಿಸು',
+      cancel: 'ರದ್ದುಮಾಡು',
+      save: 'ಉಳಿಸು',
+      update: 'ನವೀಕರಿಸು',
+      delete: 'ಅಳಿಸು',
+      create: 'ರಚಿಸು',
+      confirm: 'ದೃಢೀಕರಿಸು',
+      back: 'ಹಿಂದೆ'
+    },
+    
+    // Translation Test Page
+    translationTest: {
+      title: 'ಅನುವಾದ ಪರೀಕ್ಷೆ ಪುಟ',
+      subtitle: 'ಎಲ್ಲಾ ಅನುವಾದಗಳು ಮತ್ತು ಘಟಕಗಳನ್ನು ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ ಪರೀಕ್ಷಿಸಿ',
+      basicComponents: 'ಮೂಲ ಘಟಕ ಪರೀಕ್ಷೆಗಳು',
+      heading1: 'ಇದು ಶೀರ್ಷಿಕೆ 1',
+      heading2: 'ಇದು ಶೀರ್ಷಿಕೆ 2',
+      heading3: 'ಇದು ಶೀರ್ಷಿಕೆ 3',
+      paragraph: 'ಇದು ಪಠ್ಯದ ಒಂದು ಪ್ಯಾರಾಗ್ರಾಫ್ ಆಗಿದ್ದು, ವಿವಿಧ ಭಾಷೆಗಳಲ್ಲಿ ದೀರ್ಘ ವಿಷಯವನ್ನು ಹೇಗೆ ಅನುವಾದಿಸಲಾಗುತ್ತದೆ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ. ಅನುವಾದ ವ್ಯವಸ್ಥೆಗಳು ಭಾಷೆಯ ಆಧಾರದ ಮೇಲೆ ಪಠ್ಯ ವಿಸ್ತರಣೆ ಮತ್ತು ಸಂಕುಚನವನ್ನು ಪರಿಗಣಿಸಬೇಕು.',
+      dynamicTitle: 'ಡೈನಾಮಿಕ್ ವಿಷಯ ಅನುವಾದ',
+      counter: 'ಪ್ರಸ್ತುತ ಎಣಿಕೆ: {count}',
+      dateTime: 'ಪ್ರಸ್ತುತ ದಿನಾಂಕ ಮತ್ತು ಸಮಯ: {datetime}',
+      welcomeMessage: 'ಸ್ವಾಗತ, {name}! ನಿಮಗೆ {notifications} ಹೊಸ ಅಧಿಸೂಚನೆಗಳಿವೆ.',
+      backendTitle: 'ಬ್ಯಾಕ್-ಎಂಡ್ ಡೇಟಾ ಅನುವಾದ',
+      languageSelector: 'ಭಾಷೆ ಆಯ್ಕೆ',
+      currentLanguage: 'ಪ್ರಸ್ತುತ ಭಾಷೆ: {language}'
+    }
   },
   te: {
     // Temple Names in Navbar
