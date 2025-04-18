@@ -59,12 +59,12 @@ export default function HomePage() {
   });
 
   const quickLinks = [
-    { icon: FileText, label: "Online Services", href: "/services" },
-    { icon: Info, label: "Temple Information", href: "/temple" },
-    { icon: Heart, label: "Donations", href: "/donations" },
-    { icon: Calendar, label: "Book Events", href: "/events" },
-    { icon: DollarSign, label: "Payment History", href: "/payments" },
-    { icon: Download, label: "Downloads", href: "/downloads" },
+    { icon: FileText, labelKey: "onlineServices", defaultLabel: "Online Services", href: "/services" },
+    { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
+    { icon: Heart, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
+    { icon: Calendar, labelKey: "bookEvents", defaultLabel: "Book Events", href: "/events" },
+    { icon: DollarSign, labelKey: "paymentHistory", defaultLabel: "Payment History", href: "/payments" },
+    { icon: Download, labelKey: "downloads", defaultLabel: "Downloads", href: "/downloads" },
   ];
 
   return (
@@ -134,7 +134,9 @@ export default function HomePage() {
                   <Card className="hover:bg-[#FFF8E7] transition-colors cursor-pointer border-orange-100">
                     <CardContent className="p-4 text-center">
                       <Icon className="h-8 w-8 mx-auto mb-2 text-orange-600" />
-                      <p className="text-sm font-medium text-orange-800">{link.label}</p>
+                      <p className="text-sm font-medium text-orange-800">
+                        <TranslatedText textKey={link.labelKey} defaultText={link.defaultLabel} />
+                      </p>
                     </CardContent>
                   </Card>
                 </Link>
@@ -169,7 +171,9 @@ export default function HomePage() {
                 <div className="flex items-center space-x-4">
                   <BookOpen className="h-10 w-10 text-orange-600" />
                   <div>
-                    <p className="text-sm text-orange-700">Active Programs</p>
+                    <p className="text-sm text-orange-700">
+                      <TranslatedText textKey="activePrograms" defaultText="Active Programs" />
+                    </p>
                     <p className="text-2xl font-bold text-orange-800">{programs.length}</p>
                   </div>
                 </div>
@@ -180,7 +184,9 @@ export default function HomePage() {
                 <div className="flex items-center space-x-4">
                   <CalendarDays className="h-10 w-10 text-orange-600" />
                   <div>
-                    <p className="text-sm text-orange-700">Daily Events</p>
+                    <p className="text-sm text-orange-700">
+                      <TranslatedText textKey="dailyEvents" defaultText="Daily Events" />
+                    </p>
                     <p className="text-2xl font-bold text-orange-800">{schedules.length}</p>
                   </div>
                 </div>
@@ -191,7 +197,9 @@ export default function HomePage() {
                 <div className="flex items-center space-x-4">
                   <Heart className="h-10 w-10 text-orange-600" />
                   <div>
-                    <p className="text-sm text-orange-700">Monthly Donations</p>
+                    <p className="text-sm text-orange-700">
+                      <TranslatedText textKey="monthlyDonations" defaultText="Monthly Donations" />
+                    </p>
                     <p className="text-2xl font-bold text-orange-800">₹50K+</p>
                   </div>
                 </div>
