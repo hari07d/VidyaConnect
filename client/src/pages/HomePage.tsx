@@ -123,7 +123,9 @@ export default function HomePage() {
       {/* Quick Links Grid */}
       <section className="py-8 px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">
-          <h2 className="text-2xl font-bold mb-6 text-orange-800">Quick Links</h2>
+          <h2 className="text-2xl font-bold mb-6 text-orange-800">
+            <TranslatedText textKey="quickLinks" defaultText="Quick Links" />
+          </h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {quickLinks.map((link) => {
               const Icon = link.icon;
@@ -145,14 +147,18 @@ export default function HomePage() {
       {/* Statistics Dashboard */}
       <section className="py-8 px-4 bg-[#FFF8E7]">
         <div className="container max-w-[1400px] mx-auto">
-          <h2 className="text-2xl font-bold mb-6 text-orange-800">Temple Statistics</h2>
+          <h2 className="text-2xl font-bold mb-6 text-orange-800">
+            <TranslatedText textKey="templeStatistics" defaultText="Temple Statistics" />
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card className="border-orange-100 bg-[#FFF5E1]">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <Users className="h-10 w-10 text-orange-600" />
                   <div>
-                    <p className="text-sm text-orange-700">Daily Visitors</p>
+                    <p className="text-sm text-orange-700">
+                      <TranslatedText textKey="dailyVisitors" defaultText="Daily Visitors" />
+                    </p>
                     <p className="text-2xl font-bold text-orange-800">500+</p>
                   </div>
                 </div>
@@ -199,10 +205,12 @@ export default function HomePage() {
       <section className="py-8 px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-orange-800">Today's Temple Schedule</h2>
+            <h2 className="text-2xl font-bold text-orange-800">
+              <TranslatedText textKey="todaysTempleSchedule" defaultText="Today's Temple Schedule" />
+            </h2>
             <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50">
               <Link href="/temple">
-                View All
+                <TranslatedText textKey="viewAll" defaultText="View All" />
                 <ExternalLink className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -212,9 +220,15 @@ export default function HomePage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-[#FFF8E7]">
-                    <TableHead className="text-orange-700">Time</TableHead>
-                    <TableHead className="text-orange-700">Service</TableHead>
-                    <TableHead className="hidden md:table-cell text-orange-700">Description</TableHead>
+                    <TableHead className="text-orange-700">
+                      <TranslatedText textKey="time" defaultText="Time" />
+                    </TableHead>
+                    <TableHead className="text-orange-700">
+                      <TranslatedText textKey="service" defaultText="Service" />
+                    </TableHead>
+                    <TableHead className="hidden md:table-cell text-orange-700">
+                      <TranslatedText textKey="description" defaultText="Description" />
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -285,7 +299,7 @@ export default function HomePage() {
 
             <div>
               <h2 className="text-2xl font-bold mb-6 text-orange-800">
-                <TranslatedText translationKey="contactUs" />
+                <TranslatedText textKey="contactUs" />
               </h2>
               <Card className="border-orange-100 bg-[#FFF5E1]">
                 <CardContent className="p-6 space-y-6">
@@ -293,7 +307,7 @@ export default function HomePage() {
                     <Phone className="h-6 w-6 text-orange-600" />
                     <div>
                       <h3 className="font-medium text-orange-800">
-                        <TranslatedText translationKey="phone" />
+                        <TranslatedText textKey="phone" />
                       </h3>
                       <p className="text-sm text-orange-600">+1 (555) 123-4567</p>
                     </div>
@@ -302,14 +316,14 @@ export default function HomePage() {
                     <Mail className="h-6 w-6 text-orange-600" />
                     <div>
                       <h3 className="font-medium text-orange-800">
-                        <TranslatedText translationKey="email" />
+                        <TranslatedText textKey="email" />
                       </h3>
                       <p className="text-sm text-orange-600">info@poornaprajna.org</p>
                     </div>
                   </div>
                   <Button className="w-full bg-orange-500 text-white hover:bg-orange-600" asChild>
                     <Link href="/contact">
-                      <TranslatedText translationKey="submit" />
+                      <TranslatedText textKey="submit" />
                     </Link>
                   </Button>
                 </CardContent>
