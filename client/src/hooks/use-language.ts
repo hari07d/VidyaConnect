@@ -17,8 +17,11 @@ export const languageLabels: Record<Language, string> = {
   sa: 'संस्कृतम्'
 };
 
+// Define the translation value type
+type TranslationValue = string | { [key: string]: string };
+
 // Extended translations for all text content
-export const translations: Record<Language, Record<string, string | Record<string, string>>> = {
+export const translations: Record<Language, Record<string, TranslationValue>> = {
   en: {
     // Temple Names in Navbar
     templeMainName: 'Sri Pejawara Adhokshaja Matha',
@@ -686,8 +689,49 @@ export const useLanguage = create<LanguageStore>()(
 export const useTranslation = () => {
   const { currentLanguage } = useLanguage();
 
+  /**
+   * Gets a translation for the given key
+   * Supports nested keys with dot notation like 'buttons.submit'
+   * Falls back to English if translation not found in current language
+   * Falls back to key if no translation found at all
+   */
   const t = (key: string): string => {
-    return translations[currentLanguage]?.[key] || translations.en[key] || key;
+    // If the key has dots, it's a nested translation
+    if (key.includes('.')) {
+      const parts = key.split('.');
+      const section = parts[0];
+      const subKey = parts[1];
+      
+      // Try to get the nested translation from the current language
+      const sectionTranslations = translations[currentLanguage]?.[section];
+      if (sectionTranslations && typeof sectionTranslations === 'object') {
+        const translation = sectionTranslations[subKey];
+        if (translation) return translation;
+      }
+      
+      // Fallback to English
+      const enSectionTranslations = translations.en[section];
+      if (enSectionTranslations && typeof enSectionTranslations === 'object') {
+        const translation = enSectionTranslations[subKey];
+        if (translation) return translation;
+      }
+      
+      // If all else fails, return the key
+      return subKey;
+    }
+    
+    // For non-nested keys, use the simple approach
+    const translation = translations[currentLanguage]?.[key];
+    if (translation && typeof translation === 'string') {
+      return translation;
+    }
+    
+    const enTranslation = translations.en[key];
+    if (enTranslation && typeof enTranslation === 'string') {
+      return enTranslation;
+    }
+    
+    return key;
   };
 
   return { t, currentLanguage };
