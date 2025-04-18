@@ -18,6 +18,7 @@ import {
   UserCog,
   Package,
   Heart,
+  Languages,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -108,6 +109,12 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "wellness-metrics",
     },
     { href: "/admin/reports", icon: FileText, label: "Reports", tourId: "reports" },
+    { 
+      href: "/admin/translation-test", 
+      icon: Languages, 
+      label: "Translation Test", 
+      tourId: "translation-test" 
+    },
   ];
 
   return (

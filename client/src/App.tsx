@@ -168,6 +168,14 @@ function Router() {
           </AdminLayout>
         </Route>
 
+        <Route path="/admin/translation-test">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(TranslationTestPage)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
         <Route path="/admin/reports">
           <AdminLayout>
             <Switch>
@@ -235,7 +243,6 @@ function Router() {
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
-                <Route path="/translation-test" component={TranslationTestPage} />
                 <Route component={NotFound} />
               </Switch>
             </main>
