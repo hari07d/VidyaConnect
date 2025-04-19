@@ -211,7 +211,7 @@ export default function DevoteeRegistrationPage() {
                           <TranslatedText textKey="devotee.email" />
                         </FormLabel>
                         <FormControl>
-                          <Input placeholder={translate("devotee.email.placeholder")} {...field} />
+                          <Input placeholder={t("devotee.email.placeholder")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -239,7 +239,7 @@ export default function DevoteeRegistrationPage() {
                                 {field.value ? (
                                   format(field.value, "PPP")
                                 ) : (
-                                  <span>{translate("devotee.dob.placeholder")}</span>
+                                  <span>{t("devotee.dob.placeholder")}</span>
                                 )}
                                 <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                               </Button>
@@ -270,7 +270,7 @@ export default function DevoteeRegistrationPage() {
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={translate("devotee.gender.placeholder")} />
+                              <SelectValue placeholder={t("devotee.gender.placeholder")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -301,7 +301,7 @@ export default function DevoteeRegistrationPage() {
                         <FormControl>
                           <Input
                             type="tel"
-                            placeholder={translate("devotee.mobile.placeholder")}
+                            placeholder={t("devotee.mobile.placeholder")}
                             {...field}
                           />
                         </FormControl>
@@ -324,7 +324,7 @@ export default function DevoteeRegistrationPage() {
                         <FormControl>
                           <Input
                             type="tel"
-                            placeholder={translate("devotee.whatsapp.placeholder")}
+                            placeholder={t("devotee.whatsapp.placeholder")}
                             {...field}
                           />
                         </FormControl>
@@ -343,7 +343,7 @@ export default function DevoteeRegistrationPage() {
                         </FormLabel>
                         <FormControl>
                           <Textarea
-                            placeholder={translate("devotee.address.placeholder")}
+                            placeholder={t("devotee.address.placeholder")}
                             className="resize-none"
                             {...field}
                           />
@@ -362,7 +362,7 @@ export default function DevoteeRegistrationPage() {
                           <TranslatedText textKey="devotee.city" />
                         </FormLabel>
                         <FormControl>
-                          <Input placeholder={translate("devotee.city.placeholder")} {...field} />
+                          <Input placeholder={t("devotee.city.placeholder")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -378,7 +378,7 @@ export default function DevoteeRegistrationPage() {
                           <TranslatedText textKey="devotee.state" />
                         </FormLabel>
                         <FormControl>
-                          <Input placeholder={translate("devotee.state.placeholder")} {...field} />
+                          <Input placeholder={t("devotee.state.placeholder")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -394,7 +394,7 @@ export default function DevoteeRegistrationPage() {
                           <TranslatedText textKey="devotee.country" />
                         </FormLabel>
                         <FormControl>
-                          <Input placeholder={translate("devotee.country.placeholder")} {...field} />
+                          <Input placeholder={t("devotee.country.placeholder")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -410,7 +410,7 @@ export default function DevoteeRegistrationPage() {
                           <TranslatedText textKey="devotee.pincode" />
                         </FormLabel>
                         <FormControl>
-                          <Input placeholder={translate("devotee.pincode.placeholder")} {...field} />
+                          <Input placeholder={t("devotee.pincode.placeholder")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -433,7 +433,7 @@ export default function DevoteeRegistrationPage() {
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={translate("devotee.devoteeGroup.placeholder")} />
+                              <SelectValue placeholder={t("devotee.devoteeGroup.placeholder")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -473,7 +473,7 @@ export default function DevoteeRegistrationPage() {
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={translate("devotee.rashi.placeholder")} />
+                              <SelectValue placeholder={t("devotee.rashi.placeholder")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -507,7 +507,7 @@ export default function DevoteeRegistrationPage() {
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={translate("devotee.nakshatra.placeholder")} />
+                              <SelectValue placeholder={t("devotee.nakshatra.placeholder")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -556,7 +556,7 @@ export default function DevoteeRegistrationPage() {
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={translate("devotee.gotra.placeholder")} />
+                              <SelectValue placeholder={t("devotee.gotra.placeholder")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -597,10 +597,10 @@ export default function DevoteeRegistrationPage() {
                         <FormLabel className="text-orange-700">
                           <TranslatedText textKey="devotee.preferredLanguage" />
                         </FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value || language}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value || currentLanguage}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={translate("devotee.preferredLanguage.placeholder")} />
+                              <SelectValue placeholder={t("devotee.preferredLanguage.placeholder")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -628,7 +628,7 @@ export default function DevoteeRegistrationPage() {
                       </FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder={translate("devotee.specialNotes.placeholder")}
+                          placeholder={t("devotee.specialNotes.placeholder")}
                           className="resize-none h-24"
                           {...field}
                         />
@@ -654,7 +654,7 @@ export default function DevoteeRegistrationPage() {
                       <Input 
                         value={familyMemberName}
                         onChange={(e) => setFamilyMemberName(e.target.value)}
-                        placeholder={translate("devotee.familyMember.name.placeholder")}
+                        placeholder={t("devotee.familyMember.name.placeholder")}
                       />
                     </div>
                     
@@ -665,7 +665,7 @@ export default function DevoteeRegistrationPage() {
                       <Input 
                         value={familyMemberRelation}
                         onChange={(e) => setFamilyMemberRelation(e.target.value)}
-                        placeholder={translate("devotee.familyMember.relation.placeholder")}
+                        placeholder={t("devotee.familyMember.relation.placeholder")}
                       />
                     </div>
                     
@@ -677,7 +677,7 @@ export default function DevoteeRegistrationPage() {
                         type="number"
                         value={familyMemberAge}
                         onChange={(e) => setFamilyMemberAge(e.target.value)}
-                        placeholder={translate("devotee.familyMember.age.placeholder")}
+                        placeholder={t("devotee.familyMember.age.placeholder")}
                       />
                     </div>
                   </div>
