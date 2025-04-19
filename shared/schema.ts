@@ -18,8 +18,8 @@ export const insertAdminSchema = createInsertSchema(adminUsers).pick({
   mobileNumber: true,
 });
 
-// Update the admin interface
-export interface AdminUser {
+// Admin user interface
+export interface AdminUserInterface {
   id: number;
   username: string;
   mobileNumber?: string;
@@ -211,11 +211,26 @@ export const wellnessProgress = pgTable("wellness_progress", {
 export const devotees = pgTable("devotees", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  email: text("email"),
+  dateOfBirth: date("date_of_birth"),
+  gender: text("gender"),
+  address: text("address"),
+  city: text("city"),
+  state: text("state"),
+  country: text("country").default("India"),
+  pincode: varchar("pincode", { length: 10 }),
   devoteeGroup: text("devotee_group").notNull(),
   mobileNumber: varchar("mobile_number", { length: 15 }).notNull(),
+  whatsappNumber: varchar("whatsapp_number", { length: 15 }),
   rashi: text("rashi").notNull(),
   nakshatra: text("nakshatra").notNull(),
   gotra: text("gotra").notNull(),
+  preferredLanguage: text("preferred_language").default("en"),
+  profilePicture: text("profile_picture"),
+  isActive: boolean("is_active").default(true).notNull(),
+  lastVisit: date("last_visit"),
+  familyMembers: jsonb("family_members").default([]),
+  specialNotes: text("special_notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -479,11 +494,24 @@ export const insertWellnessProgressSchema = createInsertSchema(wellnessProgress)
 // Add insert schemas for new tables
 export const insertDevoteeSchema = createInsertSchema(devotees).pick({
   name: true,
+  email: true,
+  dateOfBirth: true,
+  gender: true,
+  address: true,
+  city: true,
+  state: true,
+  country: true,
+  pincode: true,
   devoteeGroup: true,
   mobileNumber: true,
+  whatsappNumber: true,
   rashi: true,
   nakshatra: true,
   gotra: true,
+  preferredLanguage: true,
+  profilePicture: true,
+  familyMembers: true,
+  specialNotes: true,
 });
 
 export const insertSevaGroupSchema = createInsertSchema(sevaGroups).pick({
