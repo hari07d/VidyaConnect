@@ -23,12 +23,141 @@ type TranslationValue = string | { [key: string]: string };
 // Extended translations for all text content
 export const translations: Record<Language, Record<string, TranslationValue>> = {
   en: {
+    // General UI Elements
+    success: 'Success',
+    error: 'Error',
+    remove: 'Remove',
+    
     // Temple Names in Navbar
     templeMainName: 'Sri Pejawara Adhokshaja Matha',
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
     vidyapeethName: 'Poornaprajna Vidyapeetha',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'A center of excellence in Vedic education and spiritual guidance',
+    
+    // Registration Related
+    registration: {
+      success: 'Registration completed successfully.',
+      error: 'Failed to register. Please try again.',
+    },
+    
+    // Devotee Registration Page
+    devotee: {
+      registration: {
+        title: 'Devotee Registration',
+        subtitle: 'Please fill in your details below to register as a devotee',
+      },
+      personal: {
+        info: 'Personal Information',
+      },
+      religious: {
+        info: 'Religious Information',
+      },
+      family: {
+        info: 'Family Information',
+      },
+      name: {
+        label: 'Full Name',
+        placeholder: 'Enter your full name'
+      },
+      email: {
+        label: 'Email Address',
+        placeholder: 'Enter your email address'
+      },
+      dob: {
+        label: 'Date of Birth',
+        placeholder: 'Select your date of birth'
+      },
+      gender: {
+        label: 'Gender',
+        placeholder: 'Select your gender',
+        male: 'Male',
+        female: 'Female',
+        other: 'Other'
+      },
+      mobile: {
+        label: 'Mobile Number',
+        placeholder: 'Enter your 10-digit mobile number',
+        description: 'Enter 10-digit mobile number without country code'
+      },
+      whatsapp: {
+        label: 'WhatsApp Number',
+        placeholder: 'Enter your WhatsApp number (if different from mobile)'
+      },
+      address: {
+        label: 'Address',
+        placeholder: 'Enter your complete address'
+      },
+      city: {
+        label: 'City',
+        placeholder: 'Enter your city'
+      },
+      state: {
+        label: 'State',
+        placeholder: 'Enter your state'
+      },
+      country: {
+        label: 'Country',
+        placeholder: 'Enter your country'
+      },
+      pincode: {
+        label: 'PIN Code',
+        placeholder: 'Enter your PIN code'
+      },
+      devoteeGroup: {
+        label: 'Devotee Group',
+        placeholder: 'Select your devotee group',
+        bhakta: 'Bhakta (Devotee)',
+        donor: 'Donor',
+        volunteer: 'Volunteer',
+        trustee: 'Trustee',
+        scholar: 'Scholar',
+        general: 'General Visitor'
+      },
+      rashi: {
+        label: 'Rashi (Zodiac Sign)',
+        placeholder: 'Select your rashi'
+      },
+      nakshatra: {
+        label: 'Nakshatra (Birth Star)',
+        placeholder: 'Select your nakshatra'
+      },
+      gotra: {
+        label: 'Gotra (Lineage)',
+        placeholder: 'Select your gotra',
+        other: 'Other (Not Listed)'
+      },
+      preferredLanguage: {
+        label: 'Preferred Language',
+        placeholder: 'Select your preferred language'
+      },
+      specialNotes: {
+        label: 'Special Notes',
+        placeholder: 'Any special notes or requirements'
+      },
+      addFamilyMember: 'Add Family Member',
+      familyMember: {
+        name: {
+          label: 'Name',
+          placeholder: 'Enter family member name'
+        },
+        relation: {
+          label: 'Relation',
+          placeholder: 'E.g., Spouse, Child, Parent'
+        },
+        age: {
+          label: 'Age',
+          placeholder: 'Age in years'
+        },
+        add: 'Add Member'
+      },
+      familyMembers: {
+        list: 'Family Members',
+        empty: 'No family members added yet'
+      },
+      submitting: 'Submitting...',
+      submit: 'Submit Registration'
+    },
     
     // Hero Section
     heroTitle: 'Welcome to Sri Pejawara Adhokshaja Matha',
