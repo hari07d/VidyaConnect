@@ -17,8 +17,12 @@ export const languageLabels: Record<Language, string> = {
   sa: 'संस्कृतम्'
 };
 
-// Define the translation value type
-type TranslationValue = string | { [key: string]: string };
+// Define the translation value type to support nested structures
+type SimpleTranslationValue = string;
+type NestedTranslationValue = {
+  [key: string]: SimpleTranslationValue | NestedTranslationValue;
+};
+type TranslationValue = SimpleTranslationValue | NestedTranslationValue;
 
 // Extended translations for all text content
 export const translations: Record<Language, Record<string, TranslationValue>> = {
@@ -819,63 +823,126 @@ export const useTranslation = () => {
   const { currentLanguage } = useLanguage();
 
   /**
+   * Extracts a string value from an object-type translation
+   * Tries common property names in order of priority
+   */
+  const extractStringFromObject = (obj: any): string => {
+    if (!obj || typeof obj !== 'object') return '';
+    
+    // Check for common property names that might contain the main text
+    if ('label' in obj && typeof obj.label === 'string') return obj.label;
+    if ('title' in obj && typeof obj.title === 'string') return obj.title;
+    if ('text' in obj && typeof obj.text === 'string') return obj.text;
+    if ('value' in obj && typeof obj.value === 'string') return obj.value;
+    if ('name' in obj && typeof obj.name === 'string') return obj.name;
+    if ('content' in obj && typeof obj.content === 'string') return obj.content;
+    
+    // If none of the above properties are found, return the first string property
+    for (const key in obj) {
+      if (typeof obj[key] === 'string') return obj[key];
+    }
+    
+    return '';
+  };
+
+  /**
    * Gets a translation for the given key
    * Supports nested keys with dot notation like 'buttons.submit'
    * Falls back to English if translation not found in current language
    * Falls back to key if no translation found at all
    */
   const t = (key: string): string => {
-    // If the key has dots, it's a nested translation
+    // Handle dot notation for nested keys
     if (key.includes('.')) {
       const parts = key.split('.');
-      const section = parts[0];
-      const subKey = parts[1];
       
-      // Try to get the nested translation from the current language
-      const sectionTranslations = translations[currentLanguage]?.[section];
-      if (sectionTranslations && typeof sectionTranslations === 'object') {
-        const translation = sectionTranslations[subKey];
-        if (translation && typeof translation === 'string') {
-          return translation;
-        } else if (translation && typeof translation === 'object' && 'label' in translation) {
-          // If it's an object with a label property, return the label
-          return translation.label as string;
+      // Try to get translation from current language
+      let currentValue: any = translations[currentLanguage];
+      
+      // Navigate through the nested structure
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        if (!currentValue || typeof currentValue !== 'object' || !(part in currentValue)) {
+          // If we can't find the path in current language, try English
+          let englishValue: any = translations.en;
+          let englishFound = true;
+          
+          // Navigate through the same path in English
+          for (let j = 0; j <= i; j++) {
+            if (!englishValue || typeof englishValue !== 'object' || !(parts[j] in englishValue)) {
+              englishFound = false;
+              break;
+            }
+            englishValue = englishValue[parts[j]];
+          }
+          
+          // If we found the path in English
+          if (englishFound) {
+            // For the final part in the path
+            if (i === parts.length - 1) {
+              if (typeof englishValue === 'string') {
+                return englishValue;
+              } else if (typeof englishValue === 'object') {
+                return extractStringFromObject(englishValue);
+              }
+            }
+            
+            // For intermediate parts, continue with the English branch
+            for (let j = i + 1; j < parts.length; j++) {
+              if (!englishValue || typeof englishValue !== 'object' || !(parts[j] in englishValue)) {
+                return parts[parts.length - 1]; // Return the last part of the key as fallback
+              }
+              englishValue = englishValue[parts[j]];
+            }
+            
+            // We've found the complete path in English
+            if (typeof englishValue === 'string') {
+              return englishValue;
+            } else if (typeof englishValue === 'object') {
+              return extractStringFromObject(englishValue);
+            }
+          }
+          
+          // If we can't find in English either, return the last part of the key
+          return parts[parts.length - 1];
         }
+        
+        // Move to the next level in the current language
+        currentValue = currentValue[part];
       }
       
-      // Fallback to English
-      const enSectionTranslations = translations.en[section];
-      if (enSectionTranslations && typeof enSectionTranslations === 'object') {
-        const translation = enSectionTranslations[subKey];
-        if (translation && typeof translation === 'string') {
-          return translation;
-        } else if (translation && typeof translation === 'object' && 'label' in translation) {
-          // If it's an object with a label property, return the label
-          return translation.label as string;
-        }
+      // We've found the complete path in current language
+      if (typeof currentValue === 'string') {
+        return currentValue;
+      } else if (typeof currentValue === 'object') {
+        return extractStringFromObject(currentValue);
       }
       
-      // If all else fails, return the key
-      return subKey;
+      // Fallback to the last part of the key
+      return parts[parts.length - 1];
     }
     
-    // For non-nested keys, use the simple approach
+    // Handle non-nested keys
     const translation = translations[currentLanguage]?.[key];
-    if (translation && typeof translation === 'string') {
-      return translation;
-    } else if (translation && typeof translation === 'object' && 'label' in translation) {
-      // If it's an object with a label property, return the label
-      return translation.label as string;
+    if (translation) {
+      if (typeof translation === 'string') {
+        return translation;
+      } else if (typeof translation === 'object') {
+        return extractStringFromObject(translation);
+      }
     }
     
+    // Fallback to English
     const enTranslation = translations.en[key];
-    if (enTranslation && typeof enTranslation === 'string') {
-      return enTranslation;
-    } else if (enTranslation && typeof enTranslation === 'object' && 'label' in enTranslation) {
-      // If it's an object with a label property, return the label
-      return enTranslation.label as string;
+    if (enTranslation) {
+      if (typeof enTranslation === 'string') {
+        return enTranslation;
+      } else if (typeof enTranslation === 'object') {
+        return extractStringFromObject(enTranslation);
+      }
     }
     
+    // Final fallback to the key itself
     return key;
   };
 
