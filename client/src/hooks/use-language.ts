@@ -835,14 +835,24 @@ export const useTranslation = () => {
       const sectionTranslations = translations[currentLanguage]?.[section];
       if (sectionTranslations && typeof sectionTranslations === 'object') {
         const translation = sectionTranslations[subKey];
-        if (translation) return translation;
+        if (translation && typeof translation === 'string') {
+          return translation;
+        } else if (translation && typeof translation === 'object' && 'label' in translation) {
+          // If it's an object with a label property, return the label
+          return translation.label as string;
+        }
       }
       
       // Fallback to English
       const enSectionTranslations = translations.en[section];
       if (enSectionTranslations && typeof enSectionTranslations === 'object') {
         const translation = enSectionTranslations[subKey];
-        if (translation) return translation;
+        if (translation && typeof translation === 'string') {
+          return translation;
+        } else if (translation && typeof translation === 'object' && 'label' in translation) {
+          // If it's an object with a label property, return the label
+          return translation.label as string;
+        }
       }
       
       // If all else fails, return the key
@@ -853,11 +863,17 @@ export const useTranslation = () => {
     const translation = translations[currentLanguage]?.[key];
     if (translation && typeof translation === 'string') {
       return translation;
+    } else if (translation && typeof translation === 'object' && 'label' in translation) {
+      // If it's an object with a label property, return the label
+      return translation.label as string;
     }
     
     const enTranslation = translations.en[key];
     if (enTranslation && typeof enTranslation === 'string') {
       return enTranslation;
+    } else if (enTranslation && typeof enTranslation === 'object' && 'label' in enTranslation) {
+      // If it's an object with a label property, return the label
+      return enTranslation.label as string;
     }
     
     return key;
