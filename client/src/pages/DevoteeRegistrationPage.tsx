@@ -33,7 +33,7 @@ import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { InsertDevotee } from "@shared/schema";
-import { useLanguage } from "@/hooks/use-language";
+import { useLanguage, useTranslation } from "@/hooks/use-language";
 import TranslatedText from "@/components/TranslatedText";
 import { cn } from "@/lib/utils";
 
@@ -72,7 +72,8 @@ export default function DevoteeRegistrationPage() {
   const [familyMemberRelation, setFamilyMemberRelation] = useState("");
   const [familyMemberAge, setFamilyMemberAge] = useState<string>("");
   const { toast } = useToast();
-  const { language, translate } = useLanguage();
+  const { currentLanguage } = useLanguage();
+  const { t } = useTranslation();
 
   const form = useForm<DevoteeFormValues>({
     resolver: zodResolver(devoteeSchema),
@@ -91,7 +92,7 @@ export default function DevoteeRegistrationPage() {
       rashi: "",
       nakshatra: "",
       gotra: "",
-      preferredLanguage: language,
+      preferredLanguage: currentLanguage,
       familyMembers: [],
       specialNotes: ""
     },
@@ -140,8 +141,8 @@ export default function DevoteeRegistrationPage() {
       }
 
       toast({
-        title: translate("success"),
-        description: translate("registration.success"),
+        title: t("success"),
+        description: t("registration.success"),
       });
 
       form.reset();
@@ -149,8 +150,8 @@ export default function DevoteeRegistrationPage() {
     } catch (error) {
       toast({
         variant: "destructive",
-        title: translate("error"),
-        description: translate("registration.error"),
+        title: t("error"),
+        description: t("registration.error"),
       });
     } finally {
       setIsSubmitting(false);
@@ -194,7 +195,7 @@ export default function DevoteeRegistrationPage() {
                           <TranslatedText textKey="devotee.name" />*
                         </FormLabel>
                         <FormControl>
-                          <Input placeholder={translate("devotee.name.placeholder")} {...field} />
+                          <Input placeholder={t("devotee.name.placeholder")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
