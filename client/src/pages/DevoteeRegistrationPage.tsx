@@ -171,12 +171,9 @@ export default function DevoteeRegistrationPage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <Tabs defaultValue="personal" className="w-full">
-              <TabsList className="grid grid-cols-3 mb-6">
+              <TabsList className="grid grid-cols-2 mb-6">
                 <TabsTrigger value="personal">
                   <TranslatedText textKey="devotee.personal.info" />
-                </TabsTrigger>
-                <TabsTrigger value="religious">
-                  <TranslatedText textKey="devotee.religious.info" />
                 </TabsTrigger>
                 <TabsTrigger value="family">
                   <TranslatedText textKey="devotee.family.info" />
@@ -220,101 +217,6 @@ export default function DevoteeRegistrationPage() {
 
                   <FormField
                     control={form.control}
-                    name="dateOfBirth"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-col">
-                        <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.dob" />
-                        </FormLabel>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant={"outline"}
-                                className={cn(
-                                  "w-full pl-3 text-left font-normal",
-                                  !field.value && "text-muted-foreground"
-                                )}
-                              >
-                                {field.value ? (
-                                  format(field.value, "PPP")
-                                ) : (
-                                  <span>{t("devotee.dob.placeholder")}</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                              mode="single"
-                              selected={field.value}
-                              onSelect={field.onChange}
-                              initialFocus
-                            />
-                          </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="gender"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.gender" />
-                        </FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={t("devotee.gender.placeholder")} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="male">
-                              <TranslatedText textKey="devotee.gender.male" />
-                            </SelectItem>
-                            <SelectItem value="female">
-                              <TranslatedText textKey="devotee.gender.female" />
-                            </SelectItem>
-                            <SelectItem value="other">
-                              <TranslatedText textKey="devotee.gender.other" />
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="mobileNumber"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.mobile" />
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            type="tel"
-                            placeholder={t("devotee.mobile.placeholder")}
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          <TranslatedText textKey="devotee.mobile.description" />
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
                     name="whatsappNumber"
                     render={({ field }) => (
                       <FormItem>
@@ -333,95 +235,6 @@ export default function DevoteeRegistrationPage() {
                     )}
                   />
 
-                  <FormField
-                    control={form.control}
-                    name="address"
-                    render={({ field }) => (
-                      <FormItem className="col-span-2">
-                        <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.address" />
-                        </FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder={t("devotee.address.placeholder")}
-                            className="resize-none"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.city" />
-                        </FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("devotee.city.placeholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="state"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.state" />
-                        </FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("devotee.state.placeholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="country"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.country" />
-                        </FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("devotee.country.placeholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="pincode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.pincode" />
-                        </FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("devotee.pincode.placeholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </TabsContent>
-              
-              {/* Religious Information Tab */}
-              <TabsContent value="religious" className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="devoteeGroup"
@@ -544,7 +357,7 @@ export default function DevoteeRegistrationPage() {
                       </FormItem>
                     )}
                   />
-
+                  
                   <FormField
                     control={form.control}
                     name="gotra"
@@ -560,25 +373,36 @@ export default function DevoteeRegistrationPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="Vatsa">Vatsa</SelectItem>
-                            <SelectItem value="Kashyapa">Kashyapa</SelectItem>
-                            <SelectItem value="Vasishtha">Vasishtha</SelectItem>
+                            <SelectItem value="Angirasa">Angirasa</SelectItem>
                             <SelectItem value="Atri">Atri</SelectItem>
                             <SelectItem value="Bharadwaja">Bharadwaja</SelectItem>
+                            <SelectItem value="Bhrigu">Bhrigu</SelectItem>
                             <SelectItem value="Gautama">Gautama</SelectItem>
                             <SelectItem value="Jamadagni">Jamadagni</SelectItem>
+                            <SelectItem value="Kashyapa">Kashyapa</SelectItem>
+                            <SelectItem value="Vasishtha">Vasishtha</SelectItem>
                             <SelectItem value="Vishwamitra">Vishwamitra</SelectItem>
-                            <SelectItem value="Angirasa">Angirasa</SelectItem>
-                            <SelectItem value="Garga">Garga</SelectItem>
-                            <SelectItem value="Kaushika">Kaushika</SelectItem>
                             <SelectItem value="Agastya">Agastya</SelectItem>
+                            <SelectItem value="Kaundinya">Kaundinya</SelectItem>
                             <SelectItem value="Maudgalya">Maudgalya</SelectItem>
-                            <SelectItem value="Sandilya">Sandilya</SelectItem>
-                            <SelectItem value="Dattatreya">Dattatreya</SelectItem>
-                            <SelectItem value="Dhananjaya">Dhananjaya</SelectItem>
-                            <SelectItem value="Parashar">Parashar</SelectItem>
-                            <SelectItem value="Bhargava">Bhargava</SelectItem>
+                            <SelectItem value="Naidhruva">Naidhruva</SelectItem>
                             <SelectItem value="Shandilya">Shandilya</SelectItem>
+                            <SelectItem value="Kaushika">Kaushika</SelectItem>
+                            <SelectItem value="Vatsa">Vatsa</SelectItem>
+                            <SelectItem value="Upamanyu">Upamanyu</SelectItem>
+                            <SelectItem value="Parashara">Parashara</SelectItem>
+                            <SelectItem value="Dhananjaya">Dhananjaya</SelectItem>
+                            <SelectItem value="Yaska">Yaska</SelectItem>
+                            <SelectItem value="Parashurama">Parashurama</SelectItem>
+                            <SelectItem value="Vatula">Vatula</SelectItem>
+                            <SelectItem value="Garga">Garga</SelectItem>
+                            <SelectItem value="Harita">Harita</SelectItem>
+                            <SelectItem value="Markandeya">Markandeya</SelectItem>
+                            <SelectItem value="Atharvan">Atharvan</SelectItem>
+                            <SelectItem value="Kratu">Kratu</SelectItem>
+                            <SelectItem value="Pulastya">Pulastya</SelectItem>
+                            <SelectItem value="Pulaha">Pulaha</SelectItem>
+                            <SelectItem value="Saptarishi">Saptarishi</SelectItem>
                             <SelectItem value="Other">
                               <TranslatedText textKey="devotee.gotra.other" />
                             </SelectItem>
@@ -591,13 +415,97 @@ export default function DevoteeRegistrationPage() {
 
                   <FormField
                     control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem className="col-span-2">
+                        <FormLabel className="text-orange-700">
+                          <TranslatedText textKey="devotee.address" />
+                        </FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder={t("devotee.address.placeholder")}
+                            className="resize-none"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-orange-700">
+                          <TranslatedText textKey="devotee.city" />
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder={t("devotee.city.placeholder")} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="state"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-orange-700">
+                          <TranslatedText textKey="devotee.state" />
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder={t("devotee.state.placeholder")} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="country"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-orange-700">
+                          <TranslatedText textKey="devotee.country" />
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder={t("devotee.country.placeholder")} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="pincode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-orange-700">
+                          <TranslatedText textKey="devotee.pincode" />
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder={t("devotee.pincode.placeholder")} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
                     name="preferredLanguage"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-orange-700">
                           <TranslatedText textKey="devotee.preferredLanguage" />
                         </FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value || currentLanguage}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder={t("devotee.preferredLanguage.placeholder")} />
@@ -605,7 +513,7 @@ export default function DevoteeRegistrationPage() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="en">English</SelectItem>
-                            <SelectItem value="hi">हिन्दी (Hindi)</SelectItem>
+                            <SelectItem value="hi">हिंदी (Hindi)</SelectItem>
                             <SelectItem value="kn">ಕನ್ನಡ (Kannada)</SelectItem>
                             <SelectItem value="te">తెలుగు (Telugu)</SelectItem>
                             <SelectItem value="ta">தமிழ் (Tamil)</SelectItem>
@@ -616,28 +524,30 @@ export default function DevoteeRegistrationPage() {
                       </FormItem>
                     )}
                   />
+                  
+                  <FormField
+                    control={form.control}
+                    name="specialNotes"
+                    render={({ field }) => (
+                      <FormItem className="col-span-2">
+                        <FormLabel className="text-orange-700">
+                          <TranslatedText textKey="devotee.specialNotes" />
+                        </FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder={t("devotee.specialNotes.placeholder")}
+                            className="resize-none"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-                
-                <FormField
-                  control={form.control}
-                  name="specialNotes"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-orange-700">
-                        <TranslatedText textKey="devotee.specialNotes" />
-                      </FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder={t("devotee.specialNotes.placeholder")}
-                          className="resize-none h-24"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </TabsContent>
+              
+              {/* Religious Information Tab */}
               
               {/* Family Members Tab */}
               <TabsContent value="family" className="space-y-4">
