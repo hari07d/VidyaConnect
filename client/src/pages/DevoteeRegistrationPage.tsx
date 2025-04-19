@@ -49,7 +49,7 @@ const devoteeSchema = z.object({
   country: z.string().default("India"),
   pincode: z.string().optional(),
   devoteeGroup: z.string().min(1, "Devotee group is required"),
-  mobileNumber: z.string().min(10, "Mobile number must be 10 digits"),
+  mobileNumber: z.string().optional(),
   whatsappNumber: z.string().optional(),
   rashi: z.string().min(1, "Rashi is required"),
   nakshatra: z.string().min(1, "Nakshatra is required"),
@@ -296,7 +296,7 @@ export default function DevoteeRegistrationPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-orange-700">
-                          <TranslatedText textKey="devotee.mobile" />*
+                          <TranslatedText textKey="devotee.mobile" />
                         </FormLabel>
                         <FormControl>
                           <Input
