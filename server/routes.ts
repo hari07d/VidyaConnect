@@ -1566,9 +1566,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const now = new Date();
       const futureDate = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000)); // 7 days in the future
       
-      // Create a simple notification with minimal processing
-      const notification = {
-        id: Date.now(), // Use timestamp as ID for simplicity
+      // Generate a unique ID
+      const id = Date.now();
+      
+      // Create notification directly in storage
+      await storage.createNotificationDirect({
+        id,
         title: "Important Temple Announcement",
         message: "This is an important temple announcement created on " + now.toLocaleString() + ". Please check with temple authorities for more information.",
         type: "announcement",
@@ -1576,24 +1579,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         createdAt: now,
         createdBy: 1, // Admin ID
         validFrom: now,
-        validUntil: futureDate,
-        updatedAt: now,
-      };
+        validUntil: futureDate
+      });
       
-      // Manually add to the storage
-      const notificationsMap = (storage as any).notifications;
-      notificationsMap.set(notification.id, notification);
-      
-      console.log("Created simplified notification:", notification);
-      console.log("Total notifications now:", notificationsMap.size);
-      
-      // Also return notification list to verify it's working
+      // Get all notifications to return to the client
       const allNotifications = await storage.getAllNotifications();
       
+      // Send success response
       res.json({
         success: true,
         message: "Notification created successfully!",
-        notification,
         allNotifications
       });
     } catch (error) {

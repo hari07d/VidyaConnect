@@ -189,7 +189,17 @@ export default function NotificationsManager() {
 
   // Handle form submission
   const onSubmit = (data: NotificationFormValues) => {
-    createMutation.mutate(data);
+    console.log("Submitting notification form with data:", data);
+    
+    // Make sure dates are properly formatted ISO strings for the backend
+    const formattedData = {
+      ...data,
+      validFrom: data.validFrom, // Already an ISO date string
+      validUntil: data.validUntil ? data.validUntil : null,
+    };
+    
+    console.log("Formatted data for submission:", formattedData);
+    createMutation.mutate(formattedData);
   };
 
   // Format date for display

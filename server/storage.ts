@@ -1306,6 +1306,32 @@ export class MemStorage implements IStorage {
     return newNotification;
   }
 
+  // Direct notification creation method that bypasses schema validation
+  async createNotificationDirect(notification: any): Promise<Notification> {
+    // Use provided ID or generate a new one
+    const id = notification.id || this.currentIds.notification++;
+    
+    // Create a notification with required fields
+    const newNotification = {
+      id,
+      title: notification.title || "Temple Notification",
+      message: notification.message || "Important temple notification",
+      type: notification.type || "general",
+      status: notification.status || "active",
+      validFrom: notification.validFrom || new Date(),
+      validUntil: notification.validUntil || null,
+      createdAt: notification.createdAt || new Date(),
+      createdBy: notification.createdBy || 1,
+    };
+    
+    console.log("Creating direct notification:", newNotification);
+    
+    // Store in the notifications map
+    this.notifications.set(id, newNotification);
+    
+    return newNotification;
+  }
+
   async getNotificationById(id: number): Promise<Notification | null> {
     return this.notifications.get(id) || null;
   }
