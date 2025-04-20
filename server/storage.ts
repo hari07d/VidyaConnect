@@ -1344,13 +1344,20 @@ export class MemStorage implements IStorage {
     const now = new Date();
     const allNotifications = Array.from(this.notifications.values());
     
+    console.log("All notifications in storage:", allNotifications);
     console.log("Total notification count:", allNotifications.length);
     console.log("Current date for comparison:", now);
     
     // More verbose debugging during filtering
     const activeNotifications = allNotifications.filter(notification => {
-      const validFromDate = new Date(notification.validFrom);
-      const validUntilDate = notification.validUntil ? new Date(notification.validUntil) : null;
+      // Convert any string dates to Date objects for proper comparison
+      const validFromDate = notification.validFrom instanceof Date 
+        ? notification.validFrom 
+        : new Date(notification.validFrom);
+        
+      const validUntilDate = notification.validUntil 
+        ? (notification.validUntil instanceof Date ? notification.validUntil : new Date(notification.validUntil))
+        : null;
       
       const isActive = notification.status === 'active';
       const isAfterStart = validFromDate <= now;
@@ -1365,6 +1372,7 @@ export class MemStorage implements IStorage {
       return isActive && isAfterStart && isBeforeEnd;
     });
     
+    console.log("Active notifications:", activeNotifications);
     console.log("Active notifications count:", activeNotifications.length);
     return activeNotifications;
   }
