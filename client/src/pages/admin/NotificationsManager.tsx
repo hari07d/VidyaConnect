@@ -105,12 +105,22 @@ export default function NotificationsManager() {
   // Create notification
   const createMutation = useMutation({
     mutationFn: async (data: NotificationFormValues) => {
+      // Ensure dates are in ISO string format
       const payload = {
         ...data,
-        validFrom: new Date(data.validFrom),
-        validUntil: data.validUntil ? new Date(data.validUntil) : null,
+        // Make sure we're sending ISO strings for dates
+        validFrom: data.validFrom,
+        validUntil: data.validUntil || null,
       };
+      
+      console.log("Submitting notification with payload:", payload);
+      
       const response = await apiRequest("POST", "/api/admin/notifications", payload);
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("Server response error:", errorData);
+        throw new Error(errorData.message || "Failed to create notification");
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -123,6 +133,7 @@ export default function NotificationsManager() {
       queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
     },
     onError: (error) => {
+      console.error("Mutation error:", error);
       toast({
         title: "Error",
         description: "Failed to create notification: " + (error as Error).message,

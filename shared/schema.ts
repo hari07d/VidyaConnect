@@ -584,6 +584,12 @@ export const insertNotificationSchema = createInsertSchema(notifications)
     validFrom: true,
     validUntil: true,
   })
+  // Override the date validation to accept strings
+  .extend({
+    validFrom: z.string().or(z.date()),
+    validUntil: z.string().or(z.date()).nullish(),
+  })
+  // Transform after validation to ensure proper Date objects
   .transform((data) => {
     // Ensure validFrom and validUntil are properly converted to Date objects
     return {

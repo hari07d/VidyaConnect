@@ -1604,15 +1604,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Admin ID not found in session" });
       }
       
+      console.log("Received notification data:", req.body);
+      
+      // Parse and transform the data using our enhanced schema
       const data = insertNotificationSchema.parse(req.body);
+      
+      // Log the transformed data
+      console.log("Transformed notification data:", data);
+      
+      // Create the notification
       const notification = await storage.createNotification(data, req.session.admin.id);
+      console.log("Created notification:", notification);
+      
       res.status(201).json(notification);
     } catch (error) {
       console.error("Error creating notification:", error);
       if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
+        console.error("Validation errors:", JSON.stringify(error.errors, null, 2));
+        res.status(400).json({ 
+          message: "Invalid data", 
+          errors: error.errors,
+          details: error.message 
+        });
       } else {
-        res.status(500).json({ message: "Failed to create notification" });
+        res.status(500).json({ 
+          message: "Failed to create notification",
+          error: error instanceof Error ? error.message : String(error)
+        });
       }
     }
   });
