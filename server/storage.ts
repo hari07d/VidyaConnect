@@ -266,38 +266,40 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
-  private admins: Map<number, AdminUser>;
-  private schedules: Map<number, Schedule>;
-  private programs: Map<number, Program>;
-  private activities: Map<number, Activity>;
-  private messages: Map<number, ContactMessage>;
-  private userPreferences: Map<string, UserPreference>;
-  private userOnboarding: Map<string, UserOnboarding>;
-  private journeyTracking: Map<string, JourneyTracking[]>;
-  private personalizedContent: Map<string, PersonalizedContent[]>;
-  private surveys: Map<number, FeedbackSurvey>;
-  private questions: Map<number, SurveyQuestion[]>;
-  private responses: Map<number, SurveyResponse[]>;
-  private fitnessPrograms: Map<number, FitnessProgram>;
-  private fitnessPreferences: Map<string, FitnessPreference>;
-  private fitnessRecommendations: Map<string, FitnessRecommendation[]>;
-  private wellnessMetrics: Map<number, WellnessMetric>;
-  private wellnessGoals: Map<number, WellnessGoal>;
-  private devotees: Map<number, Devotee>;
-  private sevaGroups: Map<number, SevaGroup>;
-  private sevaItems: Map<number, SevaItem>;
-  private sevaBookings: Map<number, SevaBooking>;
-  private donations: Map<number, Donation>;
-  private projects: Map<number, Project>;
-  private gallery: Map<number, GalleryItem>;
-  private events: Map<number, Event>;
-  private notifications: Map<number, Notification>;
-  private calendarBlocks: Map<number, CalendarBlock>;
-  private youtubeLinks: Map<number, YoutubeLink>;
-  private heroImages: Map<number, HeroImage>; 
-  private staffUsers: Map<number, any>;
+  // EMERGENCY: Made these public for direct access in emergency endpoints
+  public admins: Map<number, AdminUser>;
+  public schedules: Map<number, Schedule>;
+  public programs: Map<number, Program>;
+  public activities: Map<number, Activity>;
+  public messages: Map<number, ContactMessage>;
+  public userPreferences: Map<string, UserPreference>;
+  public userOnboarding: Map<string, UserOnboarding>;
+  public journeyTracking: Map<string, JourneyTracking[]>;
+  public personalizedContent: Map<string, PersonalizedContent[]>;
+  public surveys: Map<number, FeedbackSurvey>;
+  public questions: Map<number, SurveyQuestion[]>;
+  public responses: Map<number, SurveyResponse[]>;
+  public fitnessPrograms: Map<number, FitnessProgram>;
+  public fitnessPreferences: Map<string, FitnessPreference>;
+  public fitnessRecommendations: Map<string, FitnessRecommendation[]>;
+  public wellnessMetrics: Map<number, WellnessMetric>;
+  public wellnessGoals: Map<number, WellnessGoal>;
+  public devotees: Map<number, Devotee>;
+  public sevaGroups: Map<number, SevaGroup>;
+  public sevaItems: Map<number, SevaItem>;
+  public sevaBookings: Map<number, SevaBooking>;
+  public donations: Map<number, Donation>;
+  public projects: Map<number, Project>;
+  public gallery: Map<number, GalleryItem>;
+  public events: Map<number, Event>;
+  public notifications: Map<number, Notification>;
+  public calendarBlocks: Map<number, CalendarBlock>;
+  public youtubeLinks: Map<number, YoutubeLink>;
+  public heroImages: Map<number, HeroImage>; 
+  public staffUsers: Map<number, any>;
 
-  private currentIds: {
+  // EMERGENCY: Made this public for ID generation in emergency endpoints
+  public currentIds: {
     admin: number;
     schedule: number;
     program: number;
