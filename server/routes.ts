@@ -22,8 +22,11 @@ import {
   insertWellnessGoalSchema,
   insertHeroImageSchema,
   insertDevoteeSchema,
-  insertOnboardingSchema
+  insertOnboardingSchema,
+  insertNotificationSchema,
+  insertEventSchema
 } from "@shared/schema";
+import { notificationCenter } from "./services/notificationCenter";
 import bcryptjs from 'bcryptjs';
 
 declare module 'express-session' {
