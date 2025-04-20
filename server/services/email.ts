@@ -11,31 +11,39 @@ class EmailService {
   
   constructor() {
     this.mailService = new MailService();
-    this.initialize();
+    // Don't initialize in constructor to avoid errors on startup
+    // This will be lazily initialized when needed
   }
   
   /**
    * Initialize the mail service with API key
    */
   initialize() {
+    // Skip if already initialized
+    if (this.initialized) {
+      return true;
+    }
+    
     try {
       const apiKey = process.env.SENDGRID_API_KEY;
       
       if (!apiKey) {
-        console.warn("SENDGRID_API_KEY not found in environment variables");
-        return;
+        console.log("SENDGRID_API_KEY not found in environment variables. Email notifications will be logged but not sent.");
+        return false;
       }
       
-      if (!apiKey || !apiKey.startsWith('SG.')) {
-        console.warn("API key does not start with \"SG.\".");
-        return;
+      if (!apiKey.startsWith('SG.')) {
+        console.log("SENDGRID_API_KEY doesn't have the expected format (should start with 'SG.'). Email notifications will be logged but not sent.");
+        return false;
       }
       
       this.mailService.setApiKey(apiKey);
       this.initialized = true;
       console.log("SendGrid mail service initialized successfully");
+      return true;
     } catch (error) {
       console.error("Failed to initialize SendGrid mail service:", error);
+      return false;
     }
   }
   
@@ -50,10 +58,17 @@ class EmailService {
     html?: string;
   }): Promise<boolean> {
     try {
-      // Check if service is initialized
+      // Try to initialize if not already initialized
       if (!this.initialized) {
-        console.error("Cannot send email: SendGrid mail service not initialized");
-        return false;
+        // If initialization fails, log the email content and return
+        if (!this.initialize()) {
+          console.log("Email would have been sent (but SendGrid is not configured):");
+          console.log(`To: ${params.to}`);
+          console.log(`From: ${params.from}`);
+          console.log(`Subject: ${params.subject}`);
+          console.log(`Content: ${params.text || params.html}`);
+          return false;
+        }
       }
       
       // Attempt to send the email
@@ -65,6 +80,7 @@ class EmailService {
         html: params.html || '',
       });
       
+      console.log(`Email sent successfully to ${params.to}`);
       return true;
     } catch (error) {
       console.error("SendGrid email error:", error);
@@ -77,10 +93,18 @@ class EmailService {
    */
   async sendTemplateEmail(to: string, subject: string, templateId: string, templateData: any): Promise<boolean> {
     try {
-      // Check if service is initialized
+      // Try to initialize if not already initialized
       if (!this.initialized) {
-        console.error("Cannot send email: SendGrid mail service not initialized");
-        return false;
+        // If initialization fails, log the email content and return
+        if (!this.initialize()) {
+          console.log("Template email would have been sent (but SendGrid is not configured):");
+          console.log(`To: ${to}`);
+          console.log(`From: notifications@poornaprajnavidyapeetha.org`);
+          console.log(`Subject: ${subject}`);
+          console.log(`Template ID: ${templateId}`);
+          console.log(`Template Data: ${JSON.stringify(templateData, null, 2)}`);
+          return false;
+        }
       }
       
       await this.mailService.send({
@@ -91,6 +115,7 @@ class EmailService {
         dynamicTemplateData: templateData,
       });
       
+      console.log(`Template email sent successfully to ${to}`);
       return true;
     } catch (error) {
       console.error("SendGrid template email error:", error);
