@@ -575,14 +575,25 @@ export const insertEventSchema = createInsertSchema(events).pick({
   images: true,
 });
 
-export const insertNotificationSchema = createInsertSchema(notifications).pick({
-  title: true,
-  message: true,
-  type: true,
-  status: true,
-  validFrom: true,
-  validUntil: true,
-});
+export const insertNotificationSchema = createInsertSchema(notifications)
+  .pick({
+    title: true,
+    message: true,
+    type: true,
+    status: true,
+    validFrom: true,
+    validUntil: true,
+  })
+  .transform((data) => {
+    // Ensure validFrom and validUntil are properly converted to Date objects
+    return {
+      ...data,
+      validFrom: data.validFrom instanceof Date ? data.validFrom : new Date(data.validFrom),
+      validUntil: data.validUntil ? 
+        (data.validUntil instanceof Date ? data.validUntil : new Date(data.validUntil)) 
+        : null,
+    };
+  });
 
 export const insertCalendarBlockSchema = createInsertSchema(calendarBlocks).pick({
   date: true,

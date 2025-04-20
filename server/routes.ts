@@ -1494,13 +1494,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Utility endpoint to create a test notification (for development only)
-  app.get("/api/test-notification", async (_req, res) => {
+  app.get("/api/create-test-notification", async (_req, res) => {
     try {
       const now = new Date();
       const futureDate = new Date();
       futureDate.setDate(now.getDate() + 7); // Valid for 7 days
       
-      // Create a test notification
+      // Create a test notification with proper date formatting
       const notification = await storage.createNotification({
         title: "Test Temple Notification",
         message: "This is a test notification for demonstration purposes. This notification will be visible for 7 days.",
@@ -1510,15 +1510,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validUntil: futureDate,
       }, 1); // Admin ID 1
       
-      console.log("Test notification created:", notification);
+      console.log("Test notification created successfully:", notification);
       
       res.json({ 
-        message: "Test notification created", 
+        success: true,
+        message: "Test notification created successfully", 
         notification 
       });
     } catch (error) {
       console.error("Error creating test notification:", error);
-      res.status(500).json({ message: "Failed to create test notification" });
+      res.status(500).json({ message: "Failed to create test notification: " + error.message });
     }
   });
 
