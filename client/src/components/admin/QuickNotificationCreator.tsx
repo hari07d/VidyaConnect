@@ -22,7 +22,7 @@ export default function QuickNotificationCreator() {
     setSuccess(false);
     
     try {
-      console.log("Attempting to create a quick notification...");
+      console.log("Attempting to create a quick notification using emergency endpoint...");
       const response = await fetch("/api/easy-notification-create");
       console.log("Response status:", response.status);
       
@@ -33,14 +33,20 @@ export default function QuickNotificationCreator() {
       }
       
       const data = await response.json();
-      console.log("Success response:", data);
+      console.log("Success response from emergency endpoint:", data);
       
-      // Invalidate notification queries to refresh lists
-      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+      if (!data.success) {
+        throw new Error("Emergency notification creation failed: " + data.message);
+      }
       
+      // Force refetch all notification data to refresh both admin and user interfaces
+      await queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/notifications"] });
+      
+      // Display detailed success message with notification info
       toast({
-        title: "Success!",
-        description: "Notification created successfully",
+        title: "Emergency Notification Created!",
+        description: `Successfully created: "${data.notification.title}"`,
       });
       
       // Show success indicator briefly
@@ -48,9 +54,9 @@ export default function QuickNotificationCreator() {
       setTimeout(() => setSuccess(false), 3000);
       
     } catch (error) {
-      console.error("Error creating notification:", error);
+      console.error("Error creating emergency notification:", error);
       toast({
-        title: "Error",
+        title: "Emergency Creation Failed",
         description: error instanceof Error ? error.message : "Failed to create notification",
         variant: "destructive",
       });
