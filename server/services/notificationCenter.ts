@@ -92,14 +92,19 @@ class NotificationCenter {
       const event = await storage.getEventById(eventId);
       if (!event) return;
       
+      // Format date as a string if it's a Date object
+      const eventDate = typeof event.date === 'string' 
+        ? event.date 
+        : new Date(event.date).toISOString().split('T')[0];
+      
       // Create a notification for this event
       const notificationData = {
         title: `New Event: ${event.title}`,
-        message: `A new event "${event.title}" has been scheduled for ${event.date}. ${event.description}`,
+        message: `A new event "${event.title}" has been scheduled for ${eventDate}. ${event.description}`,
         type: 'event',
         status: 'active',
         validFrom: new Date(),
-        validUntil: new Date(event.date),
+        validUntil: new Date(eventDate),
       };
       
       const notificationId = (await storage.createNotification(notificationData, event.createdBy)).id;
@@ -124,12 +129,17 @@ class NotificationCenter {
       
       if (!devotee || !sevaItem || !devotee.email) return;
       
+      // Format the seva date
+      const sevaDate = typeof booking.sevaDate === 'string' 
+        ? booking.sevaDate 
+        : new Date(booking.sevaDate).toISOString().split('T')[0];
+      
       // Send an email notification about the booking status
       await sendSevaBookingNotification(
         devotee.email,
         devotee.id,
         sevaItem.name,
-        booking.sevaDate.toISOString().split('T')[0],
+        sevaDate,
         booking.sevaTime,
         booking.amount.toString(),
         booking.id,
@@ -139,11 +149,11 @@ class NotificationCenter {
       // Create a notification record
       const notificationData = {
         title: `Seva Booking ${booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}`,
-        message: `Your booking for ${sevaItem.name} scheduled on ${booking.sevaDate.toISOString().split('T')[0]} at ${booking.sevaTime} has been ${booking.status}.`,
+        message: `Your booking for ${sevaItem.name} scheduled on ${sevaDate} at ${booking.sevaTime} has been ${booking.status}.`,
         type: 'seva_booking',
         status: 'active',
         validFrom: new Date(),
-        validUntil: booking.sevaDate,
+        validUntil: new Date(sevaDate),
       };
       
       await storage.createNotification(notificationData, 1); // admin ID 1 as system

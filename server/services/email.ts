@@ -1,12 +1,14 @@
 import { MailService } from '@sendgrid/mail';
 import { Notification } from '@shared/schema';
 
-if (!process.env.SENDGRID_API_KEY) {
-  throw new Error("SENDGRID_API_KEY environment variable must be set");
+// Check for SendGrid API key
+const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY || '';
+if (SENDGRID_API_KEY === '') {
+  console.warn("Warning: SENDGRID_API_KEY environment variable is not set. Email notifications will not work correctly.");
 }
 
 const mailService = new MailService();
-mailService.setApiKey(process.env.SENDGRID_API_KEY);
+mailService.setApiKey(SENDGRID_API_KEY);
 
 interface EmailParams {
   to: string;

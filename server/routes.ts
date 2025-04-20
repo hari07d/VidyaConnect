@@ -1481,6 +1481,217 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Notification Routes
+  // Get active notifications
+  app.get("/api/notifications", async (_req, res) => {
+    try {
+      const notifications = await storage.getActiveNotifications();
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  // Admin: Create notification
+  app.post("/api/admin/notifications", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Admin ID not found in session" });
+      }
+      
+      const data = insertNotificationSchema.parse(req.body);
+      const notification = await storage.createNotification(data, req.session.admin.id);
+      res.status(201).json(notification);
+    } catch (error) {
+      console.error("Error creating notification:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create notification" });
+      }
+    }
+  });
+
+  // Admin: Update notification
+  app.patch("/api/admin/notifications/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertNotificationSchema.partial().parse(req.body);
+      const notification = await storage.updateNotification(Number(req.params.id), data);
+      res.json(notification);
+    } catch (error) {
+      console.error("Error updating notification:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update notification" });
+      }
+    }
+  });
+
+  // Admin: Delete notification
+  app.delete("/api/admin/notifications/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteNotification(Number(req.params.id));
+      res.json({ message: "Notification deleted" });
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      res.status(500).json({ message: "Failed to delete notification" });
+    }
+  });
+
+  // Admin: Broadcast notification to all devotees
+  app.post("/api/admin/notifications/:id/broadcast", authenticateAdmin, async (req, res) => {
+    try {
+      const notificationId = Number(req.params.id);
+      const notification = await storage.getNotificationById(notificationId);
+      
+      if (!notification) {
+        return res.status(404).json({ message: "Notification not found" });
+      }
+      
+      const result = await notificationCenter.broadcastNotification(notificationId);
+      res.json({ 
+        message: "Notification broadcast sent",
+        stats: result 
+      });
+    } catch (error) {
+      console.error("Error broadcasting notification:", error);
+      res.status(500).json({ message: "Failed to broadcast notification" });
+    }
+  });
+
+  // Send notification to specific devotee
+  app.post("/api/admin/notifications/:id/send-to/:devoteeId", authenticateAdmin, async (req, res) => {
+    try {
+      const notificationId = Number(req.params.id);
+      const devoteeId = Number(req.params.devoteeId);
+      
+      const result = await notificationCenter.sendNotificationToDevotee(devoteeId, notificationId);
+      if (result) {
+        res.json({ message: "Notification sent successfully" });
+      } else {
+        res.status(400).json({ message: "Failed to send notification" });
+      }
+    } catch (error) {
+      console.error("Error sending notification to devotee:", error);
+      res.status(500).json({ message: "Failed to send notification" });
+    }
+  });
+
+  // Event Notification Endpoints
+  // Create event and notify
+  app.post("/api/admin/events", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Admin ID not found in session" });
+      }
+      
+      const data = insertEventSchema.parse(req.body);
+      const event = await storage.createEvent(data, req.session.admin.id);
+      
+      // Send notification for the new event
+      await notificationCenter.notifyEventCreated(event.id);
+      
+      res.status(201).json(event);
+    } catch (error) {
+      console.error("Error creating event:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create event" });
+      }
+    }
+  });
+
+  // Get events
+  app.get("/api/events", async (_req, res) => {
+    try {
+      const events = await storage.getAllEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+      res.status(500).json({ message: "Failed to fetch events" });
+    }
+  });
+
+  // Get event by ID
+  app.get("/api/events/:id", async (req, res) => {
+    try {
+      const event = await storage.getEventById(Number(req.params.id));
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      res.json(event);
+    } catch (error) {
+      console.error("Error fetching event:", error);
+      res.status(500).json({ message: "Failed to fetch event" });
+    }
+  });
+
+  // Update event
+  app.patch("/api/admin/events/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertEventSchema.partial().parse(req.body);
+      const event = await storage.updateEvent(Number(req.params.id), data);
+      res.json(event);
+    } catch (error) {
+      console.error("Error updating event:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update event" });
+      }
+    }
+  });
+
+  // Delete event
+  app.delete("/api/admin/events/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteEvent(Number(req.params.id));
+      res.json({ message: "Event deleted" });
+    } catch (error) {
+      console.error("Error deleting event:", error);
+      res.status(500).json({ message: "Failed to delete event" });
+    }
+  });
+
+  // Seva Booking Notification Endpoints
+  // Update seva booking status and send notification
+  app.patch("/api/admin/seva-bookings/:id/status", authenticateAdmin, async (req, res) => {
+    try {
+      const bookingId = Number(req.params.id);
+      const { status } = req.body;
+      
+      if (!status || !['pending', 'confirmed', 'completed', 'cancelled'].includes(status)) {
+        return res.status(400).json({ message: "Invalid status value" });
+      }
+      
+      // Get the booking
+      const booking = await storage.getSevaBookingById(bookingId);
+      if (!booking) {
+        return res.status(404).json({ message: "Seva booking not found" });
+      }
+      
+      // Update the booking status
+      const updatedBooking = await storage.updateSevaBooking(bookingId, {
+        ...booking,
+        status
+      });
+      
+      // Send notification about the status change
+      await notificationCenter.notifySevaBookingStatusChanged(bookingId);
+      
+      res.json({ 
+        message: "Booking status updated and notification sent",
+        booking: updatedBooking
+      });
+    } catch (error) {
+      console.error("Error updating booking status:", error);
+      res.status(500).json({ message: "Failed to update booking status" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
