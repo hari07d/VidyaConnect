@@ -1492,6 +1492,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch notifications" });
     }
   });
+  
+  // Utility endpoint to create a test notification (for development only)
+  app.get("/api/test-notification", async (_req, res) => {
+    try {
+      const now = new Date();
+      const futureDate = new Date();
+      futureDate.setDate(now.getDate() + 7); // Valid for 7 days
+      
+      // Create a test notification
+      const notification = await storage.createNotification({
+        title: "Test Temple Notification",
+        message: "This is a test notification for demonstration purposes. This notification will be visible for 7 days.",
+        type: "announcement",
+        status: "active",
+        validFrom: now,
+        validUntil: futureDate,
+      }, 1); // Admin ID 1
+      
+      console.log("Test notification created:", notification);
+      
+      res.json({ 
+        message: "Test notification created", 
+        notification 
+      });
+    } catch (error) {
+      console.error("Error creating test notification:", error);
+      res.status(500).json({ message: "Failed to create test notification" });
+    }
+  });
 
   // Admin: Create notification
   app.post("/api/admin/notifications", authenticateAdmin, async (req, res) => {
