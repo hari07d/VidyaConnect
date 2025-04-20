@@ -1560,8 +1560,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Direct API endpoint to force create notification with simple params
-  app.get("/api/test/notification/create", async (_req, res) => {
+  // Simplified notification creator - access this at /api/easy-notification-create
+  app.get("/api/easy-notification-create", async (_req, res) => {
     try {
       const now = new Date();
       const futureDate = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000)); // 7 days in the future
@@ -1569,31 +1569,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create a simple notification with minimal processing
       const notification = {
         id: Date.now(), // Use timestamp as ID for simplicity
-        title: "Test Notification " + now.toISOString(),
-        message: "This is a test notification created directly.",
+        title: "Important Temple Announcement",
+        message: "This is an important temple announcement created on " + now.toLocaleString() + ". Please check with temple authorities for more information.",
         type: "announcement",
         status: "active",
         createdAt: now,
         createdBy: 1, // Admin ID
         validFrom: now,
         validUntil: futureDate,
+        updatedAt: now,
       };
       
-      // Manually add to the collection
+      // Manually add to the storage
       const notificationsMap = (storage as any).notifications;
       notificationsMap.set(notification.id, notification);
       
-      console.log("Force-created test notification:", notification);
-      console.log("Total notifications:", notificationsMap.size);
+      console.log("Created simplified notification:", notification);
+      console.log("Total notifications now:", notificationsMap.size);
+      
+      // Also return notification list to verify it's working
+      const allNotifications = await storage.getAllNotifications();
       
       res.json({
         success: true,
-        message: "Test notification force-created successfully",
-        notification
+        message: "Notification created successfully!",
+        notification,
+        allNotifications
       });
     } catch (error) {
-      console.error("Error in force-creating notification:", error);
-      res.status(500).json({ message: "Failed to force-create test notification" });
+      console.error("Error creating simplified notification:", error);
+      res.status(500).json({ 
+        message: "Failed to create notification", 
+        error: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 

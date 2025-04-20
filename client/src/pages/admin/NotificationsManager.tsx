@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+import QuickNotificationCreator from "@/components/admin/QuickNotificationCreator";
 import {
   Card,
   CardContent,
@@ -203,10 +204,16 @@ export default function NotificationsManager() {
         <h1 className="text-3xl font-bold">
           <TranslatedText textKey="admin.notifications.title" defaultText="Notifications Management" />
         </h1>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          <TranslatedText textKey="admin.notifications.createNew" defaultText="Create New" />
-        </Button>
+        <div className="flex space-x-3">
+          {/* Quick Create Button */}
+          <QuickNotificationCreator />
+          
+          {/* Advanced Create Button */}
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            <TranslatedText textKey="admin.notifications.createNew" defaultText="Advanced Create" />
+          </Button>
+        </div>
       </div>
 
       <Card>
