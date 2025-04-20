@@ -1485,41 +1485,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get active notifications
   app.get("/api/notifications", async (_req, res) => {
     try {
-      const notifications = await storage.getActiveNotifications();
-      res.json(notifications);
+      // First get all notifications for debugging
+      const allNotifications = await storage.getAllNotifications();
+      console.log("All notifications in storage:", allNotifications);
+      
+      // Get active notifications
+      const activeNotifications = await storage.getActiveNotifications();
+      console.log("Active notifications:", activeNotifications);
+      
+      res.json(activeNotifications);
     } catch (error) {
       console.error("Error fetching notifications:", error);
       res.status(500).json({ message: "Failed to fetch notifications" });
     }
   });
   
+  // Debug endpoint to get all notifications regardless of status/date
+  app.get("/api/debug/notifications", async (_req, res) => {
+    try {
+      const allNotifications = await storage.getAllNotifications();
+      res.json({
+        count: allNotifications.length,
+        notifications: allNotifications
+      });
+    } catch (error) {
+      console.error("Error fetching all notifications:", error);
+      res.status(500).json({ message: "Failed to fetch all notifications" });
+    }
+  });
+  
   // Utility endpoint to create a test notification (for development only)
   app.get("/api/create-test-notification", async (_req, res) => {
     try {
+      // Create a test notification with dates explicitly handled
       const now = new Date();
       const futureDate = new Date();
       futureDate.setDate(now.getDate() + 7); // Valid for 7 days
       
-      // Create a test notification with proper date formatting
-      const notification = await storage.createNotification({
-        title: "Test Temple Notification",
-        message: "This is a test notification for demonstration purposes. This notification will be visible for 7 days.",
+      // First define the notification object with the fields
+      const notificationData = {
+        title: "Test Notification " + now.toLocaleTimeString(),
+        message: "This is a test notification created at " + now.toLocaleTimeString() + ". It will be active for 7 days.",
         type: "announcement",
         status: "active",
         validFrom: now,
         validUntil: futureDate,
-      }, 1); // Admin ID 1
+      };
+      
+      // Log what we're attempting to create
+      console.log("Creating test notification with data:", notificationData);
+      
+      // Create the notification with admin ID 1
+      const notification = await storage.createNotification(notificationData, 1);
       
       console.log("Test notification created successfully:", notification);
+      
+      // Check that notification exists
+      const allNotifications = await storage.getAllNotifications();
+      console.log(`Total notifications after creation: ${allNotifications.length}`);
       
       res.json({ 
         success: true,
         message: "Test notification created successfully", 
-        notification 
+        notification,
+        allNotifications 
       });
     } catch (error) {
       console.error("Error creating test notification:", error);
-      res.status(500).json({ message: "Failed to create test notification: " + error.message });
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to create test notification", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
+    }
+  });
+  
+  // Direct API endpoint to force create notification with simple params
+  app.get("/api/test/notification/create", async (_req, res) => {
+    try {
+      const now = new Date();
+      const futureDate = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000)); // 7 days in the future
+      
+      // Create a simple notification with minimal processing
+      const notification = {
+        id: Date.now(), // Use timestamp as ID for simplicity
+        title: "Test Notification " + now.toISOString(),
+        message: "This is a test notification created directly.",
+        type: "announcement",
+        status: "active",
+        createdAt: now,
+        createdBy: 1, // Admin ID
+        validFrom: now,
+        validUntil: futureDate,
+      };
+      
+      // Manually add to the collection
+      const notificationsMap = (storage as any).notifications;
+      notificationsMap.set(notification.id, notification);
+      
+      console.log("Force-created test notification:", notification);
+      console.log("Total notifications:", notificationsMap.size);
+      
+      res.json({
+        success: true,
+        message: "Test notification force-created successfully",
+        notification
+      });
+    } catch (error) {
+      console.error("Error in force-creating notification:", error);
+      res.status(500).json({ message: "Failed to force-create test notification" });
     }
   });
 

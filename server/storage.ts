@@ -1316,11 +1316,31 @@ export class MemStorage implements IStorage {
 
   async getActiveNotifications(): Promise<Notification[]> {
     const now = new Date();
-    return Array.from(this.notifications.values()).filter(notification => 
-      notification.status === 'active' && 
-      new Date(notification.validFrom) <= now && 
-      (!notification.validUntil || new Date(notification.validUntil) >= now)
-    );
+    const allNotifications = Array.from(this.notifications.values());
+    
+    console.log("Total notification count:", allNotifications.length);
+    console.log("Current date for comparison:", now);
+    
+    // More verbose debugging during filtering
+    const activeNotifications = allNotifications.filter(notification => {
+      const validFromDate = new Date(notification.validFrom);
+      const validUntilDate = notification.validUntil ? new Date(notification.validUntil) : null;
+      
+      const isActive = notification.status === 'active';
+      const isAfterStart = validFromDate <= now;
+      const isBeforeEnd = !validUntilDate || validUntilDate >= now;
+      
+      console.log(`Notification ${notification.id} (${notification.title}):`);
+      console.log(`  - Status: ${notification.status} (is active: ${isActive})`);
+      console.log(`  - Valid from: ${validFromDate} (is after start: ${isAfterStart})`);
+      console.log(`  - Valid until: ${validUntilDate} (is before end: ${isBeforeEnd})`);
+      console.log(`  - Should show: ${isActive && isAfterStart && isBeforeEnd}`);
+      
+      return isActive && isAfterStart && isBeforeEnd;
+    });
+    
+    console.log("Active notifications count:", activeNotifications.length);
+    return activeNotifications;
   }
 
   async updateNotification(id: number, notification: InsertNotification): Promise<Notification> {
