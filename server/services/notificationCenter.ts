@@ -1,167 +1,224 @@
-import { Devotee, Event, Notification, SevaBooking } from '@shared/schema';
-import { storage } from '../storage';
-import { sendEventNotification, sendSevaBookingNotification, sendGeneralNotification } from './email';
+import { storage } from "../storage";
+import { emailService } from "./email";
 
 /**
- * Notification Center handles sending notifications to devotees
- * Uses a pub-sub pattern where various events trigger notifications
+ * Notification Center Service
+ * 
+ * This service handles all notification-related logic:
+ * - Broadcasting notifications to devotees
+ * - Sending notifications to specific devotees
+ * - Creating notifications for events and seva bookings
  */
 class NotificationCenter {
   /**
+   * Broadcast a notification to all active devotees
+   */
+  async broadcastNotification(notificationId: number) {
+    try {
+      // Get notification details
+      const notification = await storage.getNotificationById(notificationId);
+      if (!notification) {
+        throw new Error("Notification not found");
+      }
+      
+      // Get all active devotees
+      const devotees = await storage.getAllDevotees();
+      
+      // Send emails to all devotees who have an email address
+      let successCount = 0;
+      let failedCount = 0;
+      
+      const emailPromises = devotees
+        .filter(devotee => devotee.email && devotee.isActive)
+        .map(async (devotee) => {
+          try {
+            await this.sendEmailNotification(devotee.email as string, notification);
+            successCount++;
+            return true;
+          } catch (error) {
+            console.error(`Failed to send notification email to ${devotee.email}:`, error);
+            failedCount++;
+            return false;
+          }
+        });
+      
+      await Promise.all(emailPromises);
+      
+      return {
+        success: successCount,
+        failed: failedCount,
+        total: devotees.filter(d => d.email && d.isActive).length
+      };
+    } catch (error) {
+      console.error("Error broadcasting notification:", error);
+      throw error;
+    }
+  }
+  
+  /**
    * Send a notification to a specific devotee
    */
-  async sendNotificationToDevotee(
-    devoteeId: number,
-    notificationId: number
-  ): Promise<boolean> {
+  async sendNotificationToDevotee(devoteeId: number, notificationId: number) {
     try {
+      // Get devotee details
       const devotee = await storage.getDevoteeById(devoteeId);
+      if (!devotee) {
+        throw new Error("Devotee not found");
+      }
+      
+      // Get notification details
       const notification = await storage.getNotificationById(notificationId);
-      
-      if (!devotee || !notification) {
-        console.error('Devotee or notification not found');
-        return false;
+      if (!notification) {
+        throw new Error("Notification not found");
       }
       
+      // Check if devotee has email
       if (!devotee.email) {
-        console.error('Devotee has no email address');
+        console.warn(`Cannot send notification to devotee ${devoteeId}: No email address`);
         return false;
       }
       
-      return await sendGeneralNotification(devotee.email, notification);
+      // Send email notification
+      await this.sendEmailNotification(devotee.email, notification);
+      
+      return true;
     } catch (error) {
-      console.error('Error sending notification:', error);
+      console.error("Error sending notification to devotee:", error);
       return false;
     }
   }
   
   /**
-   * Send a notification to all active devotees
+   * Send email notification
    */
-  async broadcastNotification(notificationId: number): Promise<{
-    success: number;
-    failed: number;
-    total: number;
-  }> {
-    const results = {
-      success: 0,
-      failed: 0,
-      total: 0
-    };
+  private async sendEmailNotification(email: string, notification: any) {
+    const { title, message, type } = notification;
     
-    try {
-      const notification = await storage.getNotificationById(notificationId);
-      if (!notification) {
-        console.error('Notification not found');
-        return results;
-      }
-      
-      const devotees = await storage.getAllDevotees();
-      const activeDevotees = devotees.filter(d => d.isActive && d.email);
-      
-      results.total = activeDevotees.length;
-      
-      for (const devotee of activeDevotees) {
-        try {
-          if (!devotee.email) continue;
-          
-          const success = await sendGeneralNotification(devotee.email, notification);
-          if (success) {
-            results.success++;
-          } else {
-            results.failed++;
-          }
-        } catch (error) {
-          console.error(`Error sending notification to devotee ${devotee.id}:`, error);
-          results.failed++;
-        }
-      }
-      
-      return results;
-    } catch (error) {
-      console.error('Error broadcasting notification:', error);
-      return results;
+    let subjectPrefix = "";
+    if (type === "event") {
+      subjectPrefix = "Event: ";
+    } else if (type === "seva_booking") {
+      subjectPrefix = "Seva Booking: ";
+    } else if (type === "announcement") {
+      subjectPrefix = "Temple Announcement: ";
     }
+    
+    await emailService.sendEmail({
+      to: email,
+      from: "notifications@poornaprajnavidyapeetha.org",
+      subject: `${subjectPrefix}${title}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 5px;">
+          <div style="background-color: #FF7F00; padding: 15px; border-radius: 5px 5px 0 0; margin: -20px -20px 20px -20px;">
+            <h2 style="color: white; margin: 0;">${title}</h2>
+          </div>
+          <p style="font-size: 16px; line-height: 1.5; color: #333;">${message}</p>
+          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0; color: #777; font-size: 12px;">
+            <p>This is an automated message from Poornaprajna Vidyapeetha. Please do not reply to this email.</p>
+            <p>If you no longer wish to receive these notifications, please update your preferences in your account settings.</p>
+          </div>
+        </div>
+      `
+    });
   }
   
   /**
-   * Handle event creation or update - notify relevant devotees
+   * Create and send notification when a new event is created
    */
-  async notifyEventCreated(eventId: number): Promise<void> {
+  async notifyEventCreated(eventId: number) {
     try {
+      // Get event details
       const event = await storage.getEventById(eventId);
-      if (!event) return;
+      if (!event) {
+        throw new Error("Event not found");
+      }
       
-      // Format date as a string if it's a Date object
-      const eventDate = typeof event.date === 'string' 
-        ? event.date 
-        : new Date(event.date).toISOString().split('T')[0];
-      
-      // Create a notification for this event
-      const notificationData = {
+      // Create notification
+      const notification = await storage.createNotification({
         title: `New Event: ${event.title}`,
-        message: `A new event "${event.title}" has been scheduled for ${eventDate}. ${event.description}`,
-        type: 'event',
-        status: 'active',
+        message: `A new event "${event.title}" has been scheduled for ${event.date} at ${event.time}. ${event.description}`,
+        type: "event",
+        status: "active",
         validFrom: new Date(),
-        validUntil: new Date(eventDate),
-      };
+        validUntil: new Date(event.date),
+      }, event.createdBy);
       
-      const notificationId = (await storage.createNotification(notificationData, event.createdBy)).id;
+      // Broadcast notification
+      await this.broadcastNotification(notification.id);
       
-      // Broadcast this notification to all active devotees
-      await this.broadcastNotification(notificationId);
+      return notification;
     } catch (error) {
-      console.error('Error notifying event creation:', error);
+      console.error("Error creating event notification:", error);
+      throw error;
     }
   }
   
   /**
-   * Handle seva booking status change
+   * Create and send notification when a seva booking status changes
    */
-  async notifySevaBookingStatusChanged(bookingId: number): Promise<void> {
+  async notifySevaBookingStatusChanged(bookingId: number) {
     try {
+      // Get booking details
       const booking = await storage.getSevaBookingById(bookingId);
-      if (!booking) return;
+      if (!booking) {
+        throw new Error("Booking not found");
+      }
       
-      const devotee = await storage.getDevoteeById(booking.devoteeId);
+      // Get seva item details
       const sevaItem = await storage.getSevaItemById(booking.sevaItemId);
+      if (!sevaItem) {
+        throw new Error("Seva item not found");
+      }
       
-      if (!devotee || !sevaItem || !devotee.email) return;
+      // Get devotee details
+      const devotee = await storage.getDevoteeById(booking.devoteeId);
+      if (!devotee) {
+        throw new Error("Devotee not found");
+      }
       
-      // Format the seva date
-      const sevaDate = typeof booking.sevaDate === 'string' 
-        ? booking.sevaDate 
-        : new Date(booking.sevaDate).toISOString().split('T')[0];
+      // Create status-specific message
+      let statusMessage = "";
+      let notificationTitle = "";
       
-      // Send an email notification about the booking status
-      await sendSevaBookingNotification(
-        devotee.email,
-        devotee.id,
-        sevaItem.name,
-        sevaDate,
-        booking.sevaTime,
-        booking.amount.toString(),
-        booking.id,
-        booking.status
-      );
+      switch (booking.status) {
+        case "confirmed":
+          notificationTitle = `Seva Booking Confirmed: ${sevaItem.name}`;
+          statusMessage = `Your booking for ${sevaItem.name} on ${booking.sevaDate} at ${booking.sevaTime} has been confirmed. Thank you for your seva contribution.`;
+          break;
+        case "completed":
+          notificationTitle = `Seva Completed: ${sevaItem.name}`;
+          statusMessage = `Your seva ${sevaItem.name} scheduled for ${booking.sevaDate} at ${booking.sevaTime} has been completed. We thank you for your devotion and contribution.`;
+          break;
+        case "cancelled":
+          notificationTitle = `Seva Booking Cancelled: ${sevaItem.name}`;
+          statusMessage = `Your booking for ${sevaItem.name} on ${booking.sevaDate} at ${booking.sevaTime} has been cancelled. If you believe this is an error, please contact the temple administration.`;
+          break;
+        default:
+          notificationTitle = `Seva Booking Update: ${sevaItem.name}`;
+          statusMessage = `There has been an update to your booking for ${sevaItem.name} on ${booking.sevaDate} at ${booking.sevaTime}. The current status is: ${booking.status}.`;
+      }
       
-      // Create a notification record
-      const notificationData = {
-        title: `Seva Booking ${booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}`,
-        message: `Your booking for ${sevaItem.name} scheduled on ${sevaDate} at ${booking.sevaTime} has been ${booking.status}.`,
-        type: 'seva_booking',
-        status: 'active',
+      // Create notification
+      const notification = await storage.createNotification({
+        title: notificationTitle,
+        message: statusMessage,
+        type: "seva_booking",
+        status: "active",
         validFrom: new Date(),
-        validUntil: new Date(sevaDate),
-      };
+        validUntil: new Date(new Date().setDate(new Date().getDate() + 30)), // Valid for 30 days
+      }, 1); // Admin ID 1 as default creator
       
-      await storage.createNotification(notificationData, 1); // admin ID 1 as system
+      // Send notification to specific devotee
+      if (devotee.email) {
+        await this.sendNotificationToDevotee(devotee.id, notification.id);
+      }
+      
+      return notification;
     } catch (error) {
-      console.error('Error notifying seva booking status change:', error);
+      console.error("Error creating seva booking notification:", error);
+      throw error;
     }
   }
 }
 
-// Export singleton instance
 export const notificationCenter = new NotificationCenter();

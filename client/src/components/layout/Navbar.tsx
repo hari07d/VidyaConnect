@@ -12,6 +12,7 @@ import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import SunAnimation from "@/components/SunAnimation";
 import SeasonalSoundControl from "@/components/SeasonalSoundControl";
 import AccessibilityPanel from "@/components/AccessibilityPanel";
+import UserNotifications from "@/components/UserNotifications";
 import { 
   Menu, 
   X, 
@@ -233,6 +234,10 @@ export default function Navbar() {
               <div className="flex items-center">
                 <LanguageToggle />
               </div>
+              <div className="hidden md:block h-4 w-px bg-border/50" />
+              
+              <UserNotifications />
+              
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
               <Link href="/preferences">
