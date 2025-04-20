@@ -1,5 +1,5 @@
 import { storage } from "../storage";
-import { emailService } from "./email";
+import { emailService } from "./email.js";
 
 /**
  * Notification Center Service

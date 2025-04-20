@@ -1315,7 +1315,12 @@ export class MemStorage implements IStorage {
   }
 
   async getActiveNotifications(): Promise<Notification[]> {
-    return Array.from(this.notifications.values()).filter(notification => notification.isActive);
+    const now = new Date();
+    return Array.from(this.notifications.values()).filter(notification => 
+      notification.status === 'active' && 
+      new Date(notification.validFrom) <= now && 
+      (!notification.validUntil || new Date(notification.validUntil) >= now)
+    );
   }
 
   async updateNotification(id: number, notification: InsertNotification): Promise<Notification> {

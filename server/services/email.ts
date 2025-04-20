@@ -26,7 +26,7 @@ class EmailService {
         return;
       }
       
-      if (!apiKey.startsWith('SG.')) {
+      if (!apiKey || !apiKey.startsWith('SG.')) {
         console.warn("API key does not start with \"SG.\".");
         return;
       }
