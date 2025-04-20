@@ -333,10 +333,16 @@ export const notifications = pgTable("notifications", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   message: text("message").notNull(),
-  type: text("type").notNull(), // general, event, seva, etc.
+  type: text("type").notNull(), // general, event, seva, donation, etc.
   status: text("status").notNull().default('active'),
   validFrom: timestamp("valid_from").notNull(),
   validUntil: timestamp("valid_until"),
+  sendEmail: boolean("send_email").default(false).notNull(),
+  emailSent: boolean("email_sent").default(false).notNull(),
+  targetAudience: text("target_audience").default('all').notNull(), // all, devotees, donors, etc.
+  targetFilters: jsonb("target_filters").default({}), // For filtering specific segments
+  relatedEntityType: text("related_entity_type"), // event, seva, donation, etc.
+  relatedEntityId: integer("related_entity_id"), // ID of related entity
   createdAt: timestamp("created_at").defaultNow(),
   createdBy: serial("created_by").references(() => adminUsers.id),
 });
@@ -582,6 +588,11 @@ export const insertNotificationSchema = createInsertSchema(notifications).pick({
   status: true,
   validFrom: true,
   validUntil: true,
+  sendEmail: true,
+  targetAudience: true,
+  targetFilters: true,
+  relatedEntityType: true,
+  relatedEntityId: true,
 });
 
 export const insertCalendarBlockSchema = createInsertSchema(calendarBlocks).pick({
