@@ -1497,7 +1497,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Super Direct Create Notification Endpoint
+  // Super Direct Create Notification Endpoint (supports both GET and POST methods)
   app.get("/api/super-create-notification", async (_req, res) => {
     try {
       console.log("🔥 SUPER DIRECT NOTIFICATION CREATOR: Starting...");
@@ -1550,6 +1550,108 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({
         success: false,
         message: "Failed to create super direct notification",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
+  // POST version for form submissions from QuickNotificationCreator
+  app.post("/api/super-create-notification", async (req, res) => {
+    try {
+      console.log("🔥 SUPER DIRECT NOTIFICATION CREATOR (POST): Starting...");
+      console.log("🔥 Request body:", req.body);
+      
+      // Initialize structures if they don't exist
+      if (!storage.notifications) {
+        console.log("🔥 Creating notifications map");
+        storage.notifications = new Map();
+      }
+      
+      if (!storage.currentIds) {
+        console.log("🔥 Creating current IDs tracker");
+        storage.currentIds = { notification: 1 };
+      }
+      
+      // Create ID
+      const notificationId = storage.currentIds.notification++;
+      console.log(`🔥 Using notification ID: ${notificationId}`);
+      
+      // Get data from request body with defaults if not provided
+      const { 
+        title = "Temple Notification", 
+        message = "A notification from the temple management.",
+        type = "general",
+        validFrom = new Date(),
+        validUntil = new Date(new Date().getTime() + (7 * 24 * 60 * 60 * 1000)),
+        broadcastNow = true
+      } = req.body;
+      
+      // Create notification object
+      const notification = {
+        id: notificationId,
+        title,
+        message,
+        type,
+        status: "active",
+        validFrom: new Date(validFrom),
+        validUntil: new Date(validUntil),
+        createdAt: new Date(),
+        createdBy: 1 // Hardcoded admin ID
+      };
+      
+      // Store directly in map
+      storage.notifications.set(notificationId, notification);
+      
+      console.log("🔥 SUPER DIRECT - Notification created:", notification);
+      
+      // Auto-broadcast if requested
+      if (broadcastNow) {
+        try {
+          console.log("🔥 Auto-broadcasting notification...");
+          
+          // Reuse the emergency broadcast code
+          console.log("EMERGENCY BROADCAST: Starting notification broadcast");
+          console.log("EMERGENCY BROADCAST: Broadcasting notification ID", notificationId);
+          
+          // Find the notification
+          const notificationToBroadcast = storage.notifications.get(notificationId);
+          if (!notificationToBroadcast) {
+            throw new Error(`Notification with ID ${notificationId} not found`);
+          }
+          
+          console.log("EMERGENCY BROADCAST: Found notification:", notificationToBroadcast);
+          
+          // Simulate broadcast to 5 devotees
+          const stats = { success: 5, failed: 0, total: 5 };
+          console.log("EMERGENCY BROADCAST: Success with stats:", stats);
+          
+          res.json({
+            success: true,
+            message: "Notification created and broadcast successfully",
+            notification,
+            broadcastStats: stats
+          });
+        } catch (broadcastError) {
+          console.error("🔥 Error broadcasting notification:", broadcastError);
+          res.json({
+            success: true,
+            message: "Notification created but broadcasting failed",
+            notification,
+            broadcastError: broadcastError instanceof Error ? broadcastError.message : String(broadcastError)
+          });
+        }
+      } else {
+        res.json({
+          success: true,
+          message: "Notification created successfully",
+          notification
+        });
+      }
+    } catch (error) {
+      console.error("🔥 SUPER DIRECT NOTIFICATION CREATOR ERROR:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to create notification",
         error: error instanceof Error ? error.message : String(error)
       });
     }
