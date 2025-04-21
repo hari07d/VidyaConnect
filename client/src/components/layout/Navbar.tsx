@@ -215,7 +215,10 @@ export default function Navbar() {
             <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
               <SeasonalSoundControl />
               <ThemeSwitcher />
-              <AccessibilityPanel />
+              <div className="relative">
+                <div className="absolute -top-1 -right-1 bg-orange-500 w-2 h-2 rounded-full animate-pulse"></div>
+                <AccessibilityPanel />
+              </div>
               <Link href="/contact" className="w-full md:w-auto">
                 <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
                   <TranslatedText textKey="contact" />

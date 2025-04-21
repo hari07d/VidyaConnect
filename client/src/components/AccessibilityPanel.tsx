@@ -48,7 +48,7 @@ export default function AccessibilityPanel() {
         <Button
           variant="outline"
           size="icon"
-          className="rounded-full"
+          className="rounded-full bg-orange-100 border-orange-300 text-orange-700 hover:bg-orange-200 hover:text-orange-800"
           aria-label="Accessibility settings"
           title="Accessibility settings"
         >
