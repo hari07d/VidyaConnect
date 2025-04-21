@@ -40,46 +40,65 @@
   /* Accessibility: High Contrast Mode */
   html.high-contrast {
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 240 10% 0%;
     --card: 0 0% 98%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 240 10% 0%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    --popover-foreground: 240 10% 0%;
     --primary: 24 100% 50%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 240 4.8% 90%;
+    --secondary-foreground: 240 5.9% 0%;
+    --muted: 240 4.8% 90%;
+    --muted-foreground: 240 3.8% 20%;
     --accent: 24 100% 90%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
+    --accent-foreground: 240 5.9% 0%;
+    --destructive: 0 84.2% 50%;
+    --destructive-foreground: 0 0% 0%;
+    --border: 240 5.9% 0%;
     --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
+    --ring: 240 5.9% 0%;
   }
   
   html.high-contrast .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 24 100% 50%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 24 100% 40%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --background: 240 10% 0%;
+    --foreground: 0 0% 100%;
+    --card: 240 10% 0%;
+    --card-foreground: 0 0% 100%;
+    --popover: 240 10% 0%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 24 100% 60%;
+    --primary-foreground: 240 5.9% 0%;
+    --secondary: 240 3.7% 10%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 240 3.7% 10%;
+    --muted-foreground: 240 5% 90%;
+    --accent: 24 100% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 3.7% 100%;
+    --input: 240 3.7% 10%;
+    --ring: 240 4.9% 100%;
+  }
+  
+  /* Additional high contrast styles */
+  html.high-contrast * {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  
+  html.high-contrast a {
+    text-decoration: underline !important;
+    color: var(--primary) !important;
+  }
+  
+  html.high-contrast a:hover,
+  html.high-contrast a:focus {
+    text-decoration: none !important;
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    outline: 2px solid var(--primary) !important;
   }
   
   /* Accessibility: Screen Reader Optimizations */
@@ -104,6 +123,52 @@
   
   html.screen-reader-optimized [aria-hidden="true"] {
     display: none !important;
+  }
+  
+  /* Enhanced screen reader optimizations */
+  html.screen-reader-optimized .skip-to-content {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    padding: 8px;
+    z-index: 100;
+    transition: top 0.2s;
+  }
+  
+  html.screen-reader-optimized .skip-to-content:focus {
+    top: 0;
+  }
+  
+  html.screen-reader-optimized table {
+    border-collapse: collapse;
+  }
+  
+  html.screen-reader-optimized td, 
+  html.screen-reader-optimized th {
+    border: 1px solid var(--border);
+  }
+  
+  html.screen-reader-optimized .image-with-caption img + span {
+    display: block;
+    font-style: italic;
+    margin-top: 0.5rem;
+  }
+  
+  html.screen-reader-optimized button:not([aria-label]) {
+    position: relative;
+  }
+  
+  html.screen-reader-optimized button:not([aria-label])::after {
+    content: attr(title);
+    position: absolute;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 1px;
   }
   
   html.high-contrast img,
