@@ -26,7 +26,7 @@ import {
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
 import { useLanguage, useTranslation } from "@/hooks/use-language";
-import QuickNotificationCreator from "@/components/admin/QuickNotificationCreator";
+import QuickNotify from "@/components/notifications/QuickNotify";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -244,7 +244,7 @@ export default function Navbar() {
               {/* Quick notification creator (admin only) */}
               <div className="hidden md:block">
                 {/* This would typically check for admin status, but for demo we'll always show it */}
-                <QuickNotificationCreator />
+                <QuickNotify />
               </div>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
