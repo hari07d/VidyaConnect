@@ -30,6 +30,7 @@ import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
 import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
+import { PrivacyProvider } from "@/contexts/PrivacyContext";
 import SevaGroupsManager from "@/pages/admin/SevaGroupsManager";
 import SevaItemsManager from "@/pages/admin/SevaItemsManager";
 import SevaBookingsManager from "@/pages/admin/SevaBookingsManager";
@@ -262,8 +263,10 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <JourneyProvider userId={tempUserId}>
         <AccessibilityProvider>
-          <Router />
-          <Toaster />
+          <PrivacyProvider>
+            <Router />
+            <Toaster />
+          </PrivacyProvider>
         </AccessibilityProvider>
       </JourneyProvider>
     </QueryClientProvider>

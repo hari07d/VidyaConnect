@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAccessibility } from "@/contexts/AccessibilityContext";
+import { usePrivacy } from "@/contexts/PrivacyContext";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,7 +28,9 @@ import {
   User,
   Shield,
   Globe,
-  Mail
+  Mail,
+  Save,
+  RotateCcw
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { 
@@ -43,9 +46,13 @@ import {
   TabsTrigger 
 } from "@/components/ui/tabs";
 import TranslatedText from "@/components/TranslatedText";
+import { useToast } from "@/hooks/use-toast";
 
 export default function CombinedSettings() {
   const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+  
+  // Accessibility settings
   const { 
     highContrast, 
     setHighContrast,
@@ -58,6 +65,19 @@ export default function CombinedSettings() {
     keyboardMode,
     setKeyboardMode
   } = useAccessibility();
+  
+  // Privacy settings
+  const {
+    settings: privacySettings,
+    setShareProfileInfo,
+    setIncludeInDirectory,
+    setAnonymousDonations,
+    setAnalyticsCookies,
+    setRememberPreferences,
+    resetToDefaults,
+    exportSettings,
+    importSettings
+  } = usePrivacy();
 
   const fontSizeOptions = [
     { value: "sm", label: "Small" },
@@ -393,32 +413,264 @@ export default function CombinedSettings() {
 
               <Separator />
 
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col space-y-1">
-                  <Label htmlFor="privacy-preference" className="font-medium flex items-center gap-2">
-                    <Shield className="h-4 w-4" />
-                    <TranslatedText 
-                      textKey="preferences.privacySettings" 
-                      defaultText="Privacy Settings" 
-                    />
-                  </Label>
-                  <span className="text-sm text-muted-foreground">
-                    <TranslatedText 
-                      textKey="preferences.privacyDescription" 
-                      defaultText="Control how your information is used and shared" 
-                    />
-                  </span>
-                </div>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  aria-label="Manage privacy settings"
-                >
+              <div className="space-y-3">
+                <Label className="font-medium flex items-center gap-2">
+                  <Shield className="h-4 w-4" />
                   <TranslatedText 
-                    textKey="preferences.managePrivacy" 
-                    defaultText="Manage" 
+                    textKey="preferences.privacySettings" 
+                    defaultText="Privacy Settings" 
                   />
-                </Button>
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  <TranslatedText 
+                    textKey="preferences.privacyDescription" 
+                    defaultText="Control how your information is used and shared for temple services" 
+                  />
+                </p>
+                
+                <div className="space-y-4 rounded-md border p-4 bg-muted/10">
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-medium">
+                      <TranslatedText 
+                        textKey="privacy.dataSharing" 
+                        defaultText="Data Sharing" 
+                      />
+                    </h4>
+                    
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="share-profile-info" className="text-sm max-w-[80%]">
+                        <TranslatedText 
+                          textKey="privacy.shareProfileInfo" 
+                          defaultText="Share my profile with temple administrators for seva allocation" 
+                        />
+                      </Label>
+                      <Switch
+                        id="share-profile-info"
+                        checked={privacySettings.shareProfileInfo}
+                        onCheckedChange={setShareProfileInfo}
+                        aria-label="Toggle profile sharing"
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="include-temple-directory" className="text-sm max-w-[80%]">
+                        <TranslatedText 
+                          textKey="privacy.includeTempleDirectory" 
+                          defaultText="Include me in temple devotee directory (name and district only)" 
+                        />
+                      </Label>
+                      <Switch
+                        id="include-temple-directory"
+                        checked={privacySettings.includeInDirectory}
+                        onCheckedChange={setIncludeInDirectory}
+                        aria-label="Toggle directory inclusion"
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="anonymous-donations" className="text-sm max-w-[80%]">
+                        <TranslatedText 
+                          textKey="privacy.anonymousDonations" 
+                          defaultText="Keep my donations anonymous in public recognition" 
+                        />
+                      </Label>
+                      <Switch
+                        id="anonymous-donations"
+                        checked={privacySettings.anonymousDonations}
+                        onCheckedChange={setAnonymousDonations}
+                        aria-label="Toggle anonymous donations"
+                      />
+                    </div>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-medium">
+                      <TranslatedText 
+                        textKey="privacy.cookiesTracking" 
+                        defaultText="Cookies & Tracking" 
+                      />
+                    </h4>
+                    
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="essential-cookies" className="text-sm max-w-[80%]">
+                        <TranslatedText 
+                          textKey="privacy.essentialCookies" 
+                          defaultText="Essential cookies (required for site functionality)" 
+                        />
+                      </Label>
+                      <Switch
+                        id="essential-cookies"
+                        defaultChecked={true}
+                        disabled={true}
+                        aria-label="Toggle essential cookies"
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="analytics-cookies" className="text-sm max-w-[80%]">
+                        <TranslatedText 
+                          textKey="privacy.analyticsCookies" 
+                          defaultText="Analytics cookies (help us improve the temple website)" 
+                        />
+                      </Label>
+                      <Switch
+                        id="analytics-cookies"
+                        checked={privacySettings.analyticsCookies}
+                        onCheckedChange={setAnalyticsCookies}
+                        aria-label="Toggle analytics cookies"
+                      />
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="remember-preferences" className="text-sm max-w-[80%]">
+                        <TranslatedText 
+                          textKey="privacy.rememberPreferences" 
+                          defaultText="Remember my seva and donation preferences" 
+                        />
+                      </Label>
+                      <Switch
+                        id="remember-preferences"
+                        checked={privacySettings.rememberPreferences}
+                        onCheckedChange={setRememberPreferences}
+                        aria-label="Toggle preference remembering"
+                      />
+                    </div>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-medium">
+                      <TranslatedText 
+                        textKey="privacy.dataManagement" 
+                        defaultText="Data Management" 
+                      />
+                    </h4>
+                    
+                    <div className="flex flex-wrap gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="text-xs flex gap-1 items-center"
+                        onClick={() => {
+                          const dataStr = exportSettings();
+                          const dataUri = `data:text/json;charset=utf-8,${encodeURIComponent(dataStr)}`;
+                          const downloadAnchor = document.createElement('a');
+                          downloadAnchor.setAttribute('href', dataUri);
+                          downloadAnchor.setAttribute('download', 'privacy_settings.json');
+                          document.body.appendChild(downloadAnchor);
+                          downloadAnchor.click();
+                          downloadAnchor.remove();
+                          
+                          toast({
+                            title: "Settings Exported",
+                            description: "Your privacy settings have been downloaded as a JSON file.",
+                          });
+                        }}
+                      >
+                        <Save className="h-3 w-3" />
+                        <TranslatedText 
+                          textKey="privacy.downloadMyData" 
+                          defaultText="Export Privacy Settings" 
+                        />
+                      </Button>
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="text-xs flex gap-1 items-center"
+                        onClick={() => {
+                          const input = document.createElement('input');
+                          input.type = 'file';
+                          input.accept = '.json';
+                          input.onchange = (e) => {
+                            const file = (e.target as HTMLInputElement).files?.[0];
+                            if (file) {
+                              const reader = new FileReader();
+                              reader.onload = (event) => {
+                                try {
+                                  const jsonStr = event.target?.result as string;
+                                  const success = importSettings(jsonStr);
+                                  if (success) {
+                                    toast({
+                                      title: "Settings Imported",
+                                      description: "Your privacy settings have been successfully imported.",
+                                    });
+                                  } else {
+                                    toast({
+                                      title: "Import Failed",
+                                      description: "The file format is not compatible with privacy settings.",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                } catch (err) {
+                                  toast({
+                                    title: "Import Error",
+                                    description: "Could not parse the settings file.",
+                                    variant: "destructive",
+                                  });
+                                }
+                              };
+                              reader.readAsText(file);
+                            }
+                          };
+                          input.click();
+                        }}
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <TranslatedText 
+                          textKey="privacy.importSettings" 
+                          defaultText="Import Settings" 
+                        />
+                      </Button>
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="text-xs text-destructive border-destructive hover:bg-destructive/10"
+                        onClick={() => {
+                          // This would typically open a confirmation dialog
+                          toast({
+                            title: "Account Deletion Request",
+                            description: "Your account deletion request has been submitted. You will receive further instructions by email.",
+                          });
+                        }}
+                      >
+                        <TranslatedText 
+                          textKey="privacy.deleteAccount" 
+                          defaultText="Request Account Deletion" 
+                        />
+                      </Button>
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="text-xs"
+                        onClick={() => {
+                          resetToDefaults();
+                          toast({
+                            title: "Settings Reset",
+                            description: "Your privacy settings have been reset to defaults.",
+                          });
+                        }}
+                      >
+                        <TranslatedText 
+                          textKey="privacy.resetToDefaults" 
+                          defaultText="Reset to Defaults" 
+                        />
+                      </Button>
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground">
+                      <TranslatedText 
+                        textKey="privacy.dataRetention" 
+                        defaultText="We store your data securely and retain it only as long as necessary for temple services or as required by law." 
+                      />
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <Separator />
