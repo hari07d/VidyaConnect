@@ -95,7 +95,7 @@ export default function CombinedSettings() {
           <span className="sr-only">Settings</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-3xl h-[85vh] flex flex-col">
+      <DialogContent className="max-w-3xl h-[80vh] flex flex-col overflow-hidden">
         <DialogHeader className="pb-4">
           <DialogTitle className="flex items-center gap-2 text-2xl">
             <Settings className="h-6 w-6" /> 
@@ -109,7 +109,7 @@ export default function CombinedSettings() {
           </DialogDescription>
         </DialogHeader>
         
-        <Tabs defaultValue="accessibility" className="flex-1 overflow-hidden">
+        <Tabs defaultValue="accessibility" className="flex-1 flex flex-col">
           <TabsList className="grid grid-cols-2 w-full">
             <TabsTrigger value="accessibility" className="flex items-center gap-2">
               <Eye className="h-4 w-4" />
@@ -124,7 +124,7 @@ export default function CombinedSettings() {
           {/* Accessibility Tab */}
           <TabsContent 
             value="accessibility" 
-            className="flex-1 overflow-y-auto p-1 mt-4"
+            className="h-full overflow-y-auto p-1 mt-4"
             tabIndex={0}
           >
             <div className="space-y-6">
@@ -332,7 +332,7 @@ export default function CombinedSettings() {
           {/* Preferences Tab */}
           <TabsContent 
             value="preferences" 
-            className="flex-1 overflow-y-auto p-1 mt-4"
+            className="h-full overflow-y-auto p-1 mt-4"
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between">
