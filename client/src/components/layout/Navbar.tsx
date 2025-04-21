@@ -12,7 +12,6 @@ import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import SunAnimation from "@/components/SunAnimation";
 import SeasonalSoundControl from "@/components/SeasonalSoundControl";
 import AccessibilityPanel from "@/components/AccessibilityPanel";
-import UserNotifications from "@/components/UserNotifications";
 import { 
   Menu, 
   X, 
@@ -26,7 +25,7 @@ import {
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
 import { useLanguage, useTranslation } from "@/hooks/use-language";
-import QuickNotify from "@/components/notifications/QuickNotify";
+import NotificationCenter from "@/components/notifications/NotificationCenter";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -230,15 +229,8 @@ export default function Navbar() {
               </div>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              <UserNotifications />
-              
-              <div className="hidden md:block h-4 w-px bg-border/50" />
-              
-              {/* Quick notification creator (admin only) */}
-              <div className="hidden md:block">
-                {/* This would typically check for admin status, but for demo we'll always show it */}
-                <QuickNotify />
-              </div>
+              {/* Integrated Notification Center with admin controls */}
+              <NotificationCenter isAdmin={true} />
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
