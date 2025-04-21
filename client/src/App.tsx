@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { SkipToContent } from "@/components/SkipToContent";
 import HomePage from "@/pages/HomePage";
 import TemplePage from "@/pages/TemplePage";
 import EducationPage from "@/pages/EducationPage";
@@ -226,8 +227,9 @@ function Router() {
         {/* Public Routes */}
         <Route>
           <>
+            <SkipToContent />
             <Navbar />
-            <main className="flex-1">
+            <main id="main-content" className="flex-1" tabIndex={-1}>
               <Switch>
                 <Route path="/" component={HomePage} />
                 <Route path="/temple" component={TemplePage} />
