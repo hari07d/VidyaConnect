@@ -9,6 +9,7 @@ import LanguageToggle from "@/components/LanguageToggle";
 import { useTimeTheme } from "@/hooks/use-time-theme";
 import { useSeasonTheme } from "@/hooks/use-season-theme";
 import SunAnimation from "@/components/SunAnimation";
+import SeasonalSoundControl from "@/components/SeasonalSoundControl";
 import { 
   Menu, 
   X, 
@@ -21,6 +22,7 @@ import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
 import { useLanguage, useTranslation } from "@/hooks/use-language";
 import NotificationCenter from "@/components/notifications/NotificationCenter";
+import CombinedSettings from "@/components/CombinedSettings";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -207,6 +209,7 @@ export default function Navbar() {
             </NavigationMenu>
 
             <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
+              <SeasonalSoundControl />
               <Link href="/contact" className="w-full md:w-auto">
                 <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
                   <TranslatedText textKey="contact" />
@@ -220,6 +223,11 @@ export default function Navbar() {
               
               {/* Integrated Notification Center with admin controls */}
               <NotificationCenter isAdmin={true} />
+              
+              <div className="hidden md:block h-4 w-px bg-border/50" />
+              
+              {/* Combined Settings component */}
+              <CombinedSettings />
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               

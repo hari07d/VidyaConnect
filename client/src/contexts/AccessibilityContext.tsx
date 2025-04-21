@@ -1,21 +1,46 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface AccessibilityContextType {
+  // High contrast
   highContrast: boolean;
-  screenReaderOptimized: boolean;
+  setHighContrast: (value: boolean) => void;
   toggleHighContrast: () => void;
+  
+  // Screen reader optimization
+  screenReaderOptimized: boolean;
+  setScreenReaderOptimized: (value: boolean) => void;
   toggleScreenReaderOptimized: () => void;
-  fontSize: "default" | "large" | "x-large";
-  setFontSize: (size: "default" | "large" | "x-large") => void;
+  
+  // Font size
+  fontSize: string;
+  setFontSize: (size: string) => void;
+  
+  // Reduced motion
+  reducedMotion: boolean;
+  setReducedMotion: (value: boolean) => void;
+  
+  // Keyboard navigation enhancement
+  keyboardMode: boolean;
+  setKeyboardMode: (value: boolean) => void;
 }
 
 const defaultContext: AccessibilityContextType = {
   highContrast: false,
-  screenReaderOptimized: false,
+  setHighContrast: () => {},
   toggleHighContrast: () => {},
+  
+  screenReaderOptimized: false,
+  setScreenReaderOptimized: () => {},
   toggleScreenReaderOptimized: () => {},
-  fontSize: "default",
+  
+  fontSize: "base",
   setFontSize: () => {},
+  
+  reducedMotion: false,
+  setReducedMotion: () => {},
+  
+  keyboardMode: false,
+  setKeyboardMode: () => {},
 };
 
 const AccessibilityContext = createContext<AccessibilityContextType>(defaultContext);
@@ -38,9 +63,19 @@ export const AccessibilityProvider = ({ children }: AccessibilityProviderProps) 
     return saved ? JSON.parse(saved) : false;
   });
 
-  const [fontSize, setFontSize] = useState<"default" | "large" | "x-large">(() => {
+  const [fontSize, setFontSize] = useState<string>(() => {
     const saved = localStorage.getItem("fontSize");
-    return saved ? (saved as "default" | "large" | "x-large") : "default";
+    return saved || "base";
+  });
+  
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+    const saved = localStorage.getItem("reducedMotion");
+    return saved ? JSON.parse(saved) : false;
+  });
+  
+  const [keyboardMode, setKeyboardMode] = useState<boolean>(() => {
+    const saved = localStorage.getItem("keyboardMode");
+    return saved ? JSON.parse(saved) : false;
   });
 
   // Update localStorage when preferences change
@@ -58,9 +93,23 @@ export const AccessibilityProvider = ({ children }: AccessibilityProviderProps) 
 
   useEffect(() => {
     localStorage.setItem("fontSize", fontSize);
-    document.documentElement.classList.remove("font-size-default", "font-size-large", "font-size-x-large");
+    // Remove all font size classes first
+    document.documentElement.classList.remove("font-size-sm", "font-size-base", "font-size-lg", "font-size-xl");
+    // Apply new font size class
     document.documentElement.classList.add(`font-size-${fontSize}`);
   }, [fontSize]);
+  
+  useEffect(() => {
+    localStorage.setItem("reducedMotion", JSON.stringify(reducedMotion));
+    // Apply reduced motion preference
+    document.documentElement.classList.toggle("reduced-motion", reducedMotion);
+  }, [reducedMotion]);
+  
+  useEffect(() => {
+    localStorage.setItem("keyboardMode", JSON.stringify(keyboardMode));
+    // Apply keyboard navigation enhancements
+    document.documentElement.classList.toggle("keyboard-mode", keyboardMode);
+  }, [keyboardMode]);
 
   const toggleHighContrast = () => {
     setHighContrast(prev => !prev);
@@ -70,13 +119,23 @@ export const AccessibilityProvider = ({ children }: AccessibilityProviderProps) 
     setScreenReaderOptimized(prev => !prev);
   };
 
-  const value = {
+  const value: AccessibilityContextType = {
     highContrast,
-    screenReaderOptimized,
+    setHighContrast,
     toggleHighContrast,
+    
+    screenReaderOptimized,
+    setScreenReaderOptimized,
     toggleScreenReaderOptimized,
+    
     fontSize,
     setFontSize,
+    
+    reducedMotion,
+    setReducedMotion,
+    
+    keyboardMode,
+    setKeyboardMode,
   };
 
   return (
