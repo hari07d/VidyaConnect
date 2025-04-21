@@ -208,17 +208,7 @@ export default function Navbar() {
                     </Button>
                   </Link>
                 </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/translation-test">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-blue-500 text-white hover:bg-blue-600 transition-all duration-300 shadow-sm"
-                    >
-                      Translation Test
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
+                {/* Translation Test button hidden as requested */}
               </NavigationMenuList>
             </NavigationMenu>
 
