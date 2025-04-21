@@ -8,18 +8,13 @@ import { Button } from "@/components/ui/button";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useTimeTheme } from "@/hooks/use-time-theme";
 import { useSeasonTheme } from "@/hooks/use-season-theme";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import SunAnimation from "@/components/SunAnimation";
-import SeasonalSoundControl from "@/components/SeasonalSoundControl";
-import AccessibilityPanel from "@/components/AccessibilityPanel";
 import { 
   Menu, 
   X, 
   Home, 
   User, 
-  Settings, 
   LogOut, 
-  Globe, 
   ChevronDown 
 } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -212,12 +207,6 @@ export default function Navbar() {
             </NavigationMenu>
 
             <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
-              <SeasonalSoundControl />
-              <ThemeSwitcher />
-              <div className="relative">
-                <div className="absolute -top-1 -right-1 bg-orange-500 w-2 h-2 rounded-full animate-pulse"></div>
-                <AccessibilityPanel />
-              </div>
               <Link href="/contact" className="w-full md:w-auto">
                 <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
                   <TranslatedText textKey="contact" />
@@ -233,13 +222,6 @@ export default function Navbar() {
               <NotificationCenter isAdmin={true} />
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
-              
-              <Link href="/preferences">
-                <Button variant="ghost" size="sm" className="flex gap-1.5 items-center">
-                  <Settings className="h-4 w-4" />
-                  <span className="hidden md:inline ml-1">Preferences</span>
-                </Button>
-              </Link>
               
               <Button 
                 variant="ghost" 
