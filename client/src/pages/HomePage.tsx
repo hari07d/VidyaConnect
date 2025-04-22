@@ -168,23 +168,32 @@ export default function HomePage() {
       </section>
 
       {/* Quick Links Grid */}
-      <section className="py-8 px-4 bg-[#FFF5E1]">
+      <section className="py-10 px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">
-          <h2 className="text-2xl font-bold mb-6 text-orange-800">
+          <h2 className="text-2xl font-bold mb-8 text-orange-800 text-center">
             <TranslatedText textKey="quickLinks" defaultText="Quick Links" />
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {quickLinks.map((link) => {
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
+            {quickLinks.map((link, index) => {
               const Icon = link.icon;
               return (
                 <Link key={link.href} href={link.href}>
-                  <Card className="hover:bg-[#FFF8E7] transition-colors cursor-pointer border-orange-100">
-                    <CardContent className="p-4 text-center">
-                      <Icon className="h-8 w-8 mx-auto mb-2 text-orange-600" />
-                      <p className="text-sm font-medium text-orange-800">
+                  <Card className="hover:shadow-lg hover:scale-105 transition-all duration-300 cursor-pointer border-orange-100 bg-gradient-to-br from-white to-orange-50 overflow-hidden group relative h-[135px] flex flex-col items-center justify-center">
+                    {/* Decorative elements */}
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-orange-100 rounded-full -mr-8 -mt-8 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div className="absolute bottom-0 left-0 w-12 h-12 bg-orange-100 rounded-full -ml-6 -mb-6 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    
+                    <CardContent className="p-4 text-center relative z-10 flex flex-col items-center">
+                      <div className="bg-white rounded-full p-3 shadow-sm group-hover:shadow-md transition-all mb-3 group-hover:bg-orange-50">
+                        <Icon className="h-6 w-6 text-orange-600" />
+                      </div>
+                      <p className="text-sm font-medium text-orange-800 group-hover:text-orange-700">
                         <TranslatedText textKey={link.labelKey} defaultText={link.defaultLabel} />
                       </p>
                     </CardContent>
+                    
+                    {/* Bottom accent bar */}
+                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div>
                   </Card>
                 </Link>
               );
@@ -199,63 +208,206 @@ export default function HomePage() {
           <h2 className="text-2xl font-bold mb-6 text-orange-800">
             <TranslatedText textKey="templeStatistics" defaultText="Temple Statistics" />
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-orange-100 bg-[#FFF5E1]">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <Users className="h-10 w-10 text-orange-600" />
-                  <div>
-                    <p className="text-sm text-orange-700">
-                      <TranslatedText textKey="dailyVisitors" defaultText="Daily Visitors" />
-                    </p>
-                    <p className="text-2xl font-bold text-orange-800">500+</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 z-10 relative">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full -mr-8 -mt-8 z-0"></div>
+                <div className="absolute bottom-0 left-0 w-16 h-16 bg-orange-500/5 rounded-full -ml-4 -mb-4 z-0"></div>
+                
+                <div className="flex flex-col items-center text-center space-y-3 z-10">
+                  <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
+                    <Users className="h-8 w-8 text-orange-600" />
                   </div>
+                  <p className="text-sm font-medium text-orange-700">
+                    <TranslatedText textKey="dailyVisitors" defaultText="Daily Visitors" />
+                  </p>
+                  <p className="text-3xl font-bold text-orange-800">500+</p>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-orange-100 bg-[#FFF5E1]">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <BookOpen className="h-10 w-10 text-orange-600" />
-                  <div>
-                    <p className="text-sm text-orange-700">
-                      <TranslatedText textKey="activePrograms" defaultText="Active Programs" />
-                    </p>
-                    <p className="text-2xl font-bold text-orange-800">{programs.length}</p>
+            
+            <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 z-10 relative">
+                <div className="absolute top-0 left-0 w-20 h-20 bg-orange-500/10 rounded-full -ml-6 -mt-6 z-0"></div>
+                <div className="absolute bottom-0 right-0 w-16 h-16 bg-orange-500/5 rounded-full -mr-4 -mb-4 z-0"></div>
+                
+                <div className="flex flex-col items-center text-center space-y-3 z-10">
+                  <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
+                    <BookOpen className="h-8 w-8 text-orange-600" />
                   </div>
+                  <p className="text-sm font-medium text-orange-700">
+                    <TranslatedText textKey="activePrograms" defaultText="Active Programs" />
+                  </p>
+                  <p className="text-3xl font-bold text-orange-800">{programs.length}</p>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-orange-100 bg-[#FFF5E1]">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <CalendarDays className="h-10 w-10 text-orange-600" />
-                  <div>
-                    <p className="text-sm text-orange-700">
-                      <TranslatedText textKey="dailyEvents" defaultText="Daily Events" />
-                    </p>
-                    <p className="text-2xl font-bold text-orange-800">{schedules.length}</p>
+            
+            <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 z-10 relative">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full -mr-8 -mt-8 z-0"></div>
+                <div className="absolute bottom-0 left-0 w-16 h-16 bg-orange-500/5 rounded-full -ml-4 -mb-4 z-0"></div>
+                
+                <div className="flex flex-col items-center text-center space-y-3 z-10">
+                  <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
+                    <CalendarDays className="h-8 w-8 text-orange-600" />
                   </div>
+                  <p className="text-sm font-medium text-orange-700">
+                    <TranslatedText textKey="dailyEvents" defaultText="Daily Events" />
+                  </p>
+                  <p className="text-3xl font-bold text-orange-800">{schedules.length}</p>
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-orange-100 bg-[#FFF5E1]">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4">
-                  <Heart className="h-10 w-10 text-orange-600" />
-                  <div>
-                    <p className="text-sm text-orange-700">
-                      <TranslatedText textKey="monthlyDonations" defaultText="Monthly Donations" />
-                    </p>
-                    <p className="text-2xl font-bold text-orange-800">₹50K+</p>
+            
+            <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
+              <CardContent className="p-6 z-10 relative">
+                <div className="absolute top-0 left-0 w-20 h-20 bg-orange-500/10 rounded-full -ml-6 -mt-6 z-0"></div>
+                <div className="absolute bottom-0 right-0 w-16 h-16 bg-orange-500/5 rounded-full -mr-4 -mb-4 z-0"></div>
+                
+                <div className="flex flex-col items-center text-center space-y-3 z-10">
+                  <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
+                    <Heart className="h-8 w-8 text-orange-600" />
                   </div>
+                  <p className="text-sm font-medium text-orange-700">
+                    <TranslatedText textKey="monthlyDonations" defaultText="Monthly Donations" />
+                  </p>
+                  <p className="text-3xl font-bold text-orange-800">₹50K+</p>
                 </div>
               </CardContent>
             </Card>
           </div>
         </div>
       </section>
+      
+      {/* Featured Spiritual Programs */}
+      <section className="py-8 px-4 bg-[#FFF5E1]">
+        <div className="container max-w-[1400px] mx-auto">
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-2xl font-bold text-orange-800">
+              <TranslatedText textKey="featuredPrograms" defaultText="Featured Spiritual Programs" />
+            </h2>
+            <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50">
+              <Link href="/programs">
+                <TranslatedText textKey="exploreAllPrograms" defaultText="Explore All Programs" />
+                <ExternalLink className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {programs.slice(0, 3).map((program, index) => (
+              <Card key={program.id || index} className="border-orange-100 bg-white overflow-hidden hover:shadow-lg transition-shadow relative">
+                {/* Top decorative banner */}
+                <div className="h-3 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600"></div>
+                
+                {/* Content */}
+                <CardContent className="p-6 pt-7 relative z-10">
+                  {/* Oval shape accent in background */}
+                  <div className="absolute right-0 top-0 rounded-full bg-orange-100 w-32 h-32 -mt-10 -mr-10 z-0"></div>
+                  
+                  <div className="relative z-10">
+                    <div className="bg-orange-100 rounded-full w-14 h-14 flex items-center justify-center mb-4">
+                      {index % 3 === 0 ? (
+                        <BookOpen className="h-7 w-7 text-orange-600" />
+                      ) : index % 3 === 1 ? (
+                        <Users className="h-7 w-7 text-orange-600" />
+                      ) : (
+                        <CalendarDays className="h-7 w-7 text-orange-600" />
+                      )}
+                    </div>
+                    
+                    <h3 className="text-xl font-bold text-orange-800 mb-3">{program.name}</h3>
+                    <p className="text-sm text-orange-700 mb-4 line-clamp-3">{program.description}</p>
+                    
+                    <div className="flex items-center justify-between pt-3 border-t border-orange-100">
+                      <div className="flex items-center space-x-2">
+                        <Clock className="h-4 w-4 text-orange-500" />
+                        <span className="text-xs text-orange-600">{program.duration || "8 weeks"}</span>
+                      </div>
+                      
+                      <Button variant="ghost" size="sm" className="text-orange-600 hover:text-orange-700 p-0 h-auto">
+                        <TranslatedText textKey="learnMore" defaultText="Learn More" />
+                        <ExternalLink className="ml-1 h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      {/* Featured Temple Activities */}
+      <section className="py-8 px-4 bg-[#FFF8E7]">
+        <div className="container max-w-[1400px] mx-auto">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl font-bold text-orange-800">
+              <TranslatedText textKey="featuredActivities" defaultText="Featured Temple Activities" />
+            </h2>
+            <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50">
+              <Link href="/activities">
+                <TranslatedText textKey="viewAllActivities" defaultText="View All Activities" />
+                <ExternalLink className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {activities.slice(0, 3).map((activity, index) => (
+              <Card key={activity.id} className="overflow-hidden border-orange-100 hover:shadow-lg transition-shadow group">
+                <div className="relative h-48 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden">
+                  {/* Decorative pattern overlay */}
+                  <div className="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMtNi42MjcgMC0xMiA1LjM3My0xMiAxMnM1LjM3MyAxMiAxMiAxMiAxMi01LjM3MyAxMi0xMi01LjM3My0xMi0xMi0xMnptLTEyLTZhNiA2IDAgMCAwLTYgNnY2YTYgNiAwIDAgMCA2IDZoNmE2IDYgMCAwIDAgNi02di02YTYgNiAwIDAgMC02LTZoLTZ6IiBmaWxsPSIjZjk3MzE2Ii8+PC9nPjwvc3ZnPg==')] scale-150"></div>
+                  
+                  {/* Activity icon */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    {index === 0 ? (
+                      <Users className="h-20 w-20 text-orange-600/30 group-hover:text-orange-600/60 transition-colors" />
+                    ) : index === 1 ? (
+                      <BookOpen className="h-20 w-20 text-orange-600/30 group-hover:text-orange-600/60 transition-colors" />
+                    ) : (
+                      <Heart className="h-20 w-20 text-orange-600/30 group-hover:text-orange-600/60 transition-colors" />
+                    )}
+                  </div>
+                  
+                  {/* Date badge */}
+                  <div className="absolute top-4 right-4 bg-white shadow-md rounded-lg px-3 py-1 text-sm font-medium text-orange-800">
+                    {activity.date}
+                  </div>
+                </div>
+                
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-xl text-orange-800 group-hover:text-orange-600 transition-colors">
+                    {activity.title}
+                  </CardTitle>
+                </CardHeader>
+                
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-orange-700/90 line-clamp-3">
+                    {activity.description}
+                  </p>
+                  
+                  <div className="bg-orange-50 p-3 rounded-lg">
+                    <h4 className="text-sm font-medium text-orange-800 mb-1">Impact</h4>
+                    <p className="text-xs text-orange-700/80">{activity.impact}</p>
+                  </div>
+                  
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="w-full mt-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                  >
+                    <TranslatedText textKey="learnMore" defaultText="Learn More" />
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+      
       {/* Temple Schedule Table */}
       <section className="py-8 px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">
