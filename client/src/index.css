@@ -214,10 +214,9 @@
     overflow-x: hidden;
   }
   
-  /* Ensure body scrolling works even when modals are open */
-  body[data-state="open"] {
-    overflow-y: auto !important;
-    padding-right: 0 !important;
+  /* Dialog overlay styles */
+  [data-radix-dialog-overlay] {
+    position: fixed;
   }
 
   h1 {
@@ -243,14 +242,9 @@
     max-width: min(100%, theme('maxWidth.7xl'));
   }
   
-  /* Ensure dialog doesn't block page scrolling */
-  [data-radix-dialog-overlay] {
-    pointer-events: auto !important;
-  }
-  
+  /* Dialog content styles */
   [data-radix-dialog-content] {
-    pointer-events: auto !important;
-    overflow: visible;
+    overflow-y: hidden;
   }
 }
 
