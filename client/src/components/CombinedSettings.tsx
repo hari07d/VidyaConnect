@@ -95,7 +95,7 @@ export default function CombinedSettings() {
           <span className="sr-only">Settings</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-3xl h-[80vh] flex flex-col overflow-hidden">
+      <DialogContent className="max-w-3xl h-[80vh] flex flex-col overflow-hidden relative">
         <DialogHeader className="pb-4">
           <DialogTitle className="flex items-center gap-2 text-2xl">
             <Settings className="h-6 w-6" /> 
@@ -124,8 +124,9 @@ export default function CombinedSettings() {
           {/* Accessibility Tab */}
           <TabsContent 
             value="accessibility" 
-            className="h-full overflow-y-auto p-1 mt-4"
+            className="h-full overflow-y-auto p-1 mt-4 pr-2 custom-scrollbar"
             tabIndex={0}
+            style={{ maxHeight: "calc(80vh - 160px)" }}
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -332,7 +333,8 @@ export default function CombinedSettings() {
           {/* Preferences Tab */}
           <TabsContent 
             value="preferences" 
-            className="h-full overflow-y-auto p-1 mt-4"
+            className="h-full overflow-y-auto p-1 mt-4 pr-2 custom-scrollbar"
+            style={{ maxHeight: "calc(80vh - 160px)" }}
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between">
