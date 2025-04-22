@@ -95,7 +95,7 @@ export default function CombinedSettings() {
           <span className="sr-only">Settings</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-3xl h-[80vh] flex flex-col overflow-hidden relative">
+      <DialogContent className="max-w-3xl h-[85vh] sm:h-[80vh] flex flex-col overflow-hidden relative">
         <DialogHeader className="pb-4">
           <DialogTitle className="flex items-center gap-2 text-2xl">
             <Settings className="h-6 w-6" /> 
@@ -109,7 +109,7 @@ export default function CombinedSettings() {
           </DialogDescription>
         </DialogHeader>
         
-        <Tabs defaultValue="accessibility" className="flex-1 flex flex-col">
+        <Tabs defaultValue="accessibility" className="flex-1 flex flex-col overflow-hidden">
           <TabsList className="grid grid-cols-2 w-full">
             <TabsTrigger value="accessibility" className="flex items-center gap-2">
               <Eye className="h-4 w-4" />
@@ -124,9 +124,14 @@ export default function CombinedSettings() {
           {/* Accessibility Tab */}
           <TabsContent 
             value="accessibility" 
-            className="h-full overflow-y-auto p-1 mt-4 pr-2 custom-scrollbar"
+            className="block p-1 mt-4 pr-2 custom-scrollbar"
             tabIndex={0}
-            style={{ maxHeight: "calc(80vh - 160px)" }}
+            style={{ 
+              maxHeight: "calc(75vh - 120px)", 
+              height: "auto",
+              overflowY: "auto", 
+              display: "block" 
+            }}
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -333,8 +338,8 @@ export default function CombinedSettings() {
           {/* Preferences Tab */}
           <TabsContent 
             value="preferences" 
-            className="h-full overflow-y-auto p-1 mt-4 pr-2 custom-scrollbar"
-            style={{ maxHeight: "calc(80vh - 160px)" }}
+            className="block p-1 mt-4 pr-2 custom-scrollbar"
+            style={{ maxHeight: "calc(80vh - 180px)", overflowY: "auto", display: "block" }}
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between">
