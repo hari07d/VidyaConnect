@@ -5,7 +5,6 @@ import {
   NavigationMenuItem,
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
-import LanguageToggle from "@/components/LanguageToggle";
 import { useTimeTheme } from "@/hooks/use-time-theme";
 import { useSeasonTheme } from "@/hooks/use-season-theme";
 import SunAnimation from "@/components/SunAnimation";
@@ -21,7 +20,8 @@ import {
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
 import { useLanguage, useTranslation } from "@/hooks/use-language";
-import NotificationCenter from "@/components/notifications/NotificationCenter";
+import LanguageSelector from "@/components/LanguageSelector";
+import DialogNotificationCenter from "@/components/notifications/DialogNotificationCenter";
 import CombinedSettings from "@/components/CombinedSettings";
 
 export default function Navbar() {
@@ -217,12 +217,13 @@ export default function Navbar() {
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               <div className="flex items-center">
-                <LanguageToggle />
+                {/* Use our beautiful dialog-based language selector  */}
+                <LanguageSelector />
               </div>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Integrated Notification Center with admin controls */}
-              <NotificationCenter isAdmin={true} />
+              {/* Dialog-based Notification Center with admin controls */}
+              <DialogNotificationCenter isAdmin={true} />
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
