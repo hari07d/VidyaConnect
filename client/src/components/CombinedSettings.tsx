@@ -104,7 +104,7 @@ export default function CombinedSettings() {
           <span className="sr-only">Settings</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl h-[90vh] sm:h-[85vh] flex flex-col overflow-hidden relative border-orange-300/40 dark:border-orange-700/40">
+      <DialogContent className="max-w-3xl max-h-[90vh] h-auto flex flex-col overflow-hidden relative border-orange-300/40 dark:border-orange-700/40">
         {/* Decorative background elements */}
         <div className="absolute -z-10 top-0 right-0 w-96 h-96 bg-gradient-to-br from-orange-200 to-orange-300 rounded-full blur-3xl opacity-15"></div>
         <div className="absolute -z-10 bottom-0 left-0 w-96 h-96 bg-gradient-to-br from-blue-200 to-purple-200 rounded-full blur-3xl opacity-15"></div>
@@ -218,9 +218,9 @@ export default function CombinedSettings() {
           {/* Accessibility Tab */}
           <TabsContent 
             value="accessibility" 
-            className="p-4 mt-4 pr-2 custom-scrollbar relative"
+            className="p-4 mt-3 pr-2 custom-scrollbar relative"
             tabIndex={0}
-            style={{ maxHeight: "60vh", overflowY: "auto" }}
+            style={{ maxHeight: "450px", overflowY: "auto" }}
           >
             {/* Decorative pattern */}
             <div className="absolute top-5 right-2 h-40 w-40 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full opacity-20 blur-xl -z-10"></div>
@@ -305,10 +305,21 @@ export default function CombinedSettings() {
               </div>
               
               {/* Font Size Section */}
-              <div className="bg-white dark:bg-black/20 rounded-lg p-5 border border-orange-100 dark:border-orange-800/30 shadow-sm relative overflow-hidden">
+              <div className="bg-gradient-to-br from-orange-50/70 to-orange-100/70 dark:from-orange-950/30 dark:to-orange-900/20 rounded-lg p-5 border border-orange-200/50 dark:border-orange-800/30 shadow-sm relative overflow-hidden">
+                {/* Decorative pattern for font size section */}
+                <div className="absolute -z-10 right-0 top-0 w-full h-full opacity-5 pointer-events-none">
+                  <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <pattern id="fontPattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                      <text x="10" y="20" fill="currentColor" fontSize="20px" opacity="0.5">A</text>
+                      <text x="25" y="30" fill="currentColor" fontSize="15px" opacity="0.5">a</text>
+                    </pattern>
+                    <rect x="0" y="0" width="100%" height="100%" fill="url(#fontPattern)" />
+                  </svg>
+                </div>
+                
                 <div className="absolute -top-10 -right-10 h-32 w-32 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full opacity-10 -z-10"></div>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="bg-orange-100 dark:bg-orange-900/50 rounded-full p-2">
+                  <div className="bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/60 dark:to-orange-800/60 rounded-full p-2 shadow-sm">
                     <Type className="h-5 w-5 text-orange-600 dark:text-orange-400" />
                   </div>
                   <h3 className="font-semibold text-lg text-orange-800 dark:text-orange-300">
@@ -536,8 +547,8 @@ export default function CombinedSettings() {
           {/* Preferences Tab */}
           <TabsContent 
             value="preferences" 
-            className="p-4 mt-4 pr-2 custom-scrollbar relative"
-            style={{ maxHeight: "60vh", overflowY: "auto" }}
+            className="p-4 mt-3 pr-2 custom-scrollbar relative"
+            style={{ maxHeight: "450px", overflowY: "auto" }}
           >
             {/* Decorative pattern */}
             <div className="absolute top-5 right-2 h-40 w-40 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full opacity-20 blur-xl -z-10"></div>
@@ -637,8 +648,8 @@ export default function CombinedSettings() {
           {/* Privacy Tab */}
           <TabsContent
             value="privacy"
-            className="p-4 mt-4 pr-2 custom-scrollbar relative"
-            style={{ maxHeight: "60vh", overflowY: "auto" }}
+            className="p-4 mt-3 pr-2 custom-scrollbar relative"
+            style={{ maxHeight: "450px", overflowY: "auto" }}
           >
             {/* Decorative pattern */}
             <div className="absolute top-5 right-2 h-40 w-40 bg-gradient-to-br from-purple-100 to-purple-200 rounded-full opacity-20 blur-xl -z-10"></div>
