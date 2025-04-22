@@ -210,6 +210,14 @@
     @apply font-sans bg-background text-foreground min-h-screen;
     @apply text-[14px] sm:text-[16px] lg:text-[16px];
     font-feature-settings: "rlig" 1, "calt" 1;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+  }
+  
+  /* Ensure body scrolling works even when modals are open */
+  body[data-state="open"] {
+    overflow-y: auto !important;
+    padding-right: 0 !important;
   }
 
   h1 {
@@ -233,6 +241,16 @@
   .container {
     @apply px-4 sm:px-6 lg:px-8 xl:px-12 mx-auto;
     max-width: min(100%, theme('maxWidth.7xl'));
+  }
+  
+  /* Ensure dialog doesn't block page scrolling */
+  [data-radix-dialog-overlay] {
+    pointer-events: auto !important;
+  }
+  
+  [data-radix-dialog-content] {
+    pointer-events: auto !important;
+    overflow: visible;
   }
 }
 

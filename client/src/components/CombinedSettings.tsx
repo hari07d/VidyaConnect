@@ -87,7 +87,7 @@ export default function CombinedSettings() {
   ];
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={setOpen} modal={false}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" className="relative">
           <div className="absolute -top-1 -right-1 bg-orange-500 w-2 h-2 rounded-full animate-pulse"></div>
@@ -339,7 +339,12 @@ export default function CombinedSettings() {
           <TabsContent 
             value="preferences" 
             className="block p-1 mt-4 pr-2 custom-scrollbar"
-            style={{ maxHeight: "calc(80vh - 180px)", overflowY: "auto", display: "block" }}
+            style={{ 
+              maxHeight: "calc(75vh - 120px)", 
+              height: "auto",
+              overflowY: "auto", 
+              display: "block" 
+            }}
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between">
