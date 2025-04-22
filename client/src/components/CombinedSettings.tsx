@@ -101,7 +101,7 @@ export default function CombinedSettings() {
         </Button>
       </DialogTrigger>
       
-      <DialogContent className="max-w-lg max-h-[85vh] overflow-hidden border-orange-300/40 dark:border-orange-700/40 bg-gradient-to-b from-amber-50 to-white dark:from-orange-950/40 dark:to-black/70">
+      <DialogContent className="w-[480px] h-[580px] overflow-hidden border-orange-300/40 dark:border-orange-700/40 bg-gradient-to-b from-amber-50 to-white dark:from-orange-950/40 dark:to-black/70">
         {/* Decorative temple patterns */}
         <div className="absolute inset-0 overflow-hidden opacity-5 pointer-events-none">
           <svg
@@ -220,7 +220,7 @@ export default function CombinedSettings() {
             value="accessibility" 
             className="p-4 my-2 overflow-auto custom-scrollbar rounded-lg bg-gradient-to-b from-amber-50/80 to-orange-50/70 dark:from-amber-950/30 dark:to-orange-950/20 border border-amber-200/40 dark:border-amber-800/30 shadow-inner"
             tabIndex={0}
-            style={{ maxHeight: "350px" }}
+            style={{ height: "320px", width: "440px" }}
           >
             <div className="flex flex-col gap-6">
               {/* Accessibility Features */}
@@ -326,7 +326,8 @@ export default function CombinedSettings() {
                       key={option.value}
                       type="button"
                       onClick={() => setFontSize(option.value)}
-                      className={`relative flex flex-col items-center justify-center py-3 px-1 rounded-lg transition-all group overflow-hidden 
+                      style={{ width: '100px', height: '90px' }}
+                      className={`relative flex flex-col items-center justify-center rounded-lg transition-all group overflow-hidden 
                         ${fontSize === option.value
                           ? "bg-gradient-to-b from-amber-200/90 to-orange-100/80 dark:from-amber-800/40 dark:to-orange-900/30 shadow-md border border-amber-300/70 dark:border-amber-700/50"
                           : "bg-white/80 dark:bg-black/20 border border-amber-200/40 dark:border-amber-800/30 hover:border-amber-300 dark:hover:border-amber-700"
@@ -334,28 +335,32 @@ export default function CombinedSettings() {
                     >
                       {/* Selected indicator dot */}
                       {fontSize === option.value && (
-                        <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-orange-500 animate-pulse"></div>
+                        <div className="absolute top-2 right-2 w-3 h-3 rounded-full bg-orange-500 animate-pulse"></div>
                       )}
                       
                       {/* Hover glow effect */}
                       <div className="absolute inset-0 bg-amber-200/50 dark:bg-amber-700/30 opacity-0 group-hover:opacity-30 transition-opacity rounded-lg"></div>
                       
-                      <div className={`flex items-center justify-center w-8 h-8 rounded-full mb-1 
-                        ${fontSize === option.value 
-                          ? "bg-gradient-to-br from-amber-100 to-orange-200/80 dark:from-amber-900/60 dark:to-orange-800/50 shadow-sm"
-                          : "bg-amber-50 dark:bg-amber-900/30"
-                        }`}
+                      <div 
+                        style={{ width: '50px', height: '50px' }}
+                        className={`flex items-center justify-center rounded-full mb-2
+                          ${fontSize === option.value 
+                            ? "bg-gradient-to-br from-amber-100 to-orange-200/80 dark:from-amber-900/60 dark:to-orange-800/50 shadow-sm"
+                            : "bg-amber-50 dark:bg-amber-900/30"
+                          }`}
                       >
-                        <span className={`
-                          ${option.value === "sm" ? "text-sm" : 
-                            option.value === "base" ? "text-base" : 
-                            option.value === "lg" ? "text-lg" : "text-xl"
-                          } font-semibold text-orange-800 dark:text-orange-300`}
+                        <span 
+                          style={{ 
+                            fontSize: option.value === "sm" ? "16px" : 
+                              option.value === "base" ? "20px" : 
+                              option.value === "lg" ? "24px" : "30px"
+                          }}
+                          className="font-semibold text-orange-800 dark:text-orange-300"
                         >
                           अ
                         </span>
                       </div>
-                      <span className="text-xs text-orange-700 dark:text-orange-300">
+                      <span style={{ fontSize: '12px' }} className="text-orange-700 dark:text-orange-300">
                         {option.label}
                       </span>
                     </button>
