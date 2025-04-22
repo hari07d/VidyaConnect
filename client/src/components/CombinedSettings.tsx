@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAccessibility } from "@/contexts/AccessibilityContext";
 import { usePrivacy } from "@/contexts/PrivacyContext";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,19 @@ import {
   Globe,
   Mail,
   Save,
-  RotateCcw
+  RotateCcw,
+  Lock,
+  Cookie,
+  Database,
+  Download,
+  Upload,
+  PanelLeftClose,
+  Sparkles,
+  Fingerprint,
+  Accessibility,
+  Phone,
+  LayoutGrid,
+  HelpCircle,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { 
