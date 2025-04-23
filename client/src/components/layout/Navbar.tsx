@@ -210,29 +210,33 @@ export default function Navbar() {
 
             <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
               <SeasonalSoundControl />
-              <Link href="/contact" className="w-full md:w-auto">
-                <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                  <TranslatedText textKey="contact" />
-                </Button>
-              </Link>
-              <div className="hidden md:block h-4 w-px bg-border/50" />
-              <span onClick={(e) => e.preventDefault()}>
-                {/* Use our beautiful dialog-based language selector */}
-                <LanguageSelector />
-              </span>
-              <div className="hidden md:block h-4 w-px bg-border/50" />
-              
-              <span onClick={(e) => e.preventDefault()}>
-                {/* Dialog-based Notification Center with admin controls */}
-                <DialogNotificationCenter isAdmin={true} />
-              </span>
-              
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5"
+                onClick={() => {
+                  const contactElement = document.getElementById('contact-section');
+                  if (contactElement) {
+                    contactElement.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+              >
+                <TranslatedText textKey="contact" />
+              </Button>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              <span onClick={(e) => e.preventDefault()}>
-                {/* Combined Settings component */}
-                <CombinedSettings />
-              </span>
+              {/* Use our beautiful dialog-based language selector */}
+              <LanguageSelector />
+              
+              <div className="hidden md:block h-4 w-px bg-border/50" />
+              
+              {/* Dialog-based Notification Center with admin controls */}
+              <DialogNotificationCenter isAdmin={true} />
+              
+              <div className="hidden md:block h-4 w-px bg-border/50" />
+              
+              {/* Combined Settings component */}
+              <CombinedSettings />
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
