@@ -246,6 +246,19 @@ function Router() {
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
+                {/* These routes are now served by dialog components */}
+                <Route path="/language" component={() => {
+                  setTimeout(() => window.history.back(), 100);
+                  return <div>Redirecting...</div>;
+                }} />
+                <Route path="/notifications" component={() => {
+                  setTimeout(() => window.history.back(), 100);
+                  return <div>Redirecting...</div>;
+                }} />
+                <Route path="/settings" component={() => {
+                  setTimeout(() => window.history.back(), 100);
+                  return <div>Redirecting...</div>;
+                }} />
                 <Route component={NotFound} />
               </Switch>
             </main>
