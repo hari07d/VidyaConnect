@@ -94,6 +94,11 @@ export default function CombinedSettings() {
           variant="ghost"
           size="sm"
           className="relative group overflow-hidden"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(true);
+          }}
         >
           <div className="absolute -top-1 -right-1 bg-orange-500 w-2 h-2 rounded-full animate-pulse"></div>
           <Settings className="h-5 w-5 group-hover:text-orange-600 transition-colors" />

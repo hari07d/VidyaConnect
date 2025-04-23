@@ -342,7 +342,16 @@ export default function DialogNotificationCenter({ isAdmin = false }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="relative group h-8 px-2">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="relative group h-8 px-2"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(true);
+          }}
+        >
           <Bell className="h-5 w-5 group-hover:text-primary transition-colors" />
           {activeNotifications.length > 0 && (
             <Badge
