@@ -216,76 +216,71 @@ export default function Navbar() {
             <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
               <SeasonalSoundControl />
               
-              {/* Using the original components but with direct buttons */}
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="relative group overflow-hidden h-8 px-2 text-sm"
-                onClick={() => {
-                  window.location.href = "/contact";
-                }}
-              >
-                <Mail className="h-4 w-4 mr-1 group-hover:text-primary transition-colors" />
-                <TranslatedText textKey="contact" />
-              </Button>
+              {/* Using Link component for proper SPA navigation */}
+              <Link href="/contact">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="relative group overflow-hidden h-8 px-2 text-sm"
+                >
+                  <Mail className="h-4 w-4 mr-1 group-hover:text-primary transition-colors" />
+                  <TranslatedText textKey="contact" />
+                </Button>
+              </Link>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              <Button
-                variant="ghost"
-                size="sm"
-                className="relative group overflow-hidden h-8 px-2"
-                onClick={() => {
-                  window.location.href = "/language";
-                }}
-              >
-                <div className="flex items-center gap-1.5">
-                  <Globe className="h-4 w-4 group-hover:text-primary transition-colors" />
-                  <span className="hidden md:inline-block text-sm">{currentLanguage.toUpperCase()}</span>
-                  <span className="md:hidden">{currentLanguage.toUpperCase()}</span>
-                </div>
-              </Button>
+              <Link href="/language">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="relative group overflow-hidden h-8 px-2"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <Globe className="h-4 w-4 group-hover:text-primary transition-colors" />
+                    <span className="hidden md:inline-block text-sm">{currentLanguage.toUpperCase()}</span>
+                    <span className="md:hidden">{currentLanguage.toUpperCase()}</span>
+                  </div>
+                </Button>
+              </Link>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="relative group h-8 px-2"
-                onClick={() => {
-                  window.location.href = "/notifications";
-                }}
-              >
-                <Bell className="h-5 w-5 group-hover:text-primary transition-colors" />
-              </Button>
+              <Link href="/notifications">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="relative group h-8 px-2"
+                >
+                  <Bell className="h-5 w-5 group-hover:text-primary transition-colors" />
+                </Button>
+              </Link>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              <Button
-                variant="ghost"
-                size="sm"
-                className="relative group overflow-hidden"
-                onClick={() => {
-                  window.location.href = "/settings";
-                }}
-              >
-                <Settings className="h-5 w-5 group-hover:text-orange-600 transition-colors" />
-                <span className="sr-only">Settings</span>
-              </Button>
+              <Link href="/settings">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="relative group overflow-hidden"
+                >
+                  <Settings className="h-5 w-5 group-hover:text-orange-600 transition-colors" />
+                  <span className="sr-only">Settings</span>
+                </Button>
+              </Link>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              <Button 
-                variant="ghost" 
-                size="sm"
-                className="text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300 flex gap-1.5 items-center"
-                onClick={() => {
-                  window.location.href = "/logout";
-                }}
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden md:inline ml-1"><TranslatedText textKey="logout" /></span>
-              </Button>
+              <Link href="/logout">
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  className="text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300 flex gap-1.5 items-center"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden md:inline ml-1"><TranslatedText textKey="logout" /></span>
+                </Button>
+              </Link>
             </div>
           </nav>
         </div>
