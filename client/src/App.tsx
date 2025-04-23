@@ -46,6 +46,10 @@ import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import TranslationTestPage from "@/pages/TranslationTestPage";
+import SettingsPage from "@/pages/SettingsPage";
+import NotificationsPage from "@/pages/NotificationsPage";
+import LanguagePage from "@/pages/LanguagePage";
+import LogoutPage from "@/pages/LogoutPage";
 
 
 // Generate a temporary user ID for demo purposes
@@ -246,6 +250,10 @@ function Router() {
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
+                <Route path="/settings" component={SettingsPage} />
+                <Route path="/notifications" component={NotificationsPage} />
+                <Route path="/language" component={LanguagePage} />
+                <Route path="/logout" component={LogoutPage} />
                 <Route component={NotFound} />
               </Switch>
             </main>
