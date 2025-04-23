@@ -211,21 +211,20 @@ export default function Navbar() {
 
             <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
               <SeasonalSoundControl />
-              {/* Contact Dialog Component */}
+              
+              {/* Use the original imported components instead of direct implementations */}
               <ContactDialog />
-              <div className="hidden md:block h-4 w-px bg-border/50" />
-              <div className="flex items-center">
-                {/* Use our beautiful dialog-based language selector  */}
-                <LanguageSelector />
-              </div>
+              
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Dialog-based Notification Center with admin controls */}
+              <LanguageSelector />
+              
+              <div className="hidden md:block h-4 w-px bg-border/50" />
+              
               <DialogNotificationCenter isAdmin={true} />
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Combined Settings component */}
               <CombinedSettings />
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
