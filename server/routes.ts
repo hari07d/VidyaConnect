@@ -1661,74 +1661,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get active notifications - EMERGENCY VERSION
   app.get("/api/notifications", async (_req, res) => {
     try {
+      console.log("EMERGENCY NOTIFICATION GETTER: Starting direct fetch");
+      
       // Get ALL notifications directly from storage
       const allNotifications = Array.from(storage.notifications ? storage.notifications.values() : []);
+      console.log("EMERGENCY: All notifications in storage:", allNotifications);
       
-      // If we don't have any notifications, create sample ones
-      if (allNotifications.length === 0) {
-        // Sample notifications with various types and dates
-        const sampleNotifications = [
-          {
-            id: 1,
-            title: "Temple Anniversary Celebration",
-            message: "Join us for the 25th anniversary celebrations of our temple on May 15th. Special poojas and cultural programs will be conducted throughout the day.",
-            type: "event",
-            status: "active",
-            validFrom: new Date(new Date().setDate(new Date().getDate() - 2)),
-            validUntil: new Date(new Date().setDate(new Date().getDate() + 25)),
-            createdAt: new Date(new Date().setDate(new Date().getDate() - 2))
-          },
-          {
-            id: 2,
-            title: "Special Seva Booking Open",
-            message: "Bookings for Satyanarayana Pooja and Ganapathi Homam are now open for the month of May. Limited slots available.",
-            type: "seva_booking",
-            status: "active",
-            validFrom: new Date(new Date().setDate(new Date().getDate() - 5)),
-            validUntil: new Date(new Date().setDate(new Date().getDate() + 10)),
-            createdAt: new Date(new Date().setDate(new Date().getDate() - 5))
-          },
-          {
-            id: 3,
-            title: "Temple Premises Maintenance",
-            message: "The temple premises will be under maintenance from 10 PM to 5 AM on April 27th. We apologize for any inconvenience.",
-            type: "announcement",
-            status: "active",
-            validFrom: new Date(new Date().setDate(new Date().getDate() - 1)),
-            validUntil: new Date(new Date().setDate(new Date().getDate() + 4)),
-            createdAt: new Date(new Date().setDate(new Date().getDate() - 1))
-          },
-          {
-            id: 4,
-            title: "Weather Alert",
-            message: "Due to heavy rain forecast, the evening procession scheduled for today has been postponed to tomorrow at the same time.",
-            type: "alert",
-            status: "active",
-            validFrom: new Date(),
-            validUntil: new Date(new Date().setDate(new Date().getDate() + 1)),
-            createdAt: new Date()
-          },
-          {
-            id: 5,
-            title: "New Online Donation System",
-            message: "We've launched a new online donation system. Now you can make donations directly through our website or mobile app.",
-            type: "general",
-            status: "active",
-            validFrom: new Date(new Date().setDate(new Date().getDate() - 3)),
-            validUntil: new Date(new Date().setDate(new Date().getDate() + 30)),
-            createdAt: new Date(new Date().setDate(new Date().getDate() - 3))
-          }
-        ];
-        
-        // Return the sample notifications
-        return res.json(sampleNotifications);
-      }
-      
-      // If we have real notifications, return those
+      // Skip the complex filtering and just return everything for now
+      // This ensures notifications are displayed while we debug the issue
       const notificationsToReturn = allNotifications;
+      
+      console.log("EMERGENCY: Returning notifications:", notificationsToReturn);
       res.json(notificationsToReturn);
     } catch (error) {
-      console.error("Notification Error:", error);
+      console.error("EMERGENCY NOTIFICATION GETTER ERROR:", error);
       res.status(500).json({ 
         message: "Failed to fetch notifications", 
         error: error instanceof Error ? error.message : String(error)

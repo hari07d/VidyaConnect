@@ -79,9 +79,6 @@ export default function LanguageSelector() {
           variant="ghost"
           size="sm"
           className="relative group overflow-hidden h-8 px-2"
-          onClick={(e) => {
-            e.preventDefault(); // Prevent navigation
-          }}
         >
           <div className="flex items-center gap-1.5">
             <Globe className="h-4 w-4 group-hover:text-primary transition-colors" />

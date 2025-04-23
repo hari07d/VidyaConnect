@@ -341,29 +341,19 @@ export default function DialogNotificationCenter({ isAdmin = false }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {/* Hide the dialog trigger when used in the page-based approach */}
-      {!isAdmin && typeof window !== 'undefined' && window.location.pathname === '/notifications' ? null : (
-        <DialogTrigger asChild>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="relative group h-8 px-2"
-            onClick={(e) => {
-              e.preventDefault(); // Prevent navigation
-            }}
-          >
-            <Bell className="h-5 w-5 group-hover:text-primary transition-colors" />
-            {activeNotifications.length > 0 && (
-              <Badge
-                variant="destructive"
-                className="absolute -top-2 -right-2 px-1.5 py-0.5 min-w-[1.25rem] h-5"
-              >
-                {activeNotifications.length}
-              </Badge>
-            )}
-          </Button>
-        </DialogTrigger>
-      )}
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm" className="relative group h-8 px-2">
+          <Bell className="h-5 w-5 group-hover:text-primary transition-colors" />
+          {activeNotifications.length > 0 && (
+            <Badge
+              variant="destructive"
+              className="absolute -top-2 -right-2 px-1.5 py-0.5 min-w-[1.25rem] h-5"
+            >
+              {activeNotifications.length}
+            </Badge>
+          )}
+        </Button>
+      </DialogTrigger>
       
       <DialogContent className="w-full max-w-md sm:max-w-lg md:max-w-xl overflow-hidden border-orange-300/40 dark:border-orange-700/40 bg-gradient-to-b from-orange-50 to-white dark:from-orange-950/40 dark:to-black/70">
         {/* Decorative pattern background */}
