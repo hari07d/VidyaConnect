@@ -23,6 +23,7 @@ import { useLanguage, useTranslation } from "@/hooks/use-language";
 import LanguageSelector from "@/components/LanguageSelector";
 import DialogNotificationCenter from "@/components/notifications/DialogNotificationCenter";
 import CombinedSettings from "@/components/CombinedSettings";
+import { NavigationBlocker } from "@/components/utils/NavigationBlocker";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -225,18 +226,27 @@ export default function Navbar() {
               </Button>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Use our beautiful dialog-based language selector */}
-              <LanguageSelector />
+              {/* Use NavigationBlocker to prevent navigation for dialog components */}
+              <NavigationBlocker>
+                {/* Use our beautiful dialog-based language selector */}
+                <LanguageSelector />
+              </NavigationBlocker>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Dialog-based Notification Center with admin controls */}
-              <DialogNotificationCenter isAdmin={true} />
+              {/* Use NavigationBlocker to prevent navigation for dialog components */}
+              <NavigationBlocker>
+                {/* Dialog-based Notification Center with admin controls */}
+                <DialogNotificationCenter isAdmin={true} />
+              </NavigationBlocker>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Combined Settings component */}
-              <CombinedSettings />
+              {/* Use NavigationBlocker to prevent navigation for dialog components */}
+              <NavigationBlocker>
+                {/* Combined Settings component */}
+                <CombinedSettings />
+              </NavigationBlocker>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
