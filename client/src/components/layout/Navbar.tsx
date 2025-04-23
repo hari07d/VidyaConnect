@@ -216,19 +216,23 @@ export default function Navbar() {
                 </Button>
               </Link>
               <div className="hidden md:block h-4 w-px bg-border/50" />
-              <div className="flex items-center">
-                {/* Use our beautiful dialog-based language selector  */}
+              <span onClick={(e) => e.preventDefault()}>
+                {/* Use our beautiful dialog-based language selector */}
                 <LanguageSelector />
-              </div>
+              </span>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Dialog-based Notification Center with admin controls */}
-              <DialogNotificationCenter isAdmin={true} />
+              <span onClick={(e) => e.preventDefault()}>
+                {/* Dialog-based Notification Center with admin controls */}
+                <DialogNotificationCenter isAdmin={true} />
+              </span>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Combined Settings component */}
-              <CombinedSettings />
+              <span onClick={(e) => e.preventDefault()}>
+                {/* Combined Settings component */}
+                <CombinedSettings />
+              </span>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
