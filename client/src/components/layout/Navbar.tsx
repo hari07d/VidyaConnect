@@ -23,6 +23,7 @@ import { useLanguage, useTranslation } from "@/hooks/use-language";
 import LanguageSelector from "@/components/LanguageSelector";
 import DialogNotificationCenter from "@/components/notifications/DialogNotificationCenter";
 import CombinedSettings from "@/components/CombinedSettings";
+import ContactDialog from "@/components/ContactDialog";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -210,11 +211,8 @@ export default function Navbar() {
 
             <div className="flex flex-col md:flex-row items-start md:items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
               <SeasonalSoundControl />
-              <Link href="/contact" className="w-full md:w-auto">
-                <Button variant="outline" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                  <TranslatedText textKey="contact" />
-                </Button>
-              </Link>
+              {/* Contact Dialog Component */}
+              <ContactDialog />
               <div className="hidden md:block h-4 w-px bg-border/50" />
               <div className="flex items-center">
                 {/* Use our beautiful dialog-based language selector  */}
