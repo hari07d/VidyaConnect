@@ -246,6 +246,27 @@ function Router() {
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
+                {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
+                <Route path="/language">
+                  <script dangerouslySetInnerHTML={{
+                    __html: `window.location.href = '/';`
+                  }} />
+                </Route>
+                <Route path="/notifications">
+                  <script dangerouslySetInnerHTML={{
+                    __html: `window.location.href = '/';`
+                  }} />
+                </Route>
+                <Route path="/settings">
+                  <script dangerouslySetInnerHTML={{
+                    __html: `window.location.href = '/';`
+                  }} />
+                </Route>
+                <Route path="/language-settings">
+                  <script dangerouslySetInnerHTML={{
+                    __html: `window.location.href = '/';`
+                  }} />
+                </Route>
                 <Route component={NotFound} />
               </Switch>
             </main>

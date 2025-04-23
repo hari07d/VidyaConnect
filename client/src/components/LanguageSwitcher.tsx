@@ -92,14 +92,22 @@ export default function LanguageSwitcher({ className = '', buttonClassName = '',
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        <Link href="/language-settings">
-          <DropdownMenuItem className="flex justify-between cursor-pointer">
-            <div className="flex items-center gap-2">
-              <Settings className="h-4 w-4" />
-              <TranslatedText textKey="languageSettings" defaultText="Language Settings" />
-            </div>
-          </DropdownMenuItem>
-        </Link>
+        <DropdownMenuItem 
+          className="flex justify-between cursor-pointer"
+          onClick={(e) => {
+            e.preventDefault();
+            // Open LanguageSelector dialog if it exists
+            const langButton = document.querySelector('[data-language-selector-trigger]');
+            if (langButton) {
+              (langButton as HTMLButtonElement).click();
+            }
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <Settings className="h-4 w-4" />
+            <TranslatedText textKey="languageSettings" defaultText="Language Settings" />
+          </div>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

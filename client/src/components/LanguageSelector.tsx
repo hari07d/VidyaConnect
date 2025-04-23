@@ -79,6 +79,7 @@ export default function LanguageSelector() {
           variant="ghost"
           size="sm"
           className="relative group overflow-hidden h-8 px-2"
+          data-language-selector-trigger
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
