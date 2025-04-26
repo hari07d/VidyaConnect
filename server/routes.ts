@@ -24,8 +24,10 @@ import {
   insertDevoteeSchema,
   insertOnboardingSchema,
   insertNotificationSchema,
-  insertEventSchema
+  insertEventSchema,
+  insertDonationSchema
 } from "@shared/schema";
+import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
 import bcryptjs from 'bcryptjs';
 
@@ -110,6 +112,14 @@ const bypassAuthentication = (
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize Stripe
+  if (!process.env.STRIPE_SECRET_KEY) {
+    console.error("Warning: STRIPE_SECRET_KEY environment variable not set");
+  }
+
+  const stripe = process.env.STRIPE_SECRET_KEY 
+    ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2023-10-16" }) 
+    : null;
   // Configure multer for file uploads
   const uploadStorage = multer.diskStorage({
     destination: (req, file, cb) => {

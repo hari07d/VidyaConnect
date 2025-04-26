@@ -1167,7 +1167,12 @@ export class MemStorage implements IStorage {
     const newDonation: Donation = {
       ...donation,
       id,
+      status: donation.status || 'completed',
+      category: donation.category || 'general',
+      isRecurring: donation.isRecurring || false,
+      taxBenefits: donation.taxBenefits || false,
       createdAt: now,
+      updatedAt: now,
     };
     this.donations.set(id, newDonation);
     return newDonation;
@@ -1183,6 +1188,59 @@ export class MemStorage implements IStorage {
 
   async getDevoteeDonations(devoteeId: number): Promise<Donation[]> {
     return Array.from(this.donations.values()).filter(donation => donation.devoteeId === devoteeId);
+  }
+  
+  async updateDonation(id: number, donation: Partial<InsertDonation>): Promise<Donation> {
+    const existing = this.donations.get(id);
+    if (!existing) throw new Error("Donation not found");
+    const updated: Donation = {
+      ...existing,
+      ...donation,
+      updatedAt: new Date(),
+    };
+    this.donations.set(id, updated);
+    return updated;
+  }
+  
+  async deleteDonation(id: number): Promise<void> {
+    if (!this.donations.has(id)) throw new Error("Donation not found");
+    this.donations.delete(id);
+  }
+  
+  async updateDonationStripeInfo(id: number, stripeInfo: { 
+    stripePaymentIntentId?: string, 
+    stripeCustomerId?: string, 
+    status?: string,
+    receiptUrl?: string 
+  }): Promise<Donation> {
+    const existing = this.donations.get(id);
+    if (!existing) throw new Error("Donation not found");
+    const updated: Donation = {
+      ...existing,
+      ...stripeInfo,
+      updatedAt: new Date(),
+    };
+    this.donations.set(id, updated);
+    return updated;
+  }
+  
+  async getDonationsByCategory(category: string): Promise<Donation[]> {
+    return Array.from(this.donations.values()).filter(donation => donation.category === category);
+  }
+  
+  async getDonationsByDateRange(startDate: Date, endDate: Date): Promise<Donation[]> {
+    return Array.from(this.donations.values()).filter(donation => {
+      const donationDate = new Date(donation.date);
+      return donationDate >= startDate && donationDate <= endDate;
+    });
+  }
+  
+  async getDonationsByStatus(status: string): Promise<Donation[]> {
+    return Array.from(this.donations.values()).filter(donation => donation.status === status);
+  }
+  
+  async getRecurringDonations(): Promise<Donation[]> {
+    return Array.from(this.donations.values()).filter(donation => donation.isRecurring === true);
   }
 
   // Project Management
