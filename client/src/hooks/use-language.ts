@@ -853,7 +853,7 @@ export const useTranslation = () => {
    */
   const t = (key: string): string => {
     // Handle dot notation for nested keys
-    if (key.includes('.')) {
+    if (key && typeof key === 'string' && key.includes('.')) {
       const parts = key.split('.');
       
       // Try to get translation from current language
