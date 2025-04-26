@@ -15,7 +15,8 @@ import {
   Home, 
   User, 
   LogOut, 
-  ChevronDown 
+  ChevronDown,
+  Gift
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
@@ -196,7 +197,12 @@ export default function Navbar() {
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/donations">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5 text-orange-600 dark:text-orange-500 font-semibold">
+                    <Button 
+                      variant="default" 
+                      size="sm" 
+                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500 text-white hover:bg-orange-600 transition-all duration-300 shadow-md border border-amber-300 animate-pulse flex items-center gap-1.5"
+                    >
+                      <Gift className="h-4 w-4" />
                       <TranslatedText textKey="donations" defaultText="Donations" />
                     </Button>
                   </Link>
