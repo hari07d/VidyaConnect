@@ -283,10 +283,23 @@ export const donations = pgTable("donations", {
   devoteeId: serial("devotee_id").references(() => devotees.id),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   purpose: text("purpose"),
-  paymentType: text("payment_type").notNull(),
+  paymentType: text("payment_type").notNull(), // cash, check, online, stripe
   transactionId: text("transaction_id"),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  stripeCustomerId: text("stripe_customer_id"),
+  receiptNumber: text("receipt_number"),
+  receiptUrl: text("receipt_url"),
+  panNumber: text("pan_number"),
+  taxBenefits: boolean("tax_benefits").default(false),
+  category: text("category").default("general"), // general, project, etc.
+  projectId: integer("project_id"), // Optional reference to a specific project
+  status: text("status").default("completed").notNull(), // pending, completed, refunded, failed
+  isRecurring: boolean("is_recurring").default(false).notNull(),
+  frequency: text("frequency"), // monthly, quarterly, yearly (for recurring)
+  notes: text("notes"),
   date: date("date").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Projects
@@ -547,6 +560,18 @@ export const insertDonationSchema = createInsertSchema(donations).pick({
   purpose: true,
   paymentType: true,
   transactionId: true,
+  stripePaymentIntentId: true,
+  stripeCustomerId: true,
+  receiptNumber: true,
+  receiptUrl: true,
+  panNumber: true,
+  taxBenefits: true,
+  category: true,
+  projectId: true,
+  status: true,
+  isRecurring: true,
+  frequency: true,
+  notes: true,
   date: true,
 });
 
