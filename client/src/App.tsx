@@ -28,6 +28,7 @@ import { SurveyModal } from "@/components/feedback/SurveyModal";
 import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
+import DonationPage from "@/pages/DonationPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
 import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { PrivacyProvider } from "@/contexts/PrivacyContext";
@@ -246,6 +247,7 @@ function Router() {
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
+                <Route path="/donations" component={DonationPage} />
                 {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
                 <Route path="/language">
                   <script dangerouslySetInnerHTML={{
