@@ -1210,6 +1210,7 @@ export class MemStorage implements IStorage {
   async updateDonationStripeInfo(id: number, stripeInfo: { 
     stripePaymentIntentId?: string, 
     stripeCustomerId?: string, 
+    stripeSubscriptionId?: string, 
     status?: string,
     receiptUrl?: string 
   }): Promise<Donation> {
@@ -1222,6 +1223,11 @@ export class MemStorage implements IStorage {
     };
     this.donations.set(id, updated);
     return updated;
+  }
+
+  async getDonationByStripePaymentIntent(paymentIntentId: string): Promise<Donation | null> {
+    const donations = Array.from(this.donations.values());
+    return donations.find(d => d.stripePaymentIntentId === paymentIntentId) || null;
   }
   
   async getDonationsByCategory(category: string): Promise<Donation[]> {
