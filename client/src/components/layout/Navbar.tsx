@@ -195,6 +195,13 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/donations">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5 text-orange-600 dark:text-orange-500 font-semibold">
+                      <TranslatedText textKey="donations" defaultText="Donations" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/devotee/register">
                     <Button 
                       variant="ghost" 
