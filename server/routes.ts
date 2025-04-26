@@ -31,6 +31,17 @@ import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
 import bcryptjs from 'bcryptjs';
 
+// Initialize Stripe with API key if available
+let stripe: Stripe | null = null;
+if (process.env.STRIPE_SECRET_KEY) {
+  stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2023-10-16",
+  });
+  console.log("Stripe initialized successfully");
+} else {
+  console.log("Stripe secret key not found, payment features will be disabled");
+}
+
 declare module 'express-session' {
   interface SessionData {
     admin?: {
@@ -1342,6 +1353,204 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to perform search" });
     }  });
   
+  // Donations Management
+  app.get("/api/donations", async (_req, res) => {
+    try {
+      const donations = await storage.getAllDonations();
+      res.json(donations);
+    } catch (error) {
+      console.error("Failed to fetch donations:", error);
+      res.status(500).json({ message: "Failed to fetch donations" });
+    }
+  });
+
+  app.get("/api/donations/:id", async (req, res) => {
+    try {
+      const donation = await storage.getDonationById(Number(req.params.id));
+      if (!donation) {
+        return res.status(404).json({ message: "Donation not found" });
+      }
+      res.json(donation);
+    } catch (error) {
+      console.error("Failed to fetch donation:", error);
+      res.status(500).json({ message: "Failed to fetch donation" });
+    }
+  });
+
+  app.post("/api/donations", async (req, res) => {
+    try {
+      const data = insertDonationSchema.parse(req.body);
+      const donation = await storage.createDonation(data);
+      res.status(201).json(donation);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Failed to create donation:", error);
+        res.status(500).json({ message: "Failed to create donation" });
+      }
+    }
+  });
+
+  app.put("/api/donations/:id", async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const data = insertDonationSchema.partial().parse(req.body);
+      const donation = await storage.updateDonation(id, data);
+      res.json(donation);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Failed to update donation:", error);
+        res.status(500).json({ message: "Failed to update donation" });
+      }
+    }
+  });
+
+  app.delete("/api/donations/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteDonation(Number(req.params.id));
+      res.json({ message: "Donation deleted" });
+    } catch (error) {
+      console.error("Failed to delete donation:", error);
+      res.status(500).json({ message: "Failed to delete donation" });
+    }
+  });
+
+  // Stripe Payment Integration
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      if (!stripe) {
+        return res.status(500).json({ message: "Stripe is not configured" });
+      }
+
+      const { amount, devoteeId, purpose, category, taxBenefits, projectId } = req.body;
+      
+      // Amount must be in the smallest currency unit (e.g., cents for USD)
+      const amountInCents = Math.round(parseFloat(amount) * 100);
+      
+      // Create a PaymentIntent with the order amount and currency
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: amountInCents,
+        currency: "inr",
+        automatic_payment_methods: {
+          enabled: true,
+        },
+        metadata: {
+          devoteeId: devoteeId?.toString() || "",
+          purpose: purpose || "",
+          category: category || "general",
+          taxBenefits: taxBenefits ? "true" : "false",
+          projectId: projectId?.toString() || ""
+        }
+      });
+      
+      // Create a preliminary donation record with pending status
+      const donation = await storage.createDonation({
+        devoteeId,
+        amount: amount.toString(),
+        purpose,
+        paymentType: "stripe",
+        stripePaymentIntentId: paymentIntent.id,
+        category,
+        taxBenefits,
+        projectId,
+        status: "pending",
+        date: new Date().toISOString().split('T')[0]
+      });
+
+      // Return the payment intent client secret and donation ID
+      res.json({
+        clientSecret: paymentIntent.client_secret,
+        donationId: donation.id
+      });
+    } catch (error) {
+      console.error("Error creating payment intent:", error);
+      res.status(500).json({ message: "Error creating payment intent" });
+    }
+  });
+
+  // Stripe Webhook for payment status updates
+  app.post("/api/stripe-webhook", async (req, res) => {
+    try {
+      if (!stripe) {
+        return res.status(500).json({ message: "Stripe is not configured" });
+      }
+
+      const sig = req.headers['stripe-signature'] as string;
+      const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+      
+      // If we don't have the webhook secret, just log the event and return success
+      if (!endpointSecret) {
+        console.log("Webhook signature verification disabled - no STRIPE_WEBHOOK_SECRET");
+        const event = req.body;
+        await handleStripeEvent(event);
+        return res.json({ received: true });
+      }
+      
+      let event;
+      
+      try {
+        event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
+      } catch (err: any) {
+        console.error(`Webhook Error: ${err.message}`);
+        return res.status(400).send(`Webhook Error: ${err.message}`);
+      }
+      
+      // Handle the event
+      await handleStripeEvent(event);
+      
+      // Return a response to acknowledge receipt of the event
+      res.json({ received: true });
+    } catch (error) {
+      console.error("Error handling stripe webhook:", error);
+      res.status(500).json({ message: "Error handling stripe webhook" });
+    }
+  });
+
+  // Helper function to handle Stripe events
+  async function handleStripeEvent(event: any) {
+    switch (event.type) {
+      case 'payment_intent.succeeded':
+        const paymentIntent = event.data.object;
+        console.log(`PaymentIntent for ${paymentIntent.amount} was successful!`);
+        
+        // Find the donation record by payment intent ID
+        const donations = await storage.getAllDonations();
+        const donation = donations.find(d => d.stripePaymentIntentId === paymentIntent.id);
+        
+        if (donation) {
+          // Update the donation record with success status and receipt URL
+          await storage.updateDonationStripeInfo(donation.id, {
+            status: "completed",
+            receiptUrl: paymentIntent.charges?.data?.[0]?.receipt_url
+          });
+        } else {
+          console.error(`No donation found for payment intent ${paymentIntent.id}`);
+        }
+        break;
+        
+      case 'payment_intent.payment_failed':
+        const failedIntent = event.data.object;
+        console.log(`PaymentIntent ${failedIntent.id} failed`);
+        
+        // Find the donation record by payment intent ID
+        const failedDonations = await storage.getAllDonations();
+        const failedDonation = failedDonations.find(d => d.stripePaymentIntentId === failedIntent.id);
+        
+        if (failedDonation) {
+          // Update the donation record with failed status
+          await storage.updateDonationStripeInfo(failedDonation.id, {
+            status: "failed"
+          });
+        }
+        break;
+        
+      default:
+        console.log(`Unhandled event type ${event.type}`);
+    }
+  }
 
   // Analytics Routes
   app.get("/api/analytics/seva-bookings", authenticateAdmin, async (req, res) => {
@@ -1371,15 +1580,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const timeRange = req.query.timeRange as string || 'week';
       console.log(`Fetching donations analytics for time range: ${timeRange}`);
-
-      // Generate sample data for demonstration
-      const demoData = generateDemoData(timeRange, (date) => ({
-        date: date.toISOString().split('T')[0],
-        amount: Math.floor(Math.random() * 50000) + 10000 // Ensure minimum 10000 donation amount
-      }));
-
-      console.log(`Generated ${demoData.length} data points for donations`);
-      res.json(demoData);
+      
+      // Get actual donation data
+      const allDonations = await storage.getAllDonations();
+      let filteredDonations = allDonations;
+      
+      // Filter based on time range
+      const now = new Date();
+      if (timeRange === 'week') {
+        const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        filteredDonations = allDonations.filter(donation => {
+          const donationDate = new Date(donation.date);
+          return donationDate >= oneWeekAgo;
+        });
+      } else if (timeRange === 'month') {
+        const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        filteredDonations = allDonations.filter(donation => {
+          const donationDate = new Date(donation.date);
+          return donationDate >= oneMonthAgo;
+        });
+      } else if (timeRange === 'year') {
+        const oneYearAgo = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+        filteredDonations = allDonations.filter(donation => {
+          const donationDate = new Date(donation.date);
+          return donationDate >= oneYearAgo;
+        });
+      }
+      
+      // Group by date
+      const groupedByDate: Record<string, number> = {};
+      filteredDonations.forEach(donation => {
+        const date = donation.date.split('T')[0];
+        const amount = parseFloat(donation.amount as string);
+        groupedByDate[date] = (groupedByDate[date] || 0) + amount;
+      });
+      
+      // Convert to array format
+      const result = Object.entries(groupedByDate).map(([date, amount]) => ({
+        date,
+        amount
+      })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      
+      // If no actual data exists, generate demo data
+      if (result.length === 0) {
+        console.log("No donation data found, generating demo data");
+        const demoData = generateDemoData(timeRange, (date) => ({
+          date: date.toISOString().split('T')[0],
+          amount: Math.floor(Math.random() * 50000) + 10000 // Ensure minimum 10000 donation amount
+        }));
+        console.log(`Generated ${demoData.length} data points for donations`);
+        return res.json(demoData);
+      }
+      
+      console.log(`Returning ${result.length} donation data points`);
+      res.json(result);
     } catch (error) {
       console.error("Analytics error:", error);
       res.status(500).json({ message: "Failed to fetch analytics data" });
