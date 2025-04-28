@@ -2,6 +2,9 @@ import { pgTable, text, serial, varchar, timestamp, boolean, jsonb, integer, dat
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Type for JSON
+export type Json = Record<string, any> | any[];
+
 // Admin Users table
 export const adminUsers = pgTable("admin_users", {
   id: serial("id").primaryKey(),
@@ -375,6 +378,59 @@ export const youtubeLinks = pgTable("youtube_links", {
   createdBy: serial("created_by").references(() => adminUsers.id),
 });
 
+// LiveStream Management
+export const liveStreamSettings = pgTable("live_stream_settings", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  headerTitle: text("header_title").notNull(),
+  headerSubtitle: text("header_subtitle").notNull(),
+  mainChannelUrl: text("main_channel_url").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+export const liveStreamChannels = pgTable("live_stream_channels", {
+  id: serial("id").primaryKey(),
+  settingsId: serial("settings_id").references(() => liveStreamSettings.id),
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  description: text("description"),
+  icon: text("icon").notNull(), // Lucide icon name
+  color: text("color").notNull(), // Color class for button
+  order: integer("order").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const liveStreamSchedules = pgTable("live_stream_schedules", {
+  id: serial("id").primaryKey(),
+  settingsId: serial("settings_id").references(() => liveStreamSettings.id),
+  title: text("title").notNull(),
+  time: text("time").notNull(),
+  description: text("description"),
+  type: text("type").notNull(), // morning, evening
+  order: integer("order").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const liveStreamDeities = pgTable("live_stream_deities", {
+  id: serial("id").primaryKey(),
+  settingsId: serial("settings_id").references(() => liveStreamSettings.id),
+  name: text("name").notNull(),
+  imagePath: text("image_path").notNull(),
+  description: text("description"),
+  position: text("position").notNull(), // left, right
+  order: integer("order").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Update existing schemas with new fields
 export const insertScheduleSchema = createInsertSchema(templeSchedules).pick({
   title: true,
@@ -639,6 +695,46 @@ export const insertYoutubeLinkSchema = createInsertSchema(youtubeLinks).pick({
   category: true,
 });
 
+// LiveStream schemas
+export const insertLiveStreamSettingsSchema = createInsertSchema(liveStreamSettings).pick({
+  title: true,
+  description: true,
+  headerTitle: true,
+  headerSubtitle: true,
+  mainChannelUrl: true,
+  isActive: true,
+});
+
+export const insertLiveStreamChannelSchema = createInsertSchema(liveStreamChannels).pick({
+  settingsId: true,
+  name: true,
+  url: true,
+  description: true,
+  icon: true,
+  color: true,
+  order: true,
+  isActive: true,
+});
+
+export const insertLiveStreamScheduleSchema = createInsertSchema(liveStreamSchedules).pick({
+  settingsId: true,
+  title: true,
+  time: true,
+  description: true,
+  type: true,
+  order: true,
+});
+
+export const insertLiveStreamDeitySchema = createInsertSchema(liveStreamDeities).pick({
+  settingsId: true,
+  name: true,
+  imagePath: true,
+  description: true,
+  position: true,
+  order: true,
+  isActive: true,
+});
+
 // Export types
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type Schedule = typeof templeSchedules.$inferSelect;
@@ -677,6 +773,10 @@ export type Event = typeof events.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
 export type CalendarBlock = typeof calendarBlocks.$inferSelect;
 export type YoutubeLink = typeof youtubeLinks.$inferSelect;
+export type LiveStreamSettings = typeof liveStreamSettings.$inferSelect;
+export type LiveStreamChannel = typeof liveStreamChannels.$inferSelect;
+export type LiveStreamSchedule = typeof liveStreamSchedules.$inferSelect;
+export type LiveStreamDeity = typeof liveStreamDeities.$inferSelect;
 
 
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
@@ -709,6 +809,10 @@ export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type InsertCalendarBlock = z.infer<typeof insertCalendarBlockSchema>;
 export type InsertYoutubeLink = z.infer<typeof insertYoutubeLinkSchema>;
+export type InsertLiveStreamSettings = z.infer<typeof insertLiveStreamSettingsSchema>;
+export type InsertLiveStreamChannel = z.infer<typeof insertLiveStreamChannelSchema>;
+export type InsertLiveStreamSchedule = z.infer<typeof insertLiveStreamScheduleSchema>;
+export type InsertLiveStreamDeity = z.infer<typeof insertLiveStreamDeitySchema>;
 
 // Hero Images table
 export const heroImages = pgTable("hero_images", {

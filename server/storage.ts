@@ -33,6 +33,15 @@ import {
   type InsertQuestion,
   type InsertResponse,
   type FitnessProgram,
+  // LiveStream types
+  type LiveStreamSettings,
+  type LiveStreamChannel, 
+  type LiveStreamSchedule,
+  type LiveStreamDeity,
+  type InsertLiveStreamSettings,
+  type InsertLiveStreamChannel,
+  type InsertLiveStreamSchedule,
+  type InsertLiveStreamDeity,
   type FitnessPreference,
   type FitnessRecommendation,
   type InsertFitnessProgram,
@@ -263,6 +272,35 @@ export interface IStorage {
   getHeroImagesByPage(page: string): Promise<HeroImage[]>;
   updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage>;
   deleteHeroImage(id: number): Promise<void>;
+  
+  // LiveStream Management
+  // Settings
+  createLiveStreamSettings(settings: InsertLiveStreamSettings, adminId: number): Promise<LiveStreamSettings>;
+  getLiveStreamSettingsById(id: number): Promise<LiveStreamSettings | null>;
+  getActiveLiveStreamSettings(): Promise<LiveStreamSettings | null>;
+  updateLiveStreamSettings(id: number, settings: Partial<InsertLiveStreamSettings>): Promise<LiveStreamSettings>;
+  deleteLiveStreamSettings(id: number): Promise<void>;
+  
+  // Channels
+  createLiveStreamChannel(channel: InsertLiveStreamChannel): Promise<LiveStreamChannel>;
+  getLiveStreamChannelById(id: number): Promise<LiveStreamChannel | null>;
+  getLiveStreamChannelsBySettings(settingsId: number): Promise<LiveStreamChannel[]>;
+  updateLiveStreamChannel(id: number, channel: Partial<InsertLiveStreamChannel>): Promise<LiveStreamChannel>;
+  deleteLiveStreamChannel(id: number): Promise<void>;
+  
+  // Schedules
+  createLiveStreamSchedule(schedule: InsertLiveStreamSchedule): Promise<LiveStreamSchedule>;
+  getLiveStreamScheduleById(id: number): Promise<LiveStreamSchedule | null>;
+  getLiveStreamSchedulesBySettings(settingsId: number): Promise<LiveStreamSchedule[]>;
+  updateLiveStreamSchedule(id: number, schedule: Partial<InsertLiveStreamSchedule>): Promise<LiveStreamSchedule>;
+  deleteLiveStreamSchedule(id: number): Promise<void>;
+  
+  // Deities
+  createLiveStreamDeity(deity: InsertLiveStreamDeity): Promise<LiveStreamDeity>;
+  getLiveStreamDeityById(id: number): Promise<LiveStreamDeity | null>;
+  getLiveStreamDeitiesBySettings(settingsId: number): Promise<LiveStreamDeity[]>;
+  updateLiveStreamDeity(id: number, deity: Partial<InsertLiveStreamDeity>): Promise<LiveStreamDeity>;
+  deleteLiveStreamDeity(id: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
