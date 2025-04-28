@@ -39,6 +39,24 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'A center of excellence in Vedic education and spiritual guidance',
     
+    // Live Stream related
+    liveDarshan: 'Live Darshan',
+    watchLive: 'Watch Live',
+    listenLive: 'Listen Live',
+    liveStreamDescription: 'Experience temple ceremonies and events live',
+    templeChannel: 'Temple Channel',
+    mainTempleStream: 'Main temple live stream',
+    templeRadio: 'Temple Radio',
+    bhajansAndTalks: 'Bhajans and spiritual talks',
+    languageStreams: 'Language Streams',
+    watchInDifferentLanguages: 'Watch live streams in different languages',
+    morningSchedule: 'Morning Schedule',
+    eveningSchedule: 'Evening Schedule',
+    liveStreamSchedule: 'Live Stream Schedule',
+    mainStream: 'Main Stream',
+    mobileApp: 'Mobile App',
+    downloadMobileApp: 'Download our mobile application',
+    
     // Registration Related
     registration: {
       success: 'Registration completed successfully.',
@@ -305,6 +323,25 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'ವೈದಿಕ ಶಿಕ್ಷಣ ಮತ್ತು ಆಧ್ಯಾತ್ಮಿಕ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಉತ್ಕೃಷ್ಟತೆಯ ಕೇಂದ್ರ',
     
+    // Live Stream related
+    liveStream: 'ನೇರ ಪ್ರಸಾರ',
+    liveDarshan: 'ನೇರ ದರ್ಶನ',
+    watchLive: 'ನೇರವಾಗಿ ವೀಕ್ಷಿಸಿ',
+    listenLive: 'ನೇರವಾಗಿ ಕೇಳಿ',
+    liveStreamDescription: 'ದೇವಸ್ಥಾನದ ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಸಮಾರಂಭಗಳನ್ನು ನೇರವಾಗಿ ಅನುಭವಿಸಿ',
+    templeChannel: 'ದೇವಸ್ಥಾನದ ಚಾನೆಲ್',
+    mainTempleStream: 'ಮುಖ್ಯ ದೇವಸ್ಥಾನದ ನೇರ ಪ್ರಸಾರ',
+    templeRadio: 'ದೇವಸ್ಥಾನದ ರೇಡಿಯೋ',
+    bhajansAndTalks: 'ಭಜನೆಗಳು ಮತ್ತು ಆಧ್ಯಾತ್ಮಿಕ ಭಾಷಣಗಳು',
+    languageStreams: 'ಭಾಷಾ ಪ್ರಸಾರಗಳು',
+    watchInDifferentLanguages: 'ವಿವಿಧ ಭಾಷೆಗಳಲ್ಲಿ ನೇರ ಪ್ರಸಾರಗಳನ್ನು ವೀಕ್ಷಿಸಿ',
+    morningSchedule: 'ಬೆಳಗಿನ ವೇಳಾಪಟ್ಟಿ',
+    eveningSchedule: 'ಸಂಜೆಯ ವೇಳಾಪಟ್ಟಿ',
+    liveStreamSchedule: 'ನೇರ ಪ್ರಸಾರ ವೇಳಾಪಟ್ಟಿ',
+    mainStream: 'ಮುಖ್ಯ ಪ್ರಸಾರ',
+    mobileApp: 'ಮೊಬೈಲ್ ಅಪ್ಲಿಕೇಶನ್',
+    downloadMobileApp: 'ನಮ್ಮ ಮೊಬೈಲ್ ಅಪ್ಲಿಕೇಶನ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+    
     // Hero Section
     heroTitle: 'ಶ್ರೀ ಪೇಜಾವರ ಅಧೋಕ್ಷಜ ಮಠಕ್ಕೆ ಸ್ವಾಗತ',
     heroSubtitle: 'ಆಧ್ಯಾತ್ಮಿಕ ಬೆಳವಣಿಗೆಗೆ ಪವಿತ್ರ ಸ್ಥಳ',
@@ -315,7 +352,6 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     home: 'ಮುಖಪುಟ',
     aboutUs: 'ನಮ್ಮ ಬಗ್ಗೆ',
     navOnlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆಗಳು',
-    liveStream: 'ನೇರ ಪ್ರಸಾರ',
     temples: 'ದೇವಾಲಯಗಳು',
     socialService: 'ಸಾಮಾಜಿಕ ಸೇವೆ',
     sevaHistory: 'ಸೇವಾ ಇತಿಹಾಸ',
@@ -436,6 +472,24 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'వైదిక విద్య మరియు ఆధ్యాత్మిక మార్గదర్శకత్వంలో ఉన్నత కేంద్రం',
     
+    // Live Stream related
+    liveDarshan: 'లైవ్ దర్శనం',
+    watchLive: 'లైవ్ చూడండి',
+    listenLive: 'లైవ్ వినండి',
+    liveStreamDescription: 'దేవాలయ కార్యక్రమాలు మరియు వేడుకలను ప్రత్యక్షంగా అనుభవించండి',
+    templeChannel: 'దేవాలయ ఛానల్',
+    mainTempleStream: 'ప్రధాన దేవాలయ లైవ్ స్ట్రీమ్',
+    templeRadio: 'దేవాలయ రేడియో',
+    bhajansAndTalks: 'భజనలు మరియు ఆధ్యాత్మిక ప్రసంగాలు',
+    languageStreams: 'భాషా స్ట్రీమ్‌లు',
+    watchInDifferentLanguages: 'వివిధ భాషలలో లైవ్ స్ట్రీమ్‌లను వీక్షించండి',
+    morningSchedule: 'ఉదయం షెడ్యూల్',
+    eveningSchedule: 'సాయంత్రం షెడ్యూల్',
+    liveStreamSchedule: 'లైవ్ స్ట్రీమ్ షెడ్యూల్',
+    mainStream: 'ప్రధాన స్ట్రీమ్',
+    mobileApp: 'మొబైల్ యాప్',
+    downloadMobileApp: 'మా మొబైల్ అప్లికేషన్‌ను డౌన్‌లోడ్ చేసుకోండి',
+    
     // Hero Section
     heroTitle: 'శ్రీ పేజావర అధోక్షజ మఠానికి స్వాగతం',
     heroSubtitle: 'ఆధ్యాత్మిక వృద్ధికి పవిత్ర స్థలం',
@@ -529,6 +583,24 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     vidyapeethName: 'பூர்ணப்ரஜ்ஞ வித்யாபீடம்',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'வேத கல்வி மற்றும் ஆன்மீக வழிகாட்டுதலில் சிறந்த மையம்',
+    
+    // Live Stream related
+    liveDarshan: 'நேரலை தரிசனம்',
+    watchLive: 'நேரலையில் காண',
+    listenLive: 'நேரலையில் கேட்க',
+    liveStreamDescription: 'கோயில் சடங்குகள் மற்றும் நிகழ்வுகளை நேரலையில் அனுபவிக்கவும்',
+    templeChannel: 'கோயில் சேனல்',
+    mainTempleStream: 'முக்கிய கோயில் நேரலை ஒளிபரப்பு',
+    templeRadio: 'கோயில் வானொலி',
+    bhajansAndTalks: 'பஜனைகள் மற்றும் ஆன்மீக உரைகள்',
+    languageStreams: 'மொழி ஒளிபரப்புகள்',
+    watchInDifferentLanguages: 'பல்வேறு மொழிகளில் நேரலை ஒளிபரப்புகளைக் காணுங்கள்',
+    morningSchedule: 'காலை அட்டவணை',
+    eveningSchedule: 'மாலை அட்டவணை',
+    liveStreamSchedule: 'நேரலை ஒளிபரப்பு அட்டவணை',
+    mainStream: 'முக்கிய ஒளிபரப்பு',
+    mobileApp: 'மொபைல் செயலி',
+    downloadMobileApp: 'எங்கள் மொபைல் செயலியைப் பதிவிறக்கவும்',
     
     // Hero Section
     heroTitle: 'ஸ்ரீ பேஜாவர அதோக்ஷஜ மடத்திற்கு வரவேற்கிறோம்',
@@ -624,6 +696,24 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'वैदिक शिक्षा और आध्यात्मिक मार्गदर्शन में उत्कृष्टता का केंद्र',
     
+    // Live Stream related
+    liveDarshan: 'लाइव दर्शन',
+    watchLive: 'लाइव देखें',
+    listenLive: 'लाइव सुनें',
+    liveStreamDescription: 'मंदिर समारोहों और कार्यक्रमों का लाइव अनुभव करें',
+    templeChannel: 'मंदिर चैनल',
+    mainTempleStream: 'मुख्य मंदिर लाइव स्ट्रीम',
+    templeRadio: 'मंदिर रेडियो',
+    bhajansAndTalks: 'भजन और आध्यात्मिक प्रवचन',
+    languageStreams: 'भाषा स्ट्रीम',
+    watchInDifferentLanguages: 'विभिन्न भाषाओं में लाइव स्ट्रीम देखें',
+    morningSchedule: 'सुबह का कार्यक्रम',
+    eveningSchedule: 'शाम का कार्यक्रम',
+    liveStreamSchedule: 'लाइव स्ट्रीम कार्यक्रम',
+    mainStream: 'मुख्य स्ट्रीम',
+    mobileApp: 'मोबाइल ऐप',
+    downloadMobileApp: 'हमारा मोबाइल एप्लिकेशन डाउनलोड करें',
+    
     // Hero Section
     heroTitle: 'श्री पेजावर अधोक्षज मठ में आपका स्वागत है',
     heroSubtitle: 'आध्यात्मिक विकास के लिए एक पवित्र स्थान',
@@ -717,6 +807,24 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     vidyapeethName: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'वैदिक शिक्षायां आध्यात्मिक मार्गदर्शने च उत्कृष्टतायाः केन्द्रम्',
+    
+    // Live Stream related
+    liveDarshan: 'साक्षात् दर्शनम्',
+    watchLive: 'साक्षात् पश्यतु',
+    listenLive: 'साक्षात् श्रुणोतु',
+    liveStreamDescription: 'देवालय समारोहाणां कार्यक्रमाणां च साक्षात् अनुभूतिं प्राप्नोतु',
+    templeChannel: 'देवालय वाहिनी',
+    mainTempleStream: 'मुख्य देवालय साक्षात् प्रसारणम्',
+    templeRadio: 'देवालय आकाशवाणी',
+    bhajansAndTalks: 'भजनानि आध्यात्मिक प्रवचनानि च',
+    languageStreams: 'भाषा प्रवाहाः',
+    watchInDifferentLanguages: 'विविधासु भाषासु साक्षात् प्रसारणं पश्यतु',
+    morningSchedule: 'प्रातः कार्यक्रमः',
+    eveningSchedule: 'सायं कार्यक्रमः',
+    liveStreamSchedule: 'साक्षात् प्रसारण कार्यक्रमः',
+    mainStream: 'मुख्य प्रवाहः',
+    mobileApp: 'चलदूरवाणी अनुप्रयोगः',
+    downloadMobileApp: 'अस्माकं चलदूरवाणी अनुप्रयोगं अवारोपयतु',
     
     // Hero Section
     heroTitle: 'श्री पेजावर अधोक्षज मठे स्वागतम्',
