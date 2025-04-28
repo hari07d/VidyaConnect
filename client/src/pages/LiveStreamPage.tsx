@@ -120,19 +120,36 @@ const LiveStreamPage: React.FC = () => {
               >
                 <TranslatedText textKey="watchLive" defaultText="Watch Live" />
               </Button>
-              <a 
-                href="https://www.youtube.com/channel/UC5yo7SbPH-U8PSuhJMXF8xA" 
-                target="_blank" 
-                rel="noopener noreferrer"
-              >
-                <Button 
-                  variant="outline" 
-                  className="w-full border-orange-200 hover:bg-orange-100"
+              <div className="grid grid-cols-2 gap-1">
+                <a 
+                  href="http://www.youtube.com/@ppvp_bangalore" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
                 >
-                  <Youtube className="mr-2 h-4 w-4" />
-                  <TranslatedText textKey="youtube" defaultText="YouTube" />
-                </Button>
-              </a>
+                  <Button 
+                    variant="outline" 
+                    className="w-full border-orange-200 hover:bg-orange-100"
+                    size="sm"
+                  >
+                    <Youtube className="mr-1 h-3 w-3" />
+                    <TranslatedText textKey="ppvpChannel" defaultText="PPVP" />
+                  </Button>
+                </a>
+                <a 
+                  href="http://www.youtube.com/@VishweshaVani" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                >
+                  <Button 
+                    variant="outline" 
+                    className="w-full border-orange-200 hover:bg-orange-100"
+                    size="sm"
+                  >
+                    <Youtube className="mr-1 h-3 w-3" />
+                    <TranslatedText textKey="vishweshaVani" defaultText="VishweshaVani" />
+                  </Button>
+                </a>
+              </div>
             </div>
           </CardContent>
         </Card>
