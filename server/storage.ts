@@ -335,6 +335,12 @@ export class MemStorage implements IStorage {
   public youtubeLinks: Map<number, YoutubeLink>;
   public heroImages: Map<number, HeroImage>; 
   public staffUsers: Map<number, any>;
+  
+  // LiveStream management maps
+  public liveStreamSettings: Map<number, LiveStreamSettings>;
+  public liveStreamChannels: Map<number, LiveStreamChannel>;
+  public liveStreamSchedules: Map<number, LiveStreamSchedule>;
+  public liveStreamDeities: Map<number, LiveStreamDeity>;
 
   // EMERGENCY: Made this public for ID generation in emergency endpoints
   public currentIds: {
@@ -400,6 +406,12 @@ export class MemStorage implements IStorage {
     this.youtubeLinks = new Map();
     this.heroImages = new Map();
     this.staffUsers = new Map();
+    
+    // Initialize LiveStream maps
+    this.liveStreamSettings = new Map();
+    this.liveStreamChannels = new Map();
+    this.liveStreamSchedules = new Map();
+    this.liveStreamDeities = new Map();
     this.currentIds = {
       admin: 1,
       schedule: 1,
@@ -430,6 +442,11 @@ export class MemStorage implements IStorage {
       youtubeLink: 1,
       heroImage: 1,
       staffUser: 1,
+      // LiveStream IDs
+      liveStreamSettings: 1,
+      liveStreamChannel: 1,
+      liveStreamSchedule: 1,
+      liveStreamDeity: 1
     };
 
     // Initialize with sample data
@@ -598,6 +615,104 @@ export class MemStorage implements IStorage {
 
     for (const project of sampleProjects) {
       await this.createProject(project, 1);
+    }
+    
+    // Initialize LiveStream sample data
+    const sampleLiveStreamSettings: InsertLiveStreamSettings = {
+      title: "Temple Live Stream",
+      description: "Experience temple events and daily rituals in real-time",
+      headerTitle: "Sri Poornaprajna Vidyapeetha Live",
+      headerSubtitle: "Daily Pooja, Events & Special Rituals",
+      mainChannelUrl: "https://www.youtube.com/embed/videoseries?list=PLx5eopEZUNuPJQPw2mQx9a1JWN_hRs8M6",
+      isActive: true
+    };
+    
+    const liveStreamSettings = await this.createLiveStreamSettings(sampleLiveStreamSettings, 1);
+    
+    // Sample channels
+    const sampleChannels: InsertLiveStreamChannel[] = [
+      {
+        settingsId: liveStreamSettings.id,
+        name: "Main Temple",
+        url: "https://www.youtube.com/embed/videoseries?list=PLx5eopEZUNuPJQPw2mQx9a1JWN_hRs8M6",
+        description: "Main temple sanctum live feed",
+        icon: "temple",
+        color: "#FFB800",
+        order: 1,
+        isActive: true
+      },
+      {
+        settingsId: liveStreamSettings.id,
+        name: "Events",
+        url: "https://www.youtube.com/embed/videoseries?list=PLx5eopEZUNuOaS_pQwIMIIGb-AJuTqIVS",
+        description: "Special temple events",
+        icon: "calendar",
+        color: "#FF5722",
+        order: 2,
+        isActive: true
+      }
+    ];
+    
+    for (const channel of sampleChannels) {
+      await this.createLiveStreamChannel(channel);
+    }
+    
+    // Sample schedules
+    const sampleLiveSchedules: InsertLiveStreamSchedule[] = [
+      {
+        settingsId: liveStreamSettings.id,
+        title: "Morning Archana",
+        time: "7:00 AM",
+        description: "Daily morning rituals",
+        type: "daily",
+        order: 1
+      },
+      {
+        settingsId: liveStreamSettings.id,
+        title: "Evening Aarti",
+        time: "6:30 PM",
+        description: "Evening worship ceremony",
+        type: "daily",
+        order: 2
+      },
+      {
+        settingsId: liveStreamSettings.id,
+        title: "Weekly Special Pooja",
+        time: "10:00 AM",
+        description: "Special offerings every Monday",
+        type: "weekly",
+        order: 3
+      }
+    ];
+    
+    for (const schedule of sampleLiveSchedules) {
+      await this.createLiveStreamSchedule(schedule);
+    }
+    
+    // Sample deities
+    const sampleDeities: InsertLiveStreamDeity[] = [
+      {
+        settingsId: liveStreamSettings.id,
+        name: "Sri Krishna",
+        imagePath: "/attached_assets/SVT1__23.12.17.jpg",
+        description: "Lord Krishna is the presiding deity of the main temple",
+        position: "right",
+        order: 1,
+        isActive: true
+      },
+      {
+        settingsId: liveStreamSettings.id,
+        name: "Sri Rama",
+        imagePath: "/attached_assets/SVT2__23.12.17.jpg",
+        description: "Lord Rama with Sita, Lakshmana and Hanuman",
+        position: "left",
+        order: 2,
+        isActive: true
+      }
+    ];
+    
+    for (const deity of sampleDeities) {
+      await this.createLiveStreamDeity(deity);
     }
   }
 
@@ -1844,6 +1959,206 @@ export class MemStorage implements IStorage {
   async deleteWellnessGoal(id: number): Promise<void> {
     if (!this.wellnessGoals.has(id)) throw new Error("Wellness goal not found");
     this.wellnessGoals.delete(id);
+  }
+  
+  // LiveStream Management Methods
+  // Settings
+  async createLiveStreamSettings(settings: InsertLiveStreamSettings, adminId: number): Promise<LiveStreamSettings> {
+    const id = this.currentIds.liveStreamSettings++;
+    const now = new Date();
+    const newSettings: LiveStreamSettings = {
+      ...settings,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId
+    };
+    this.liveStreamSettings.set(id, newSettings);
+    return newSettings;
+  }
+
+  async getLiveStreamSettingsById(id: number): Promise<LiveStreamSettings | null> {
+    return this.liveStreamSettings.get(id) || null;
+  }
+
+  async getActiveLiveStreamSettings(): Promise<LiveStreamSettings | null> {
+    return Array.from(this.liveStreamSettings.values()).find(setting => setting.isActive) || null;
+  }
+
+  async updateLiveStreamSettings(id: number, settings: Partial<InsertLiveStreamSettings>): Promise<LiveStreamSettings> {
+    const existing = this.liveStreamSettings.get(id);
+    if (!existing) throw new Error("LiveStream settings not found");
+    
+    const updated: LiveStreamSettings = {
+      ...existing,
+      ...settings,
+      updatedAt: new Date()
+    };
+    
+    this.liveStreamSettings.set(id, updated);
+    return updated;
+  }
+
+  async deleteLiveStreamSettings(id: number): Promise<void> {
+    if (!this.liveStreamSettings.has(id)) throw new Error("LiveStream settings not found");
+    
+    // Also delete all related data
+    const relatedChannels = Array.from(this.liveStreamChannels.values())
+      .filter(channel => channel.settingsId === id)
+      .map(channel => channel.id);
+      
+    const relatedSchedules = Array.from(this.liveStreamSchedules.values())
+      .filter(schedule => schedule.settingsId === id)
+      .map(schedule => schedule.id);
+      
+    const relatedDeities = Array.from(this.liveStreamDeities.values())
+      .filter(deity => deity.settingsId === id)
+      .map(deity => deity.id);
+    
+    // Delete all related records
+    for (const channelId of relatedChannels) {
+      this.liveStreamChannels.delete(channelId);
+    }
+    
+    for (const scheduleId of relatedSchedules) {
+      this.liveStreamSchedules.delete(scheduleId);
+    }
+    
+    for (const deityId of relatedDeities) {
+      this.liveStreamDeities.delete(deityId);
+    }
+    
+    // Finally delete the settings
+    this.liveStreamSettings.delete(id);
+  }
+
+  // Channels
+  async createLiveStreamChannel(channel: InsertLiveStreamChannel): Promise<LiveStreamChannel> {
+    const id = this.currentIds.liveStreamChannel++;
+    const now = new Date();
+    const newChannel: LiveStreamChannel = {
+      ...channel,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.liveStreamChannels.set(id, newChannel);
+    return newChannel;
+  }
+
+  async getLiveStreamChannelById(id: number): Promise<LiveStreamChannel | null> {
+    return this.liveStreamChannels.get(id) || null;
+  }
+
+  async getLiveStreamChannelsBySettings(settingsId: number): Promise<LiveStreamChannel[]> {
+    return Array.from(this.liveStreamChannels.values())
+      .filter(channel => channel.settingsId === settingsId)
+      .sort((a, b) => a.order - b.order);
+  }
+
+  async updateLiveStreamChannel(id: number, channel: Partial<InsertLiveStreamChannel>): Promise<LiveStreamChannel> {
+    const existing = this.liveStreamChannels.get(id);
+    if (!existing) throw new Error("LiveStream channel not found");
+    
+    const updated: LiveStreamChannel = {
+      ...existing,
+      ...channel,
+      updatedAt: new Date()
+    };
+    
+    this.liveStreamChannels.set(id, updated);
+    return updated;
+  }
+
+  async deleteLiveStreamChannel(id: number): Promise<void> {
+    if (!this.liveStreamChannels.has(id)) throw new Error("LiveStream channel not found");
+    this.liveStreamChannels.delete(id);
+  }
+
+  // Schedules
+  async createLiveStreamSchedule(schedule: InsertLiveStreamSchedule): Promise<LiveStreamSchedule> {
+    const id = this.currentIds.liveStreamSchedule++;
+    const now = new Date();
+    const newSchedule: LiveStreamSchedule = {
+      ...schedule,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.liveStreamSchedules.set(id, newSchedule);
+    return newSchedule;
+  }
+
+  async getLiveStreamScheduleById(id: number): Promise<LiveStreamSchedule | null> {
+    return this.liveStreamSchedules.get(id) || null;
+  }
+
+  async getLiveStreamSchedulesBySettings(settingsId: number): Promise<LiveStreamSchedule[]> {
+    return Array.from(this.liveStreamSchedules.values())
+      .filter(schedule => schedule.settingsId === settingsId)
+      .sort((a, b) => a.order - b.order);
+  }
+
+  async updateLiveStreamSchedule(id: number, schedule: Partial<InsertLiveStreamSchedule>): Promise<LiveStreamSchedule> {
+    const existing = this.liveStreamSchedules.get(id);
+    if (!existing) throw new Error("LiveStream schedule not found");
+    
+    const updated: LiveStreamSchedule = {
+      ...existing,
+      ...schedule,
+      updatedAt: new Date()
+    };
+    
+    this.liveStreamSchedules.set(id, updated);
+    return updated;
+  }
+
+  async deleteLiveStreamSchedule(id: number): Promise<void> {
+    if (!this.liveStreamSchedules.has(id)) throw new Error("LiveStream schedule not found");
+    this.liveStreamSchedules.delete(id);
+  }
+
+  // Deities
+  async createLiveStreamDeity(deity: InsertLiveStreamDeity): Promise<LiveStreamDeity> {
+    const id = this.currentIds.liveStreamDeity++;
+    const now = new Date();
+    const newDeity: LiveStreamDeity = {
+      ...deity,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.liveStreamDeities.set(id, newDeity);
+    return newDeity;
+  }
+
+  async getLiveStreamDeityById(id: number): Promise<LiveStreamDeity | null> {
+    return this.liveStreamDeities.get(id) || null;
+  }
+
+  async getLiveStreamDeitiesBySettings(settingsId: number): Promise<LiveStreamDeity[]> {
+    return Array.from(this.liveStreamDeities.values())
+      .filter(deity => deity.settingsId === settingsId)
+      .sort((a, b) => a.order - b.order);
+  }
+
+  async updateLiveStreamDeity(id: number, deity: Partial<InsertLiveStreamDeity>): Promise<LiveStreamDeity> {
+    const existing = this.liveStreamDeities.get(id);
+    if (!existing) throw new Error("LiveStream deity not found");
+    
+    const updated: LiveStreamDeity = {
+      ...existing,
+      ...deity,
+      updatedAt: new Date()
+    };
+    
+    this.liveStreamDeities.set(id, updated);
+    return updated;
+  }
+
+  async deleteLiveStreamDeity(id: number): Promise<void> {
+    if (!this.liveStreamDeities.has(id)) throw new Error("LiveStream deity not found");
+    this.liveStreamDeities.delete(id);
   }
 }
 
