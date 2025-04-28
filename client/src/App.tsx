@@ -47,6 +47,7 @@ import ReportsManager from "@/pages/admin/ReportsManager";
 import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
+import LiveStreamManager from "@/pages/admin/LiveStreamManager";
 import TranslationTestPage from "@/pages/TranslationTestPage";
 
 
@@ -168,6 +169,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(HeroImagesManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/livestream">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(LiveStreamManager)} />
             </Switch>
           </AdminLayout>
         </Route>
