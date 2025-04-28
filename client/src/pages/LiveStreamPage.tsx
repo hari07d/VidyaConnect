@@ -4,7 +4,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import TranslatedText from '@/components/TranslatedText';
 import PageHeader from '@/components/layout/PageHeader';
-import { Youtube, Radio, Video, Tv, Volume2, FileAudio, Smartphone } from 'lucide-react';
+import { 
+  Youtube, Radio, Video, Tv, Volume2, FileAudio, Smartphone,
+  Clock, Calendar, ChevronRight, Circle, PlayCircle
+} from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 
 const LiveStreamPage: React.FC = () => {
@@ -89,191 +92,238 @@ const LiveStreamPage: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-6">
       <PageHeader
         title={<TranslatedText textKey="liveStreaming" defaultText="Temple Live Streaming" />}
         description={<TranslatedText textKey="liveStreamDescription" defaultText="Experience temple ceremonies and events live" />}
         icon={<Tv className="h-8 w-8 text-primary" />}
       />
 
-      <div className="my-8">
-        {renderStreamContent()}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200 hover:shadow-md transition-shadow">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Tv className="h-5 w-5 text-orange-500" />
-              <TranslatedText textKey="templeChannels" defaultText="Temple Channels" />
-            </CardTitle>
-            <CardDescription>
-              <TranslatedText textKey="mainTempleLiveStream" defaultText="Main temple live stream" />
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-2">
-              <Button 
-                variant="outline" 
-                className="border-orange-200 hover:bg-orange-100"
-                onClick={() => setActiveStream('main')}
-              >
-                <TranslatedText textKey="watchLive" defaultText="Watch Live" />
-              </Button>
-              <div className="grid grid-cols-2 gap-1">
-                <a 
-                  href="http://www.youtube.com/@ppvp_bangalore" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                >
-                  <Button 
-                    variant="outline" 
-                    className="w-full border-orange-200 hover:bg-orange-100"
-                    size="sm"
-                  >
-                    <Youtube className="mr-1 h-3 w-3" />
-                    <TranslatedText textKey="ppvpChannel" defaultText="PPVP" />
-                  </Button>
-                </a>
-                <a 
-                  href="http://www.youtube.com/@VishweshaVani" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                >
-                  <Button 
-                    variant="outline" 
-                    className="w-full border-orange-200 hover:bg-orange-100"
-                    size="sm"
-                  >
-                    <Youtube className="mr-1 h-3 w-3" />
-                    <TranslatedText textKey="vishweshaVani" defaultText="VishweshaVani" />
-                  </Button>
-                </a>
+      {/* SVBC-style layout with two columns: deity images gallery and stream content */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        {/* Left column - Deity images with ornate borders */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="border-4 rounded-lg border-orange-200 bg-gradient-to-b from-orange-50 to-amber-50 p-1 shadow-md">
+            <div className="text-center py-2 mb-2 bg-orange-100 rounded font-semibold text-amber-800">
+              <TranslatedText textKey="deityDarshan" defaultText="Deity Darshan" />
+            </div>
+            <div className="relative overflow-hidden rounded-lg aspect-[2/3]">
+              <img 
+                src="/attached_assets/SK2__23.12.17.jpg" 
+                alt="Lord Vishnu Deity" 
+                className="object-cover w-full h-full"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent">
+                <div className="absolute bottom-2 left-0 right-0 text-center text-white text-shadow font-medium">
+                  <TranslatedText textKey="lordVishnu" defaultText="Sri Vishnu" />
+                </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200 hover:shadow-md transition-shadow">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Radio className="h-5 w-5 text-blue-500" />
-              <TranslatedText textKey="templeRadio" defaultText="Temple Radio" />
-            </CardTitle>
-            <CardDescription>
-              <TranslatedText textKey="bhajansAndTalks" defaultText="Bhajans and spiritual talks" />
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-2">
-              <Button 
-                variant="outline" 
-                className="border-blue-200 hover:bg-blue-100"
-                onClick={() => setActiveStream('radio')}
-              >
-                <Volume2 className="mr-2 h-4 w-4" />
-                <TranslatedText textKey="listenLive" defaultText="Listen Live" />
-              </Button>
-              <a 
-                href="https://soundcloud.com/temple-radio" 
-                target="_blank" 
-                rel="noopener noreferrer"
-              >
-                <Button 
-                  variant="outline" 
-                  className="w-full border-blue-200 hover:bg-blue-100"
-                >
-                  <FileAudio className="mr-2 h-4 w-4" />
-                  <TranslatedText textKey="archives" defaultText="Archives" />
-                </Button>
-              </a>
+          <div className="border-4 rounded-lg border-orange-200 bg-gradient-to-b from-orange-50 to-amber-50 p-1 shadow-md">
+            <div className="relative overflow-hidden rounded-lg aspect-[2/3]">
+              <img 
+                src="/attached_assets/SK3__24.12.17.jpg" 
+                alt="Lord Venkateswara Deity" 
+                className="object-cover w-full h-full"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent">
+                <div className="absolute bottom-2 left-0 right-0 text-center text-white text-shadow font-medium">
+                  <TranslatedText textKey="lordVenkateswara" defaultText="Sri Venkateswara" />
+                </div>
+              </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200 hover:shadow-md transition-shadow">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Smartphone className="h-5 w-5 text-green-500" />
-              <TranslatedText textKey="mobileApp" defaultText="Mobile App" />
-            </CardTitle>
-            <CardDescription>
-              <TranslatedText textKey="downloadApp" defaultText="Download our mobile application" />
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-2">
+          <div className="border-4 rounded-lg border-orange-200 bg-gradient-to-b from-orange-50 to-amber-50 p-1 shadow-md">
+            <div className="relative overflow-hidden rounded-lg aspect-[2/3]">
+              <img 
+                src="/attached_assets/SVT8__24.12.17.jpg" 
+                alt="Temple Archana" 
+                className="object-cover w-full h-full"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent">
+                <div className="absolute bottom-2 left-0 right-0 text-center text-white text-shadow font-medium">
+                  <TranslatedText textKey="templeArchana" defaultText="Temple Archana" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right column - Video player and schedule */}
+        <div className="lg:col-span-8 space-y-4">
+          {/* Video player with ornate header */}
+          <div className="border-2 border-orange-200 rounded-lg overflow-hidden shadow-md">
+            <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white py-3 px-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Tv className="h-5 w-5" />
+                <h2 className="font-semibold text-lg">
+                  <TranslatedText textKey="liveNow" defaultText="Live Now" />
+                </h2>
+              </div>
+              <div className="flex items-center gap-1 text-sm bg-white/20 px-2 py-1 rounded">
+                <Circle className="h-2 w-2 fill-red-500 text-red-500 animate-pulse" />
+                <span><TranslatedText textKey="live" defaultText="LIVE" /></span>
+              </div>
+            </div>
+            <div className="aspect-video">
+              {renderStreamContent()}
+            </div>
+          </div>
+
+          {/* Channel buttons row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <a 
+              href="http://www.youtube.com/@ppvp_bangalore" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-gradient-to-br from-red-500 to-red-700 text-white py-2 px-3 rounded-md hover:shadow-lg transition flex items-center justify-center gap-2"
+            >
+              <Youtube className="h-4 w-4" />
+              <span className="font-medium text-sm">
+                <TranslatedText textKey="ppvpChannel" defaultText="PPVP Channel" />
+              </span>
+            </a>
+            <a
+              href="http://www.youtube.com/@VishweshaVani" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-gradient-to-br from-blue-500 to-blue-700 text-white py-2 px-3 rounded-md hover:shadow-lg transition flex items-center justify-center gap-2"
+            >
+              <Youtube className="h-4 w-4" />
+              <span className="font-medium text-sm">
+                <TranslatedText textKey="vishweshaVani" defaultText="VishweshaVani" />
+              </span>
+            </a>
+            <Button 
+              onClick={() => setActiveStream('radio')}
+              className="bg-gradient-to-br from-green-500 to-green-700 text-white py-2 px-3 rounded-md hover:shadow-lg transition flex items-center justify-center gap-2"
+            >
+              <Volume2 className="h-4 w-4" />
+              <span className="font-medium text-sm">
+                <TranslatedText textKey="templeRadio" defaultText="Temple Radio" />
+              </span>
+            </Button>
+            <Button 
+              className="bg-gradient-to-br from-purple-500 to-purple-700 text-white py-2 px-3 rounded-md hover:shadow-lg transition flex items-center justify-center gap-2"
+              onClick={() => setActiveStream('main')}
+            >
+              <PlayCircle className="h-4 w-4" />
+              <span className="font-medium text-sm">
+                <TranslatedText textKey="allChannels" defaultText="All Channels" />
+              </span>
+            </Button>
+          </div>
+
+          {/* Schedule panel with ornate styling */}
+          <div className="border-2 border-orange-200 rounded-lg overflow-hidden shadow-md">
+            <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white py-3 px-4 flex items-center gap-2">
+              <Calendar className="h-5 w-5" />
+              <h2 className="font-semibold text-lg">
+                <TranslatedText textKey="liveStreamSchedule" defaultText="Live Stream Schedule" />
+              </h2>
+            </div>
+            <div className="p-4 bg-gradient-to-b from-orange-50 to-amber-50">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-amber-800 font-semibold">
+                    <Clock className="h-4 w-4" />
+                    <h3 className="text-base">
+                      <TranslatedText textKey="morningSchedule" defaultText="Morning Schedule" />
+                    </h3>
+                  </div>
+                  <ul className="space-y-2 text-sm">
+                    <li className="flex items-center gap-2">
+                      <ChevronRight className="h-4 w-4 text-amber-600 flex-shrink-0" />
+                      <div className="flex justify-between w-full">
+                        <span className="font-medium"><TranslatedText textKey="suprabhatam" defaultText="Suprabhatam" /></span>
+                        <span className="text-slate-600">5:00 AM - 5:30 AM</span>
+                      </div>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <ChevronRight className="h-4 w-4 text-amber-600 flex-shrink-0" />
+                      <div className="flex justify-between w-full">
+                        <span className="font-medium"><TranslatedText textKey="morningArchana" defaultText="Morning Archana" /></span>
+                        <span className="text-slate-600">6:00 AM - 7:00 AM</span>
+                      </div>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <ChevronRight className="h-4 w-4 text-amber-600 flex-shrink-0" />
+                      <div className="flex justify-between w-full">
+                        <span className="font-medium"><TranslatedText textKey="vishnuSahasranamam" defaultText="Vishnu Sahasranamam" /></span>
+                        <span className="text-slate-600">8:00 AM - 9:00 AM</span>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-amber-800 font-semibold">
+                    <Clock className="h-4 w-4" />
+                    <h3 className="text-base">
+                      <TranslatedText textKey="eveningSchedule" defaultText="Evening Schedule" />
+                    </h3>
+                  </div>
+                  <ul className="space-y-2 text-sm">
+                    <li className="flex items-center gap-2">
+                      <ChevronRight className="h-4 w-4 text-amber-600 flex-shrink-0" />
+                      <div className="flex justify-between w-full">
+                        <span className="font-medium"><TranslatedText textKey="eveningAarti" defaultText="Evening Aarti" /></span>
+                        <span className="text-slate-600">6:30 PM - 7:00 PM</span>
+                      </div>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <ChevronRight className="h-4 w-4 text-amber-600 flex-shrink-0" />
+                      <div className="flex justify-between w-full">
+                        <span className="font-medium"><TranslatedText textKey="bhajanSession" defaultText="Bhajan Session" /></span>
+                        <span className="text-slate-600">7:30 PM - 8:30 PM</span>
+                      </div>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <ChevronRight className="h-4 w-4 text-amber-600 flex-shrink-0" />
+                      <div className="flex justify-between w-full">
+                        <span className="font-medium"><TranslatedText textKey="nightArchana" defaultText="Night Archana" /></span>
+                        <span className="text-slate-600">9:00 PM - 9:30 PM</span>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile app section */}
+          <div className="bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 rounded-lg p-4 flex flex-col md:flex-row items-center justify-between">
+            <div className="flex items-center gap-4 mb-4 md:mb-0">
+              <Smartphone className="h-10 w-10 text-amber-600" />
+              <div>
+                <h3 className="font-semibold text-amber-800">
+                  <TranslatedText textKey="mobileApp" defaultText="Mobile App" />
+                </h3>
+                <p className="text-sm text-gray-600">
+                  <TranslatedText textKey="downloadApp" defaultText="Download our mobile application" />
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3">
               <a 
                 href="https://play.google.com/store/apps" 
                 target="_blank" 
                 rel="noopener noreferrer"
+                className="bg-black text-white py-2 px-4 rounded text-sm font-medium hover:bg-gray-800 transition"
               >
-                <Button 
-                  variant="outline" 
-                  className="w-full border-green-200 hover:bg-green-100"
-                >
-                  <TranslatedText textKey="android" defaultText="Android" />
-                </Button>
+                <TranslatedText textKey="android" defaultText="Android" />
               </a>
               <a 
                 href="https://apps.apple.com/us/app" 
                 target="_blank" 
                 rel="noopener noreferrer"
+                className="bg-black text-white py-2 px-4 rounded text-sm font-medium hover:bg-gray-800 transition"
               >
-                <Button 
-                  variant="outline" 
-                  className="w-full border-green-200 hover:bg-green-100"
-                >
-                  <TranslatedText textKey="ios" defaultText="iOS" />
-                </Button>
+                <TranslatedText textKey="ios" defaultText="iOS" />
               </a>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="mt-8 p-4 bg-orange-50 rounded-lg border border-orange-200">
-        <h3 className="text-lg font-semibold mb-2">
-          <TranslatedText textKey="liveStreamSchedule" defaultText="Live Stream Schedule" />
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <h4 className="font-medium mb-2">
-              <TranslatedText textKey="morningSchedule" defaultText="Morning Schedule" />
-            </h4>
-            <ul className="space-y-1 text-sm">
-              <li className="flex justify-between">
-                <span><TranslatedText textKey="suprabhatam" defaultText="Suprabhatam" /></span>
-                <span>5:00 AM - 5:30 AM</span>
-              </li>
-              <li className="flex justify-between">
-                <span><TranslatedText textKey="morningArchana" defaultText="Morning Archana" /></span>
-                <span>6:00 AM - 7:00 AM</span>
-              </li>
-              <li className="flex justify-between">
-                <span><TranslatedText textKey="vishnuSahasranamam" defaultText="Vishnu Sahasranamam" /></span>
-                <span>8:00 AM - 9:00 AM</span>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-medium mb-2">
-              <TranslatedText textKey="eveningSchedule" defaultText="Evening Schedule" />
-            </h4>
-            <ul className="space-y-1 text-sm">
-              <li className="flex justify-between">
-                <span><TranslatedText textKey="eveningAarti" defaultText="Evening Aarti" /></span>
-                <span>6:30 PM - 7:00 PM</span>
-              </li>
-              <li className="flex justify-between">
-                <span><TranslatedText textKey="bhajanSession" defaultText="Bhajan Session" /></span>
-                <span>7:30 PM - 8:30 PM</span>
-              </li>
-              <li className="flex justify-between">
-                <span><TranslatedText textKey="nightArchana" defaultText="Night Archana" /></span>
-                <span>9:00 PM - 9:30 PM</span>
-              </li>
-            </ul>
           </div>
         </div>
       </div>
