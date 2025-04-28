@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import TranslatedText from '@/components/TranslatedText';
 import PageHeader from '@/components/layout/PageHeader';
 import { Youtube, Radio, Video, Tv, Volume2, FileAudio, Smartphone } from 'lucide-react';
+import { useLanguage } from '@/hooks/use-language';
 
 const LiveStreamPage: React.FC = () => {
   const [activeStream, setActiveStream] = useState('main');
@@ -90,8 +91,8 @@ const LiveStreamPage: React.FC = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       <PageHeader
-        title={<TranslatedText en="Live Darshan" />}
-        description={<TranslatedText en="Experience temple ceremonies and events live" />}
+        title={<TranslatedText textKey="liveDarshan" defaultText="Live Darshan" />}
+        description={<TranslatedText textKey="liveStreamDescription" defaultText="Experience temple ceremonies and events live" />}
         icon={<Tv className="h-8 w-8 text-primary" />}
       />
 
@@ -335,8 +336,8 @@ const StreamCard: React.FC<{
         <div className="mb-2">
           {icon}
         </div>
-        <h3 className="font-medium">{title}</h3>
-        <p className="text-sm text-gray-500">{description}</p>
+        <h3 className="font-medium"><TranslatedText textKey={title} defaultText={title} /></h3>
+        <p className="text-sm text-gray-500"><TranslatedText textKey={description} defaultText={description} /></p>
       </CardContent>
     </Card>
   );
