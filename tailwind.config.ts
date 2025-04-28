@@ -98,6 +98,25 @@ export default {
         "fade-in": {
           "0%": { opacity: "0", transform: "translateY(10px)" },
           "100%": { opacity: "1", transform: "translateY(0)" }
+        },
+        "fade-in-up": {
+          "0%": { opacity: "0", transform: "translateY(20px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" }
+        },
+        "border-glow": {
+          "0%, 100%": { boxShadow: "0 0 5px rgba(255, 215, 0, 0.2)" },
+          "50%": { boxShadow: "0 0 15px rgba(255, 215, 0, 0.6)" }
+        },
+        "flicker": {
+          "0%, 100%": { opacity: "0.2" },
+          "50%": { opacity: "0.8" }
+        },
+        "shine": {
+          "100%": { transform: "translateX(100%)" }
+        },
+        "width-grow": {
+          "0%": { width: "0" },
+          "100%": { width: "100%" }
         }
       },
       animation: {
@@ -108,7 +127,13 @@ export default {
         "clouds-slowest": "float-clouds 60s linear infinite",
         "glow-slow": "glow-pulse 4s ease-in-out infinite",
         "rays-slow": "rays-rotate 60s linear infinite",
-        "fade-in": "fade-in 0.5s ease-out forwards"
+        "fade-in": "fade-in 0.5s ease-out forwards",
+        "fadeIn": "fade-in 1s ease-out forwards",
+        "fadeInUp": "fade-in-up 0.8s ease-out forwards",
+        "borderGlow": "border-glow 3s ease-in-out infinite",
+        "flicker": "flicker 3s ease-in-out infinite",
+        "shine": "shine 1s forwards linear",
+        "widthGrow": "width-grow 1.5s ease-out forwards"
       },
       boxShadow: {
         'glow': '0 0 15px rgba(255, 255, 255, 0.3)',
