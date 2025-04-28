@@ -159,7 +159,7 @@ const LiveStreamPage: React.FC = () => {
             <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white py-3 px-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Tv className="h-5 w-5" />
-                <h2 className="font-semibold text-lg">
+                <h2 className="font-semibold text-lg text-shadow-sm">
                   <TranslatedText textKey="liveNow" defaultText="Live Now" />
                 </h2>
               </div>
@@ -182,7 +182,7 @@ const LiveStreamPage: React.FC = () => {
               className="bg-gradient-to-br from-red-500 to-red-700 text-white py-2 px-3 rounded-md hover:shadow-lg transition flex items-center justify-center gap-2"
             >
               <Youtube className="h-4 w-4" />
-              <span className="font-medium text-sm">
+              <span className="font-medium text-sm text-shadow-sm">
                 <TranslatedText textKey="ppvpChannel" defaultText="PPVP Channel" />
               </span>
             </a>
@@ -193,7 +193,7 @@ const LiveStreamPage: React.FC = () => {
               className="bg-gradient-to-br from-blue-500 to-blue-700 text-white py-2 px-3 rounded-md hover:shadow-lg transition flex items-center justify-center gap-2"
             >
               <Youtube className="h-4 w-4" />
-              <span className="font-medium text-sm">
+              <span className="font-medium text-sm text-shadow-sm">
                 <TranslatedText textKey="vishweshaVani" defaultText="VishweshaVani" />
               </span>
             </a>
@@ -202,7 +202,7 @@ const LiveStreamPage: React.FC = () => {
               className="bg-gradient-to-br from-green-500 to-green-700 text-white py-2 px-3 rounded-md hover:shadow-lg transition flex items-center justify-center gap-2"
             >
               <Volume2 className="h-4 w-4" />
-              <span className="font-medium text-sm">
+              <span className="font-medium text-sm text-shadow-sm">
                 <TranslatedText textKey="templeRadio" defaultText="Temple Radio" />
               </span>
             </Button>
@@ -221,7 +221,7 @@ const LiveStreamPage: React.FC = () => {
           <div className="border-2 border-orange-200 rounded-lg overflow-hidden shadow-md">
             <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white py-3 px-4 flex items-center gap-2">
               <Calendar className="h-5 w-5" />
-              <h2 className="font-semibold text-lg">
+              <h2 className="font-semibold text-lg text-shadow-sm">
                 <TranslatedText textKey="liveStreamSchedule" defaultText="Live Stream Schedule" />
               </h2>
             </div>
