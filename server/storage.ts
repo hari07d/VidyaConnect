@@ -373,6 +373,10 @@ export class MemStorage implements IStorage {
     youtubeLink: number;
     heroImage: number;
     staffUser: number;
+    liveStreamSettings: number;
+    liveStreamChannel: number;
+    liveStreamSchedule: number;
+    liveStreamDeity: number;
   };
 
   constructor() {

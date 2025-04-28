@@ -25,7 +25,11 @@ import {
   insertOnboardingSchema,
   insertNotificationSchema,
   insertEventSchema,
-  insertDonationSchema
+  insertDonationSchema,
+  insertLiveStreamSettingsSchema,
+  insertLiveStreamChannelSchema,
+  insertLiveStreamScheduleSchema,
+  insertLiveStreamDeitySchema
 } from "@shared/schema";
 import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
@@ -2306,6 +2310,429 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating booking status:", error);
       res.status(500).json({ message: "Failed to update booking status" });
+    }
+  });
+
+  // LiveStream APIs
+  // LiveStream Settings
+  app.get("/api/livestream/settings", async (req, res) => {
+    try {
+      const active = req.query.active === "true";
+      let settings;
+      
+      if (active) {
+        settings = await storage.getActiveLiveStreamSettings();
+        if (!settings) {
+          return res.status(404).json({ error: "No active livestream settings found" });
+        }
+      } else {
+        const id = req.query.id ? parseInt(req.query.id as string, 10) : undefined;
+        if (id) {
+          settings = await storage.getLiveStreamSettingsById(id);
+          if (!settings) {
+            return res.status(404).json({ error: "LiveStream settings not found" });
+          }
+        } else {
+          // No specific ID and not asking for active only - return active settings if available
+          settings = await storage.getActiveLiveStreamSettings();
+        }
+      }
+      
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching livestream settings:", error);
+      res.status(500).json({ error: "Error fetching livestream settings" });
+    }
+  });
+
+  app.post("/api/admin/livestream/settings", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const result = insertLiveStreamSettingsSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const newSettings = await storage.createLiveStreamSettings(result.data, req.session.admin.id);
+      res.status(201).json(newSettings);
+    } catch (error) {
+      console.error("Error creating livestream settings:", error);
+      res.status(500).json({ error: "Error creating livestream settings" });
+    }
+  });
+
+  app.put("/api/admin/livestream/settings/:id", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      const settings = await storage.getLiveStreamSettingsById(id);
+      if (!settings) {
+        return res.status(404).json({ error: "LiveStream settings not found" });
+      }
+
+      const result = insertLiveStreamSettingsSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const updatedSettings = await storage.updateLiveStreamSettings(id, result.data);
+      res.json(updatedSettings);
+    } catch (error) {
+      console.error("Error updating livestream settings:", error);
+      res.status(500).json({ error: "Error updating livestream settings" });
+    }
+  });
+
+  app.delete("/api/admin/livestream/settings/:id", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      const settings = await storage.getLiveStreamSettingsById(id);
+      if (!settings) {
+        return res.status(404).json({ error: "LiveStream settings not found" });
+      }
+
+      await storage.deleteLiveStreamSettings(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting livestream settings:", error);
+      res.status(500).json({ error: "Error deleting livestream settings" });
+    }
+  });
+  
+  // LiveStream Channels
+  app.get("/api/livestream/channels", async (req, res) => {
+    try {
+      const settingsId = req.query.settingsId ? parseInt(req.query.settingsId as string, 10) : undefined;
+      
+      if (!settingsId) {
+        return res.status(400).json({ error: "settingsId query parameter is required" });
+      }
+      
+      const channels = await storage.getLiveStreamChannelsBySettings(settingsId);
+      res.json(channels);
+    } catch (error) {
+      console.error("Error fetching livestream channels:", error);
+      res.status(500).json({ error: "Error fetching livestream channels" });
+    }
+  });
+
+  app.post("/api/admin/livestream/channels", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const result = insertLiveStreamChannelSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      // Validate that referenced settings exist
+      const settings = await storage.getLiveStreamSettingsById(result.data.settingsId);
+      if (!settings) {
+        return res.status(400).json({ error: "Referenced LiveStream settings do not exist" });
+      }
+
+      const newChannel = await storage.createLiveStreamChannel(result.data);
+      res.status(201).json(newChannel);
+    } catch (error) {
+      console.error("Error creating livestream channel:", error);
+      res.status(500).json({ error: "Error creating livestream channel" });
+    }
+  });
+
+  app.get("/api/livestream/channels/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const channel = await storage.getLiveStreamChannelById(id);
+      if (!channel) {
+        return res.status(404).json({ error: "LiveStream channel not found" });
+      }
+      res.json(channel);
+    } catch (error) {
+      console.error("Error fetching livestream channel:", error);
+      res.status(500).json({ error: "Error fetching livestream channel" });
+    }
+  });
+
+  app.put("/api/admin/livestream/channels/:id", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      const channel = await storage.getLiveStreamChannelById(id);
+      if (!channel) {
+        return res.status(404).json({ error: "LiveStream channel not found" });
+      }
+
+      const result = insertLiveStreamChannelSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      // Validate that referenced settings exist if settingsId is being updated
+      if (result.data.settingsId) {
+        const settings = await storage.getLiveStreamSettingsById(result.data.settingsId);
+        if (!settings) {
+          return res.status(400).json({ error: "Referenced LiveStream settings do not exist" });
+        }
+      }
+
+      const updatedChannel = await storage.updateLiveStreamChannel(id, result.data);
+      res.json(updatedChannel);
+    } catch (error) {
+      console.error("Error updating livestream channel:", error);
+      res.status(500).json({ error: "Error updating livestream channel" });
+    }
+  });
+
+  app.delete("/api/admin/livestream/channels/:id", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      const channel = await storage.getLiveStreamChannelById(id);
+      if (!channel) {
+        return res.status(404).json({ error: "LiveStream channel not found" });
+      }
+
+      await storage.deleteLiveStreamChannel(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting livestream channel:", error);
+      res.status(500).json({ error: "Error deleting livestream channel" });
+    }
+  });
+  
+  // LiveStream Schedules
+  app.get("/api/livestream/schedules", async (req, res) => {
+    try {
+      const settingsId = req.query.settingsId ? parseInt(req.query.settingsId as string, 10) : undefined;
+      
+      if (!settingsId) {
+        return res.status(400).json({ error: "settingsId query parameter is required" });
+      }
+      
+      const schedules = await storage.getLiveStreamSchedulesBySettings(settingsId);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching livestream schedules:", error);
+      res.status(500).json({ error: "Error fetching livestream schedules" });
+    }
+  });
+
+  app.post("/api/admin/livestream/schedules", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const result = insertLiveStreamScheduleSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      // Validate that referenced settings exist
+      const settings = await storage.getLiveStreamSettingsById(result.data.settingsId);
+      if (!settings) {
+        return res.status(400).json({ error: "Referenced LiveStream settings do not exist" });
+      }
+
+      const newSchedule = await storage.createLiveStreamSchedule(result.data);
+      res.status(201).json(newSchedule);
+    } catch (error) {
+      console.error("Error creating livestream schedule:", error);
+      res.status(500).json({ error: "Error creating livestream schedule" });
+    }
+  });
+
+  app.get("/api/livestream/schedules/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const schedule = await storage.getLiveStreamScheduleById(id);
+      if (!schedule) {
+        return res.status(404).json({ error: "LiveStream schedule not found" });
+      }
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error fetching livestream schedule:", error);
+      res.status(500).json({ error: "Error fetching livestream schedule" });
+    }
+  });
+
+  app.put("/api/admin/livestream/schedules/:id", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      const schedule = await storage.getLiveStreamScheduleById(id);
+      if (!schedule) {
+        return res.status(404).json({ error: "LiveStream schedule not found" });
+      }
+
+      const result = insertLiveStreamScheduleSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      // Validate that referenced settings exist if settingsId is being updated
+      if (result.data.settingsId) {
+        const settings = await storage.getLiveStreamSettingsById(result.data.settingsId);
+        if (!settings) {
+          return res.status(400).json({ error: "Referenced LiveStream settings do not exist" });
+        }
+      }
+
+      const updatedSchedule = await storage.updateLiveStreamSchedule(id, result.data);
+      res.json(updatedSchedule);
+    } catch (error) {
+      console.error("Error updating livestream schedule:", error);
+      res.status(500).json({ error: "Error updating livestream schedule" });
+    }
+  });
+
+  app.delete("/api/admin/livestream/schedules/:id", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      const schedule = await storage.getLiveStreamScheduleById(id);
+      if (!schedule) {
+        return res.status(404).json({ error: "LiveStream schedule not found" });
+      }
+
+      await storage.deleteLiveStreamSchedule(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting livestream schedule:", error);
+      res.status(500).json({ error: "Error deleting livestream schedule" });
+    }
+  });
+  
+  // LiveStream Deities
+  app.get("/api/livestream/deities", async (req, res) => {
+    try {
+      const settingsId = req.query.settingsId ? parseInt(req.query.settingsId as string, 10) : undefined;
+      
+      if (!settingsId) {
+        return res.status(400).json({ error: "settingsId query parameter is required" });
+      }
+      
+      const deities = await storage.getLiveStreamDeitiesBySettings(settingsId);
+      res.json(deities);
+    } catch (error) {
+      console.error("Error fetching livestream deities:", error);
+      res.status(500).json({ error: "Error fetching livestream deities" });
+    }
+  });
+
+  app.post("/api/admin/livestream/deities", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const result = insertLiveStreamDeitySchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      // Validate that referenced settings exist
+      const settings = await storage.getLiveStreamSettingsById(result.data.settingsId);
+      if (!settings) {
+        return res.status(400).json({ error: "Referenced LiveStream settings do not exist" });
+      }
+
+      const newDeity = await storage.createLiveStreamDeity(result.data);
+      res.status(201).json(newDeity);
+    } catch (error) {
+      console.error("Error creating livestream deity:", error);
+      res.status(500).json({ error: "Error creating livestream deity" });
+    }
+  });
+
+  app.get("/api/livestream/deities/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const deity = await storage.getLiveStreamDeityById(id);
+      if (!deity) {
+        return res.status(404).json({ error: "LiveStream deity not found" });
+      }
+      res.json(deity);
+    } catch (error) {
+      console.error("Error fetching livestream deity:", error);
+      res.status(500).json({ error: "Error fetching livestream deity" });
+    }
+  });
+
+  app.put("/api/admin/livestream/deities/:id", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      const deity = await storage.getLiveStreamDeityById(id);
+      if (!deity) {
+        return res.status(404).json({ error: "LiveStream deity not found" });
+      }
+
+      const result = insertLiveStreamDeitySchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      // Validate that referenced settings exist if settingsId is being updated
+      if (result.data.settingsId) {
+        const settings = await storage.getLiveStreamSettingsById(result.data.settingsId);
+        if (!settings) {
+          return res.status(400).json({ error: "Referenced LiveStream settings do not exist" });
+        }
+      }
+
+      const updatedDeity = await storage.updateLiveStreamDeity(id, result.data);
+      res.json(updatedDeity);
+    } catch (error) {
+      console.error("Error updating livestream deity:", error);
+      res.status(500).json({ error: "Error updating livestream deity" });
+    }
+  });
+
+  app.delete("/api/admin/livestream/deities/:id", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session.admin) {
+        return res.status(401).json({ error: "Admin authentication required" });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      const deity = await storage.getLiveStreamDeityById(id);
+      if (!deity) {
+        return res.status(404).json({ error: "LiveStream deity not found" });
+      }
+
+      await storage.deleteLiveStreamDeity(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting livestream deity:", error);
+      res.status(500).json({ error: "Error deleting livestream deity" });
     }
   });
 
