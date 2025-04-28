@@ -211,7 +211,7 @@ const LiveStreamPage: React.FC = () => {
               onClick={() => setActiveStream('main')}
             >
               <PlayCircle className="h-4 w-4" />
-              <span className="font-medium text-sm">
+              <span className="font-medium text-sm text-shadow-sm">
                 <TranslatedText textKey="allChannels" defaultText="All Channels" />
               </span>
             </Button>
