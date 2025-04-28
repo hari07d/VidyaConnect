@@ -1407,6 +1407,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   });
+  
+  // Projects API
+  app.get("/api/projects", async (_req, res) => {
+    try {
+      const projects = await storage.getAllProjects();
+      res.json(projects);
+    } catch (error) {
+      console.error("Failed to fetch projects:", error);
+      res.status(500).json({ message: "Failed to fetch projects" });
+    }
+  });
 
   app.delete("/api/donations/:id", authenticateAdmin, async (req, res) => {
     try {
