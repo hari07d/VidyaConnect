@@ -29,6 +29,7 @@ import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
 import DonationPage from "@/pages/DonationPage";
+import LiveStreamPage from "@/pages/LiveStreamPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
 import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { PrivacyProvider } from "@/contexts/PrivacyContext";
@@ -248,6 +249,7 @@ function Router() {
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                 </Route>
                 <Route path="/donations" component={DonationPage} />
+                <Route path="/live-stream" component={LiveStreamPage} />
                 {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
                 <Route path="/language">
                   <script dangerouslySetInnerHTML={{
