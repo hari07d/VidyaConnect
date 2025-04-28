@@ -91,7 +91,7 @@ const LiveStreamPage: React.FC = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       <PageHeader
-        title={<TranslatedText textKey="liveDarshan" defaultText="Live Darshan" />}
+        title={<TranslatedText textKey="liveStreaming" defaultText="Temple Live Streaming" />}
         description={<TranslatedText textKey="liveStreamDescription" defaultText="Experience temple ceremonies and events live" />}
         icon={<Tv className="h-8 w-8 text-primary" />}
       />
@@ -105,7 +105,7 @@ const LiveStreamPage: React.FC = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Tv className="h-5 w-5 text-orange-500" />
-              <TranslatedText textKey="svbcChannel" defaultText="SVBC Channel" />
+              <TranslatedText textKey="templeChannels" defaultText="Temple Channels" />
             </CardTitle>
             <CardDescription>
               <TranslatedText textKey="mainTempleLiveStream" defaultText="Main temple live stream" />
@@ -231,65 +231,6 @@ const LiveStreamPage: React.FC = () => {
           </CardContent>
         </Card>
       </div>
-
-      <Card className="mt-8">
-        <CardHeader>
-          <CardTitle>
-            <TranslatedText textKey="languageStreams" defaultText="Language Streams" />
-          </CardTitle>
-          <CardDescription>
-            <TranslatedText textKey="watchInDifferentLanguages" defaultText="Watch live streams in different languages" />
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="all" className="w-full">
-            <TabsList className="grid grid-cols-4 mb-4">
-              <TabsTrigger value="all" onClick={() => setActiveStream('main')}>
-                <TranslatedText textKey="main" defaultText="Main" />
-              </TabsTrigger>
-              <TabsTrigger value="telugu" onClick={() => setActiveStream('telugu')}>
-                <TranslatedText textKey="telugu" defaultText="Telugu" />
-              </TabsTrigger>
-              <TabsTrigger value="kannada" onClick={() => setActiveStream('kannada')}>
-                <TranslatedText textKey="kannada" defaultText="Kannada" />
-              </TabsTrigger>
-              <TabsTrigger value="hindi" onClick={() => setActiveStream('hindi')}>
-                <TranslatedText textKey="hindi" defaultText="Hindi" />
-              </TabsTrigger>
-            </TabsList>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <StreamCard 
-                title="Main Stream"
-                description="Daily ceremonies and events" 
-                icon={<Video className="h-8 w-8 text-orange-500" />}
-                onClick={() => setActiveStream('main')}
-              />
-              
-              <StreamCard 
-                title="Telugu Stream"
-                description="With Telugu commentary" 
-                icon={<Video className="h-8 w-8 text-purple-500" />}
-                onClick={() => setActiveStream('telugu')}
-              />
-              
-              <StreamCard 
-                title="Kannada Stream"
-                description="With Kannada commentary" 
-                icon={<Video className="h-8 w-8 text-blue-500" />}
-                onClick={() => setActiveStream('kannada')}
-              />
-              
-              <StreamCard 
-                title="Hindi Stream"
-                description="With Hindi commentary" 
-                icon={<Video className="h-8 w-8 text-green-500" />}
-                onClick={() => setActiveStream('hindi')}
-              />
-            </div>
-          </Tabs>
-        </CardContent>
-      </Card>
 
       <div className="mt-8 p-4 bg-orange-50 rounded-lg border border-orange-200">
         <h3 className="text-lg font-semibold mb-2">
