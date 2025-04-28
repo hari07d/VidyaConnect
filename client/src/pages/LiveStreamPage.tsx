@@ -105,10 +105,10 @@ const LiveStreamPage: React.FC = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Tv className="h-5 w-5 text-orange-500" />
-              <TranslatedText en="SVBC Channel" />
+              <TranslatedText textKey="svbcChannel" defaultText="SVBC Channel" />
             </CardTitle>
             <CardDescription>
-              <TranslatedText en="Main temple live stream" />
+              <TranslatedText textKey="mainTempleLiveStream" defaultText="Main temple live stream" />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -118,7 +118,7 @@ const LiveStreamPage: React.FC = () => {
                 className="border-orange-200 hover:bg-orange-100"
                 onClick={() => setActiveStream('main')}
               >
-                <TranslatedText en="Watch Live" />
+                <TranslatedText textKey="watchLive" defaultText="Watch Live" />
               </Button>
               <a 
                 href="https://www.youtube.com/channel/UC5yo7SbPH-U8PSuhJMXF8xA" 
@@ -130,7 +130,7 @@ const LiveStreamPage: React.FC = () => {
                   className="w-full border-orange-200 hover:bg-orange-100"
                 >
                   <Youtube className="mr-2 h-4 w-4" />
-                  <TranslatedText en="YouTube" />
+                  <TranslatedText textKey="youtube" defaultText="YouTube" />
                 </Button>
               </a>
             </div>
@@ -141,10 +141,10 @@ const LiveStreamPage: React.FC = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Radio className="h-5 w-5 text-blue-500" />
-              <TranslatedText en="Temple Radio" />
+              <TranslatedText textKey="templeRadio" defaultText="Temple Radio" />
             </CardTitle>
             <CardDescription>
-              <TranslatedText en="Bhajans and spiritual talks" />
+              <TranslatedText textKey="bhajansAndTalks" defaultText="Bhajans and spiritual talks" />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -155,7 +155,7 @@ const LiveStreamPage: React.FC = () => {
                 onClick={() => setActiveStream('radio')}
               >
                 <Volume2 className="mr-2 h-4 w-4" />
-                <TranslatedText en="Listen Live" />
+                <TranslatedText textKey="listenLive" defaultText="Listen Live" />
               </Button>
               <a 
                 href="https://soundcloud.com/temple-radio" 
@@ -167,7 +167,7 @@ const LiveStreamPage: React.FC = () => {
                   className="w-full border-blue-200 hover:bg-blue-100"
                 >
                   <FileAudio className="mr-2 h-4 w-4" />
-                  <TranslatedText en="Archives" />
+                  <TranslatedText textKey="archives" defaultText="Archives" />
                 </Button>
               </a>
             </div>
@@ -178,10 +178,10 @@ const LiveStreamPage: React.FC = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Smartphone className="h-5 w-5 text-green-500" />
-              <TranslatedText en="Mobile App" />
+              <TranslatedText textKey="mobileApp" defaultText="Mobile App" />
             </CardTitle>
             <CardDescription>
-              <TranslatedText en="Download our mobile application" />
+              <TranslatedText textKey="downloadApp" defaultText="Download our mobile application" />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -195,7 +195,7 @@ const LiveStreamPage: React.FC = () => {
                   variant="outline" 
                   className="w-full border-green-200 hover:bg-green-100"
                 >
-                  <TranslatedText en="Android" />
+                  <TranslatedText textKey="android" defaultText="Android" />
                 </Button>
               </a>
               <a 
@@ -207,7 +207,7 @@ const LiveStreamPage: React.FC = () => {
                   variant="outline" 
                   className="w-full border-green-200 hover:bg-green-100"
                 >
-                  <TranslatedText en="iOS" />
+                  <TranslatedText textKey="ios" defaultText="iOS" />
                 </Button>
               </a>
             </div>
@@ -218,26 +218,26 @@ const LiveStreamPage: React.FC = () => {
       <Card className="mt-8">
         <CardHeader>
           <CardTitle>
-            <TranslatedText en="Language Streams" />
+            <TranslatedText textKey="languageStreams" defaultText="Language Streams" />
           </CardTitle>
           <CardDescription>
-            <TranslatedText en="Watch live streams in different languages" />
+            <TranslatedText textKey="watchInDifferentLanguages" defaultText="Watch live streams in different languages" />
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="all" className="w-full">
             <TabsList className="grid grid-cols-4 mb-4">
               <TabsTrigger value="all" onClick={() => setActiveStream('main')}>
-                <TranslatedText en="Main" />
+                <TranslatedText textKey="main" defaultText="Main" />
               </TabsTrigger>
               <TabsTrigger value="telugu" onClick={() => setActiveStream('telugu')}>
-                <TranslatedText en="Telugu" />
+                <TranslatedText textKey="telugu" defaultText="Telugu" />
               </TabsTrigger>
               <TabsTrigger value="kannada" onClick={() => setActiveStream('kannada')}>
-                <TranslatedText en="Kannada" />
+                <TranslatedText textKey="kannada" defaultText="Kannada" />
               </TabsTrigger>
               <TabsTrigger value="hindi" onClick={() => setActiveStream('hindi')}>
-                <TranslatedText en="Hindi" />
+                <TranslatedText textKey="hindi" defaultText="Hindi" />
               </TabsTrigger>
             </TabsList>
             
@@ -276,43 +276,43 @@ const LiveStreamPage: React.FC = () => {
 
       <div className="mt-8 p-4 bg-orange-50 rounded-lg border border-orange-200">
         <h3 className="text-lg font-semibold mb-2">
-          <TranslatedText en="Live Stream Schedule" />
+          <TranslatedText textKey="liveStreamSchedule" defaultText="Live Stream Schedule" />
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <h4 className="font-medium mb-2">
-              <TranslatedText en="Morning Schedule" />
+              <TranslatedText textKey="morningSchedule" defaultText="Morning Schedule" />
             </h4>
             <ul className="space-y-1 text-sm">
               <li className="flex justify-between">
-                <span><TranslatedText en="Suprabhatam" /></span>
+                <span><TranslatedText textKey="suprabhatam" defaultText="Suprabhatam" /></span>
                 <span>5:00 AM - 5:30 AM</span>
               </li>
               <li className="flex justify-between">
-                <span><TranslatedText en="Morning Archana" /></span>
+                <span><TranslatedText textKey="morningArchana" defaultText="Morning Archana" /></span>
                 <span>6:00 AM - 7:00 AM</span>
               </li>
               <li className="flex justify-between">
-                <span><TranslatedText en="Vishnu Sahasranamam" /></span>
+                <span><TranslatedText textKey="vishnuSahasranamam" defaultText="Vishnu Sahasranamam" /></span>
                 <span>8:00 AM - 9:00 AM</span>
               </li>
             </ul>
           </div>
           <div>
             <h4 className="font-medium mb-2">
-              <TranslatedText en="Evening Schedule" />
+              <TranslatedText textKey="eveningSchedule" defaultText="Evening Schedule" />
             </h4>
             <ul className="space-y-1 text-sm">
               <li className="flex justify-between">
-                <span><TranslatedText en="Evening Aarti" /></span>
+                <span><TranslatedText textKey="eveningAarti" defaultText="Evening Aarti" /></span>
                 <span>6:30 PM - 7:00 PM</span>
               </li>
               <li className="flex justify-between">
-                <span><TranslatedText en="Bhajan Session" /></span>
+                <span><TranslatedText textKey="bhajanSession" defaultText="Bhajan Session" /></span>
                 <span>7:30 PM - 8:30 PM</span>
               </li>
               <li className="flex justify-between">
-                <span><TranslatedText en="Night Archana" /></span>
+                <span><TranslatedText textKey="nightArchana" defaultText="Night Archana" /></span>
                 <span>9:00 PM - 9:30 PM</span>
               </li>
             </ul>
