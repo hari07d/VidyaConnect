@@ -29,7 +29,13 @@ import {
   insertLiveStreamSettingsSchema,
   insertLiveStreamChannelSchema,
   insertLiveStreamScheduleSchema,
-  insertLiveStreamDeitySchema
+  insertLiveStreamDeitySchema,
+  insertSpiritualActivityTypeSchema,
+  insertSpiritualActivitySchema,
+  insertSpiritualActivityLogSchema,
+  insertSpiritualMilestoneSchema,
+  insertDevoteeAchievementSchema,
+  insertDevoteeLevelSchema
 } from "@shared/schema";
 import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
@@ -2728,6 +2734,377 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting livestream deity:", error);
       res.status(500).json({ error: "Error deleting livestream deity" });
+    }
+  });
+
+  // =========================================================================
+  // Spiritual Activity Tracking API Routes
+  // =========================================================================
+  
+  // Activity Types
+  app.get("/api/spiritual/activity-types", async (_req, res) => {
+    try {
+      const activityTypes = await storage.getAllSpiritualActivityTypes();
+      res.json(activityTypes);
+    } catch (error) {
+      console.error("Error fetching spiritual activity types:", error);
+      res.status(500).json({ message: "Failed to fetch spiritual activity types" });
+    }
+  });
+
+  app.get("/api/spiritual/activity-types/:id", async (req, res) => {
+    try {
+      const activityType = await storage.getSpiritualActivityTypeById(parseInt(req.params.id, 10));
+      if (!activityType) {
+        return res.status(404).json({ message: "Spiritual activity type not found" });
+      }
+      res.json(activityType);
+    } catch (error) {
+      console.error("Error fetching spiritual activity type:", error);
+      res.status(500).json({ message: "Failed to fetch spiritual activity type" });
+    }
+  });
+
+  app.post("/api/admin/spiritual/activity-types", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertSpiritualActivityTypeSchema.parse(req.body);
+      const activityType = await storage.createSpiritualActivityType(data, req.session.admin.id);
+      res.status(201).json(activityType);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating spiritual activity type:", error);
+        res.status(500).json({ message: "Failed to create spiritual activity type" });
+      }
+    }
+  });
+
+  app.put("/api/admin/spiritual/activity-types/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertSpiritualActivityTypeSchema.parse(req.body);
+      const activityType = await storage.updateSpiritualActivityType(
+        parseInt(req.params.id, 10),
+        data
+      );
+      res.json(activityType);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating spiritual activity type:", error);
+        res.status(500).json({ message: "Failed to update spiritual activity type" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/spiritual/activity-types/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteSpiritualActivityType(parseInt(req.params.id, 10));
+      res.json({ message: "Spiritual activity type deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting spiritual activity type:", error);
+      res.status(500).json({ message: "Failed to delete spiritual activity type" });
+    }
+  });
+
+  // Spiritual Activities
+  app.get("/api/spiritual/activities/devotee/:devoteeId", async (req, res) => {
+    try {
+      const activities = await storage.getDevoteeSpiritualActivities(parseInt(req.params.devoteeId, 10));
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching devotee spiritual activities:", error);
+      res.status(500).json({ message: "Failed to fetch devotee spiritual activities" });
+    }
+  });
+
+  app.get("/api/spiritual/activities/:id", async (req, res) => {
+    try {
+      const activity = await storage.getSpiritualActivityById(parseInt(req.params.id, 10));
+      if (!activity) {
+        return res.status(404).json({ message: "Spiritual activity not found" });
+      }
+      res.json(activity);
+    } catch (error) {
+      console.error("Error fetching spiritual activity:", error);
+      res.status(500).json({ message: "Failed to fetch spiritual activity" });
+    }
+  });
+
+  app.post("/api/spiritual/activities", async (req, res) => {
+    try {
+      const data = insertSpiritualActivitySchema.parse(req.body);
+      const activity = await storage.createSpiritualActivity(data);
+      res.status(201).json(activity);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating spiritual activity:", error);
+        res.status(500).json({ message: "Failed to create spiritual activity" });
+      }
+    }
+  });
+
+  app.put("/api/spiritual/activities/:id", async (req, res) => {
+    try {
+      const data = insertSpiritualActivitySchema.parse(req.body);
+      const activity = await storage.updateSpiritualActivity(parseInt(req.params.id, 10), data);
+      res.json(activity);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating spiritual activity:", error);
+        res.status(500).json({ message: "Failed to update spiritual activity" });
+      }
+    }
+  });
+
+  app.delete("/api/spiritual/activities/:id", async (req, res) => {
+    try {
+      await storage.deleteSpiritualActivity(parseInt(req.params.id, 10));
+      res.json({ message: "Spiritual activity deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting spiritual activity:", error);
+      res.status(500).json({ message: "Failed to delete spiritual activity" });
+    }
+  });
+
+  // Activity Logs
+  app.get("/api/spiritual/logs/activity/:activityId", async (req, res) => {
+    try {
+      const logs = await storage.getSpiritualActivityLogs(parseInt(req.params.activityId, 10));
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching spiritual activity logs:", error);
+      res.status(500).json({ message: "Failed to fetch spiritual activity logs" });
+    }
+  });
+
+  app.get("/api/spiritual/logs/devotee/:devoteeId", async (req, res) => {
+    try {
+      const logs = await storage.getDevoteeSpiritualActivityLogs(parseInt(req.params.devoteeId, 10));
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching devotee spiritual activity logs:", error);
+      res.status(500).json({ message: "Failed to fetch devotee spiritual activity logs" });
+    }
+  });
+
+  app.post("/api/spiritual/logs", async (req, res) => {
+    try {
+      const data = insertSpiritualActivityLogSchema.parse(req.body);
+      const log = await storage.createSpiritualActivityLog(data);
+      res.status(201).json(log);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating spiritual activity log:", error);
+        res.status(500).json({ message: "Failed to create spiritual activity log" });
+      }
+    }
+  });
+
+  app.delete("/api/spiritual/logs/:id", async (req, res) => {
+    try {
+      await storage.deleteSpiritualActivityLog(parseInt(req.params.id, 10));
+      res.json({ message: "Spiritual activity log deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting spiritual activity log:", error);
+      res.status(500).json({ message: "Failed to delete spiritual activity log" });
+    }
+  });
+
+  // Spiritual Milestones
+  app.get("/api/spiritual/milestones/devotee/:devoteeId", async (req, res) => {
+    try {
+      const milestones = await storage.getDevoteeSpiritualMilestones(parseInt(req.params.devoteeId, 10));
+      res.json(milestones);
+    } catch (error) {
+      console.error("Error fetching devotee spiritual milestones:", error);
+      res.status(500).json({ message: "Failed to fetch devotee spiritual milestones" });
+    }
+  });
+
+  app.get("/api/spiritual/milestones/:id", async (req, res) => {
+    try {
+      const milestone = await storage.getSpiritualMilestoneById(parseInt(req.params.id, 10));
+      if (!milestone) {
+        return res.status(404).json({ message: "Spiritual milestone not found" });
+      }
+      res.json(milestone);
+    } catch (error) {
+      console.error("Error fetching spiritual milestone:", error);
+      res.status(500).json({ message: "Failed to fetch spiritual milestone" });
+    }
+  });
+
+  app.post("/api/spiritual/milestones", async (req, res) => {
+    try {
+      const data = insertSpiritualMilestoneSchema.parse(req.body);
+      const milestone = await storage.createSpiritualMilestone(data);
+      res.status(201).json(milestone);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating spiritual milestone:", error);
+        res.status(500).json({ message: "Failed to create spiritual milestone" });
+      }
+    }
+  });
+
+  app.delete("/api/spiritual/milestones/:id", async (req, res) => {
+    try {
+      await storage.deleteSpiritualMilestone(parseInt(req.params.id, 10));
+      res.json({ message: "Spiritual milestone deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting spiritual milestone:", error);
+      res.status(500).json({ message: "Failed to delete spiritual milestone" });
+    }
+  });
+
+  // Devotee Achievements
+  app.get("/api/spiritual/achievements/devotee/:devoteeId", async (req, res) => {
+    try {
+      const achievements = await storage.getDevoteeAchievements(parseInt(req.params.devoteeId, 10));
+      res.json(achievements);
+    } catch (error) {
+      console.error("Error fetching devotee achievements:", error);
+      res.status(500).json({ message: "Failed to fetch devotee achievements" });
+    }
+  });
+
+  app.get("/api/spiritual/achievements/:id", async (req, res) => {
+    try {
+      const achievement = await storage.getDevoteeAchievementById(parseInt(req.params.id, 10));
+      if (!achievement) {
+        return res.status(404).json({ message: "Devotee achievement not found" });
+      }
+      res.json(achievement);
+    } catch (error) {
+      console.error("Error fetching devotee achievement:", error);
+      res.status(500).json({ message: "Failed to fetch devotee achievement" });
+    }
+  });
+
+  app.post("/api/spiritual/achievements", async (req, res) => {
+    try {
+      const data = insertDevoteeAchievementSchema.parse(req.body);
+      const achievement = await storage.createDevoteeAchievement(data);
+      res.status(201).json(achievement);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating devotee achievement:", error);
+        res.status(500).json({ message: "Failed to create devotee achievement" });
+      }
+    }
+  });
+
+  app.put("/api/spiritual/achievements/:id", async (req, res) => {
+    try {
+      const data = insertDevoteeAchievementSchema.parse(req.body);
+      const achievement = await storage.updateDevoteeAchievement(parseInt(req.params.id, 10), data);
+      res.json(achievement);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating devotee achievement:", error);
+        res.status(500).json({ message: "Failed to update devotee achievement" });
+      }
+    }
+  });
+
+  app.delete("/api/spiritual/achievements/:id", async (req, res) => {
+    try {
+      await storage.deleteDevoteeAchievement(parseInt(req.params.id, 10));
+      res.json({ message: "Devotee achievement deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting devotee achievement:", error);
+      res.status(500).json({ message: "Failed to delete devotee achievement" });
+    }
+  });
+
+  // Devotee Levels
+  app.get("/api/spiritual/levels", async (_req, res) => {
+    try {
+      const levels = await storage.getAllDevoteeLevels();
+      res.json(levels);
+    } catch (error) {
+      console.error("Error fetching devotee levels:", error);
+      res.status(500).json({ message: "Failed to fetch devotee levels" });
+    }
+  });
+
+  app.get("/api/spiritual/levels/:id", async (req, res) => {
+    try {
+      const level = await storage.getDevoteeLevelById(parseInt(req.params.id, 10));
+      if (!level) {
+        return res.status(404).json({ message: "Devotee level not found" });
+      }
+      res.json(level);
+    } catch (error) {
+      console.error("Error fetching devotee level:", error);
+      res.status(500).json({ message: "Failed to fetch devotee level" });
+    }
+  });
+
+  app.get("/api/spiritual/levels/points/:points", async (req, res) => {
+    try {
+      const level = await storage.getDevoteeLevelByPoints(parseInt(req.params.points, 10));
+      if (!level) {
+        return res.status(404).json({ message: "No matching devotee level found" });
+      }
+      res.json(level);
+    } catch (error) {
+      console.error("Error fetching devotee level by points:", error);
+      res.status(500).json({ message: "Failed to fetch devotee level by points" });
+    }
+  });
+
+  app.post("/api/admin/spiritual/levels", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertDevoteeLevelSchema.parse(req.body);
+      const level = await storage.createDevoteeLevel(data, req.session.admin.id);
+      res.status(201).json(level);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating devotee level:", error);
+        res.status(500).json({ message: "Failed to create devotee level" });
+      }
+    }
+  });
+
+  app.put("/api/admin/spiritual/levels/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertDevoteeLevelSchema.parse(req.body);
+      const level = await storage.updateDevoteeLevel(parseInt(req.params.id, 10), data);
+      res.json(level);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating devotee level:", error);
+        res.status(500).json({ message: "Failed to update devotee level" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/spiritual/levels/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteDevoteeLevel(parseInt(req.params.id, 10));
+      res.json({ message: "Devotee level deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting devotee level:", error);
+      res.status(500).json({ message: "Failed to delete devotee level" });
     }
   });
 
