@@ -64,6 +64,19 @@ import {
   type FeedbackSurvey,
   type SurveyQuestion,
   type SurveyResponse,
+  // Spiritual activity tracking types
+  type SpiritualActivityType,
+  type SpiritualActivity,
+  type SpiritualActivityLog,
+  type SpiritualMilestone,
+  type DevoteeAchievement,
+  type DevoteeLevel,
+  type InsertSpiritualActivityType,
+  type InsertSpiritualActivity,
+  type InsertSpiritualActivityLog,
+  type InsertSpiritualMilestone,
+  type InsertDevoteeAchievement,
+  type InsertDevoteeLevel,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -272,6 +285,49 @@ export interface IStorage {
   getHeroImagesByPage(page: string): Promise<HeroImage[]>;
   updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage>;
   deleteHeroImage(id: number): Promise<void>;
+  
+  // Spiritual Activity Tracking Management
+  // Activity Types
+  createSpiritualActivityType(type: InsertSpiritualActivityType, adminId: number): Promise<SpiritualActivityType>;
+  getSpiritualActivityTypeById(id: number): Promise<SpiritualActivityType | null>;
+  getAllSpiritualActivityTypes(): Promise<SpiritualActivityType[]>;
+  updateSpiritualActivityType(id: number, type: Partial<InsertSpiritualActivityType>): Promise<SpiritualActivityType>;
+  deleteSpiritualActivityType(id: number): Promise<void>;
+  
+  // Spiritual Activities
+  createSpiritualActivity(activity: InsertSpiritualActivity): Promise<SpiritualActivity>;
+  getSpiritualActivityById(id: number): Promise<SpiritualActivity | null>;
+  getDevoteeSpiritualActivities(devoteeId: number): Promise<SpiritualActivity[]>;
+  updateSpiritualActivity(id: number, activity: Partial<InsertSpiritualActivity>): Promise<SpiritualActivity>;
+  deleteSpiritualActivity(id: number): Promise<void>;
+  
+  // Activity Logs
+  createSpiritualActivityLog(log: InsertSpiritualActivityLog): Promise<SpiritualActivityLog>;
+  getSpiritualActivityLogById(id: number): Promise<SpiritualActivityLog | null>;
+  getSpiritualActivityLogs(activityId: number): Promise<SpiritualActivityLog[]>;
+  getDevoteeSpiritualActivityLogs(devoteeId: number): Promise<SpiritualActivityLog[]>;
+  deleteSpiritualActivityLog(id: number): Promise<void>;
+  
+  // Spiritual Milestones
+  createSpiritualMilestone(milestone: InsertSpiritualMilestone): Promise<SpiritualMilestone>;
+  getSpiritualMilestoneById(id: number): Promise<SpiritualMilestone | null>;
+  getDevoteeSpiritualMilestones(devoteeId: number): Promise<SpiritualMilestone[]>;
+  deleteSpiritualMilestone(id: number): Promise<void>;
+  
+  // Devotee Achievements
+  createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement>;
+  getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null>;
+  getDevoteeAchievements(devoteeId: number): Promise<DevoteeAchievement[]>;
+  updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement>;
+  deleteDevoteeAchievement(id: number): Promise<void>;
+  
+  // Devotee Levels
+  createDevoteeLevel(level: InsertDevoteeLevel, adminId: number): Promise<DevoteeLevel>;
+  getDevoteeLevelById(id: number): Promise<DevoteeLevel | null>;
+  getAllDevoteeLevels(): Promise<DevoteeLevel[]>;
+  getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null>;
+  updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel>;
+  deleteDevoteeLevel(id: number): Promise<void>;
   
   // LiveStream Management
   // Settings

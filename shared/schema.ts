@@ -378,6 +378,93 @@ export const youtubeLinks = pgTable("youtube_links", {
   createdBy: serial("created_by").references(() => adminUsers.id),
 });
 
+// Spiritual Activities Tracking
+export const spiritualActivityTypes = pgTable("spiritual_activity_types", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(), // e.g., "Meditation", "Scripture Reading", "Temple Visit"
+  description: text("description").notNull(),
+  category: text("category").notNull(), // e.g., "Bhakti", "Jnana", "Karma"
+  pointsPerUnit: integer("points_per_unit").notNull().default(10), // Points earned per unit (minute, session, etc.)
+  unitType: text("unit_type").notNull(), // "minutes", "sessions", "chapters", etc.
+  icon: text("icon"), // Icon name or class for frontend display
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+export const spiritualActivities = pgTable("spiritual_activities", {
+  id: serial("id").primaryKey(),
+  devoteeId: serial("devotee_id").references(() => devotees.id),
+  activityTypeId: serial("activity_type_id").references(() => spiritualActivityTypes.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date"), // For ongoing activities, this can be null
+  targetValue: integer("target_value").notNull(), // e.g., 30 minutes per day, 108 mantras, etc.
+  currentValue: integer("current_value").notNull().default(0),
+  completionPercentage: integer("completion_percentage").notNull().default(0),
+  frequency: text("frequency").notNull(), // "daily", "weekly", "monthly"
+  status: text("status").notNull().default("in-progress"), // "in-progress", "completed", "paused"
+  pointsEarned: integer("points_earned").notNull().default(0),
+  milestones: jsonb("milestones").default([]), // Array of milestone objects
+  notes: text("notes"),
+  reminderEnabled: boolean("reminder_enabled").default(false),
+  reminderTime: text("reminder_time"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const spiritualActivityLogs = pgTable("spiritual_activity_logs", {
+  id: serial("id").primaryKey(),
+  activityId: serial("activity_id").references(() => spiritualActivities.id),
+  devoteeId: serial("devotee_id").references(() => devotees.id),
+  date: date("date").notNull(),
+  value: integer("value").notNull(), // The amount completed (minutes, chapters, etc.)
+  notes: text("notes"),
+  pointsEarned: integer("points_earned").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const spiritualMilestones = pgTable("spiritual_milestones", {
+  id: serial("id").primaryKey(),
+  devoteeId: serial("devotee_id").references(() => devotees.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // "achievement", "level-up", "special"
+  pointsAwarded: integer("points_awarded").notNull(),
+  date: date("date").notNull(),
+  relatedActivityId: integer("related_activity_id"), // Optional reference to a specific activity
+  iconClass: text("icon_class"), // CSS class for displaying an icon
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const devoteeAchievements = pgTable("devotee_achievements", {
+  id: serial("id").primaryKey(),
+  devoteeId: serial("devotee_id").references(() => devotees.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  pointsAwarded: integer("points_awarded").notNull(),
+  awardedDate: date("awarded_date").notNull(),
+  badge: text("badge"), // Path to badge image
+  level: integer("level").notNull().default(1),
+  isPublic: boolean("is_public").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const devoteeLevels = pgTable("devotee_levels", {
+  id: serial("id").primaryKey(),
+  level: integer("level").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  pointsRequired: integer("points_required").notNull(),
+  benefits: jsonb("benefits"), // Array of benefits at this level
+  iconClass: text("icon_class"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // LiveStream Management
 export const liveStreamSettings = pgTable("live_stream_settings", {
   id: serial("id").primaryKey(),
@@ -640,6 +727,77 @@ export const insertProjectSchema = createInsertSchema(projects).pick({
   images: true,
 });
 
+// Add insert schemas for spiritual activity tracking
+export const insertSpiritualActivityTypeSchema = createInsertSchema(spiritualActivityTypes).pick({
+  name: true,
+  description: true,
+  category: true,
+  pointsPerUnit: true,
+  unitType: true,
+  icon: true,
+  isActive: true,
+});
+
+export const insertSpiritualActivitySchema = createInsertSchema(spiritualActivities).pick({
+  devoteeId: true,
+  activityTypeId: true,
+  title: true,
+  description: true,
+  startDate: true,
+  endDate: true,
+  targetValue: true,
+  currentValue: true,
+  completionPercentage: true,
+  frequency: true,
+  status: true,
+  pointsEarned: true,
+  milestones: true,
+  notes: true,
+  reminderEnabled: true,
+  reminderTime: true,
+});
+
+export const insertSpiritualActivityLogSchema = createInsertSchema(spiritualActivityLogs).pick({
+  activityId: true,
+  devoteeId: true,
+  date: true,
+  value: true,
+  notes: true,
+  pointsEarned: true,
+});
+
+export const insertSpiritualMilestoneSchema = createInsertSchema(spiritualMilestones).pick({
+  devoteeId: true,
+  title: true,
+  description: true,
+  category: true,
+  pointsAwarded: true,
+  date: true,
+  relatedActivityId: true,
+  iconClass: true,
+});
+
+export const insertDevoteeAchievementSchema = createInsertSchema(devoteeAchievements).pick({
+  devoteeId: true,
+  title: true,
+  description: true,
+  category: true,
+  pointsAwarded: true,
+  awardedDate: true,
+  badge: true,
+  level: true,
+  isPublic: true,
+});
+
+export const insertDevoteeLevelSchema = createInsertSchema(devoteeLevels).pick({
+  level: true,
+  title: true,
+  description: true,
+  pointsRequired: true,
+  benefits: true,
+  iconClass: true,
+});
+
 export const insertGallerySchema = createInsertSchema(gallery).pick({
   title: true,
   description: true,
@@ -778,6 +936,14 @@ export type LiveStreamChannel = typeof liveStreamChannels.$inferSelect;
 export type LiveStreamSchedule = typeof liveStreamSchedules.$inferSelect;
 export type LiveStreamDeity = typeof liveStreamDeities.$inferSelect;
 
+// Spiritual activity tracking types
+export type SpiritualActivityType = typeof spiritualActivityTypes.$inferSelect;
+export type SpiritualActivity = typeof spiritualActivities.$inferSelect;
+export type SpiritualActivityLog = typeof spiritualActivityLogs.$inferSelect;
+export type SpiritualMilestone = typeof spiritualMilestones.$inferSelect;
+export type DevoteeAchievement = typeof devoteeAchievements.$inferSelect;
+export type DevoteeLevel = typeof devoteeLevels.$inferSelect;
+
 
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
 export type InsertSchedule = z.infer<typeof insertScheduleSchema>;
@@ -813,6 +979,14 @@ export type InsertLiveStreamSettings = z.infer<typeof insertLiveStreamSettingsSc
 export type InsertLiveStreamChannel = z.infer<typeof insertLiveStreamChannelSchema>;
 export type InsertLiveStreamSchedule = z.infer<typeof insertLiveStreamScheduleSchema>;
 export type InsertLiveStreamDeity = z.infer<typeof insertLiveStreamDeitySchema>;
+
+// Spiritual activity tracking insert types
+export type InsertSpiritualActivityType = z.infer<typeof insertSpiritualActivityTypeSchema>;
+export type InsertSpiritualActivity = z.infer<typeof insertSpiritualActivitySchema>;
+export type InsertSpiritualActivityLog = z.infer<typeof insertSpiritualActivityLogSchema>;
+export type InsertSpiritualMilestone = z.infer<typeof insertSpiritualMilestoneSchema>;
+export type InsertDevoteeAchievement = z.infer<typeof insertDevoteeAchievementSchema>;
+export type InsertDevoteeLevel = z.infer<typeof insertDevoteeLevelSchema>;
 
 // Hero Images table
 export const heroImages = pgTable("hero_images", {
