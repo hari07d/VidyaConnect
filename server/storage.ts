@@ -392,6 +392,14 @@ export class MemStorage implements IStorage {
   public heroImages: Map<number, HeroImage>; 
   public staffUsers: Map<number, any>;
   
+  // Spiritual Activity tracking maps
+  public spiritualActivityTypes: Map<number, SpiritualActivityType>;
+  public spiritualActivities: Map<number, SpiritualActivity>;
+  public spiritualActivityLogs: Map<number, SpiritualActivityLog>;
+  public spiritualMilestones: Map<number, SpiritualMilestone>;
+  public devoteeAchievements: Map<number, DevoteeAchievement>;
+  public devoteeLevels: Map<number, DevoteeLevel>;
+  
   // LiveStream management maps
   public liveStreamSettings: Map<number, LiveStreamSettings>;
   public liveStreamChannels: Map<number, LiveStreamChannel>;
@@ -467,6 +475,14 @@ export class MemStorage implements IStorage {
     this.heroImages = new Map();
     this.staffUsers = new Map();
     
+    // Initialize Spiritual Activity tracking maps
+    this.spiritualActivityTypes = new Map();
+    this.spiritualActivities = new Map();
+    this.spiritualActivityLogs = new Map();
+    this.spiritualMilestones = new Map();
+    this.devoteeAchievements = new Map();
+    this.devoteeLevels = new Map();
+    
     // Initialize LiveStream maps
     this.liveStreamSettings = new Map();
     this.liveStreamChannels = new Map();
@@ -502,6 +518,14 @@ export class MemStorage implements IStorage {
       youtubeLink: 1,
       heroImage: 1,
       staffUser: 1,
+      // Spiritual Activity tracking IDs
+      spiritualActivityType: 1,
+      spiritualActivity: 1,
+      spiritualActivityLog: 1,
+      spiritualMilestone: 1,
+      devoteeAchievement: 1,
+      devoteeLevel: 1,
+      
       // LiveStream IDs
       liveStreamSettings: 1,
       liveStreamChannel: 1,
@@ -773,6 +797,107 @@ export class MemStorage implements IStorage {
     
     for (const deity of sampleDeities) {
       await this.createLiveStreamDeity(deity);
+    }
+    
+    // Initialize Spiritual Activity Types and Levels
+    const sampleActivityTypes: InsertSpiritualActivityType[] = [
+      {
+        name: "Japa",
+        description: "Chanting of mantras using prayer beads",
+        category: "chanting",
+        pointsPerUnit: 10,
+        unitType: "rounds",
+        icon: "circle",
+        isActive: true
+      },
+      {
+        name: "Bhagavad Gita Study",
+        description: "Reading and reflecting on Bhagavad Gita verses",
+        category: "scripture",
+        pointsPerUnit: 50,
+        unitType: "chapters",
+        icon: "book-open",
+        isActive: true
+      },
+      {
+        name: "Temple Visit",
+        description: "Visit to the temple for darshan and worship",
+        category: "worship",
+        pointsPerUnit: 100,
+        unitType: "visits",
+        icon: "home",
+        isActive: true
+      },
+      {
+        name: "Seva",
+        description: "Service to the temple or community",
+        category: "service",
+        pointsPerUnit: 150,
+        unitType: "hours",
+        icon: "heart",
+        isActive: true
+      },
+      {
+        name: "Fasting",
+        description: "Observing fasts on sacred days",
+        category: "discipline",
+        pointsPerUnit: 200,
+        unitType: "days",
+        icon: "sunset",
+        isActive: true
+      }
+    ];
+    
+    for (const activityType of sampleActivityTypes) {
+      await this.createSpiritualActivityType(activityType, 1);
+    }
+    
+    // Sample Devotee Levels
+    const sampleDevoteeLevels: InsertDevoteeLevel[] = [
+      {
+        level: 1,
+        title: "Beginner",
+        description: "Starting the spiritual journey",
+        pointsRequired: 0,
+        benefits: "Access to basic spiritual guidance and community events",
+        iconClass: "seedling"
+      },
+      {
+        level: 2,
+        title: "Practitioner",
+        description: "Regular practice of spiritual disciplines",
+        pointsRequired: 1000,
+        benefits: "Additional access to intermediate level scripture classes",
+        iconClass: "leaf"
+      },
+      {
+        level: 3,
+        title: "Dedicated",
+        description: "Dedicated to spiritual growth and regular practice",
+        pointsRequired: 5000,
+        benefits: "Access to advanced level classes and special events",
+        iconClass: "tree"
+      },
+      {
+        level: 4,
+        title: "Advanced",
+        description: "Deep understanding and practice of spiritual principles",
+        pointsRequired: 15000,
+        benefits: "Mentorship opportunities and special retreats",
+        iconClass: "star"
+      },
+      {
+        level: 5,
+        title: "Master",
+        description: "Mastery of spiritual disciplines and teaching ability",
+        pointsRequired: 50000,
+        benefits: "Leadership roles and teaching opportunities",
+        iconClass: "sun"
+      }
+    ];
+    
+    for (const level of sampleDevoteeLevels) {
+      await this.createDevoteeLevel(level, 1);
     }
   }
 
@@ -2219,6 +2344,326 @@ export class MemStorage implements IStorage {
   async deleteLiveStreamDeity(id: number): Promise<void> {
     if (!this.liveStreamDeities.has(id)) throw new Error("LiveStream deity not found");
     this.liveStreamDeities.delete(id);
+  }
+  
+  // =====================================================
+  // Spiritual Activity Tracking Management
+  // =====================================================
+  
+  // Activity Types
+  async createSpiritualActivityType(type: InsertSpiritualActivityType, adminId: number): Promise<SpiritualActivityType> {
+    const id = this.currentIds.spiritualActivityType++;
+    const now = new Date();
+    const newType: SpiritualActivityType = {
+      id,
+      name: type.name,
+      description: type.description,
+      category: type.category,
+      pointsPerUnit: type.pointsPerUnit,
+      unitType: type.unitType,
+      icon: type.icon,
+      isActive: type.isActive !== undefined ? type.isActive : true,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId
+    };
+    this.spiritualActivityTypes.set(id, newType);
+    return newType;
+  }
+
+  async getSpiritualActivityTypeById(id: number): Promise<SpiritualActivityType | null> {
+    return this.spiritualActivityTypes.get(id) || null;
+  }
+
+  async getAllSpiritualActivityTypes(): Promise<SpiritualActivityType[]> {
+    return Array.from(this.spiritualActivityTypes.values());
+  }
+
+  async updateSpiritualActivityType(id: number, type: Partial<InsertSpiritualActivityType>): Promise<SpiritualActivityType> {
+    const existing = this.spiritualActivityTypes.get(id);
+    if (!existing) throw new Error("Spiritual activity type not found");
+    const updated: SpiritualActivityType = {
+      ...existing,
+      ...type,
+      updatedAt: new Date()
+    };
+    this.spiritualActivityTypes.set(id, updated);
+    return updated;
+  }
+
+  async deleteSpiritualActivityType(id: number): Promise<void> {
+    if (!this.spiritualActivityTypes.has(id)) throw new Error("Spiritual activity type not found");
+    this.spiritualActivityTypes.delete(id);
+  }
+  
+  // Spiritual Activities
+  async createSpiritualActivity(activity: InsertSpiritualActivity): Promise<SpiritualActivity> {
+    const id = this.currentIds.spiritualActivity++;
+    const now = new Date();
+    const newActivity: SpiritualActivity = {
+      id,
+      devoteeId: activity.devoteeId,
+      activityTypeId: activity.activityTypeId,
+      title: activity.title,
+      description: activity.description,
+      startDate: activity.startDate,
+      endDate: activity.endDate || null,
+      targetValue: activity.targetValue,
+      currentValue: activity.currentValue || 0,
+      completionPercentage: activity.completionPercentage || 0,
+      frequency: activity.frequency,
+      status: activity.status || "active",
+      pointsEarned: activity.pointsEarned || 0,
+      milestones: activity.milestones || null,
+      notes: activity.notes || null,
+      reminderEnabled: activity.reminderEnabled || false,
+      reminderTime: activity.reminderTime || null,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.spiritualActivities.set(id, newActivity);
+    return newActivity;
+  }
+
+  async getSpiritualActivityById(id: number): Promise<SpiritualActivity | null> {
+    return this.spiritualActivities.get(id) || null;
+  }
+
+  async getDevoteeSpiritualActivities(devoteeId: number): Promise<SpiritualActivity[]> {
+    return Array.from(this.spiritualActivities.values())
+      .filter(activity => activity.devoteeId === devoteeId);
+  }
+
+  async updateSpiritualActivity(id: number, activity: Partial<InsertSpiritualActivity>): Promise<SpiritualActivity> {
+    const existing = this.spiritualActivities.get(id);
+    if (!existing) throw new Error("Spiritual activity not found");
+    const updated: SpiritualActivity = {
+      ...existing,
+      ...activity,
+      updatedAt: new Date()
+    };
+    this.spiritualActivities.set(id, updated);
+    return updated;
+  }
+
+  async deleteSpiritualActivity(id: number): Promise<void> {
+    if (!this.spiritualActivities.has(id)) throw new Error("Spiritual activity not found");
+    this.spiritualActivities.delete(id);
+  }
+  
+  // Activity Logs
+  async createSpiritualActivityLog(log: InsertSpiritualActivityLog): Promise<SpiritualActivityLog> {
+    const id = this.currentIds.spiritualActivityLog++;
+    const now = new Date();
+    const newLog: SpiritualActivityLog = {
+      id,
+      activityId: log.activityId,
+      devoteeId: log.devoteeId,
+      date: log.date,
+      value: log.value,
+      notes: log.notes || null,
+      pointsEarned: log.pointsEarned || 0,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.spiritualActivityLogs.set(id, newLog);
+    
+    // Update the activity's current value and completion percentage
+    const activity = await this.getSpiritualActivityById(log.activityId);
+    if (activity) {
+      const newValue = activity.currentValue + log.value;
+      const percentage = activity.targetValue > 0 
+        ? Math.min(100, Math.round((newValue / activity.targetValue) * 100)) 
+        : 0;
+      
+      await this.updateSpiritualActivity(activity.id, {
+        currentValue: newValue,
+        completionPercentage: percentage,
+        pointsEarned: activity.pointsEarned + (log.pointsEarned || 0)
+      });
+    }
+    
+    return newLog;
+  }
+
+  async getSpiritualActivityLogById(id: number): Promise<SpiritualActivityLog | null> {
+    return this.spiritualActivityLogs.get(id) || null;
+  }
+
+  async getSpiritualActivityLogs(activityId: number): Promise<SpiritualActivityLog[]> {
+    return Array.from(this.spiritualActivityLogs.values())
+      .filter(log => log.activityId === activityId)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }
+  
+  async getDevoteeSpiritualActivityLogs(devoteeId: number): Promise<SpiritualActivityLog[]> {
+    return Array.from(this.spiritualActivityLogs.values())
+      .filter(log => log.devoteeId === devoteeId)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }
+
+  async deleteSpiritualActivityLog(id: number): Promise<void> {
+    const log = this.spiritualActivityLogs.get(id);
+    if (!log) throw new Error("Spiritual activity log not found");
+    
+    // Update the activity's current value and completion percentage
+    const activity = await this.getSpiritualActivityById(log.activityId);
+    if (activity) {
+      const newValue = Math.max(0, activity.currentValue - log.value);
+      const percentage = activity.targetValue > 0 
+        ? Math.min(100, Math.round((newValue / activity.targetValue) * 100)) 
+        : 0;
+      
+      await this.updateSpiritualActivity(activity.id, {
+        currentValue: newValue,
+        completionPercentage: percentage,
+        pointsEarned: Math.max(0, activity.pointsEarned - (log.pointsEarned || 0))
+      });
+    }
+    
+    this.spiritualActivityLogs.delete(id);
+  }
+  
+  // Spiritual Milestones
+  async createSpiritualMilestone(milestone: InsertSpiritualMilestone): Promise<SpiritualMilestone> {
+    const id = this.currentIds.spiritualMilestone++;
+    const now = new Date();
+    const newMilestone: SpiritualMilestone = {
+      id,
+      devoteeId: milestone.devoteeId,
+      title: milestone.title,
+      description: milestone.description,
+      category: milestone.category,
+      pointsAwarded: milestone.pointsAwarded,
+      date: milestone.date,
+      relatedActivityId: milestone.relatedActivityId || null,
+      iconClass: milestone.iconClass || "award",
+      createdAt: now,
+      updatedAt: now
+    };
+    this.spiritualMilestones.set(id, newMilestone);
+    return newMilestone;
+  }
+
+  async getSpiritualMilestoneById(id: number): Promise<SpiritualMilestone | null> {
+    return this.spiritualMilestones.get(id) || null;
+  }
+
+  async getDevoteeSpiritualMilestones(devoteeId: number): Promise<SpiritualMilestone[]> {
+    return Array.from(this.spiritualMilestones.values())
+      .filter(milestone => milestone.devoteeId === devoteeId)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }
+
+  async deleteSpiritualMilestone(id: number): Promise<void> {
+    if (!this.spiritualMilestones.has(id)) throw new Error("Spiritual milestone not found");
+    this.spiritualMilestones.delete(id);
+  }
+  
+  // Devotee Achievements
+  async createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement> {
+    const id = this.currentIds.devoteeAchievement++;
+    const now = new Date();
+    const newAchievement: DevoteeAchievement = {
+      id,
+      devoteeId: achievement.devoteeId,
+      title: achievement.title,
+      description: achievement.description,
+      category: achievement.category,
+      pointsAwarded: achievement.pointsAwarded,
+      awardedDate: achievement.awardedDate,
+      badge: achievement.badge || "star",
+      level: achievement.level || "bronze",
+      isPublic: achievement.isPublic !== undefined ? achievement.isPublic : true,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.devoteeAchievements.set(id, newAchievement);
+    return newAchievement;
+  }
+
+  async getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null> {
+    return this.devoteeAchievements.get(id) || null;
+  }
+
+  async getDevoteeAchievements(devoteeId: number): Promise<DevoteeAchievement[]> {
+    return Array.from(this.devoteeAchievements.values())
+      .filter(achievement => achievement.devoteeId === devoteeId)
+      .sort((a, b) => new Date(b.awardedDate).getTime() - new Date(a.awardedDate).getTime());
+  }
+
+  async updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement> {
+    const existing = this.devoteeAchievements.get(id);
+    if (!existing) throw new Error("Devotee achievement not found");
+    const updated: DevoteeAchievement = {
+      ...existing,
+      ...achievement,
+      updatedAt: new Date()
+    };
+    this.devoteeAchievements.set(id, updated);
+    return updated;
+  }
+
+  async deleteDevoteeAchievement(id: number): Promise<void> {
+    if (!this.devoteeAchievements.has(id)) throw new Error("Devotee achievement not found");
+    this.devoteeAchievements.delete(id);
+  }
+  
+  // Devotee Levels
+  async createDevoteeLevel(level: InsertDevoteeLevel, adminId: number): Promise<DevoteeLevel> {
+    const id = this.currentIds.devoteeLevel++;
+    const now = new Date();
+    const newLevel: DevoteeLevel = {
+      id,
+      level: level.level,
+      title: level.title,
+      description: level.description,
+      pointsRequired: level.pointsRequired,
+      benefits: level.benefits || null,
+      iconClass: level.iconClass || "star",
+      createdAt: now,
+      updatedAt: now,
+      createdBy: adminId
+    };
+    this.devoteeLevels.set(id, newLevel);
+    return newLevel;
+  }
+
+  async getDevoteeLevelById(id: number): Promise<DevoteeLevel | null> {
+    return this.devoteeLevels.get(id) || null;
+  }
+
+  async getAllDevoteeLevels(): Promise<DevoteeLevel[]> {
+    return Array.from(this.devoteeLevels.values())
+      .sort((a, b) => a.pointsRequired - b.pointsRequired);
+  }
+  
+  async getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null> {
+    const levels = await this.getAllDevoteeLevels();
+    // Find the highest level that the devotee qualifies for
+    for (let i = levels.length - 1; i >= 0; i--) {
+      if (points >= levels[i].pointsRequired) {
+        return levels[i];
+      }
+    }
+    return null;
+  }
+
+  async updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel> {
+    const existing = this.devoteeLevels.get(id);
+    if (!existing) throw new Error("Devotee level not found");
+    const updated: DevoteeLevel = {
+      ...existing,
+      ...level,
+      updatedAt: new Date()
+    };
+    this.devoteeLevels.set(id, updated);
+    return updated;
+  }
+
+  async deleteDevoteeLevel(id: number): Promise<void> {
+    if (!this.devoteeLevels.has(id)) throw new Error("Devotee level not found");
+    this.devoteeLevels.delete(id);
   }
 }
 
