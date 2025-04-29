@@ -12,6 +12,7 @@ import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
 import ContactPage from "@/pages/ContactPage";
 import DevoteeRegistrationPage from "@/pages/DevoteeRegistrationPage";
 import DevoteeDashboard from "@/pages/DevoteeDashboard";
+import SpiritualActivityPage from "@/pages/SpiritualActivityPage";
 import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
 import SchedulesManager from "@/pages/admin/SchedulesManager";
@@ -261,6 +262,7 @@ function Router() {
                 <Route path="/donations" component={DonationPage} />
                 <Route path="/live-stream" component={LiveStreamPage} />
                 <Route path="/devotee/dashboard" component={DevoteeDashboard} />
+                <Route path="/spiritual-activity" component={SpiritualActivityPage} />
                 {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
                 <Route path="/language">
                   <script dangerouslySetInnerHTML={{
