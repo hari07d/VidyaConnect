@@ -244,6 +244,23 @@ const EventCard = ({ event }: { event: UpcomingEvent }) => (
   </Card>
 );
 
+// Missing icon component - adding it here
+const Clock = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
 // Main component
 const DevoteeDashboard = () => {
   const { toast } = useToast();
@@ -356,7 +373,7 @@ const DevoteeDashboard = () => {
                   </h2>
                   
                   <Card className="overflow-hidden relative">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20 z-0"></div>
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/10 z-0"></div>
                     <CardHeader className="pb-2 relative z-10">
                       <CardTitle className="text-lg">
                         Bhagavad Gita - Verse of the Day
@@ -503,7 +520,7 @@ const DevoteeDashboard = () => {
                     <h2 className="text-xl font-semibold">
                       My Seva Bookings
                     </h2>
-                    <Link href="/seva">
+                    <Link href="/seva-booking">
                       <Button variant="default" className="flex gap-2">
                         <Plus className="h-4 w-4" />
                         Book New Seva
@@ -547,7 +564,7 @@ const DevoteeDashboard = () => {
                                 </Badge>
                               </td>
                               <td className="p-3">
-                                <Badge variant="destructive">
+                                <Badge variant={seva.paymentStatus === "Paid" ? "default" : "destructive"}>
                                   {seva.paymentStatus}
                                 </Badge>
                               </td>
@@ -577,7 +594,7 @@ const DevoteeDashboard = () => {
                       <h2 className="text-xl font-semibold">
                         My Donations
                       </h2>
-                      <Link href="/donate">
+                      <Link href="/donations">
                         <Button variant="default" className="flex gap-2">
                           <Gift className="h-4 w-4" />
                           Make a Donation
@@ -915,22 +932,5 @@ const DevoteeDashboard = () => {
     </div>
   );
 };
-
-// Missing icon component - adding it here
-const Clock = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <circle cx="12" cy="12" r="10" />
-    <polyline points="12 6 12 12 16 14" />
-  </svg>
-);
 
 export default DevoteeDashboard;
