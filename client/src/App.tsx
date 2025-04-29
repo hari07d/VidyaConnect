@@ -11,6 +11,7 @@ import EducationPage from "@/pages/EducationPage";
 import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
 import ContactPage from "@/pages/ContactPage";
 import DevoteeRegistrationPage from "@/pages/DevoteeRegistrationPage";
+import DevoteeDashboard from "@/pages/DevoteeDashboard";
 import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
 import SchedulesManager from "@/pages/admin/SchedulesManager";
@@ -259,6 +260,7 @@ function Router() {
                 </Route>
                 <Route path="/donations" component={DonationPage} />
                 <Route path="/live-stream" component={LiveStreamPage} />
+                <Route path="/devotee/dashboard" component={DevoteeDashboard} />
                 {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
                 <Route path="/language">
                   <script dangerouslySetInnerHTML={{
