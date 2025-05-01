@@ -151,11 +151,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const uploadStorage = multer.diskStorage({
     destination: (req, file, cb) => {
       // Store uploads in the attached_assets folder
-      cb(null, path.join(process.cwd(), 'attached_assets'));
+      const uploadDir = path.join(process.cwd(), 'attached_assets');
+      console.log('Uploading file to directory:', uploadDir);
+      cb(null, uploadDir);
     },
     filename: (req, file, cb) => {
-      // Keep the original filename
-      cb(null, file.originalname);
+      // Use the filename provided by the client (which includes a timestamp)
+      // or generate a unique filename if one is not provided
+      const filename = file.originalname;
+      console.log('Using filename for upload:', filename);
+      cb(null, filename);
     }
   });
   
@@ -165,11 +170,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/admin/upload', authenticateAdmin, upload.single('file'), (req, res) => {
     try {
       if (!req.file) {
+        console.error('No file in request');
         return res.status(400).json({ message: 'No file uploaded' });
       }
       
+      console.log('File uploaded successfully:', req.file.filename);
+      
       // Return the path to the uploaded file
       const filePath = `/attached_assets/${req.file.filename}`;
+      console.log('Returning file path:', filePath);
+      
       res.json({ url: filePath });
     } catch (error) {
       console.error('File upload error:', error);

@@ -63,9 +63,17 @@ function HeroImagesManager() {
   // Function to upload a file and get back a URL
   const uploadFile = async (file: File): Promise<string> => {
     try {
-      // Create a FormData object to send the file
+      // Generate a unique filename with timestamp to prevent caching issues
+      const timestamp = new Date().getTime();
+      const filename = `${timestamp}_${file.name}`;
+      
+      // Create a FormData object to send the file with the new filename
       const formData = new FormData();
-      formData.append('file', file);
+      // Rename the file before uploading to avoid conflicts with existing files
+      const renamedFile = new File([file], filename, { type: file.type });
+      formData.append('file', renamedFile);
+      
+      console.log('Uploading file with name:', filename);
       
       // Upload the file using fetch API
       const response = await fetch('/api/admin/upload', {
@@ -78,6 +86,7 @@ function HeroImagesManager() {
       }
       
       const data = await response.json();
+      console.log('File upload successful, server returned URL:', data.url);
       return data.url; // Return the URL of the uploaded file
     } catch (error) {
       console.error('Error uploading file:', error);
