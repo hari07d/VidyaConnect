@@ -21,6 +21,12 @@ import {
   Package,
   Heart,
   Video,
+  Camera,
+  BellRing,
+  AlarmClock,
+  ImagePlus,
+  AlertCircle,
+  BookOpen,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -83,12 +89,12 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       label: "Present Projects",
       tourId: "projects",
     },
-    { href: "/admin/gallery", icon: ImageIcon, label: "Gallery", tourId: "gallery" },
-    { href: "/admin/hero-images", icon: Images, label: "Hero Images", tourId: "hero-images" },
+    { href: "/admin/gallery", icon: Camera, label: "Gallery", tourId: "gallery" },
+    { href: "/admin/hero-images", icon: ImagePlus, label: "Hero Images", tourId: "hero-images" },
     { href: "/admin/events", icon: CalendarClock, label: "Upcoming Events", tourId: "events" },
     {
       href: "/admin/notifications",
-      icon: Bell,
+      icon: BellRing,
       label: "Notifications",
       tourId: "notifications",
     },
@@ -178,10 +184,10 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
             <GlobalSearch />
             <div className="flex items-center gap-2">
               <Button variant="outline" size="icon">
-                <Bell className="h-4 w-4" />
+                <AlarmClock className="h-4 w-4" />
               </Button>
               <Button variant="outline" size="icon">
-                <HelpCircle className="h-4 w-4" />
+                <AlertCircle className="h-4 w-4" />
               </Button>
             </div>
           </div>
