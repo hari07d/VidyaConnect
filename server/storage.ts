@@ -1,4 +1,7 @@
 import * as bcrypt from "bcryptjs";
+import { db } from "./db";
+import { heroImages } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import {
   type AdminUser,
   type Schedule,
@@ -625,49 +628,8 @@ export class MemStorage implements IStorage {
       await this.createActivity(activity, 1);
     }
     
-    // Sample hero images
-    const sampleHeroImages: InsertHeroImage[] = [
-      {
-        title: "SVT",
-        description: "Temple Main View",
-        imageUrl: "/attached_assets/FB_IMG_1621519563855.jpg",
-        altText: "Temple Main View",
-        page: "home",
-        position: 1,
-        isActive: true,
-      },
-      {
-        title: "SVT1",
-        description: "Temple Interior",
-        imageUrl: "/attached_assets/SVT1__23.12.17.jpg",
-        altText: "Temple Interior View",
-        page: "temple",
-        position: 1,
-        isActive: true,
-      },
-      {
-        title: "SVPT1",
-        description: "Seva Services",
-        imageUrl: "/attached_assets/SVPT1__23.12.17.jpg",
-        altText: "Seva Services",
-        page: "seva",
-        position: 1,
-        isActive: true,
-      },
-      {
-        title: "SVT3",
-        description: "Temple Education Programs",
-        imageUrl: "/attached_assets/SVT3__23.12.17.jpg",
-        altText: "Education Programs",
-        page: "education",
-        position: 1,
-        isActive: true,
-      },
-    ];
-
-    for (const heroImage of sampleHeroImages) {
-      await this.createHeroImage(heroImage, 1);
-    }
+    // Hero images are now managed through database and admin interface
+    // No initialization of hero images here to prevent duplicates
     
     // Sample projects for donation system
     const sampleProjects: InsertProject[] = [
@@ -1987,13 +1949,9 @@ export class MemStorage implements IStorage {
     });
   }
   
-  // Hero Image Management
+  // Hero Image Management - Using Database for persistence
   async createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage> {
-    const id = this.currentIds.heroImage++;
-    const now = new Date().toISOString();
-    
-    const newHeroImage: HeroImage = {
-      id,
+    const [newHeroImage] = await db.insert(heroImages).values({
       title: image.title,
       description: image.description || null,
       imageUrl: image.imageUrl,
@@ -2001,61 +1959,71 @@ export class MemStorage implements IStorage {
       page: image.page || 'home',
       position: image.position || 0,
       isActive: image.isActive !== undefined ? image.isActive : true,
-      createdAt: now,
-      updatedAt: now,
-    };
+    }).returning();
     
-    this.heroImages.set(id, newHeroImage);
-    return newHeroImage;
+    return {
+      ...newHeroImage,
+      createdAt: newHeroImage.createdAt?.toISOString() || new Date().toISOString(),
+      updatedAt: newHeroImage.updatedAt?.toISOString() || new Date().toISOString(),
+    };
   }
   
   async getHeroImageById(id: number): Promise<HeroImage | null> {
-    return this.heroImages.get(id) || null;
+    const [image] = await db.select().from(heroImages).where(eq(heroImages.id, id));
+    if (!image) return null;
+    
+    return {
+      ...image,
+      createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+      updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+    };
   }
   
   async getAllHeroImages(): Promise<HeroImage[]> {
-    return Array.from(this.heroImages.values());
+    const images = await db.select().from(heroImages);
+    return images.map(image => ({
+      ...image,
+      createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+      updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+    }));
   }
   
   async getHeroImagesByPage(page: string): Promise<HeroImage[]> {
     console.log(`Fetching hero images for page: "${page}"`);
-    const allImages = Array.from(this.heroImages.values());
-    console.log(`Total hero images available: ${allImages.length}`);
+    const images = await db.select().from(heroImages).where(eq(heroImages.page, page));
+    console.log(`Total hero images available for page "${page}": ${images.length}`);
     
-    const filteredImages = allImages.filter(image => {
-      const match = image.page === page && image.isActive;
-      console.log(`Image ID ${image.id}, page: "${image.page}", active: ${image.isActive}, match: ${match}`);
-      return match;
-    });
+    const activeImages = images.filter(image => image.isActive);
+    console.log(`Active hero images for page "${page}": ${activeImages.length}`);
     
-    console.log(`Filtered hero images for page "${page}": ${filteredImages.length}`);
-    
-    return filteredImages.sort((a, b) => a.position - b.position);
+    return activeImages.map(image => ({
+      ...image,
+      createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+      updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+    })).sort((a, b) => a.position - b.position);
   }
   
   async updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage> {
-    const existing = this.heroImages.get(id);
-    if (!existing) throw new Error("Hero image not found");
+    const [updated] = await db.update(heroImages)
+      .set({
+        ...image,
+        updatedAt: new Date(),
+      })
+      .where(eq(heroImages.id, id))
+      .returning();
     
-    const updated: HeroImage = {
-      ...existing,
-      ...(image.title !== undefined && { title: image.title }),
-      ...(image.description !== undefined && { description: image.description }),
-      ...(image.imageUrl !== undefined && { imageUrl: image.imageUrl }),
-      ...(image.altText !== undefined && { altText: image.altText }),
-      ...(image.page !== undefined && { page: image.page }),
-      ...(image.position !== undefined && { position: image.position }),
-      ...(image.isActive !== undefined && { isActive: image.isActive }),
-      updatedAt: new Date().toISOString(),
+    if (!updated) throw new Error("Hero image not found");
+    
+    return {
+      ...updated,
+      createdAt: updated.createdAt?.toISOString() || new Date().toISOString(),
+      updatedAt: updated.updatedAt?.toISOString() || new Date().toISOString(),
     };
-    
-    this.heroImages.set(id, updated);
-    return updated;
   }
   
   async deleteHeroImage(id: number): Promise<void> {
-    if (!this.heroImages.has(id)) throw new Error("Hero image not found");
-    this.heroImages.delete(id);
+    const result = await db.delete(heroImages).where(eq(heroImages.id, id));
+    if (result.rowCount === 0) throw new Error("Hero image not found");
   }
 
   // Wellness Metrics Management
