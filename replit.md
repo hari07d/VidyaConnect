@@ -1,0 +1,155 @@
+# Temple Management System - Architecture Guide
+
+## Overview
+
+This is a full-stack temple management system built with React, TypeScript, Express.js, and PostgreSQL. The application serves a multi-lingual temple community with features for devotee management, spiritual activities tracking, seva bookings, donations, live streaming, and comprehensive admin controls.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for client-side routing
+- **State Management**: Zustand for persistent state (language, authentication)
+- **Data Fetching**: TanStack Query (React Query) for server state management
+- **UI Framework**: Radix UI components with shadcn/ui styling
+- **Styling**: Tailwind CSS with custom theming support
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js
+- **Language**: TypeScript with ESM modules
+- **Authentication**: Passport.js with local strategy and session management
+- **File Upload**: Multer for handling file uploads
+- **Payment Processing**: Stripe integration for donations
+- **Email Service**: SendGrid for notifications
+
+### Database Layer
+- **Database**: PostgreSQL (configured for use with Neon Database)
+- **ORM**: Drizzle ORM with type-safe schema definitions
+- **Migrations**: Drizzle Kit for database migrations
+- **Schema**: Comprehensive schema covering all temple operations
+
+## Key Components
+
+### Multi-Language Support
+- Supports 6 languages: English, Hindi, Kannada, Telugu, Tamil, Sanskrit
+- Font optimization for Indic scripts (Noto Sans family)
+- Translation system with fallback mechanisms
+- Dynamic language switching with persistent preferences
+
+### Authentication & Authorization
+- Admin authentication with bcrypt password hashing
+- Session-based authentication with memory store
+- Role-based access control for admin functions
+- Secure cookie configuration
+
+### Accessibility Features
+- High contrast mode support
+- Font size adjustments
+- Screen reader optimization
+- Keyboard navigation enhancement
+- Reduced motion preferences
+
+### Spiritual Journey Tracking
+- Personalized devotee dashboards
+- Spiritual activity logging and milestones
+- Progress tracking with achievements
+- Wellness metrics and goal setting
+
+### Temple Services
+- Live streaming integration (YouTube/Radio)
+- Seva booking system with payment processing
+- Donation management with Stripe
+- Event calendar and notifications
+- Educational program management
+
+## Data Flow
+
+### Client-Server Communication
+1. React Query manages all API requests with caching
+2. RESTful API endpoints handle CRUD operations
+3. Real-time updates through polling (WebSocket could be added)
+4. File uploads handled through dedicated endpoints
+
+### Database Operations
+1. Drizzle ORM provides type-safe database queries
+2. Schema definitions shared between client and server
+3. Migrations managed through Drizzle Kit
+4. Connection pooling for optimal performance
+
+### Authentication Flow
+1. Admin login through username/password
+2. Session creation with secure cookies
+3. Route protection through middleware
+4. Automatic session validation
+
+## External Dependencies
+
+### Payment Processing
+- **Stripe**: Credit card processing for donations and seva bookings
+- Webhook handling for payment confirmations
+- Secure API key management
+
+### Email Service
+- **SendGrid**: Transactional emails for notifications
+- Template-based email system
+- Error handling with fallback logging
+
+### File Storage
+- Local file system storage in `/attached_assets`
+- Image optimization and format validation
+- Secure file serving through Express static middleware
+
+### Live Streaming
+- **YouTube API**: Live stream embedding
+- Audio streaming for temple radio
+- Seasonal sound system with cultural context
+
+## Deployment Strategy
+
+### Build Process
+- Vite for optimized frontend builds
+- ESBuild for server bundling
+- TypeScript compilation for type checking
+- Asset optimization and minification
+
+### Environment Configuration
+- Environment-specific database URLs
+- API key management for external services
+- Production-ready security headers
+- CORS configuration for cross-origin requests
+
+### Database Setup
+- PostgreSQL connection through connection strings
+- Migration scripts for schema updates
+- Backup and recovery procedures
+- Performance monitoring and optimization
+
+### Monitoring & Logging
+- Request/response logging middleware
+- Error tracking and reporting
+- Performance metrics collection
+- Health check endpoints
+
+## Development Workflow
+
+### Code Organization
+- Shared schema definitions in `/shared`
+- Client code in `/client/src`
+- Server code in `/server`
+- Component-based architecture with reusable UI elements
+
+### Testing Strategy
+- TypeScript for compile-time error checking
+- Form validation using Zod schemas
+- Error boundaries for graceful failure handling
+- API endpoint validation
+
+### Performance Optimization
+- Code splitting through dynamic imports
+- Image lazy loading and optimization
+- Database query optimization
+- Caching strategies for frequently accessed data
