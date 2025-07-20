@@ -264,11 +264,8 @@ export default function Navbar() {
               </Button>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Use NavigationBlocker to prevent navigation for dialog components */}
-              <NavigationBlocker>
-                {/* Use simple dropdown-based language selector like in Devotee Dashboard */}
-                <LanguageToggle />
-              </NavigationBlocker>
+              {/* Use simple dropdown-based language selector like in Devotee Dashboard */}
+              <LanguageToggle />
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
