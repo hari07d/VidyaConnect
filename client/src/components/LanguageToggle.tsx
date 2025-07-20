@@ -35,8 +35,6 @@ export default function LanguageToggle() {
   const { currentLanguage, setLanguage } = useLanguage();
   const { t } = useTranslation();
 
-  console.log("LanguageToggle rendered, current language:", currentLanguage);
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -58,12 +56,7 @@ export default function LanguageToggle() {
         {(Object.keys(languageLabels) as Language[]).map((lang) => (
           <DropdownMenuItem
             key={lang}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              console.log("Language selected:", lang);
-              setLanguage(lang);
-            }}
+            onClick={() => setLanguage(lang)}
             className={cn(
               "flex items-center gap-2.5 px-3 py-1.5 cursor-pointer rounded-md",
               currentLanguage === lang ? "bg-orange-50 text-orange-700" : ""

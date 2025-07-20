@@ -22,7 +22,7 @@ import {
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
 import { useLanguage, useTranslation } from "@/hooks/use-language";
-import LanguageToggle from "@/components/LanguageToggle";
+import LanguageSelector from "@/components/LanguageSelector";
 import DialogNotificationCenter from "@/components/notifications/DialogNotificationCenter";
 import CombinedSettings from "@/components/CombinedSettings";
 import { NavigationBlocker } from "@/components/utils/NavigationBlocker";
@@ -264,8 +264,11 @@ export default function Navbar() {
               </Button>
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Use simple dropdown-based language selector like in Devotee Dashboard */}
-              <LanguageToggle />
+              {/* Use NavigationBlocker to prevent navigation for dialog components */}
+              <NavigationBlocker>
+                {/* Use our beautiful dialog-based language selector */}
+                <LanguageSelector />
+              </NavigationBlocker>
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
