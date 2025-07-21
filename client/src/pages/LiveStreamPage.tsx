@@ -8,12 +8,44 @@ import {
   Clock, Calendar, ChevronRight, Circle, PlayCircle, Dices, 
   Music, Headphones, Sun, Moon, Star
 } from 'lucide-react';
-import { useLanguage } from '@/hooks/use-language';
+import { useQuery } from '@tanstack/react-query';
+import { LiveStreamSettings, LiveStreamChannel } from '@shared/schema';
+
+// Icon mapping function
+const getIconComponent = (iconName: string) => {
+  const iconMap: Record<string, React.ComponentType<any>> = {
+    youtube: Youtube,
+    radio: Radio,
+    video: Video,
+    tv: Tv,
+    volume2: Volume2,
+    fileaudio: FileAudio,
+    smartphone: Smartphone,
+    music: Music,
+    headphones: Headphones,
+    calendar: Calendar,
+    temple: Star, // Using Star for temple icon
+    playcircle: PlayCircle,
+  };
+  return iconMap[iconName.toLowerCase()] || Video;
+};
 
 const LiveStreamPage: React.FC = () => {
   const [activeStream, setActiveStream] = useState('main');
   const [isPageLoaded, setIsPageLoaded] = useState(false);
-  const { language } = useLanguage();
+  
+  // Fetch live stream settings and channels
+  const { data: liveStreamSettings, isLoading: settingsLoading } = useQuery<LiveStreamSettings>({
+    queryKey: ['/api/livestream/settings'],
+  });
+
+  const { data: liveStreamChannels, isLoading: channelsLoading } = useQuery<LiveStreamChannel[]>({
+    queryKey: ['/api/livestream/channels', liveStreamSettings?.id],
+    queryFn: () => liveStreamSettings ? 
+      fetch(`/api/livestream/channels?settingsId=${liveStreamSettings.id}`).then(r => r.json()) : 
+      Promise.resolve([]),
+    enabled: !!liveStreamSettings?.id,
+  });
   
   // Animation effect on page load
   useEffect(() => {
@@ -22,19 +54,25 @@ const LiveStreamPage: React.FC = () => {
 
   // Function to render the active stream content
   const renderStreamContent = () => {
-    switch (activeStream) {
-      case 'main':
-        return (
-          <div className="aspect-video rounded-lg overflow-hidden bg-gray-800">
-            <iframe 
-              src="https://www.youtube.com/embed/live_stream?channel=UC5yo7SbPH-U8PSuhJMXF8xA" 
-              className="w-full h-full" 
-              frameBorder="0" 
-              allowFullScreen
-              title="Main Temple Live Stream"
-            ></iframe>
+    if (settingsLoading) {
+      return (
+        <div className="aspect-video rounded-lg overflow-hidden bg-gray-800 flex items-center justify-center">
+          <div className="text-white text-center">
+            <div className="animate-spin h-8 w-8 border-2 border-white border-t-transparent rounded-full mx-auto mb-2"></div>
+            <p>Loading stream...</p>
           </div>
-        );
+        </div>
+      );
+    }
+
+    // Find the selected channel or use main
+    const selectedChannel = liveStreamChannels?.find(channel => channel.id.toString() === activeStream) || 
+                           liveStreamChannels?.[0];
+    
+    const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || 
+                     "https://www.youtube.com/embed/videoseries?list=PLx5eopEZUNuPJQPw2mQx9a1JWN_hRs8M6";
+    
+    switch (activeStream) {
       case 'radio':
         return (
           <div className="p-8 text-center bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg">
@@ -52,10 +90,18 @@ const LiveStreamPage: React.FC = () => {
             </audio>
           </div>
         );
+      case 'main':
       default:
         return (
-          <div className="p-8 text-center bg-gray-100 rounded-lg">
-            <TranslatedText textKey="selectStream" defaultText="Select a stream from the options below." />
+          <div className="aspect-video rounded-lg overflow-hidden bg-gray-800">
+            <iframe 
+              src={streamUrl}
+              className="w-full h-full" 
+              frameBorder="0" 
+              allowFullScreen
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              title={selectedChannel?.name || liveStreamSettings?.title || "Temple Live Stream"}
+            ></iframe>
           </div>
         );
     }
@@ -118,10 +164,10 @@ const LiveStreamPage: React.FC = () => {
             </div>
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-amber-800 text-shadow-md text-center mb-2 animate-fadeInUp" style={{animationDelay: '0.2s'}}>
-            <TranslatedText textKey="poornaprajnaChannel" defaultText="SRI POORNAPRAJNA" />
+            {liveStreamSettings?.headerTitle || <TranslatedText textKey="poornaprajnaChannel" defaultText="SRI POORNAPRAJNA" />}
           </h1>
           <h2 className="text-2xl md:text-3xl font-semibold text-amber-700 text-shadow-sm text-center mb-4 animate-fadeInUp" style={{animationDelay: '0.4s'}}>
-            <TranslatedText textKey="bhaktiChannel" defaultText="BHAKTI CHANNEL" />
+            {liveStreamSettings?.headerSubtitle || <TranslatedText textKey="bhaktiChannel" defaultText="BHAKTI CHANNEL" />}
           </h2>
           <div className="h-1 w-48 md:w-64 bg-gradient-to-r from-red-500 to-yellow-500 rounded-full mb-4 animate-widthGrow"></div>
           <p className="text-center text-amber-700 max-w-2xl animate-fadeInUp" style={{animationDelay: '0.6s'}}>
@@ -223,42 +269,55 @@ const LiveStreamPage: React.FC = () => {
               </div>
             </div>
             
-            {/* Stream buttons in circular layout - SVBC style with enhanced visuals */}
+            {/* Dynamic Stream buttons based on live stream channels */}
             <div className="flex flex-wrap justify-center gap-4 md:gap-8 mb-10 animate-fadeIn" style={{animationDelay: '1.2s'}}>
+              {/* Show main stream button first */}
+              <StreamButton 
+                icon={<Video className="h-5 w-5" />}
+                label="Main Stream"
+                color="bg-gradient-to-br from-purple-500 to-purple-700"
+                onClick={() => setActiveStream('main')}
+                delay={0}
+              />
+              
+              {/* Show dynamic channel buttons from database */}
+              {liveStreamChannels?.filter(channel => channel.isActive).map((channel, index) => {
+                const IconComponent = getIconComponent(channel.icon);
+                return (
+                  <StreamButton 
+                    key={channel.id}
+                    icon={<IconComponent className="h-5 w-5" />}
+                    label={channel.name}
+                    color={channel.color.startsWith('bg-') ? channel.color : `bg-gradient-to-br from-${channel.color}-500 to-${channel.color}-700`}
+                    onClick={() => setActiveStream(channel.id.toString())}
+                    delay={0.1 + index * 0.1}
+                  />
+                );
+              })}
+
+              {/* Always show radio button */}
+              <StreamButton 
+                icon={<Headphones className="h-5 w-5" />}
+                label={<TranslatedText textKey="templeRadio" defaultText="Temple Radio" />}
+                color="bg-gradient-to-br from-green-500 to-green-700"
+                onClick={() => setActiveStream('radio')}
+                delay={0.3}
+              />
+              
+              {/* External links - keeping some popular ones */}
               <StreamButton 
                 icon={<Youtube className="h-5 w-5" />}
                 label={<TranslatedText textKey="ppvpChannel" defaultText="PPVP Channel" />}
                 color="bg-gradient-to-br from-red-500 to-red-700"
                 onClick={() => window.open('http://www.youtube.com/@ppvp_bangalore', '_blank')}
-                delay={0}
+                delay={0.4}
               />
               <StreamButton 
                 icon={<Youtube className="h-5 w-5" />}
                 label={<TranslatedText textKey="vishweshaVani" defaultText="VishweshaVani" />}
                 color="bg-gradient-to-br from-blue-500 to-blue-700"
                 onClick={() => window.open('http://www.youtube.com/@VishweshaVani', '_blank')}
-                delay={0.1}
-              />
-              <StreamButton 
-                icon={<Headphones className="h-5 w-5" />}
-                label={<TranslatedText textKey="templeRadio" defaultText="Temple Radio" />}
-                color="bg-gradient-to-br from-green-500 to-green-700"
-                onClick={() => setActiveStream('radio')}
-                delay={0.2}
-              />
-              <StreamButton 
-                icon={<Video className="h-5 w-5" />}
-                label={<TranslatedText textKey="allChannels" defaultText="All Channels" />}
-                color="bg-gradient-to-br from-purple-500 to-purple-700"
-                onClick={() => setActiveStream('main')}
-                delay={0.3}
-              />
-              <StreamButton 
-                icon={<Music className="h-5 w-5" />}
-                label={<TranslatedText textKey="bhajans" defaultText="Bhajans" />}
-                color="bg-gradient-to-br from-amber-500 to-amber-700"
-                onClick={() => window.open('https://www.youtube.com/playlist?list=PLSqNV6MRGZQCdQE4UpzOtkIwVG-DYxbKX', '_blank')}
-                delay={0.4}
+                delay={0.5}
               />
             </div>
             
