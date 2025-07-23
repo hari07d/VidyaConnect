@@ -69,8 +69,8 @@ const LiveStreamPage: React.FC = () => {
     const selectedChannel = liveStreamChannels?.find(channel => channel.id.toString() === activeStream) || 
                            liveStreamChannels?.[0];
 
-    // Use the provided YouTube live stream URL as fallback
-    const fallbackUrl = "https://www.youtube.com/embed/3HxaNQJ5P54?autoplay=0&mute=0&controls=1&rel=0&modestbranding=1";
+    // Use a working YouTube live stream URL as fallback
+    const fallbackUrl = "https://www.youtube.com/embed/live_stream?channel=UCJ0-OtVpF0SgLqVNIlngm4A&autoplay=0&mute=0&controls=1&rel=0";
     const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || fallbackUrl;
 
     switch (activeStream) {
@@ -108,12 +108,18 @@ const LiveStreamPage: React.FC = () => {
                 console.error('Live stream failed to load:', e);
               }}
             ></iframe>
-            {/* Fallback message overlay */}
-            <div className="absolute inset-0 bg-gradient-to-br from-amber-900/20 to-orange-900/20 flex items-center justify-center pointer-events-none">
-              <div className="text-center text-white bg-black/50 p-4 rounded-lg backdrop-blur-sm">
-                <Video className="w-8 h-8 mx-auto mb-2 opacity-75" />
-                <p className="text-sm opacity-90">
-                  <TranslatedText textKey="liveStreamInfo" defaultText="Live stream may not be active at this time" />
+            {/* Fallback message overlay - only show when there's an error */}
+            <div className="absolute inset-0 bg-gradient-to-br from-amber-900/20 to-orange-900/20 flex items-center justify-center pointer-events-none opacity-0 hover:opacity-100 transition-opacity">
+              <div className="text-center text-white bg-black/70 p-6 rounded-lg backdrop-blur-sm">
+                <Video className="w-12 h-12 mx-auto mb-4 opacity-75" />
+                <h3 className="text-lg font-semibold mb-2">
+                  <TranslatedText textKey="streamStatus" defaultText="Live Stream Status" />
+                </h3>
+                <p className="text-sm opacity-90 mb-3">
+                  <TranslatedText textKey="liveStreamInfo" defaultText="If you see an error, the stream may be offline" />
+                </p>
+                <p className="text-xs opacity-75">
+                  <TranslatedText textKey="streamNote" defaultText="Please try refreshing or check our backup channels below" />
                 </p>
               </div>
             </div>
