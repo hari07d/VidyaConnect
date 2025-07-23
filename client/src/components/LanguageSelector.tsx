@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useLanguage, type Language } from "@/hooks/use-language";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,20 +10,65 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown, Globe } from "lucide-react";
+import { ChevronDown, Globe, Check } from "lucide-react";
 
-// Simple language data
+// Language data with accessibility information
 const languageData: Record<Language, {
   flag: string;
   name: string;
   nativeName: string;
+  region: string;
+  direction: 'ltr' | 'rtl';
+  ariaLabel: string;
 }> = {
-  en: { flag: "🇬🇧", name: "English", nativeName: "English" },
-  kn: { flag: "🇮🇳", name: "Kannada", nativeName: "ಕನ್ನಡ" },
-  te: { flag: "🇮🇳", name: "Telugu", nativeName: "తెలుగు" },
-  ta: { flag: "🇮🇳", name: "Tamil", nativeName: "தமிழ்" },
-  hi: { flag: "🇮🇳", name: "Hindi", nativeName: "हिन्दी" },
-  sa: { flag: "🕉️", name: "Sanskrit", nativeName: "संस्कृतम्" },
+  en: { 
+    flag: "🇬🇧", 
+    name: "English", 
+    nativeName: "English", 
+    region: "Global",
+    direction: 'ltr',
+    ariaLabel: "Switch to English language"
+  },
+  kn: { 
+    flag: "🇮🇳", 
+    name: "Kannada", 
+    nativeName: "ಕನ್ನಡ", 
+    region: "Karnataka, India",
+    direction: 'ltr',
+    ariaLabel: "Switch to Kannada language (ಕನ್ನಡ)"
+  },
+  te: { 
+    flag: "🇮🇳", 
+    name: "Telugu", 
+    nativeName: "తెలుగు", 
+    region: "Andhra Pradesh and Telangana, India",
+    direction: 'ltr',
+    ariaLabel: "Switch to Telugu language (తెలుగు)"
+  },
+  ta: { 
+    flag: "🇮🇳", 
+    name: "Tamil", 
+    nativeName: "தமிழ்", 
+    region: "Tamil Nadu, India",
+    direction: 'ltr',
+    ariaLabel: "Switch to Tamil language (தமிழ்)"
+  },
+  hi: { 
+    flag: "🇮🇳", 
+    name: "Hindi", 
+    nativeName: "हिन्दी", 
+    region: "Northern India",
+    direction: 'ltr',
+    ariaLabel: "Switch to Hindi language (हिन्दी)"
+  },
+  sa: { 
+    flag: "🕉️", 
+    name: "Sanskrit", 
+    nativeName: "संस्कृतम्", 
+    region: "India (Classical)",
+    direction: 'ltr',
+    ariaLabel: "Switch to Sanskrit language (संस्कृतम्)"
+  },
 };
 
 export default function LanguageSelector() {
