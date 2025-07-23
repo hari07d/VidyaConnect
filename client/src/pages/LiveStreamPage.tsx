@@ -69,8 +69,9 @@ const LiveStreamPage: React.FC = () => {
     const selectedChannel = liveStreamChannels?.find(channel => channel.id.toString() === activeStream) || 
                            liveStreamChannels?.[0];
     
-    const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || 
-                     "https://www.youtube.com/embed/videoseries?list=PLx5eopEZUNuPJQPw2mQx9a1JWN_hRs8M6";
+    // Use a working YouTube live stream URL as fallback
+    const fallbackUrl = "https://www.youtube.com/embed/live_stream?channel=UCJ0-OtVpF0SgLqVNIlngm4A";
+    const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || fallbackUrl;
     
     switch (activeStream) {
       case 'radio':
@@ -80,20 +81,20 @@ const LiveStreamPage: React.FC = () => {
             <h3 className="text-xl font-semibold mb-4 text-amber-800">
               <TranslatedText textKey="templeRadioLive" defaultText="Temple Radio Live" />
             </h3>
-            <audio
-              controls
-              className="w-full max-w-md mx-auto"
-              autoPlay
-            >
-              <source src="https://example.com/temple-radio-stream.mp3" type="audio/mpeg" />
-              <TranslatedText textKey="browserNotSupported" defaultText="Your browser does not support the audio element." />
-            </audio>
+            <div className="bg-white p-4 rounded-lg shadow-inner">
+              <p className="text-amber-700 mb-2">
+                <TranslatedText textKey="radioCurrentlyOffline" defaultText="Radio stream currently offline" />
+              </p>
+              <p className="text-sm text-amber-600">
+                <TranslatedText textKey="radioScheduleInfo" defaultText="Please check back during scheduled broadcast times" />
+              </p>
+            </div>
           </div>
         );
       case 'main':
       default:
         return (
-          <div className="aspect-video rounded-lg overflow-hidden bg-gray-800">
+          <div className="aspect-video rounded-lg overflow-hidden bg-gray-800 relative">
             <iframe 
               src={streamUrl}
               className="w-full h-full" 
@@ -101,7 +102,19 @@ const LiveStreamPage: React.FC = () => {
               allowFullScreen
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               title={selectedChannel?.name || liveStreamSettings?.title || "Temple Live Stream"}
+              onError={() => {
+                console.error('Live stream failed to load');
+              }}
             ></iframe>
+            {/* Fallback message overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-amber-900/20 to-orange-900/20 flex items-center justify-center pointer-events-none">
+              <div className="text-center text-white bg-black/50 p-4 rounded-lg backdrop-blur-sm">
+                <Video className="w-8 h-8 mx-auto mb-2 opacity-75" />
+                <p className="text-sm opacity-90">
+                  <TranslatedText textKey="liveStreamInfo" defaultText="Live stream may not be active at this time" />
+                </p>
+              </div>
+            </div>
           </div>
         );
     }
@@ -247,6 +260,47 @@ const LiveStreamPage: React.FC = () => {
                   <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-yellow-500 rounded-br-sm"></div>
                   
                   {renderStreamContent()}
+                </div>
+                
+                {/* Backup content when stream is unavailable */}
+                <div className="mt-4 bg-amber-50/80 border border-yellow-300 rounded-lg p-4">
+                  <div className="text-center">
+                    <h4 className="font-semibold text-amber-800 mb-2">
+                      <TranslatedText textKey="streamNotAvailable" defaultText="Live Stream Currently Unavailable" />
+                    </h4>
+                    <p className="text-amber-700 text-sm mb-3">
+                      <TranslatedText textKey="streamOfflineMessage" defaultText="The live stream may be offline or experiencing technical difficulties. Please try the following alternatives:" />
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => window.open('http://www.youtube.com/@ppvp_bangalore', '_blank')}
+                        className="text-amber-700 border-amber-300 hover:bg-amber-100"
+                      >
+                        <Youtube className="h-4 w-4 mr-2" />
+                        PPVP YouTube
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => window.open('http://www.youtube.com/@VishweshaVani', '_blank')}
+                        className="text-amber-700 border-amber-300 hover:bg-amber-100"
+                      >
+                        <Youtube className="h-4 w-4 mr-2" />
+                        VishweshaVani
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => window.location.reload()}
+                        className="text-amber-700 border-amber-300 hover:bg-amber-100"
+                      >
+                        <Circle className="h-4 w-4 mr-2" />
+                        Refresh
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
               

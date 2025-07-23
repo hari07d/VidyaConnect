@@ -130,7 +130,7 @@ export interface IStorage {
   updateUserPreferences(userId: string, preferences: any): Promise<UserPreference>;
   getPersonalizedContent(userId: string): Promise<PersonalizedContent[]>;
   trackUserJourney(userId: string, type: string, data: any): Promise<void>;
-  
+
   // User Onboarding Management
   getUserOnboarding(userId: string): Promise<UserOnboarding | null>;
   createUserOnboarding(userId: string, data: InsertOnboarding): Promise<UserOnboarding>;
@@ -237,7 +237,7 @@ export interface IStorage {
   getYoutubeLinkById(id: number): Promise<YoutubeLink | null>;
   getAllYoutubeLinks(): Promise<YoutubeLink[]>;
   deleteYoutubeLink(id: number): Promise<void>;
-  
+
   // Hero Image Management
   createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage>;
   getHeroImageById(id: number): Promise<HeroImage | null>;
@@ -280,7 +280,7 @@ export interface IStorage {
   searchPrograms(searchTerm: string): Promise<Program[]>;
   searchActivities(searchTerm: string): Promise<Activity[]>;
   searchEvents(searchTerm: string): Promise<Event[]>;
-  
+
   // Hero Image Management
   createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage>;
   getHeroImageById(id: number): Promise<HeroImage | null>;
@@ -288,7 +288,7 @@ export interface IStorage {
   getHeroImagesByPage(page: string): Promise<HeroImage[]>;
   updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage>;
   deleteHeroImage(id: number): Promise<void>;
-  
+
   // Spiritual Activity Tracking Management
   // Activity Types
   createSpiritualActivityType(type: InsertSpiritualActivityType, adminId: number): Promise<SpiritualActivityType>;
@@ -296,34 +296,34 @@ export interface IStorage {
   getAllSpiritualActivityTypes(): Promise<SpiritualActivityType[]>;
   updateSpiritualActivityType(id: number, type: Partial<InsertSpiritualActivityType>): Promise<SpiritualActivityType>;
   deleteSpiritualActivityType(id: number): Promise<void>;
-  
+
   // Spiritual Activities
   createSpiritualActivity(activity: InsertSpiritualActivity): Promise<SpiritualActivity>;
   getSpiritualActivityById(id: number): Promise<SpiritualActivity | null>;
   getDevoteeSpiritualActivities(devoteeId: number): Promise<SpiritualActivity[]>;
   updateSpiritualActivity(id: number, activity: Partial<InsertSpiritualActivity>): Promise<SpiritualActivity>;
   deleteSpiritualActivity(id: number): Promise<void>;
-  
+
   // Activity Logs
   createSpiritualActivityLog(log: InsertSpiritualActivityLog): Promise<SpiritualActivityLog>;
   getSpiritualActivityLogById(id: number): Promise<SpiritualActivityLog | null>;
   getSpiritualActivityLogs(activityId: number): Promise<SpiritualActivityLog[]>;
   getDevoteeSpiritualActivityLogs(devoteeId: number): Promise<SpiritualActivityLog[]>;
   deleteSpiritualActivityLog(id: number): Promise<void>;
-  
+
   // Spiritual Milestones
   createSpiritualMilestone(milestone: InsertSpiritualMilestone): Promise<SpiritualMilestone>;
   getSpiritualMilestoneById(id: number): Promise<SpiritualMilestone | null>;
   getDevoteeSpiritualMilestones(devoteeId: number): Promise<SpiritualMilestone[]>;
   deleteSpiritualMilestone(id: number): Promise<void>;
-  
+
   // Devotee Achievements
   createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement>;
   getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null>;
   getDevoteeAchievements(devoteeId: number): Promise<DevoteeAchievement[]>;
   updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement>;
   deleteDevoteeAchievement(id: number): Promise<void>;
-  
+
   // Devotee Levels
   createDevoteeLevel(level: InsertDevoteeLevel, adminId: number): Promise<DevoteeLevel>;
   getDevoteeLevelById(id: number): Promise<DevoteeLevel | null>;
@@ -331,7 +331,7 @@ export interface IStorage {
   getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null>;
   updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel>;
   deleteDevoteeLevel(id: number): Promise<void>;
-  
+
   // LiveStream Management
   // Settings
   createLiveStreamSettings(settings: InsertLiveStreamSettings, adminId: number): Promise<LiveStreamSettings>;
@@ -339,21 +339,21 @@ export interface IStorage {
   getActiveLiveStreamSettings(): Promise<LiveStreamSettings | null>;
   updateLiveStreamSettings(id: number, settings: Partial<InsertLiveStreamSettings>): Promise<LiveStreamSettings>;
   deleteLiveStreamSettings(id: number): Promise<void>;
-  
+
   // Channels
   createLiveStreamChannel(channel: InsertLiveStreamChannel): Promise<LiveStreamChannel>;
   getLiveStreamChannelById(id: number): Promise<LiveStreamChannel | null>;
   getLiveStreamChannelsBySettings(settingsId: number): Promise<LiveStreamChannel[]>;
   updateLiveStreamChannel(id: number, channel: Partial<InsertLiveStreamChannel>): Promise<LiveStreamChannel>;
   deleteLiveStreamChannel(id: number): Promise<void>;
-  
+
   // Schedules
   createLiveStreamSchedule(schedule: InsertLiveStreamSchedule): Promise<LiveStreamSchedule>;
   getLiveStreamScheduleById(id: number): Promise<LiveStreamSchedule | null>;
   getLiveStreamSchedulesBySettings(settingsId: number): Promise<LiveStreamSchedule[]>;
   updateLiveStreamSchedule(id: number, schedule: Partial<InsertLiveStreamSchedule>): Promise<LiveStreamSchedule>;
   deleteLiveStreamSchedule(id: number): Promise<void>;
-  
+
   // Deities
   createLiveStreamDeity(deity: InsertLiveStreamDeity): Promise<LiveStreamDeity>;
   getLiveStreamDeityById(id: number): Promise<LiveStreamDeity | null>;
@@ -394,7 +394,7 @@ export class MemStorage implements IStorage {
   public youtubeLinks: Map<number, YoutubeLink>;
   public heroImages: Map<number, HeroImage>; 
   public staffUsers: Map<number, any>;
-  
+
   // Spiritual Activity tracking maps
   public spiritualActivityTypes: Map<number, SpiritualActivityType>;
   public spiritualActivities: Map<number, SpiritualActivity>;
@@ -402,7 +402,7 @@ export class MemStorage implements IStorage {
   public spiritualMilestones: Map<number, SpiritualMilestone>;
   public devoteeAchievements: Map<number, DevoteeAchievement>;
   public devoteeLevels: Map<number, DevoteeLevel>;
-  
+
   // LiveStream management maps
   public liveStreamSettings: Map<number, LiveStreamSettings>;
   public liveStreamChannels: Map<number, LiveStreamChannel>;
@@ -477,7 +477,7 @@ export class MemStorage implements IStorage {
     this.youtubeLinks = new Map();
     this.heroImages = new Map();
     this.staffUsers = new Map();
-    
+
     // Initialize Spiritual Activity tracking maps
     this.spiritualActivityTypes = new Map();
     this.spiritualActivities = new Map();
@@ -485,7 +485,7 @@ export class MemStorage implements IStorage {
     this.spiritualMilestones = new Map();
     this.devoteeAchievements = new Map();
     this.devoteeLevels = new Map();
-    
+
     // Initialize LiveStream maps
     this.liveStreamSettings = new Map();
     this.liveStreamChannels = new Map();
@@ -528,7 +528,7 @@ export class MemStorage implements IStorage {
       spiritualMilestone: 1,
       devoteeAchievement: 1,
       devoteeLevel: 1,
-      
+
       // LiveStream IDs
       liveStreamSettings: 1,
       liveStreamChannel: 1,
@@ -627,10 +627,10 @@ export class MemStorage implements IStorage {
     for (const activity of sampleActivities) {
       await this.createActivity(activity, 1);
     }
-    
+
     // Hero images are now managed through database and admin interface
     // No initialization of hero images here to prevent duplicates
-    
+
     // Sample projects for donation system
     const sampleProjects: InsertProject[] = [
       {
@@ -662,47 +662,57 @@ export class MemStorage implements IStorage {
     for (const project of sampleProjects) {
       await this.createProject(project, 1);
     }
-    
+
     // Initialize LiveStream sample data
     const sampleLiveStreamSettings: InsertLiveStreamSettings = {
       title: "Temple Live Stream",
       description: "Experience temple events and daily rituals in real-time",
       headerTitle: "Sri Poornaprajna Vidyapeetha Live",
       headerSubtitle: "Daily Pooja, Events & Special Rituals",
-      mainChannelUrl: "https://www.youtube.com/embed/videoseries?list=PLx5eopEZUNuPJQPw2mQx9a1JWN_hRs8M6",
+      mainChannelUrl: "https://www.youtube.com/embed/live_stream?channel=UCJ0-OtVpF0SgLqVNIlngm4A&autoplay=1&mute=1",
       isActive: true
     };
-    
+
     const liveStreamSettings = await this.createLiveStreamSettings(sampleLiveStreamSettings, 1);
-    
+
     // Sample channels
     const sampleChannels: InsertLiveStreamChannel[] = [
       {
         settingsId: liveStreamSettings.id,
-        name: "Main Temple",
-        url: "https://www.youtube.com/embed/videoseries?list=PLx5eopEZUNuPJQPw2mQx9a1JWN_hRs8M6",
-        description: "Main temple sanctum live feed",
-        icon: "temple",
-        color: "#FFB800",
+        name: "Main Temple Stream",
+        url: "https://www.youtube.com/embed/watch?v=jfKfPfyJRdk",
+        description: "Main temple live stream with daily ceremonies",
+        icon: "video",
+        color: "#FF5722",
         order: 1,
         isActive: true
       },
       {
         settingsId: liveStreamSettings.id,
-        name: "Events",
-        url: "https://www.youtube.com/embed/videoseries?list=PLx5eopEZUNuOaS_pQwIMIIGb-AJuTqIVS",
-        description: "Special temple events",
-        icon: "calendar",
-        color: "#FF5722",
+        name: "PPVP Bangalore",
+        url: "https://www.youtube.com/embed/live_stream?channel=UCbN3uTImE7tJz7WZtPM4YRQ",
+        description: "Official PPVP Bangalore channel live stream",
+        icon: "temple",
+        color: "#2196F3",
         order: 2,
+        isActive: true
+      },
+      {
+        settingsId: liveStreamSettings.id,
+        name: "VishweshaVani",
+        url: "https://www.youtube.com/embed/live_stream?channel=UC2YHCpJMOdvNL8sH_EnyL2g",
+        description: "VishweshaVani spiritual programs and discourses",
+        icon: "users",
+        color: "#4CAF50",
+        order: 3,
         isActive: true
       }
     ];
-    
+
     for (const channel of sampleChannels) {
       await this.createLiveStreamChannel(channel);
     }
-    
+
     // Sample schedules
     const sampleLiveSchedules: InsertLiveStreamSchedule[] = [
       {
@@ -730,11 +740,11 @@ export class MemStorage implements IStorage {
         order: 3
       }
     ];
-    
+
     for (const schedule of sampleLiveSchedules) {
       await this.createLiveStreamSchedule(schedule);
     }
-    
+
     // Sample deities
     const sampleDeities: InsertLiveStreamDeity[] = [
       {
@@ -756,11 +766,11 @@ export class MemStorage implements IStorage {
         isActive: true
       }
     ];
-    
+
     for (const deity of sampleDeities) {
       await this.createLiveStreamDeity(deity);
     }
-    
+
     // Initialize Spiritual Activity Types and Levels
     const sampleActivityTypes: InsertSpiritualActivityType[] = [
       {
@@ -802,18 +812,19 @@ export class MemStorage implements IStorage {
       {
         name: "Fasting",
         description: "Observing fasts on sacred days",
-        category: "discipline",
+        ```text
+category: "discipline",
         pointsPerUnit: 200,
         unitType: "days",
         icon: "sunset",
         isActive: true
       }
     ];
-    
+
     for (const activityType of sampleActivityTypes) {
       await this.createSpiritualActivityType(activityType, 1);
     }
-    
+
     // Sample Devotee Levels
     const sampleDevoteeLevels: InsertDevoteeLevel[] = [
       {
@@ -857,7 +868,7 @@ export class MemStorage implements IStorage {
         iconClass: "sun"
       }
     ];
-    
+
     for (const level of sampleDevoteeLevels) {
       await this.createDevoteeLevel(level, 1);
     }
@@ -1093,7 +1104,7 @@ export class MemStorage implements IStorage {
       createdAt: now,
       updatedAt: now,
     };
-    
+
     this.userOnboarding.set(userId, newOnboarding);
     return newOnboarding;
   }
@@ -1382,10 +1393,10 @@ export class MemStorage implements IStorage {
   async updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup> {
     const existing = this.sevaGroups.get(id);
     if (!existing) throw new Error("Seva group not found");
-    
+
     console.log("Updating seva group:", existing);
     console.log("Update data:", group);
-    
+
     // Explicitly handle the isEnabled property to ensure it's updated correctly
     const updated: SevaGroup = {
       ...existing,
@@ -1393,9 +1404,9 @@ export class MemStorage implements IStorage {
       isEnabled: group.isEnabled !== undefined ? group.isEnabled : existing.isEnabled,
       updatedAt: new Date(),
     };
-    
+
     console.log("Final updated group:", updated);
-    
+
     this.sevaGroups.set(id, updated);
     return updated;
   }
@@ -1521,7 +1532,7 @@ export class MemStorage implements IStorage {
   async getDevoteeDonations(devoteeId: number): Promise<Donation[]> {
     return Array.from(this.donations.values()).filter(donation => donation.devoteeId === devoteeId);
   }
-  
+
   async updateDonation(id: number, donation: Partial<InsertDonation>): Promise<Donation> {
     const existing = this.donations.get(id);
     if (!existing) throw new Error("Donation not found");
@@ -1533,12 +1544,12 @@ export class MemStorage implements IStorage {
     this.donations.set(id, updated);
     return updated;
   }
-  
+
   async deleteDonation(id: number): Promise<void> {
     if (!this.donations.has(id)) throw new Error("Donation not found");
     this.donations.delete(id);
   }
-  
+
   async updateDonationStripeInfo(id: number, stripeInfo: { 
     stripePaymentIntentId?: string, 
     stripeCustomerId?: string, 
@@ -1561,22 +1572,22 @@ export class MemStorage implements IStorage {
     const donations = Array.from(this.donations.values());
     return donations.find(d => d.stripePaymentIntentId === paymentIntentId) || null;
   }
-  
+
   async getDonationsByCategory(category: string): Promise<Donation[]> {
     return Array.from(this.donations.values()).filter(donation => donation.category === category);
   }
-  
+
   async getDonationsByDateRange(startDate: Date, endDate: Date): Promise<Donation[]> {
     return Array.from(this.donations.values()).filter(donation => {
       const donationDate = new Date(donation.date);
       return donationDate >= startDate && donationDate <= endDate;
     });
   }
-  
+
   async getDonationsByStatus(status: string): Promise<Donation[]> {
     return Array.from(this.donations.values()).filter(donation => donation.status === status);
   }
-  
+
   async getRecurringDonations(): Promise<Donation[]> {
     return Array.from(this.donations.values()).filter(donation => donation.isRecurring === true);
   }
@@ -1708,7 +1719,7 @@ export class MemStorage implements IStorage {
   async createNotificationDirect(notification: any): Promise<Notification> {
     // Use provided ID or generate a new one
     const id = notification.id || this.currentIds.notification++;
-    
+
     // Create a notification with required fields
     const newNotification = {
       id,
@@ -1721,12 +1732,12 @@ export class MemStorage implements IStorage {
       createdAt: notification.createdAt || new Date(),
       createdBy: notification.createdBy || 1,
     };
-    
+
     console.log("Creating direct notification:", newNotification);
-    
+
     // Store in the notifications map
     this.notifications.set(id, newNotification);
-    
+
     return newNotification;
   }
 
@@ -1741,42 +1752,41 @@ export class MemStorage implements IStorage {
   async getActiveNotifications(): Promise<Notification[]> {
     const now = new Date();
     const allNotifications = Array.from(this.notifications.values());
-    
+
     console.log("All notifications in storage:", allNotifications);
     console.log("Total notification count:", allNotifications.length);
     console.log("Current date for comparison:", now);
-    
+
     // More verbose debugging during filtering
     const activeNotifications = allNotifications.filter(notification => {
       // Convert any string dates to Date objects for proper comparison
       const validFromDate = notification.validFrom instanceof Date 
         ? notification.validFrom 
         : new Date(notification.validFrom);
-        
+
       const validUntilDate = notification.validUntil 
         ? (notification.validUntil instanceof Date ? notification.validUntil : new Date(notification.validUntil))
         : null;
-      
+
       const isActive = notification.status === 'active';
       const isAfterStart = validFromDate <= now;
       const isBeforeEnd = !validUntilDate || validUntilDate >= now;
-      
+
       console.log(`Notification ${notification.id} (${notification.title}):`);
       console.log(`  - Status: ${notification.status} (is active: ${isActive})`);
       console.log(`  - Valid from: ${validFromDate} (is after start: ${isAfterStart})`);
       console.log(`  - Valid until: ${validUntilDate} (is before end: ${isBeforeEnd})`);
       console.log(`  - Should show: ${isActive && isAfterStart && isBeforeEnd}`);
-      
+
       return isActive && isAfterStart && isBeforeEnd;
     });
-    
+
     console.log("Active notifications:", activeNotifications);
     console.log("Active notifications count:", activeNotifications.length);
     return activeNotifications;
   }
 
-  async updateNotification(id: number, notification: InsertNotification): Promise<Notification> {
-    const existing = this.notifications.get(id);
+  async updateNotification(id: number, notification: InsertNotification): Promise<Notification> {    const existing = this.notifications.get(id);
     if (!existing) throw new Error("Notification not found");
     const updated: Notification = {
       ...existing,
@@ -1948,7 +1958,7 @@ export class MemStorage implements IStorage {
       return title.includes(term) || description.includes(term) || date.includes(term);
     });
   }
-  
+
   // Hero Image Management - Using Database for persistence
   async createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage> {
     const [newHeroImage] = await db.insert(heroImages).values({
@@ -1960,25 +1970,25 @@ export class MemStorage implements IStorage {
       position: image.position || 0,
       isActive: image.isActive !== undefined ? image.isActive : true,
     }).returning();
-    
+
     return {
       ...newHeroImage,
       createdAt: newHeroImage.createdAt?.toISOString() || new Date().toISOString(),
       updatedAt: newHeroImage.updatedAt?.toISOString() || new Date().toISOString(),
     };
   }
-  
+
   async getHeroImageById(id: number): Promise<HeroImage | null> {
     const [image] = await db.select().from(heroImages).where(eq(heroImages.id, id));
     if (!image) return null;
-    
+
     return {
       ...image,
       createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
       updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
     };
   }
-  
+
   async getAllHeroImages(): Promise<HeroImage[]> {
     const images = await db.select().from(heroImages);
     return images.map(image => ({
@@ -1987,22 +1997,22 @@ export class MemStorage implements IStorage {
       updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
     }));
   }
-  
+
   async getHeroImagesByPage(page: string): Promise<HeroImage[]> {
     console.log(`Fetching hero images for page: "${page}"`);
     const images = await db.select().from(heroImages).where(eq(heroImages.page, page));
     console.log(`Total hero images available for page "${page}": ${images.length}`);
-    
+
     const activeImages = images.filter(image => image.isActive);
     console.log(`Active hero images for page "${page}": ${activeImages.length}`);
-    
+
     return activeImages.map(image => ({
       ...image,
       createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
       updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
     })).sort((a, b) => a.position - b.position);
   }
-  
+
   async updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage> {
     const [updated] = await db.update(heroImages)
       .set({
@@ -2011,16 +2021,16 @@ export class MemStorage implements IStorage {
       })
       .where(eq(heroImages.id, id))
       .returning();
-    
+
     if (!updated) throw new Error("Hero image not found");
-    
+
     return {
       ...updated,
       createdAt: updated.createdAt?.toISOString() || new Date().toISOString(),
       updatedAt: updated.updatedAt?.toISOString() || new Date().toISOString(),
     };
   }
-  
+
   async deleteHeroImage(id: number): Promise<void> {
     const result = await db.delete(heroImages).where(eq(heroImages.id, id));
     if (result.rowCount === 0) throw new Error("Hero image not found");
@@ -2031,7 +2041,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.wellnessMetrics.values())
       .filter(metric => metric.userId === userId);
   }
-  
+
   async getAllWellnessMetrics(): Promise<WellnessMetric[]> {
     return Array.from(this.wellnessMetrics.values());
   }
@@ -2075,7 +2085,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.wellnessGoals.values())
       .filter(goal => goal.userId === userId);
   }
-  
+
   async getAllWellnessGoals(): Promise<WellnessGoal[]> {
     return Array.from(this.wellnessGoals.values());
   }
@@ -2113,7 +2123,7 @@ export class MemStorage implements IStorage {
     if (!this.wellnessGoals.has(id)) throw new Error("Wellness goal not found");
     this.wellnessGoals.delete(id);
   }
-  
+
   // LiveStream Management Methods
   // Settings
   async createLiveStreamSettings(settings: InsertLiveStreamSettings, adminId: number): Promise<LiveStreamSettings> {
@@ -2141,46 +2151,46 @@ export class MemStorage implements IStorage {
   async updateLiveStreamSettings(id: number, settings: Partial<InsertLiveStreamSettings>): Promise<LiveStreamSettings> {
     const existing = this.liveStreamSettings.get(id);
     if (!existing) throw new Error("LiveStream settings not found");
-    
+
     const updated: LiveStreamSettings = {
       ...existing,
       ...settings,
       updatedAt: new Date()
     };
-    
+
     this.liveStreamSettings.set(id, updated);
     return updated;
   }
 
   async deleteLiveStreamSettings(id: number): Promise<void> {
     if (!this.liveStreamSettings.has(id)) throw new Error("LiveStream settings not found");
-    
+
     // Also delete all related data
     const relatedChannels = Array.from(this.liveStreamChannels.values())
       .filter(channel => channel.settingsId === id)
       .map(channel => channel.id);
-      
+
     const relatedSchedules = Array.from(this.liveStreamSchedules.values())
       .filter(schedule => schedule.settingsId === id)
       .map(schedule => schedule.id);
-      
+
     const relatedDeities = Array.from(this.liveStreamDeities.values())
       .filter(deity => deity.settingsId === id)
       .map(deity => deity.id);
-    
+
     // Delete all related records
     for (const channelId of relatedChannels) {
       this.liveStreamChannels.delete(channelId);
     }
-    
+
     for (const scheduleId of relatedSchedules) {
       this.liveStreamSchedules.delete(scheduleId);
     }
-    
+
     for (const deityId of relatedDeities) {
       this.liveStreamDeities.delete(deityId);
     }
-    
+
     // Finally delete the settings
     this.liveStreamSettings.delete(id);
   }
@@ -2212,13 +2222,13 @@ export class MemStorage implements IStorage {
   async updateLiveStreamChannel(id: number, channel: Partial<InsertLiveStreamChannel>): Promise<LiveStreamChannel> {
     const existing = this.liveStreamChannels.get(id);
     if (!existing) throw new Error("LiveStream channel not found");
-    
+
     const updated: LiveStreamChannel = {
       ...existing,
       ...channel,
       updatedAt: new Date()
     };
-    
+
     this.liveStreamChannels.set(id, updated);
     return updated;
   }
@@ -2255,13 +2265,13 @@ export class MemStorage implements IStorage {
   async updateLiveStreamSchedule(id: number, schedule: Partial<InsertLiveStreamSchedule>): Promise<LiveStreamSchedule> {
     const existing = this.liveStreamSchedules.get(id);
     if (!existing) throw new Error("LiveStream schedule not found");
-    
+
     const updated: LiveStreamSchedule = {
       ...existing,
       ...schedule,
       updatedAt: new Date()
     };
-    
+
     this.liveStreamSchedules.set(id, updated);
     return updated;
   }
@@ -2298,13 +2308,13 @@ export class MemStorage implements IStorage {
   async updateLiveStreamDeity(id: number, deity: Partial<InsertLiveStreamDeity>): Promise<LiveStreamDeity> {
     const existing = this.liveStreamDeities.get(id);
     if (!existing) throw new Error("LiveStream deity not found");
-    
+
     const updated: LiveStreamDeity = {
       ...existing,
       ...deity,
       updatedAt: new Date()
     };
-    
+
     this.liveStreamDeities.set(id, updated);
     return updated;
   }
@@ -2313,11 +2323,11 @@ export class MemStorage implements IStorage {
     if (!this.liveStreamDeities.has(id)) throw new Error("LiveStream deity not found");
     this.liveStreamDeities.delete(id);
   }
-  
+
   // =====================================================
   // Spiritual Activity Tracking Management
   // =====================================================
-  
+
   // Activity Types
   async createSpiritualActivityType(type: InsertSpiritualActivityType, adminId: number): Promise<SpiritualActivityType> {
     const id = this.currentIds.spiritualActivityType++;
@@ -2363,7 +2373,7 @@ export class MemStorage implements IStorage {
     if (!this.spiritualActivityTypes.has(id)) throw new Error("Spiritual activity type not found");
     this.spiritualActivityTypes.delete(id);
   }
-  
+
   // Spiritual Activities
   async createSpiritualActivity(activity: InsertSpiritualActivity): Promise<SpiritualActivity> {
     const id = this.currentIds.spiritualActivity++;
@@ -2418,7 +2428,7 @@ export class MemStorage implements IStorage {
     if (!this.spiritualActivities.has(id)) throw new Error("Spiritual activity not found");
     this.spiritualActivities.delete(id);
   }
-  
+
   // Activity Logs
   async createSpiritualActivityLog(log: InsertSpiritualActivityLog): Promise<SpiritualActivityLog> {
     const id = this.currentIds.spiritualActivityLog++;
@@ -2435,7 +2445,7 @@ export class MemStorage implements IStorage {
       updatedAt: now
     };
     this.spiritualActivityLogs.set(id, newLog);
-    
+
     // Update the activity's current value and completion percentage
     const activity = await this.getSpiritualActivityById(log.activityId);
     if (activity) {
@@ -2443,14 +2453,14 @@ export class MemStorage implements IStorage {
       const percentage = activity.targetValue > 0 
         ? Math.min(100, Math.round((newValue / activity.targetValue) * 100)) 
         : 0;
-      
+
       await this.updateSpiritualActivity(activity.id, {
         currentValue: newValue,
         completionPercentage: percentage,
         pointsEarned: activity.pointsEarned + (log.pointsEarned || 0)
       });
     }
-    
+
     return newLog;
   }
 
@@ -2463,7 +2473,7 @@ export class MemStorage implements IStorage {
       .filter(log => log.activityId === activityId)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }
-  
+
   async getDevoteeSpiritualActivityLogs(devoteeId: number): Promise<SpiritualActivityLog[]> {
     return Array.from(this.spiritualActivityLogs.values())
       .filter(log => log.devoteeId === devoteeId)
@@ -2473,7 +2483,7 @@ export class MemStorage implements IStorage {
   async deleteSpiritualActivityLog(id: number): Promise<void> {
     const log = this.spiritualActivityLogs.get(id);
     if (!log) throw new Error("Spiritual activity log not found");
-    
+
     // Update the activity's current value and completion percentage
     const activity = await this.getSpiritualActivityById(log.activityId);
     if (activity) {
@@ -2481,17 +2491,17 @@ export class MemStorage implements IStorage {
       const percentage = activity.targetValue > 0 
         ? Math.min(100, Math.round((newValue / activity.targetValue) * 100)) 
         : 0;
-      
+
       await this.updateSpiritualActivity(activity.id, {
         currentValue: newValue,
         completionPercentage: percentage,
         pointsEarned: Math.max(0, activity.pointsEarned - (log.pointsEarned || 0))
       });
     }
-    
+
     this.spiritualActivityLogs.delete(id);
   }
-  
+
   // Spiritual Milestones
   async createSpiritualMilestone(milestone: InsertSpiritualMilestone): Promise<SpiritualMilestone> {
     const id = this.currentIds.spiritualMilestone++;
@@ -2527,7 +2537,7 @@ export class MemStorage implements IStorage {
     if (!this.spiritualMilestones.has(id)) throw new Error("Spiritual milestone not found");
     this.spiritualMilestones.delete(id);
   }
-  
+
   // Devotee Achievements
   async createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement> {
     const id = this.currentIds.devoteeAchievement++;
@@ -2576,7 +2586,7 @@ export class MemStorage implements IStorage {
     if (!this.devoteeAchievements.has(id)) throw new Error("Devotee achievement not found");
     this.devoteeAchievements.delete(id);
   }
-  
+
   // Devotee Levels
   async createDevoteeLevel(level: InsertDevoteeLevel, adminId: number): Promise<DevoteeLevel> {
     const id = this.currentIds.devoteeLevel++;
@@ -2605,7 +2615,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.devoteeLevels.values())
       .sort((a, b) => a.pointsRequired - b.pointsRequired);
   }
-  
+
   async getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null> {
     const levels = await this.getAllDevoteeLevels();
     // Find the highest level that the devotee qualifies for
