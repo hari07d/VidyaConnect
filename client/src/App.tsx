@@ -56,12 +56,6 @@ import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
 
 import "./index.css";
 import "./styles/enhanced-effects.css";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import LanguageProvider from "@/hooks/use-language";
-import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
-import { PrivacyProvider } from "@/contexts/PrivacyContext";
 
 
 // Generate a temporary user ID for demo purposes
