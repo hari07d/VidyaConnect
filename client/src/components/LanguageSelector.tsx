@@ -75,25 +75,17 @@ export default function LanguageSelector() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="relative group overflow-hidden h-8 px-2"
-          data-language-selector-trigger
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setOpen(true);
-          }}
-        >
-          <div className="flex items-center gap-1.5">
-            <Globe className="h-4 w-4 group-hover:text-primary transition-colors" />
-            <span className="hidden md:inline-block text-sm">{languageLabels[currentLanguage]}</span>
-            <span className="md:hidden">{languageFlags[currentLanguage]}</span>
-          </div>
-        </Button>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5 flex items-center gap-1"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
       </DialogTrigger>
-      
+
       <DialogContent className="w-full max-w-md overflow-hidden border-amber-300/40 dark:border-amber-700/40 bg-gradient-to-b from-amber-50 to-white dark:from-amber-950/40 dark:to-black/70">
         {/* Decorative pattern background */}
         <div className="absolute inset-0 overflow-hidden opacity-5 pointer-events-none">
@@ -122,13 +114,13 @@ export default function LanguageSelector() {
               defaultText="Choose from 6 languages including regional Indian languages" 
             />
           </DialogDescription>
-          
+
           {/* Decorative divider */}
           <div className="mt-3 relative h-1 overflow-hidden rounded-full">
             <div className="absolute inset-0 bg-gradient-to-r from-orange-200 via-amber-300 to-orange-200 dark:from-orange-800/40 dark:via-amber-700/50 dark:to-orange-800/40 animate-shimmer"></div>
           </div>
         </DialogHeader>
-        
+
         <ScrollArea className="max-h-[400px] pr-3 mt-2 overflow-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-1">
             {(Object.keys(languageLabels) as Language[]).map((lang) => (
@@ -150,7 +142,7 @@ export default function LanguageSelector() {
                     <Check className="h-3 w-3" />
                   </div>
                 )}
-                
+
                 {/* Language flag */}
                 <div className={`flex items-center justify-center w-12 h-12 rounded-full text-2xl
                   ${currentLanguage === lang 
@@ -160,7 +152,7 @@ export default function LanguageSelector() {
                 >
                   {languageFlags[lang]}
                 </div>
-                
+
                 <div className="flex flex-col">
                   <div className="font-medium text-orange-900 dark:text-orange-200">
                     {languageDetails[lang].name}
@@ -176,12 +168,12 @@ export default function LanguageSelector() {
             ))}
           </div>
         </ScrollArea>
-        
+
         {/* Footer with ornamental design */}
         <DialogFooter className="mt-3 pt-3 flex items-center justify-between border-t border-amber-200/30 dark:border-amber-800/30 relative">
           {/* Decorative footer pattern */}
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-300 via-orange-400 to-amber-300"></div>
-          
+
           <Button 
             variant="outline" 
             onClick={() => setOpen(false)}
@@ -189,7 +181,7 @@ export default function LanguageSelector() {
           >
             <TranslatedText textKey="close" defaultText="Close" />
           </Button>
-          
+
           <div className="text-xs text-muted-foreground italic">
             <TranslatedText 
               textKey="language.selector.help" 

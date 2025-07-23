@@ -97,7 +97,7 @@ function NotificationItem({ notification, onDismiss }: NotificationItemProps) {
       >
         <X className="h-4 w-4" />
       </Button>
-      
+
       <div className="flex gap-3">
         <div className="p-2 rounded-full bg-white dark:bg-black/30 border border-gray-100 dark:border-gray-800">
           {getIcon()}
@@ -105,7 +105,7 @@ function NotificationItem({ notification, onDismiss }: NotificationItemProps) {
         <div className="flex-1 pr-6">
           <h3 className="font-semibold text-lg">{notification.title}</h3>
           <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">{notification.message}</p>
-          
+
           <div className="mt-3 flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
             <Badge variant="outline" className="capitalize">{notification.type.replace('_', ' ')}</Badge>
             <span>{formatDate(notification.validFrom)}</span>
@@ -156,7 +156,7 @@ function QuickNotifyForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!title.trim() || !message.trim()) {
       toast({
         title: "Missing information",
@@ -167,11 +167,11 @@ function QuickNotifyForm() {
     }
 
     setIsCreating(true);
-    
+
     const validFrom = new Date();
     const validUntil = new Date();
     validUntil.setDate(validUntil.getDate() + validDays);
-    
+
     await createNotificationMutation.mutateAsync({
       title,
       message,
@@ -230,7 +230,7 @@ function QuickNotifyForm() {
           </SelectContent>
         </Select>
       </div>
-      
+
       <div className="space-y-2">
         <label className="text-sm font-medium">Title</label>
         <div className="flex items-center gap-2">
@@ -243,7 +243,7 @@ function QuickNotifyForm() {
           />
         </div>
       </div>
-      
+
       <div className="space-y-2">
         <label className="text-sm font-medium">Message</label>
         <Textarea
@@ -253,7 +253,7 @@ function QuickNotifyForm() {
           className="resize-none h-24"
         />
       </div>
-      
+
       <div className="space-y-2">
         <label className="text-sm font-medium">Valid for (days)</label>
         <div className="flex gap-2">
@@ -271,7 +271,7 @@ function QuickNotifyForm() {
           ))}
         </div>
       </div>
-      
+
       <Button 
         type="submit" 
         className="w-full bg-orange-500 hover:bg-orange-600 text-white mt-4"
@@ -295,7 +295,7 @@ function QuickNotifyForm() {
 
 export default function DialogNotificationCenter({ isAdmin = false }) {
   const [open, setOpen] = useState(false);
-  
+
   // State for dismissed notification IDs (stored in localStorage)
   const [dismissedIds, setDismissedIds] = useState<number[]>(() => {
     const saved = localStorage.getItem("dismissedNotifications");
@@ -363,7 +363,7 @@ export default function DialogNotificationCenter({ isAdmin = false }) {
           )}
         </Button>
       </DialogTrigger>
-      
+
       <DialogContent className="w-full max-w-md sm:max-w-lg md:max-w-xl overflow-hidden border-orange-300/40 dark:border-orange-700/40 bg-gradient-to-b from-orange-50 to-white dark:from-orange-950/40 dark:to-black/70">
         {/* Decorative pattern background */}
         <div className="absolute inset-0 overflow-hidden opacity-5 pointer-events-none">
@@ -393,13 +393,13 @@ export default function DialogNotificationCenter({ isAdmin = false }) {
               defaultText="Updates from the temple and your activities" 
             />
           </DialogDescription>
-          
+
           {/* Decorative divider */}
           <div className="mt-3 relative h-1 overflow-hidden rounded-full">
             <div className="absolute inset-0 bg-gradient-to-r from-orange-200 via-amber-300 to-orange-200 dark:from-orange-800/40 dark:via-amber-700/50 dark:to-orange-800/40 animate-shimmer"></div>
           </div>
         </DialogHeader>
-        
+
         {isAdmin ? (
           <Tabs defaultValue="view" value={activeTab} onValueChange={setActiveTab} className="mt-3">
             <TabsList className="grid w-full grid-cols-2 bg-orange-50/70 dark:bg-orange-950/30 border border-orange-200/50 dark:border-orange-800/30">
@@ -466,12 +466,12 @@ export default function DialogNotificationCenter({ isAdmin = false }) {
             )}
           </ScrollArea>
         )}
-        
+
         {/* Footer with ornamental design */}
         <DialogFooter className="mt-3 pt-3 flex items-center justify-between border-t border-orange-200/30 dark:border-orange-800/30 relative">
           {/* Decorative footer pattern */}
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-300 via-amber-400 to-orange-300"></div>
-          
+
           <Button 
             variant="outline" 
             onClick={() => setOpen(false)}
@@ -479,7 +479,7 @@ export default function DialogNotificationCenter({ isAdmin = false }) {
           >
             <TranslatedText textKey="close" defaultText="Close" />
           </Button>
-          
+
           <div className="text-xs text-muted-foreground italic">
             <TranslatedText 
               textKey="notifications.autoRefresh" 

@@ -253,10 +253,18 @@ export default function Navbar() {
                 variant="outline"
                 size="sm"
                 className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5"
-                onClick={() => {
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   const contactElement = document.getElementById('contact-section');
                   if (contactElement) {
                     contactElement.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    // If not on homepage, scroll to footer contact section
+                    const footerElement = document.querySelector('footer');
+                    if (footerElement) {
+                      footerElement.scrollIntoView({ behavior: 'smooth' });
+                    }
                   }
                 }}
               >
@@ -275,6 +283,16 @@ export default function Navbar() {
               {/* Use NavigationBlocker to prevent navigation for dialog components */}
               <NavigationBlocker>
                 {/* Dialog-based Notification Center with admin controls */}
+                <DialogNotificationCenter />
+              </NavigationBlocker>
+              
+              <div className="hidden md:block h-4 w-px bg-border/50" />
+              
+              {/* Use NavigationBlocker to prevent navigation for dialog components */}
+              <NavigationBlocker>
+                {/* Dialog-based Combined Settings */}
+                <CombinedSettings />
+              </NavigationBlocker>
                 <DialogNotificationCenter isAdmin={true} />
               </NavigationBlocker>
               

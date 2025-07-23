@@ -52,7 +52,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function CombinedSettings() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
-  
+
   // Accessibility settings
   const { 
     highContrast, 
@@ -66,7 +66,7 @@ export default function CombinedSettings() {
     keyboardMode,
     setKeyboardMode
   } = useAccessibility();
-  
+
   // Privacy settings
   const {
     settings: privacySettings,
@@ -105,7 +105,7 @@ export default function CombinedSettings() {
           <span className="sr-only">Settings</span>
         </Button>
       </DialogTrigger>
-      
+
       <DialogContent className="w-full max-w-md sm:max-w-lg md:max-w-xl overflow-hidden border-orange-300/40 dark:border-orange-700/40 bg-gradient-to-b from-amber-50 to-white dark:from-orange-950/40 dark:to-black/70">
         {/* Decorative temple patterns */}
         <div className="absolute inset-0 overflow-hidden opacity-5 pointer-events-none">
@@ -171,7 +171,7 @@ export default function CombinedSettings() {
               defaultText="Customize your temple experience" 
             />
           </DialogDescription>
-          
+
           {/* Decorative horizontal rule */}
           <div className="mt-3 sm:mt-4 relative h-1 sm:h-1.5 overflow-hidden rounded-full">
             <div className="absolute inset-0 bg-gradient-to-r from-orange-200 via-amber-300 to-orange-200 dark:from-orange-800/40 dark:via-amber-700/50 dark:to-orange-800/40 animate-shimmer"></div>
@@ -185,7 +185,7 @@ export default function CombinedSettings() {
             </div>
           </div>
         </DialogHeader>
-        
+
         <Tabs defaultValue="accessibility" className="flex-1 flex flex-col overflow-hidden mt-2 sm:mt-3">
           <TabsList className="grid grid-cols-3 w-full bg-gradient-to-r from-amber-50 via-amber-100 to-amber-50 dark:from-orange-950/20 dark:via-amber-900/30 dark:to-orange-950/20 p-1 rounded-lg border border-amber-200/80 dark:border-amber-700/30">
             <TabsTrigger 
@@ -219,7 +219,7 @@ export default function CombinedSettings() {
               </div>
             </TabsTrigger>
           </TabsList>
-          
+
           {/* Accessibility Tab */}
           <TabsContent 
             value="accessibility" 
@@ -238,7 +238,7 @@ export default function CombinedSettings() {
                     <rect x="7" y="12" width="10" height="10" fill="currentColor" />
                   </svg>
                 </div>
-                
+
                 <div className="bg-gradient-to-br from-amber-100/80 to-orange-50/90 dark:from-amber-900/30 dark:to-orange-950/40 p-3 sm:p-4 rounded-lg border border-amber-200/50 dark:border-amber-700/30 shadow-md relative overflow-hidden">
                   {/* Decorative corner flourish */}
                   <div className="absolute top-0 right-0 w-12 h-12 sm:w-16 sm:h-16 overflow-hidden opacity-10 pointer-events-none">
@@ -247,7 +247,7 @@ export default function CombinedSettings() {
                       <path d="M30,30 Q50,30 70,50 Q70,70 50,70 Q30,70 30,50 Z" fill="none" stroke="currentColor" strokeWidth="2" />
                     </svg>
                   </div>
-                  
+
                   <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
                     <div className="p-1.5 sm:p-2 bg-gradient-to-br from-amber-200 to-orange-200 dark:from-amber-800/60 dark:to-orange-800/50 rounded-full shadow-md">
                       <Accessibility className="h-4 w-4 sm:h-5 sm:w-5 text-orange-800 dark:text-orange-200" />
@@ -256,7 +256,7 @@ export default function CombinedSettings() {
                       <TranslatedText textKey="a11y.featuresTitle" defaultText="Accessibility Features" />
                     </h3>
                   </div>
-                  
+
                   <div className="space-y-3">
                     {/* High Contrast Mode */}
                     <div className="bg-white/80 dark:bg-black/20 rounded-lg p-2 sm:p-3 border border-amber-200/50 dark:border-amber-700/30 flex items-center justify-between hover:border-amber-300 dark:hover:border-amber-600/50 transition-colors">
@@ -276,7 +276,7 @@ export default function CombinedSettings() {
                         className="data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-amber-500 data-[state=checked]:to-orange-500"
                       />
                     </div>
-                    
+
                     {/* Screen Reader Optimization */}
                     <div className="bg-white/80 dark:bg-black/20 rounded-lg p-2 sm:p-3 border border-amber-200/50 dark:border-amber-700/30 flex items-center justify-between hover:border-amber-300 dark:hover:border-amber-600/50 transition-colors">
                       <div className="flex items-center gap-2 sm:gap-3">
@@ -301,7 +301,7 @@ export default function CombinedSettings() {
                   </div>
                 </div>
               </div>
-              
+
               {/* Font Size Section */}
               <div className="bg-gradient-to-br from-white/90 to-amber-50/90 dark:from-amber-950/50 dark:to-orange-950/30 p-3 sm:p-4 rounded-lg border border-amber-200/50 dark:border-amber-700/30 shadow-md relative overflow-hidden">
                 {/* Decorative background pattern */}
@@ -314,7 +314,7 @@ export default function CombinedSettings() {
                     <rect x="0" y="0" width="100%" height="100%" fill="url(#fontSizePattern)" />
                   </svg>
                 </div>
-                
+
                 <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
                   <div className="p-1.5 sm:p-2 bg-gradient-to-br from-amber-200 to-orange-200 dark:from-amber-800/60 dark:to-orange-800/50 rounded-full shadow-md">
                     <Type className="h-4 w-4 sm:h-5 sm:w-5 text-orange-800 dark:text-orange-200" />
@@ -323,7 +323,7 @@ export default function CombinedSettings() {
                     <TranslatedText textKey="a11y.fontSize" defaultText="Font Size" />
                   </h3>
                 </div>
-                
+
                 {/* Font size buttons - Grid responsive layout for all screen sizes */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
                   {fontSizeOptions.map((option) => (
@@ -341,10 +341,10 @@ export default function CombinedSettings() {
                       {fontSize === option.value && (
                         <div className="absolute top-1.5 right-1.5 w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-orange-500 animate-pulse"></div>
                       )}
-                      
+
                       {/* Hover glow effect */}
                       <div className="absolute inset-0 bg-amber-200/50 dark:bg-amber-700/30 opacity-0 group-hover:opacity-30 transition-opacity rounded-lg"></div>
-                      
+
                       <div 
                         className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full mb-1 sm:mb-2
                           ${fontSize === option.value 
@@ -369,7 +369,7 @@ export default function CombinedSettings() {
                   ))}
                 </div>
               </div>
-              
+
               {/* Motion & Navigation */}
               <div className="bg-gradient-to-br from-amber-100/80 to-orange-50/90 dark:from-amber-900/30 dark:to-orange-950/40 p-3 sm:p-4 rounded-lg border border-amber-200/50 dark:border-amber-700/30 shadow-md relative overflow-hidden">
                 {/* Decorative corner flourish */}
@@ -379,7 +379,7 @@ export default function CombinedSettings() {
                     <path d="M30,30 Q50,30 70,50 Q70,70 50,70 Q30,70 30,50 Z" fill="none" stroke="currentColor" strokeWidth="2" />
                   </svg>
                 </div>
-                
+
                 <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
                   <div className="p-1.5 sm:p-2 bg-gradient-to-br from-amber-200 to-orange-200 dark:from-amber-800/60 dark:to-orange-800/50 rounded-full shadow-md">
                     <MousePointer className="h-4 w-4 sm:h-5 sm:w-5 text-orange-800 dark:text-orange-200" />
@@ -388,7 +388,7 @@ export default function CombinedSettings() {
                     <TranslatedText textKey="a11y.motionNavigationTitle" defaultText="Motion & Navigation" />
                   </h3>
                 </div>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Reduced Motion */}
                   <div className="bg-white/80 dark:bg-black/20 rounded-lg p-3 border border-amber-200/50 dark:border-amber-700/30 hover:border-amber-300 dark:hover:border-amber-600/50 transition-colors">
@@ -419,7 +419,7 @@ export default function CombinedSettings() {
                       />
                     </span>
                   </div>
-                  
+
                   {/* Keyboard Navigation Mode */}
                   <div className="bg-white/80 dark:bg-black/20 rounded-lg p-3 border border-amber-200/50 dark:border-amber-700/30 hover:border-amber-300 dark:hover:border-amber-600/50 transition-colors">
                     <div className="flex items-center justify-between mb-1 sm:mb-2">
@@ -453,18 +453,18 @@ export default function CombinedSettings() {
               </div>
             </div>
           </TabsContent>
-          
+
           {/* Other Tab Content */}
           {/* Privacy Tab would go here */}
           {/* Preferences Tab would go here */}
-          
+
         </Tabs>
-        
+
         {/* Footer with ornamental design */}
         <DialogFooter className="mt-3 sm:mt-4 pt-3 sm:pt-4 flex items-center justify-between border-t border-amber-200/30 dark:border-amber-800/30 relative">
           {/* Decorative footer pattern */}
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-300 via-orange-400 to-amber-300"></div>
-          
+
           <Button 
             variant="outline" 
             onClick={() => setOpen(false)}
@@ -472,7 +472,7 @@ export default function CombinedSettings() {
           >
             <TranslatedText textKey="close" defaultText="Close" />
           </Button>
-          
+
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
             <div className="text-[10px] sm:text-xs text-orange-700/80 dark:text-orange-300/80 italic">

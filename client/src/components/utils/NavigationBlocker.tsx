@@ -1,48 +1,25 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 
 interface NavigationBlockerProps {
-  children: ReactNode;
-  className?: string;
+  children: React.ReactNode;
 }
 
-/**
- * NavigationBlocker component completely prevents any navigation
- * that might be triggered by child components by creating a
- * wrapper that stops event propagation and prevents default behavior.
- */
-export function NavigationBlocker({ children, className = '' }: NavigationBlockerProps) {
+export const NavigationBlocker: React.FC<NavigationBlockerProps> = ({ children }) => {
   const handleClick = (e: React.MouseEvent) => {
-    // Stop event propagation
+    // Prevent any click events from bubbling up that might trigger navigation
     e.stopPropagation();
-    
-    // If the target is an anchor tag or has an ancestor anchor tag, prevent default behavior
-    let currentTarget: HTMLElement | null = e.target as HTMLElement;
-    let preventNavigation = false;
-    
-    while (currentTarget) {
-      if (currentTarget.tagName === 'A' && currentTarget.hasAttribute('href')) {
-        preventNavigation = true;
-        break;
-      }
-      currentTarget = currentTarget.parentElement;
-    }
-    
-    if (preventNavigation) {
-      e.preventDefault();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Prevent Enter/Space from triggering navigation
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.stopPropagation();
     }
   };
 
   return (
-    <div
-      className={className}
-      onClick={handleClick}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') {
-          handleClick(e as unknown as React.MouseEvent);
-        }
-      }}
-    >
+    <div onClick={handleClick} onKeyDown={handleKeyDown}>
       {children}
     </div>
   );
-}
+};
