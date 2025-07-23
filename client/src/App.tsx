@@ -50,7 +50,7 @@ import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import LiveStreamManager from "@/pages/admin/LiveStreamManager";
-import LanguageManager from "@/pages/admin/LanguageManager";
+
 import TranslationTestPage from "@/pages/TranslationTestPage";
 
 
