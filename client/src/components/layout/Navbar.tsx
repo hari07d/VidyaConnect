@@ -288,24 +288,6 @@ export default function Navbar() {
               
               <div className="hidden md:block h-4 w-px bg-border/50" />
               
-              {/* Use NavigationBlocker to prevent navigation for dialog components */}
-              <NavigationBlocker>
-                {/* Dialog-based Combined Settings */}
-                <CombinedSettings />
-              </NavigationBlocker>
-                <DialogNotificationCenter isAdmin={true} />
-              </NavigationBlocker>
-              
-              <div className="hidden md:block h-4 w-px bg-border/50" />
-              
-              {/* Use NavigationBlocker to prevent navigation for dialog components */}
-              <NavigationBlocker>
-                {/* Combined Settings component */}
-                <CombinedSettings />
-              </NavigationBlocker>
-              
-              <div className="hidden md:block h-4 w-px bg-border/50" />
-              
               <Button 
                 variant="ghost" 
                 size="sm"

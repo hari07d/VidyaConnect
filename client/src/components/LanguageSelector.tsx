@@ -84,6 +84,11 @@ export default function LanguageSelector() {
               e.stopPropagation();
             }}
           >
+            <Languages className="h-4 w-4" />
+            <span className="hidden md:inline ml-1">
+              {languageDetails[currentLanguage]?.nativeName || "Language"}
+            </span>
+          </Button>
       </DialogTrigger>
 
       <DialogContent className="w-full max-w-md overflow-hidden border-amber-300/40 dark:border-amber-700/40 bg-gradient-to-b from-amber-50 to-white dark:from-amber-950/40 dark:to-black/70">
