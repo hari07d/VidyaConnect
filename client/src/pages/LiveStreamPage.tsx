@@ -69,8 +69,8 @@ const LiveStreamPage: React.FC = () => {
     const selectedChannel = liveStreamChannels?.find(channel => channel.id.toString() === activeStream) || 
                            liveStreamChannels?.[0];
 
-    // Use a working YouTube live stream URL as fallback
-    const fallbackUrl = "https://www.youtube.com/embed/live_stream?channel=UCJ0-OtVpF0SgLqVNIlngm4A&autoplay=0&mute=0&controls=1&rel=0";
+    // Use a working YouTube video URL as fallback
+    const fallbackUrl = "https://www.youtube.com/embed/3HxaNQJ5P54";
     const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || fallbackUrl;
 
     switch (activeStream) {
@@ -102,7 +102,6 @@ const LiveStreamPage: React.FC = () => {
               allowFullScreen
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               title={selectedChannel?.name || liveStreamSettings?.title || "Temple Live Stream"}
-              loading="lazy"
               onLoad={() => console.log('Livestream iframe loaded successfully')}
               onError={(e) => {
                 console.error('Live stream failed to load:', e);
@@ -289,7 +288,7 @@ const LiveStreamPage: React.FC = () => {
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        onClick={() => window.open('http://www.youtube.com/@ppvp_bangalore', '_blank')}
+                        onClick={() => window.open('https://www.youtube.com/watch?v=3HxaNQJ5P54', '_blank')}
                         className="text-amber-700 border-amber-300 hover:bg-amber-100"
                       >
                         <Youtube className="h-4 w-4 mr-2" />
@@ -298,7 +297,7 @@ const LiveStreamPage: React.FC = () => {
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        onClick={() => window.open('http://www.youtube.com/@VishweshaVani', '_blank')}
+                        onClick={() => window.open('https://www.youtube.com/watch?v=3HxaNQJ5P54', '_blank')}
                         className="text-amber-700 border-amber-300 hover:bg-amber-100"
                       >
                         <Youtube className="h-4 w-4 mr-2" />
@@ -377,14 +376,14 @@ const LiveStreamPage: React.FC = () => {
                 icon={<Youtube className="h-5 w-5" />}
                 label={<TranslatedText textKey="ppvpChannel" defaultText="PPVP Channel" />}
                 color="bg-gradient-to-br from-red-500 to-red-700"
-                onClick={() => window.open('http://www.youtube.com/@ppvp_bangalore', '_blank')}
+                onClick={() => window.open('https://www.youtube.com/watch?v=3HxaNQJ5P54', '_blank')}
                 delay={0.4}
               />
               <StreamButton 
                 icon={<Youtube className="h-5 w-5" />}
                 label={<TranslatedText textKey="vishweshaVani" defaultText="VishweshaVani" />}
                 color="bg-gradient-to-br from-blue-500 to-blue-700"
-                onClick={() => window.open('http://www.youtube.com/@VishweshaVani', '_blank')}
+                onClick={() => window.open('https://www.youtube.com/watch?v=3HxaNQJ5P54', '_blank')}
                 delay={0.5}
               />
             </div>
