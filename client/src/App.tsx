@@ -50,6 +50,7 @@ import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import LiveStreamManager from "@/pages/admin/LiveStreamManager";
+import LanguageManager from "@/pages/admin/LanguageManager";
 import TranslationTestPage from "@/pages/TranslationTestPage";
 
 
@@ -195,6 +196,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(ReportsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/languages">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(LanguageManager)} />
             </Switch>
           </AdminLayout>
         </Route>
