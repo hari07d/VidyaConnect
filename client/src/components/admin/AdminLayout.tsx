@@ -32,7 +32,7 @@ import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
 import { useToast } from "@/hooks/use-toast";
 import { GlobalSearch } from "../GlobalSearch";
-import PrivateLanguageSelector from "./PrivateLanguageSelector";
+
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -124,7 +124,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "wellness-metrics",
     },
     { href: "/admin/reports", icon: FileText, label: "Reports", tourId: "reports" },
-    { href: "/admin/languages", icon: Languages, label: "Languages", tourId: "languages-management" },
   ];
 
   return (
@@ -185,8 +184,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
           <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
             <GlobalSearch />
             <div className="flex items-center gap-2">
-              <PrivateLanguageSelector />
-              <div className="h-6 w-px bg-border/50" />
               <Button variant="outline" size="icon">
                 <AlarmClock className="h-4 w-4" />
               </Button>

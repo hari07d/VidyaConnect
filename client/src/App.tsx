@@ -200,13 +200,7 @@ function Router() {
           </AdminLayout>
         </Route>
 
-        <Route path="/admin/languages">
-          <AdminLayout>
-            <Switch>
-              <Route component={withAdminAuth(LanguageManager)} />
-            </Switch>
-          </AdminLayout>
-        </Route>
+
 
         <Route path="/admin/schedules">
           <AdminLayout>
