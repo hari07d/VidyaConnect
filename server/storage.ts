@@ -812,8 +812,7 @@ export class MemStorage implements IStorage {
       {
         name: "Fasting",
         description: "Observing fasts on sacred days",
-        ```text
-category: "discipline",
+        category: "discipline",
         pointsPerUnit: 200,
         unitType: "days",
         icon: "sunset",

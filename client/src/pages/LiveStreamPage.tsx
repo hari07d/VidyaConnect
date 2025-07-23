@@ -33,7 +33,7 @@ const getIconComponent = (iconName: string) => {
 const LiveStreamPage: React.FC = () => {
   const [activeStream, setActiveStream] = useState('main');
   const [isPageLoaded, setIsPageLoaded] = useState(false);
-  
+
   // Fetch live stream settings and channels
   const { data: liveStreamSettings, isLoading: settingsLoading } = useQuery<LiveStreamSettings>({
     queryKey: ['/api/livestream/settings'],
@@ -46,7 +46,7 @@ const LiveStreamPage: React.FC = () => {
       Promise.resolve([]),
     enabled: !!liveStreamSettings?.id,
   });
-  
+
   // Animation effect on page load
   useEffect(() => {
     setIsPageLoaded(true);
@@ -68,11 +68,11 @@ const LiveStreamPage: React.FC = () => {
     // Find the selected channel or use main
     const selectedChannel = liveStreamChannels?.find(channel => channel.id.toString() === activeStream) || 
                            liveStreamChannels?.[0];
-    
+
     // Use a working YouTube live stream URL as fallback
     const fallbackUrl = "https://www.youtube.com/embed/live_stream?channel=UCJ0-OtVpF0SgLqVNIlngm4A";
     const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || fallbackUrl;
-    
+
     switch (activeStream) {
       case 'radio':
         return (
@@ -160,13 +160,19 @@ const LiveStreamPage: React.FC = () => {
 
   return (
     <div className={`bg-gradient-to-r from-amber-50 to-orange-50 min-h-screen transition-opacity duration-1000 ${isPageLoaded ? 'opacity-100' : 'opacity-0'}`}>
-      {/* Top red-gold decorative bar with pattern */}
-      <div className="h-8 bg-gradient-to-r from-red-600 to-yellow-500 relative overflow-hidden">
+      {/* Enhanced top decorative bar with flowing animation */}
+      <div className="h-8 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 relative overflow-hidden">
+        {/* Flowing light effect */}
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent w-1/3 animate-pulse opacity-60 transform -skew-x-12"></div>
         <div className="absolute inset-0 flex items-center">
           <div className="w-full h-2 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMCAwaDIwdjRIMHoiIGZpbGw9IiNGRkZGRkYyMCIvPjwvc3ZnPg==')]"></div>
         </div>
+        {/* Subtle moving pattern */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
+        </div>
       </div>
-      
+
       {/* Main content */}
       <div className="container mx-auto px-4 py-6">
         {/* Header with logo and golden Om symbol */}
@@ -195,16 +201,16 @@ const LiveStreamPage: React.FC = () => {
         <div className="relative rounded-lg overflow-hidden bg-[url('/attached_assets/SVT8__24.12.17.jpg')] bg-cover bg-center shadow-2xl border-4 border-yellow-400 animate-fadeIn" style={{animationDelay: '0.8s'}}>
           {/* Semi-transparent overlay */}
           <div className="absolute inset-0 bg-gradient-to-b from-amber-900/60 to-amber-950/80"></div>
-          
+
           {/* Decorative temple patterns */}
           <TemplateDecorative />
-          
+
           {/* Small decorative elements - animated flickering lights */}
           <div className="absolute top-10 left-10 w-3 h-3 rounded-full bg-yellow-300 animate-flicker"></div>
           <div className="absolute top-20 right-10 w-2 h-2 rounded-full bg-yellow-300 animate-flicker" style={{animationDelay: '0.5s'}}></div>
           <div className="absolute bottom-10 left-20 w-2 h-2 rounded-full bg-yellow-300 animate-flicker" style={{animationDelay: '1s'}}></div>
           <div className="absolute bottom-20 right-20 w-3 h-3 rounded-full bg-yellow-300 animate-flicker" style={{animationDelay: '1.5s'}}></div>
-          
+
           <div className="relative z-10 p-6 md:p-8">
             {/* Central content with video player and flanking deities */}
             <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 mb-10">
@@ -225,7 +231,7 @@ const LiveStreamPage: React.FC = () => {
                   <Sun className="h-4 w-4 text-white" />
                 </div>
               </div>
-              
+
               {/* Central video player with ornate header */}
               <div className="w-full max-w-2xl animate-fadeInUp" style={{animationDelay: '1s'}}>
                 {/* Ornate header */}
@@ -244,13 +250,13 @@ const LiveStreamPage: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  
+
                   {/* Decorative elements on the header */}
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center border-2 border-yellow-300 z-10">
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center border-2 border-yellow-300 z-10">
                     <Star className="h-4 w-4 text-white" />
                   </div>
                 </div>
-                
+
                 {/* Video container with special border and shadow effects */}
                 <div className="aspect-video bg-black border-4 border-yellow-300 rounded-b-lg overflow-hidden shadow-[0_0_15px_rgba(255,215,0,0.3)] relative">
                   {/* Ornate corner decorations */}
@@ -258,10 +264,10 @@ const LiveStreamPage: React.FC = () => {
                   <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-yellow-500 rounded-tr-sm"></div>
                   <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-yellow-500 rounded-bl-sm"></div>
                   <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-yellow-500 rounded-br-sm"></div>
-                  
+
                   {renderStreamContent()}
                 </div>
-                
+
                 {/* Backup content when stream is unavailable */}
                 <div className="mt-4 bg-amber-50/80 border border-yellow-300 rounded-lg p-4">
                   <div className="text-center">
@@ -303,7 +309,7 @@ const LiveStreamPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              
+
               {/* Deity on the right with animated border glow */}
               <div className="w-32 md:w-48 h-48 md:h-64 flex-shrink-0 relative rounded-lg overflow-hidden border-4 border-yellow-300 shadow-lg hidden md:block animate-borderGlow" style={{animationDelay: '0.5s'}}>
                 <img 
@@ -322,7 +328,7 @@ const LiveStreamPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Dynamic Stream buttons based on live stream channels */}
             <div className="flex flex-wrap justify-center gap-4 md:gap-8 mb-10 animate-fadeIn" style={{animationDelay: '1.2s'}}>
               {/* Show main stream button first */}
@@ -333,7 +339,7 @@ const LiveStreamPage: React.FC = () => {
                 onClick={() => setActiveStream('main')}
                 delay={0}
               />
-              
+
               {/* Show dynamic channel buttons from database */}
               {liveStreamChannels?.filter(channel => channel.isActive).map((channel, index) => {
                 const IconComponent = getIconComponent(channel.icon);
@@ -357,7 +363,7 @@ const LiveStreamPage: React.FC = () => {
                 onClick={() => setActiveStream('radio')}
                 delay={0.3}
               />
-              
+
               {/* External links - keeping some popular ones */}
               <StreamButton 
                 icon={<Youtube className="h-5 w-5" />}
@@ -374,7 +380,7 @@ const LiveStreamPage: React.FC = () => {
                 delay={0.5}
               />
             </div>
-            
+
             {/* Schedule panel with ornate styling */}
             <div className="max-w-4xl mx-auto animate-fadeInUp" style={{animationDelay: '1.4s'}}>
               <div className="border-4 border-yellow-300 rounded-lg overflow-hidden shadow-lg bg-amber-50/90 relative">
@@ -399,7 +405,7 @@ const LiveStreamPage: React.FC = () => {
                     <path d="M32 32L0 32L16 16L32 32Z" fill="#FFD700" fillOpacity="0.3" />
                   </svg>
                 </div>
-                
+
                 <div className="bg-gradient-to-r from-yellow-600 to-amber-700 text-white py-3 px-4 flex items-center gap-2">
                   <Calendar className="h-5 w-5" />
                   <h2 className="font-semibold text-lg text-shadow-md">
@@ -478,7 +484,7 @@ const LiveStreamPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Mobile app section with enhanced visuals */}
             <div className="mt-8 max-w-4xl mx-auto bg-white/80 border-4 border-yellow-300 rounded-lg p-4 flex flex-col md:flex-row items-center justify-between shadow-lg animate-fadeInUp" style={{animationDelay: '1.6s'}}>
               <div className="flex items-center gap-4 mb-4 md:mb-0">
@@ -515,7 +521,7 @@ const LiveStreamPage: React.FC = () => {
             </div>
           </div>
         </div>
-        
+
         {/* Bottom information section with temple-themed styling */}
         <div className="mt-6 text-center text-amber-800 text-sm animate-fadeIn" style={{animationDelay: '1.8s'}}>
           <div className="h-0.5 w-32 md:w-48 mx-auto bg-gradient-to-r from-yellow-500 to-amber-600 rounded-full mb-4"></div>
@@ -530,7 +536,7 @@ const LiveStreamPage: React.FC = () => {
           </p>
         </div>
       </div>
-      
+
       {/* Bottom red-gold decorative bar with pattern - SVBC style */}
       <div className="h-8 bg-gradient-to-r from-red-600 to-yellow-500 relative overflow-hidden mt-6">
         <div className="absolute inset-0 flex items-center">
