@@ -52,6 +52,7 @@ import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import LiveStreamManager from "@/pages/admin/LiveStreamManager";
 
 import TranslationTestPage from "@/pages/TranslationTestPage";
+import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
 
 
 // Generate a temporary user ID for demo purposes
@@ -188,6 +189,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(TranslationTestPage)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/accessibility-test">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(AccessibilityTestPage)} />
             </Switch>
           </AdminLayout>
         </Route>
