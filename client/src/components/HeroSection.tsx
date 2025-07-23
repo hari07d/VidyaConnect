@@ -99,8 +99,8 @@ export default function HeroSection({
 
   return (
     <div className="flex flex-col w-full">
-      {/* Hero Image Container */}
-      <div className={`relative ${heightClasses[height]} overflow-hidden bg-orange-50/30`}>
+      {/* Hero Image Container with Enhanced Effects */}
+      <div className={`relative ${heightClasses[height]} overflow-hidden bg-orange-50/30 divine-bg-pattern sacred-geometry-bg temple-gradient-bg`}>
         <div className="absolute inset-0 z-0">
           <div className={`absolute inset-0 transition-all duration-1000 overflow-hidden ${isAnimating ? 'opacity-80 scale-[1.05]' : 'opacity-100'}`}>
             <FormattedImage 
@@ -110,6 +110,8 @@ export default function HeroSection({
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />
+          <div className="absolute inset-0 divine-rays lotus-petal-bg opacity-60" />
+          <div className="absolute inset-0 temple-pattern-overlay" />
         </div>
         
         {/* Navigation Controls - Only show inside image */}

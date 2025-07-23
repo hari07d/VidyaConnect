@@ -35,11 +35,11 @@ export default function TranslatedText({
   values = {},
   children
 }: TranslatedTextProps) {
-  const { t } = useTranslation();
-  
+  const { t, currentLanguage } = useTranslation();
+
   // Get the translated text or fall back to default or key
   let translatedText = t(textKey) || defaultText || textKey;
-  
+
   // Replace any placeholders with actual values
   if (values && Object.keys(values).length > 0) {
     Object.entries(values).forEach(([key, value]) => {
@@ -47,7 +47,7 @@ export default function TranslatedText({
       translatedText = translatedText.replace(regex, String(value));
     });
   }
-  
+
   // Element mapping for dynamic component creation
   const ElementMap: Record<AllowedElements, (props: any) => JSX.Element> = {
     span: (props) => <span {...props} />,
@@ -62,13 +62,25 @@ export default function TranslatedText({
     label: (props) => <label {...props} />,
     button: (props) => <button {...props} />
   };
-  
+
   // Get the appropriate element from the map
   const Element = ElementMap[as];
-  
+
+  const getLanguageClass = (lang: string) => {
+    const langClasses = {
+      'sa': 'sanskrit-text lang-decoration-sanskrit',
+      'hi': 'hindi-text lang-decoration-hindi', 
+      'kn': 'kannada-text lang-decoration-kannada',
+      'ta': 'tamil-text lang-decoration-tamil',
+      'te': 'telugu-text lang-decoration-telugu',
+      'en': ''
+    };
+    return langClasses[lang as keyof typeof langClasses] || '';
+  };
+
   // Render the component
   return (
-    <Element className={className}>
+    <Element className={`language-transition language-fade-in ${getLanguageClass(currentLanguage)} ${className}`}>
       {translatedText}
       {children}
     </Element>

@@ -1,141 +1,277 @@
 
-/* Enhanced animation effects for the temple application */
+/* Enhanced Temple Visual Effects */
 
-@keyframes shine {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+/* Divine Background Patterns */
+.divine-bg-pattern {
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(255, 215, 0, 0.1) 0%, transparent 25%),
+    radial-gradient(circle at 75% 75%, rgba(255, 140, 0, 0.08) 0%, transparent 25%),
+    linear-gradient(45deg, rgba(255, 215, 0, 0.02) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 140, 0, 0.02) 25%, transparent 25%);
+  background-size: 60px 60px, 80px 80px, 40px 40px, 40px 40px;
+  animation: divine-flow 20s linear infinite;
 }
 
-@keyframes borderGlow {
-  0%, 100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.3); }
-  50% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.4); }
+@keyframes divine-flow {
+  0% { background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%; }
+  100% { background-position: 100% 100%, -100% -100%, 50% 50%, -50% -50%; }
 }
 
-@keyframes flicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+/* Sacred Geometry Background */
+.sacred-geometry-bg {
+  background-image: 
+    conic-gradient(from 0deg at 50% 50%, rgba(255, 215, 0, 0.1) 0deg, transparent 60deg, rgba(255, 140, 0, 0.1) 120deg, transparent 180deg, rgba(255, 215, 0, 0.1) 240deg, transparent 300deg, rgba(255, 140, 0, 0.1) 360deg);
+  background-size: 120px 120px;
+  animation: sacred-rotation 30s linear infinite;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes sacred-rotation {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
 }
 
-@keyframes fadeInUp {
-  from { 
-    opacity: 0; 
-    transform: translateY(30px); 
-  }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
-  }
+/* Lotus Petal Effects */
+.lotus-petal-bg {
+  background: 
+    radial-gradient(ellipse at top, rgba(255, 182, 193, 0.3) 0%, transparent 70%),
+    radial-gradient(ellipse at bottom, rgba(255, 20, 147, 0.2) 0%, transparent 70%),
+    radial-gradient(ellipse at left, rgba(255, 105, 180, 0.25) 0%, transparent 70%),
+    radial-gradient(ellipse at right, rgba(255, 192, 203, 0.25) 0%, transparent 70%);
+  animation: lotus-bloom 15s ease-in-out infinite;
 }
 
-@keyframes widthGrow {
-  from { width: 0; }
-  to { width: 100%; }
+@keyframes lotus-bloom {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+/* Temple Flame Animation */
+.temple-flame {
+  position: relative;
+  background: linear-gradient(45deg, #ff6b35, #f7931e, #ffdc00);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: flame-dance 2s ease-in-out infinite alternate;
 }
 
-@keyframes rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.temple-flame::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  left: 10%;
+  right: 10%;
+  bottom: 50%;
+  background: linear-gradient(45deg, #ff8c42, #ffd700);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: inner-flame 1.5s ease-in-out infinite alternate;
 }
 
-@keyframes pulse-glow {
-  0%, 100% { 
-    box-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
-    transform: scale(1);
-  }
-  50% { 
-    box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
-    transform: scale(1.05);
-  }
+@keyframes flame-dance {
+  0% { transform: rotate(-2deg) scale(1); }
+  100% { transform: rotate(2deg) scale(1.1); }
 }
 
-/* Apply animations */
-.animate-shine {
-  animation: shine 2s ease-in-out;
+@keyframes inner-flame {
+  0% { transform: scale(0.8) rotate(1deg); }
+  100% { transform: scale(1.2) rotate(-1deg); }
 }
 
-.animate-borderGlow {
-  animation: borderGlow 3s ease-in-out infinite;
+/* Divine Light Rays */
+.divine-rays {
+  background: 
+    linear-gradient(90deg, transparent 48%, rgba(255, 215, 0, 0.1) 49%, rgba(255, 215, 0, 0.2) 50%, rgba(255, 215, 0, 0.1) 51%, transparent 52%),
+    linear-gradient(45deg, transparent 48%, rgba(255, 140, 0, 0.1) 49%, rgba(255, 140, 0, 0.2) 50%, rgba(255, 140, 0, 0.1) 51%, transparent 52%),
+    linear-gradient(135deg, transparent 48%, rgba(255, 215, 0, 0.1) 49%, rgba(255, 215, 0, 0.2) 50%, rgba(255, 215, 0, 0.1) 51%, transparent 52%);
+  background-size: 100px 100px, 70px 70px, 70px 70px;
+  animation: rays-movement 8s linear infinite;
 }
 
-.animate-flicker {
-  animation: flicker 2s ease-in-out infinite;
+@keyframes rays-movement {
+  0% { background-position: 0% 0%, 0% 0%, 0% 0%; }
+  100% { background-position: 100% 100%, 50% 50%, -50% -50%; }
 }
 
-.animate-fadeIn {
-  animation: fadeIn 1s ease-out;
+/* Mandala Pattern Background */
+.mandala-bg {
+  background-image: 
+    radial-gradient(circle, rgba(255, 215, 0, 0.1) 2px, transparent 2px),
+    radial-gradient(circle at 25% 25%, rgba(255, 140, 0, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(255, 215, 0, 0.15) 0%, transparent 50%);
+  background-size: 30px 30px, 60px 60px, 60px 60px;
+  animation: mandala-spin 25s linear infinite;
 }
 
-.animate-fadeInUp {
-  animation: fadeInUp 1s ease-out;
+@keyframes mandala-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
-.animate-widthGrow {
-  animation: widthGrow 1.5s ease-out;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-rotate {
-  animation: rotate 20s linear infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-/* Enhanced hover effects */
-.hover-lift {
-  transition: all 0.3s ease;
-}
-
-.hover-lift:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-}
-
-/* Gradient text effect */
-.gradient-text {
-  background: linear-gradient(45deg, #f59e0b, #d97706, #b45309);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Enhanced button effects */
-.temple-button {
+/* Sanskrit Om Symbol Animation */
+.om-symbol-bg {
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
 }
 
-.temple-button::before {
+.om-symbol-bg::before {
+  content: 'ॐ';
+  position: absolute;
+  font-size: 200px;
+  color: rgba(255, 215, 0, 0.05);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: om-pulse 4s ease-in-out infinite;
+  font-family: 'Noto Sans Devanagari', serif;
+  z-index: -1;
+}
+
+@keyframes om-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.3; }
+  50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+}
+
+/* Floating Particles Effect */
+.floating-particles {
+  position: relative;
+  overflow: hidden;
+}
+
+.floating-particles::before,
+.floating-particles::after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: rgba(255, 215, 0, 0.6);
+  border-radius: 50%;
+  animation: float-up 6s linear infinite;
+}
+
+.floating-particles::before {
+  left: 20%;
+  animation-delay: 0s;
+}
+
+.floating-particles::after {
+  left: 80%;
+  animation-delay: 3s;
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(100vh) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Temple Bell Glow */
+.temple-bell-glow {
+  box-shadow: 
+    0 0 20px rgba(255, 215, 0, 0.3),
+    0 0 40px rgba(255, 215, 0, 0.2),
+    0 0 60px rgba(255, 215, 0, 0.1);
+  animation: bell-glow 3s ease-in-out infinite;
+}
+
+@keyframes bell-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.3), 0 0 40px rgba(255, 215, 0, 0.2), 0 0 60px rgba(255, 215, 0, 0.1); }
+  50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.5), 0 0 60px rgba(255, 215, 0, 0.3), 0 0 90px rgba(255, 215, 0, 0.2); }
+}
+
+/* Incense Smoke Effect */
+.incense-smoke {
+  position: relative;
+}
+
+.incense-smoke::before {
   content: '';
   position: absolute;
   top: 0;
-  left: -100%;
-  width: 100%;
+  left: 50%;
+  width: 2px;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-  transition: left 0.5s ease;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+  transform: translateX(-50%);
+  animation: smoke-rise 4s ease-in-out infinite;
 }
 
-.temple-button:hover::before {
-  left: 100%;
+@keyframes smoke-rise {
+  0% { transform: translateX(-50%) scaleX(1); }
+  25% { transform: translateX(-40%) scaleX(1.5); }
+  50% { transform: translateX(-60%) scaleX(0.8); }
+  75% { transform: translateX(-45%) scaleX(1.2); }
+  100% { transform: translateX(-50%) scaleX(1); }
 }
 
-.temple-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+/* Divine Aura Effect */
+.divine-aura {
+  position: relative;
+  background: radial-gradient(ellipse at center, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+  animation: aura-pulse 5s ease-in-out infinite;
+}
+
+@keyframes aura-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+/* Language-specific decorative elements */
+.lang-decoration-sanskrit {
+  border-left: 4px solid #ff6b35;
+  background: linear-gradient(90deg, rgba(255, 107, 53, 0.1) 0%, transparent 100%);
+}
+
+.lang-decoration-hindi {
+  border-left: 4px solid #ff8c42;
+  background: linear-gradient(90deg, rgba(255, 140, 66, 0.1) 0%, transparent 100%);
+}
+
+.lang-decoration-kannada {
+  border-left: 4px solid #ffd700;
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.1) 0%, transparent 100%);
+}
+
+.lang-decoration-tamil {
+  border-left: 4px solid #ff4500;
+  background: linear-gradient(90deg, rgba(255, 69, 0, 0.1) 0%, transparent 100%);
+}
+
+.lang-decoration-telugu {
+  border-left: 4px solid #ff7f50;
+  background: linear-gradient(90deg, rgba(255, 127, 80, 0.1) 0%, transparent 100%);
+}
+
+/* Responsive Effects */
+@media (max-width: 768px) {
+  .divine-bg-pattern { background-size: 30px 30px, 40px 40px, 20px 20px, 20px 20px; }
+  .sacred-geometry-bg { background-size: 60px 60px; }
+  .mandala-bg { background-size: 15px 15px, 30px 30px, 30px 30px; }
+  .om-symbol-bg::before { font-size: 100px; }
+}
+
+/* Accessibility - Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .divine-bg-pattern,
+  .sacred-geometry-bg,
+  .lotus-petal-bg,
+  .temple-flame,
+  .divine-rays,
+  .mandala-bg,
+  .om-symbol-bg::before,
+  .floating-particles::before,
+  .floating-particles::after,
+  .temple-bell-glow,
+  .incense-smoke::before,
+  .divine-aura {
+    animation: none;
+  }
 }
