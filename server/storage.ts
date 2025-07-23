@@ -669,7 +669,7 @@ export class MemStorage implements IStorage {
       description: "Experience temple events and daily rituals in real-time",
       headerTitle: "Sri Poornaprajna Vidyapeetha Live",
       headerSubtitle: "Daily Pooja, Events & Special Rituals",
-      mainChannelUrl: "https://www.youtube.com/embed/3HxaNQJ5P54?autoplay=1&mute=0&controls=1&rel=0",
+      mainChannelUrl: "https://www.youtube.com/embed/3HxaNQJ5P54?autoplay=0&mute=0&controls=1&rel=0&modestbranding=1",
       isActive: true
     };
 

@@ -70,7 +70,7 @@ const LiveStreamPage: React.FC = () => {
                            liveStreamChannels?.[0];
 
     // Use the provided YouTube live stream URL as fallback
-    const fallbackUrl = "https://www.youtube.com/embed/3HxaNQJ5P54?autoplay=1&mute=0&controls=1&rel=0";
+    const fallbackUrl = "https://www.youtube.com/embed/3HxaNQJ5P54?autoplay=0&mute=0&controls=1&rel=0&modestbranding=1";
     const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || fallbackUrl;
 
     switch (activeStream) {
@@ -100,10 +100,12 @@ const LiveStreamPage: React.FC = () => {
               className="w-full h-full" 
               frameBorder="0" 
               allowFullScreen
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               title={selectedChannel?.name || liveStreamSettings?.title || "Temple Live Stream"}
-              onError={() => {
-                console.error('Live stream failed to load');
+              loading="lazy"
+              onLoad={() => console.log('Livestream iframe loaded successfully')}
+              onError={(e) => {
+                console.error('Live stream failed to load:', e);
               }}
             ></iframe>
             {/* Fallback message overlay */}
