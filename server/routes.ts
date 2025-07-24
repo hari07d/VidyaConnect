@@ -1837,38 +1837,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allImages = await storage.getAllHeroImages();
       const attachedAssetsPath = path.join(process.cwd(), 'attached_assets');
       
+      // Check if attached_assets directory exists
+      if (!fs.existsSync(attachedAssetsPath)) {
+        return res.json({
+          message: "No attached_assets directory found",
+          deletedFiles: [],
+          skippedFiles: [],
+          remainingImages: allImages.length
+        });
+      }
+      
       // Get all database image URLs
       const dbImageUrls = allImages.map(img => img.imageUrl);
+      console.log("Database image URLs:", dbImageUrls);
       
       // Get all image files in attached_assets
       const existingFiles = fs.readdirSync(attachedAssetsPath)
         .filter(file => file.match(/\.(jpg|jpeg|png|gif|webp)$/i));
       
+      console.log("Existing image files:", existingFiles);
+      
       // Find and delete orphaned files
       const deletedFiles = [];
       const skippedFiles = [];
+      const errors = [];
       
       for (const file of existingFiles) {
         const fullPath = `/attached_assets/${file}`;
         
         // Skip if this file is referenced in the database
         if (dbImageUrls.includes(fullPath)) {
+          console.log(`Skipping ${file} - referenced in database`);
           continue;
         }
         
         // Skip the default fallback image
         if (file === 'FB_IMG_1621519563855.jpg') {
+          console.log(`Skipping ${file} - default fallback image`);
           skippedFiles.push(file);
           continue;
         }
         
         try {
           const filePath = path.join(attachedAssetsPath, file);
-          fs.unlinkSync(filePath);
-          deletedFiles.push(file);
-          console.log(`Deleted orphaned file: ${file}`);
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+            deletedFiles.push(file);
+            console.log(`✓ Deleted orphaned file: ${file}`);
+          } else {
+            console.log(`File ${file} does not exist`);
+          }
         } catch (error) {
-          console.error(`Failed to delete file ${file}:`, error);
+          console.error(`✗ Failed to delete file ${file}:`, error);
+          errors.push({ file, error: error.message });
         }
       }
       
@@ -1876,11 +1897,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: `Cleanup completed. Deleted ${deletedFiles.length} orphaned files.`,
         deletedFiles,
         skippedFiles,
+        errors,
         remainingImages: allImages.length
       });
     } catch (error) {
       console.error("Error cleaning up orphaned files:", error);
-      res.status(500).json({ message: "Failed to clean up orphaned files" });
+      res.status(500).json({ 
+        message: "Failed to clean up orphaned files",
+        error: error.message
+      });
     }
   });
 

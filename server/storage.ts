@@ -2035,6 +2035,12 @@ export class MemStorage implements IStorage {
   async deleteHeroImage(id: number): Promise<void> {
     console.log(`Attempting to delete hero image with ID: ${id}`);
     
+    // Validate that id is a valid number
+    if (!id || isNaN(id) || id <= 0) {
+      console.log(`Invalid hero image ID: ${id}`);
+      throw new Error("Invalid hero image ID");
+    }
+    
     // Get the hero image first to access the imageUrl
     const [image] = await db.select().from(heroImages).where(eq(heroImages.id, id));
     if (!image) {
