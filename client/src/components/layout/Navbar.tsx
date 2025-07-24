@@ -66,9 +66,10 @@ export default function Navbar() {
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '3px 3px 6px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)',
+                  textShadow: '4px 4px 8px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,0.9), 2px 2px 4px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.7)',
                   color: '#ffffff',
-                  fontWeight: '900'
+                  fontWeight: '900',
+                  WebkitTextStroke: '0.5px rgba(0,0,0,0.3)'
                 }}
               >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
@@ -80,9 +81,10 @@ export default function Navbar() {
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
-                    textShadow: '3px 3px 6px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)',
+                    textShadow: '4px 4px 8px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,0.9), 2px 2px 4px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.7)',
                     color: '#ffffff',
-                    fontWeight: '600'
+                    fontWeight: '600',
+                    WebkitTextStroke: '0.5px rgba(0,0,0,0.3)'
                   }}
                 >
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
@@ -133,9 +135,10 @@ export default function Navbar() {
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '3px 3px 6px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)',
+                  textShadow: '4px 4px 8px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,0.9), 2px 2px 4px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.7)',
                   color: '#ffffff',
-                  fontWeight: '900'
+                  fontWeight: '900',
+                  WebkitTextStroke: '0.5px rgba(0,0,0,0.3)'
                 }}
               >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
@@ -145,9 +148,10 @@ export default function Navbar() {
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
-                  textShadow: '3px 3px 6px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)',
+                  textShadow: '4px 4px 8px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,0.9), 2px 2px 4px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.7)',
                   color: '#ffffff',
-                  fontWeight: '600'
+                  fontWeight: '600',
+                  WebkitTextStroke: '0.5px rgba(0,0,0,0.3)'
                 }}
               >
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
