@@ -52,21 +52,21 @@ export default function Navbar() {
         <div className="flex items-center justify-between py-2 px-2 relative">
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="relative group">
-              <div className={`absolute inset-0 bg-white/10 rounded-lg transition-all duration-500 group-hover:bg-white/20 shadow-lg`} />
+              <div className={`absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg`} />
               <img 
-                src="/attached_assets/image_1744870858007.png"
-                alt="Temple Logo"
-                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-3 border-white/95 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-105 shadow-xl drop-shadow-lg"
-                style={{ filter: 'brightness(1.1) contrast(1.1)' }}
+                src="/images/krishna.jpg"
+                alt="Sri Krishna"
+                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-3 border-white/80 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-105 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.2) contrast(1.1) saturate(1.1)' }}
               />
             </div>
-            <div className="flex flex-col bg-black/10 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/20">
+            <div className="flex flex-col bg-black/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/30 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg" 
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-yellow-100 transition-all duration-300 hover:text-yellow-50 cursor-default drop-shadow-lg" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.7), 1px 1px 2px rgba(0,0,0,0.9)'
+                  textShadow: '3px 3px 6px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,0.9), 0 0 10px rgba(255,255,255,0.1)'
                 }}
               >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
@@ -74,11 +74,11 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg" 
+                  className="text-sm sm:text-base md:text-xl font-medium text-yellow-50 transition-all duration-300 hover:text-white cursor-default drop-shadow-lg" 
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
-                    textShadow: '2px 2px 4px rgba(0,0,0,0.7), 1px 1px 2px rgba(0,0,0,0.9)'
+                    textShadow: '3px 3px 6px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(255,255,255,0.1)'
                   }}
                 >
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
@@ -89,40 +89,43 @@ export default function Navbar() {
 
           <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-4 sm:gap-6 md:gap-8 z-10">
             <img 
-              src="/attached_assets/balaji-shankha-1024x1024.jpg"
-              alt="Sacred Shankha"
-              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
-            />
-            <img 
-              src="/attached_assets/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
+              src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
               alt="Vishnu Tilak"
-              className="h-16 w-auto sm:h-18 md:h-20 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              className="h-14 w-auto sm:h-16 md:h-18 object-contain opacity-95 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow border border-white/20 rounded-lg p-1 bg-white/10"
+              style={{ filter: 'brightness(1.1) contrast(1.1)' }}
             />
             <img 
-              src="/attached_assets/balaji-chakra.jpg"
+              src="/images/om-symbol.svg"
+              alt="Om Symbol"
+              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-95 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              style={{ filter: 'brightness(1.2) drop-shadow(0 0 8px rgba(255,255,255,0.3))' }}
+            />
+            <img 
+              src="/images/balaji-chakra.jpg"
               alt="Sacred Chakra"
-              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
+              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-95 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow border border-white/20 rounded-lg p-1 bg-white/10"
+              style={{ filter: 'brightness(1.1) contrast(1.1)' }}
             />
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex flex-col items-end bg-black/10 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/20">
+            <div className="hidden sm:flex flex-col items-end bg-black/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/30 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg"
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-yellow-100 transition-all duration-300 hover:text-yellow-50 cursor-default drop-shadow-lg"
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.7), 1px 1px 2px rgba(0,0,0,0.9)'
+                  textShadow: '3px 3px 6px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,0.9), 0 0 10px rgba(255,255,255,0.1)'
                 }}
               >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg"
+                className="text-sm sm:text-base md:text-xl font-medium text-yellow-50 transition-all duration-300 hover:text-white cursor-default drop-shadow-lg"
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.7), 1px 1px 2px rgba(0,0,0,0.9)'
+                  textShadow: '3px 3px 6px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(255,255,255,0.1)'
                 }}
               >
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
@@ -131,10 +134,10 @@ export default function Navbar() {
             <div className="relative group">
               <div className="absolute inset-0 rounded-lg bg-white/15 transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
               <img 
-                src="/attached_assets/image_1744870861671.png"
-                alt="Sri Krishna"
-                className="h-16 w-auto sm:h-20 md:h-28 relative z-10 rounded-lg border-3 border-white/60 transition-all duration-500 group-hover:border-white/80 group-hover:scale-105 shadow-xl drop-shadow-lg"
-                style={{ filter: 'brightness(1.1) contrast(1.1)' }}
+                src="/images/temple-logo.jpeg"
+                alt="Temple Logo"
+                className="h-16 w-auto sm:h-20 md:h-28 relative z-10 rounded-lg border-3 border-white/80 transition-all duration-500 group-hover:border-white/90 group-hover:scale-105 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.2) contrast(1.1) saturate(1.1)' }}
               />
             </div>
             <Button
