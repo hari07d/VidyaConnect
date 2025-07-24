@@ -111,7 +111,13 @@ function HeroImagesManager() {
       return await res.json();
     },
     onSuccess: () => {
+      // Invalidate all hero image queries and force refetch
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
+      // Also clear any cached images
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      }, 1000);
       toast({
         title: "Success",
         description: "Hero image created successfully",
@@ -135,7 +141,13 @@ function HeroImagesManager() {
       return await res.json();
     },
     onSuccess: () => {
+      // Invalidate all hero image queries and force refetch
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
+      // Also clear any cached images after a delay
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      }, 1000);
       toast({
         title: "Success",
         description: "Hero image updated successfully",
@@ -158,7 +170,13 @@ function HeroImagesManager() {
       await apiRequest("DELETE", `/api/admin/hero-images/${id}`);
     },
     onSuccess: () => {
+      // Invalidate all hero image queries and force refetch
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
+      // Also clear any cached images after a delay
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      }, 1000);
       toast({
         title: "Success",
         description: "Hero image deleted successfully",

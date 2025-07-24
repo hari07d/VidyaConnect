@@ -82,23 +82,21 @@ export default function HomePage() {
     queryKey: ["/api/activities"],
   });
 
-  // Fetch hero images for the home page
+  // Fetch hero images for home page
   const { data: heroImages = [], isLoading: heroImagesLoading, error: heroImagesError } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images", { page: "home" }],
     queryFn: async () => {
       console.log("Fetching hero images for home page");
-      // Add cache-busting parameter to force fresh data
-      const timestamp = new Date().getTime();
-      const res = await fetch(`/api/hero-images?page=home&_=${timestamp}`);
+      const res = await fetch(`/api/hero-images?page=home&_=${Date.now()}`);
       if (!res.ok) throw new Error("Failed to fetch hero images");
-      const data = await res.json();
-      console.log("Hero images fetched:", data);
-      return data;
+      const images = await res.json();
+      console.log("Hero images fetched:", images);
+      return images;
     },
-    // Force refresh every 30 seconds to catch any changes
+    // Refetch every 30 seconds to ensure fresh images
     refetchInterval: 30000,
-    // Don't use stale data
-    staleTime: 0,
+    // Also refetch when window gains focus
+    refetchOnWindowFocus: true,
   });
 
   // Define the type for quick links with translation keys

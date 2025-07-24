@@ -15,7 +15,7 @@ export function FormattedImage({
 }: FormattedImageProps) {
   const [imageSrc, setImageSrc] = useState<string>("");
   const [error, setError] = useState<boolean>(false);
-  
+
   // Generate a unique key for the image to prevent browser caching
   const getCacheBustedSrc = (url: string) => {
     // Don't add cache busting to URLs that already have query parameters or are data/blob URLs
