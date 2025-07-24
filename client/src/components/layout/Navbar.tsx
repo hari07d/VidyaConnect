@@ -53,11 +53,11 @@ export default function Navbar() {
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-              <div className="relative bg-white rounded-full p-1">
+              <div className="relative bg-white rounded-full p-1 w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 flex items-center justify-center">
                 <img 
                   src="/images/temple-logo.jpeg"
                   alt="Temple Logo"
-                  className="h-16 w-16 sm:h-18 sm:w-18 md:h-22 md:w-22 object-cover rounded-full border-2 border-orange-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
+                  className="w-full h-full object-cover rounded-full border-2 border-orange-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
               </div>
@@ -149,11 +149,11 @@ export default function Navbar() {
             </div>
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-              <div className="relative bg-white rounded-full p-1">
+              <div className="relative bg-white rounded-full p-1 w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 flex items-center justify-center">
                 <img 
                   src="/images/krishna.jpg"
                   alt="Sri Krishna"
-                  className="h-16 w-16 sm:h-18 sm:w-18 md:h-22 md:w-22 object-cover rounded-full border-2 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
+                  className="w-full h-full object-cover rounded-full border-2 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
               </div>
