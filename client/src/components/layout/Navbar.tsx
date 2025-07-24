@@ -53,7 +53,7 @@ export default function Navbar() {
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-              <div className="relative bg-white rounded-full p-1 w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 flex items-center justify-center">
+              <div className="relative bg-white rounded-full p-1 w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 flex items-center justify-center">
                 <img 
                   src="/images/temple-logo.jpeg"
                   alt="Temple Logo"
@@ -149,7 +149,7 @@ export default function Navbar() {
             </div>
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-              <div className="relative bg-white rounded-full p-1 w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 flex items-center justify-center">
+              <div className="relative bg-white rounded-full p-1 w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 flex items-center justify-center">
                 <img 
                   src="/images/krishna.jpg"
                   alt="Sri Krishna"
