@@ -52,25 +52,34 @@ export default function Navbar() {
         <div className="flex items-center justify-between py-2 px-2 relative">
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="relative group">
-              <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
+              <div className={`absolute inset-0 bg-white/10 rounded-lg transition-all duration-500 group-hover:bg-white/20 shadow-lg`} />
               <img 
                 src="/attached_assets/image_1744870858007.png"
                 alt="Temple Logo"
-                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
+                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-3 border-white/95 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-105 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.1) contrast(1.1)' }}
               />
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col bg-black/10 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/20">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default" 
-                style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg" 
+                style={{ 
+                  fontFamily: 'Cinzel, serif', 
+                  letterSpacing: '0.05em',
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.7), 1px 1px 2px rgba(0,0,0,0.9)'
+                }}
               >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
               </span>
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-sm sm:text-base md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default" 
-                  style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
+                  className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg" 
+                  style={{ 
+                    fontFamily: 'Noto Sans Devanagari, sans-serif', 
+                    letterSpacing: '0.02em',
+                    textShadow: '2px 2px 4px rgba(0,0,0,0.7), 1px 1px 2px rgba(0,0,0,0.9)'
+                  }}
                 >
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
                 </span>
@@ -97,26 +106,35 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex flex-col items-end">
+            <div className="hidden sm:flex flex-col items-end bg-black/10 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/20">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white/95 transition-all duration-300 hover:text-white cursor-default"
-                style={{ fontFamily: 'Cinzel, serif', letterSpacing: '0.05em' }}
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg"
+                style={{ 
+                  fontFamily: 'Cinzel, serif', 
+                  letterSpacing: '0.05em',
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.7), 1px 1px 2px rgba(0,0,0,0.9)'
+                }}
               >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-sm sm:text-base md:text-xl font-medium text-white/85 transition-all duration-300 hover:text-white cursor-default"
-                style={{ fontFamily: 'Noto Sans Devanagari, sans-serif', letterSpacing: '0.02em' }}
+                className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg"
+                style={{ 
+                  fontFamily: 'Noto Sans Devanagari, sans-serif', 
+                  letterSpacing: '0.02em',
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.7), 1px 1px 2px rgba(0,0,0,0.9)'
+                }}
               >
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
               </span>
             </div>
             <div className="relative group">
-              <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
+              <div className="absolute inset-0 rounded-lg bg-white/15 transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
               <img 
                 src="/attached_assets/image_1744870861671.png"
                 alt="Sri Krishna"
-                className="h-16 w-auto sm:h-20 md:h-28 relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
+                className="h-16 w-auto sm:h-20 md:h-28 relative z-10 rounded-lg border-3 border-white/60 transition-all duration-500 group-hover:border-white/80 group-hover:scale-105 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.1) contrast(1.1)' }}
               />
             </div>
             <Button

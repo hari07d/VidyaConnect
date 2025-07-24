@@ -1,3 +1,7 @@
+/* Import Google Fonts for Indic scripts - must be first */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
+
+/* Base styles */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -68,14 +72,9 @@
   }
 }
 
-/* Import Google Fonts for Indic scripts */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
-
 /* Clean text shadow for headings */
-.divine-text-shadow {
-  text-shadow: 
-    0 2px 4px rgba(0, 0, 0, 0.1),
-    0 0 8px rgba(255, 215, 0, 0.3);
+.text-shadow-none {
+  text-shadow: none !important;
 }
 
 /* Simple flame animation for temple elements */

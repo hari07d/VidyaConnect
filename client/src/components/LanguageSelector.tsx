@@ -41,6 +41,7 @@ const languageData: Record<Language, {
     nativeName: "ಕನ್ನಡ", 
     region: "Karnataka, India",
     direction: 'ltr',
+    direction: 'ltr',
     ariaLabel: "Switch to Kannada language (ಕನ್ನಡ)",
     gradient: "from-green-500 to-emerald-600",
     accent: "text-green-600",
@@ -305,7 +306,7 @@ export default function LanguageSelector() {
       </div>
 
       {/* Custom styles for animations */}
-      <style jsx>{`
+      <style>{`
         @keyframes subtle-glow {
           0% { filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.4)); }
           100% { filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8)); }
