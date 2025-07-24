@@ -55,9 +55,9 @@ export default function Navbar() {
               <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
               <div className="relative bg-white rounded-full p-1">
                 <img 
-                  src="/attached_assets/balaji-shankha-1024x1024.jpg"
+                  src="/images/temple-logo.jpeg"
                   alt="Temple Logo"
-                  className="h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 lg:h-36 lg:w-36 object-cover rounded-full border-3 border-orange-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
+                  className="h-16 w-16 sm:h-18 sm:w-18 md:h-22 md:w-22 object-cover rounded-full border-2 border-orange-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
               </div>
@@ -151,9 +151,9 @@ export default function Navbar() {
               <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
               <div className="relative bg-white rounded-full p-1">
                 <img 
-                  src="/attached_assets/balaji-chakra.jpg"
-                  alt="Sacred Chakra"
-                  className="h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 lg:h-36 lg:w-36 object-cover rounded-full border-3 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
+                  src="/images/krishna.jpg"
+                  alt="Sri Krishna"
+                  className="h-16 w-16 sm:h-18 sm:w-18 md:h-22 md:w-22 object-cover rounded-full border-2 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
               </div>
