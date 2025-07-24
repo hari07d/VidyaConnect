@@ -60,16 +60,18 @@ export default function Navbar() {
                 style={{ filter: 'brightness(1.2) contrast(1.1) saturate(1.1)' }}
               />
             </div>
-            <div className="flex flex-col bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg">
+            <div className="flex flex-col bg-yellow-200 backdrop-blur-sm rounded-lg px-3 py-2 border-2 border-yellow-400 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-red-600 transition-all duration-300 hover:text-red-400 cursor-default" 
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-black transition-all duration-300 hover:text-gray-800 cursor-default" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '2px 2px 4px rgba(255,255,255,0.8), 1px 1px 2px rgba(255,255,255,0.9)',
-                  color: '#dc2626',
+                  textShadow: 'none',
+                  color: '#000000',
                   fontWeight: '900',
-                  WebkitTextStroke: '1px rgba(255,255,255,0.7)'
+                  backgroundColor: '#fef08a',
+                  padding: '2px 4px',
+                  borderRadius: '4px'
                 }}
               >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
@@ -129,16 +131,18 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex flex-col items-end bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg">
+            <div className="hidden sm:flex flex-col items-end bg-orange-200 backdrop-blur-sm rounded-lg px-3 py-2 border-2 border-orange-400 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-blue-700 transition-all duration-300 hover:text-blue-500 cursor-default"
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-black transition-all duration-300 hover:text-gray-800 cursor-default"
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '2px 2px 4px rgba(255,255,255,0.8), 1px 1px 2px rgba(255,255,255,0.9)',
-                  color: '#1d4ed8',
+                  textShadow: 'none',
+                  color: '#000000',
                   fontWeight: '900',
-                  WebkitTextStroke: '1px rgba(255,255,255,0.7)'
+                  backgroundColor: '#fed7aa',
+                  padding: '2px 4px',
+                  borderRadius: '4px'
                 }}
               >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
