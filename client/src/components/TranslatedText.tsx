@@ -68,11 +68,11 @@ export default function TranslatedText({
 
   const getLanguageClass = (lang: string) => {
     const langClasses = {
-      'sa': 'sanskrit-text lang-decoration-sanskrit',
-      'hi': 'hindi-text lang-decoration-hindi', 
-      'kn': 'kannada-text lang-decoration-kannada',
-      'ta': 'tamil-text lang-decoration-tamil',
-      'te': 'telugu-text lang-decoration-telugu',
+      'sa': 'font-sanskrit',
+      'hi': 'font-hindi', 
+      'kn': 'font-kannada',
+      'ta': 'font-tamil',
+      'te': 'font-telugu',
       'en': ''
     };
     return langClasses[lang as keyof typeof langClasses] || '';
