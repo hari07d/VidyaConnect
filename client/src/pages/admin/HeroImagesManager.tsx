@@ -307,83 +307,83 @@ function HeroImagesManager() {
     setIsDeleteDialogOpen(true);
   };
 
-  // Table columns
-  const columns = [
-    {
-      accessorKey: "imageUrl",
-      header: "Image",
-      cell: ({ row }: any) => (
-        <div className="flex justify-center">
-          <div className="relative h-12 w-20 overflow-hidden rounded-md border">
-            {row.original.imageUrl ? (
-              <FormattedImage
-                src={row.original.imageUrl}
-                alt={row.original.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center bg-muted">
-                <ImageIcon className="h-6 w-6 text-muted-foreground" />
-              </div>
-            )}
-          </div>
-        </div>
-      ),
-    },
-    {
-      accessorKey: "title",
-      header: "Title",
-    },
-    {
-      accessorKey: "page",
-      header: "Page",
-    },
-    {
-      accessorKey: "position",
-      header: "Position",
-      cell: ({ row }: any) => row.original.position,
-    },
-    {
-      accessorKey: "isActive",
-      header: "Status",
-      cell: ({ row }: any) => (
-        <div className="flex items-center">
-          {row.original.isActive ? (
-            <CheckCircle2 className="mr-2 h-4 w-4 text-green-500" />
-          ) : (
-            <XCircle className="mr-2 h-4 w-4 text-red-500" />
-          )}
-          {row.original.isActive ? "Active" : "Inactive"}
-        </div>
-      ),
-    },
-    {
-      id: "actions",
-      cell: ({ row }: any) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <Pencil className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => openEditDialog(row.original)}>Edit</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => openDeleteDialog(row.original)}>Delete</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
-  ];
+  
+
+  const [selectedImages, setSelectedImages] = useState<number[]>([]);
+  const [bulkAction, setBulkAction] = useState<string>("");
+  const [filterPage, setFilterPage] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<string>("position");
+
+  const filteredImages = heroImages.filter(image => 
+    filterPage === "all" || image.page === filterPage
+  ).sort((a, b) => {
+    switch (sortBy) {
+      case "position":
+        return a.position - b.position;
+      case "title":
+        return a.title.localeCompare(b.title);
+      case "page":
+        return a.page.localeCompare(b.page);
+      case "date":
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      default:
+        return 0;
+    }
+  });
+
+  const handleBulkAction = async () => {
+    if (!bulkAction || selectedImages.length === 0) return;
+
+    try {
+      if (bulkAction === "delete") {
+        await Promise.all(selectedImages.map(id => 
+          apiRequest("DELETE", `/api/admin/hero-images/${id}`)
+        ));
+        toast({
+          title: "Success",
+          description: `Deleted ${selectedImages.length} images`,
+        });
+      } else if (bulkAction === "activate") {
+        await Promise.all(selectedImages.map(id => 
+          apiRequest("PUT", `/api/admin/hero-images/${id}`, { isActive: true })
+        ));
+        toast({
+          title: "Success",
+          description: `Activated ${selectedImages.length} images`,
+        });
+      } else if (bulkAction === "deactivate") {
+        await Promise.all(selectedImages.map(id => 
+          apiRequest("PUT", `/api/admin/hero-images/${id}`, { isActive: false })
+        ));
+        toast({
+          title: "Success",
+          description: `Deactivated ${selectedImages.length} images`,
+        });
+      }
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      setSelectedImages([]);
+      setBulkAction("");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to perform bulk action",
+        variant: "destructive",
+      });
+    }
+  };
 
   return (
     <AdminLayout>
-      <div className="container mx-auto p-4">
+      <div className="container mx-auto p-4 space-y-6">
+        {/* Header Section */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-2xl">Hero Images Management</CardTitle>
-              <CardDescription>Manage hero images for different pages</CardDescription>
+              <CardDescription>
+                Manage hero images for different pages. Total: {heroImages.length} images
+              </CardDescription>
             </div>
             <div className="flex gap-2">
               <Button onClick={() => setIsAddDialogOpen(true)}>
@@ -429,7 +429,6 @@ function HeroImagesManager() {
                       title: "Cleanup Complete",
                       description: data.message,
                     });
-                    // Refresh the hero images list
                     queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
                   } catch (error) {
                     console.error('Error cleaning up files:', error);
@@ -445,111 +444,376 @@ function HeroImagesManager() {
               </Button>
             </div>
           </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="flex justify-center py-8">Loading...</div>
-            ) : (
-              <DataTable columns={columns} data={heroImages} />
-            )}
+        </Card>
+
+        {/* Filters and Controls */}
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex items-center gap-2">
+                  <label className="text-sm font-medium">Filter by Page:</label>
+                  <select 
+                    value={filterPage} 
+                    onChange={(e) => setFilterPage(e.target.value)}
+                    className="px-3 py-1 border rounded-md text-sm"
+                  >
+                    <option value="all">All Pages</option>
+                    <option value="home">Home</option>
+                    <option value="temple">Temple</option>
+                    <option value="seva">Seva</option>
+                    <option value="education">Education</option>
+                    <option value="wellness">Wellness</option>
+                    <option value="contact">Contact</option>
+                  </select>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <label className="text-sm font-medium">Sort by:</label>
+                  <select 
+                    value={sortBy} 
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="px-3 py-1 border rounded-md text-sm"
+                  >
+                    <option value="position">Position</option>
+                    <option value="title">Title</option>
+                    <option value="page">Page</option>
+                    <option value="date">Date Added</option>
+                  </select>
+                </div>
+              </div>
+
+              {selectedImages.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-600">
+                    {selectedImages.length} selected
+                  </span>
+                  <select 
+                    value={bulkAction} 
+                    onChange={(e) => setBulkAction(e.target.value)}
+                    className="px-3 py-1 border rounded-md text-sm"
+                  >
+                    <option value="">Bulk Actions</option>
+                    <option value="activate">Activate</option>
+                    <option value="deactivate">Deactivate</option>
+                    <option value="delete">Delete</option>
+                  </select>
+                  <Button 
+                    size="sm" 
+                    onClick={handleBulkAction}
+                    disabled={!bulkAction}
+                  >
+                    Apply
+                  </Button>
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
+
+        {/* Images Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {isLoading ? (
+            Array.from({ length: 8 }).map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <div className="aspect-video bg-gray-300 rounded-t-lg"></div>
+                <CardContent className="p-4">
+                  <div className="h-4 bg-gray-300 rounded mb-2"></div>
+                  <div className="h-3 bg-gray-300 rounded w-2/3"></div>
+                </CardContent>
+              </Card>
+            ))
+          ) : filteredImages.length > 0 ? (
+            filteredImages.map((image) => (
+              <Card key={image.id} className="group hover:shadow-lg transition-shadow">
+                <div className="relative">
+                  <div className="aspect-video overflow-hidden rounded-t-lg">
+                    <FormattedImage
+                      src={image.imageUrl}
+                      alt={image.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    />
+                  </div>
+                  
+                  {/* Selection Checkbox */}
+                  <div className="absolute top-2 left-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedImages.includes(image.id)}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedImages([...selectedImages, image.id]);
+                        } else {
+                          setSelectedImages(selectedImages.filter(id => id !== image.id));
+                        }
+                      }}
+                      className="w-4 h-4 text-blue-600 bg-white border-gray-300 rounded"
+                    />
+                  </div>
+
+                  {/* Status Badge */}
+                  <div className="absolute top-2 right-2">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      image.isActive 
+                        ? 'bg-green-100 text-green-800' 
+                        : 'bg-gray-100 text-gray-800'
+                    }`}>
+                      {image.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
+
+                  {/* Position Badge */}
+                  <div className="absolute bottom-2 left-2">
+                    <span className="bg-black/70 text-white px-2 py-1 rounded text-xs">
+                      Pos: {image.position}
+                    </span>
+                  </div>
+                </div>
+
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="font-semibold text-lg truncate">{image.title}</h3>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="ml-2">
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => openEditDialog(image)}>
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openDeleteDialog(image)}>
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  
+                  <div className="space-y-1 text-sm text-gray-600">
+                    <div className="flex justify-between">
+                      <span>Page:</span>
+                      <span className="capitalize font-medium">{image.page}</span>
+                    </div>
+                    {image.description && (
+                      <div className="text-xs text-gray-500 mt-2 line-clamp-2">
+                        {image.description}
+                      </div>
+                    )}
+                    <div className="text-xs text-gray-400 mt-2">
+                      Added: {new Date(image.createdAt).toLocaleDateString()}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          ) : (
+            <div className="col-span-full text-center py-12">
+              <ImageIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No hero images found</h3>
+              <p className="text-gray-500 mb-4">
+                {filterPage !== "all" 
+                  ? `No images found for the ${filterPage} page.`
+                  : "Get started by adding your first hero image."
+                }
+              </p>
+              <Button onClick={() => setIsAddDialogOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Hero Image
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Statistics */}
+        {heroImages.length > 0 && (
+          <Card>
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div>
+                  <div className="text-2xl font-bold text-blue-600">{heroImages.length}</div>
+                  <div className="text-sm text-gray-600">Total Images</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-green-600">
+                    {heroImages.filter(img => img.isActive).length}
+                  </div>
+                  <div className="text-sm text-gray-600">Active Images</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-orange-600">
+                    {new Set(heroImages.map(img => img.page)).size}
+                  </div>
+                  <div className="text-sm text-gray-600">Pages Covered</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-purple-600">
+                    {heroImages.filter(img => !img.isActive).length}
+                  </div>
+                  <div className="text-sm text-gray-600">Inactive Images</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* Add Hero Image Dialog */}
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add New Hero Image</DialogTitle>
             <DialogDescription>Add a new hero image to display on the website.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddSubmit}>
-            <div className="grid gap-4 py-4">
+            <div className="grid gap-6 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="title">Title</Label>
+                <Label htmlFor="title">Title *</Label>
                 <Input
                   id="title"
                   name="title"
                   value={formData.title}
                   onChange={handleInputChange}
+                  placeholder="Enter a descriptive title for the image"
                   required
                 />
               </div>
+
               <div className="grid gap-2">
-                <Label htmlFor="imageUpload">Image Upload</Label>
-                <div className="border border-input p-2 rounded-md">
-                  <Input
-                    id="imageUpload"
-                    type="file"
-                    accept="image/*"
-                    ref={fileInputRef}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        setSelectedFile(file);
-                        // Create URL for preview
-                        const imageUrl = URL.createObjectURL(file);
-                        setFormData((prev) => ({ ...prev, imageUrl }));
-                      }
-                    }}
-                  />
+                <Label htmlFor="description">Description (Optional)</Label>
+                <Input
+                  id="description"
+                  name="description"
+                  value={formData.description || ""}
+                  onChange={handleInputChange}
+                  placeholder="Brief description of the image"
+                />
+              </div>
+              
+              <div className="grid gap-2">
+                <Label htmlFor="imageUpload">Image Upload *</Label>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-gray-400 transition-colors">
+                  <div className="text-center">
+                    <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                    <div className="mb-4">
+                      <Label htmlFor="imageUpload" className="cursor-pointer">
+                        <span className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors">
+                          Choose Image
+                        </span>
+                      </Label>
+                      <Input
+                        id="imageUpload"
+                        type="file"
+                        accept="image/jpeg,image/jpg,image/png,image/webp"
+                        ref={fileInputRef}
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            // Validate file size (max 5MB)
+                            if (file.size > 5 * 1024 * 1024) {
+                              toast({
+                                title: "File too large",
+                                description: "Please choose an image smaller than 5MB",
+                                variant: "destructive",
+                              });
+                              return;
+                            }
+                            setSelectedFile(file);
+                            const imageUrl = URL.createObjectURL(file);
+                            setFormData((prev) => ({ ...prev, imageUrl }));
+                          }
+                        }}
+                      />
+                    </div>
+                    <p className="text-sm text-gray-500">
+                      Supported formats: JPG, PNG, WebP (Max 5MB)
+                    </p>
+                  </div>
                 </div>
+                
                 {formData.imageUrl && (
-                  <div className="mt-2">
-                    <p className="text-sm text-muted-foreground mb-1">Preview:</p>
-                    <div className="relative h-32 w-full overflow-hidden rounded-md border">
+                  <div className="mt-4">
+                    <p className="text-sm font-medium mb-2">Preview:</p>
+                    <div className="relative h-48 w-full overflow-hidden rounded-lg border">
                       <FormattedImage 
                         src={formData.imageUrl} 
                         alt="Preview" 
                         className="h-full w-full object-cover"
                       />
                     </div>
+                    {selectedFile && (
+                      <div className="mt-2 text-sm text-gray-600">
+                        <p>File: {selectedFile.name}</p>
+                        <p>Size: {(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="altText">Alt Text (Optional)</Label>
+                <Input
+                  id="altText"
+                  name="altText"
+                  value={formData.altText || ""}
+                  onChange={handleInputChange}
+                  placeholder="Alternative text for accessibility"
+                />
+              </div>
+              
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="page">Page</Label>
+                  <Label htmlFor="page">Target Page *</Label>
                   <Select value={formData.page} onValueChange={(value) => handleSelectChange("page", value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a page" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="home">Home</SelectItem>
-                      <SelectItem value="temple">Temple</SelectItem>
-                      <SelectItem value="seva">Seva</SelectItem>
-                      <SelectItem value="education">Education</SelectItem>
-                      <SelectItem value="wellness">Wellness</SelectItem>
-                      <SelectItem value="contact">Contact</SelectItem>
+                      <SelectItem value="home">🏠 Home</SelectItem>
+                      <SelectItem value="temple">🕉️ Temple</SelectItem>
+                      <SelectItem value="seva">🙏 Seva</SelectItem>
+                      <SelectItem value="education">📚 Education</SelectItem>
+                      <SelectItem value="wellness">💆 Wellness</SelectItem>
+                      <SelectItem value="contact">📞 Contact</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="position">Position</Label>
+                  <Label htmlFor="position">Display Position</Label>
                   <Input
                     id="position"
                     name="position"
                     type="number"
                     min="0"
+                    max="99"
                     value={formData.position}
                     onChange={handleNumberInputChange}
+                    placeholder="0"
                   />
+                  <p className="text-xs text-gray-500">Lower numbers appear first</p>
                 </div>
               </div>
+              
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="isActive"
                   checked={formData.isActive}
                   onCheckedChange={handleCheckboxChange}
                 />
-                <Label htmlFor="isActive">Active</Label>
+                <Label htmlFor="isActive">Active (visible on website)</Label>
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+              <Button type="button" variant="outline" onClick={() => {
+                setIsAddDialogOpen(false);
+                resetForm();
+              }}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createMutation.isPending}>
-                {createMutation.isPending ? "Creating..." : "Create"}
+              <Button type="submit" disabled={createMutation.isPending || !formData.title || !selectedFile}>
+                {createMutation.isPending ? "Creating..." : "Create Hero Image"}
               </Button>
             </DialogFooter>
           </form>
