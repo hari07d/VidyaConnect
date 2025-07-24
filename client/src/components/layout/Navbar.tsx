@@ -60,27 +60,31 @@ export default function Navbar() {
                 style={{ filter: 'brightness(1.2) contrast(1.1) saturate(1.1)' }}
               />
             </div>
-            <div className="flex flex-col bg-black/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/30 shadow-lg">
+            <div className="flex flex-col bg-black/40 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg"></div>
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-white cursor-default" 
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)'
+                  textShadow: '3px 3px 6px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)',
+                  color: '#ffffff',
+                  fontWeight: '900'
                 }}
-              >
+              ></span>
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
               </span>
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-white cursor-default" 
+                  className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-yellow-100 cursor-default" 
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
-                    textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)'
+                    textShadow: '3px 3px 6px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)',
+                    color: '#ffffff',
+                    fontWeight: '600'
                   }}
-                >
+                ></span>
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
                 </span>
               </div>
@@ -123,25 +127,29 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex flex-col items-end bg-black/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/30 shadow-lg">
+            <div className="hidden sm:flex flex-col items-end bg-black/40 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg"></div>
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-white cursor-default"
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default"
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)'
+                  textShadow: '3px 3px 6px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)',
+                  color: '#ffffff',
+                  fontWeight: '900'
                 }}
-              >
+              ></span>
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-white cursor-default"
+                className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-yellow-100 cursor-default"
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)'
+                  textShadow: '3px 3px 6px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,0.8)',
+                  color: '#ffffff',
+                  fontWeight: '600'
                 }}
-              >
+              ></span>
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
               </span>
             </div>
