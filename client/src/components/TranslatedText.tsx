@@ -1,5 +1,6 @@
+
 import { useTranslation } from "@/hooks/use-language";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 type AllowedElements = 'span' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div' | 'label' | 'button';
 
@@ -9,23 +10,31 @@ interface TranslatedTextProps {
   className?: string;
   as?: AllowedElements;
   values?: Record<string, string | number>;
-  children?: ReactNode; // Allow for nested components
+  children?: ReactNode;
+  animate?: boolean;
+  showLanguageIndicator?: boolean;
 }
 
 /**
- * Component for displaying translated text based on the current language
- * Falls back to defaultText or the key itself if translation is not found
+ * Enhanced component for displaying translated text with animations and language indicators
  * 
  * Examples:
  * 
- * Basic usage: 
- * <TranslatedText textKey="greeting" defaultText="Hello" />
+ * Basic usage with animation: 
+ * <TranslatedText textKey="greeting" defaultText="Hello" animate={true} />
  * 
- * With values:
- * <TranslatedText textKey="welcome" defaultText="Welcome, {name}!" values={{ name: user.name }} />
+ * With language indicator:
+ * <TranslatedText textKey="welcome" showLanguageIndicator={true} />
  * 
- * With a specific element:
- * <TranslatedText textKey="pageTitle" defaultText="Dashboard" as="h1" className="text-2xl font-bold" />
+ * With values and custom styling:
+ * <TranslatedText 
+ *   textKey="welcome" 
+ *   defaultText="Welcome, {name}!" 
+ *   values={{ name: user.name }} 
+ *   as="h1" 
+ *   className="text-2xl font-bold"
+ *   animate={true}
+ * />
  */
 export default function TranslatedText({ 
   textKey, 
@@ -33,9 +42,13 @@ export default function TranslatedText({
   className,
   as = 'span',
   values = {},
-  children
+  children,
+  animate = false,
+  showLanguageIndicator = false
 }: TranslatedTextProps) {
   const { t, currentLanguage } = useTranslation();
+  const [isVisible, setIsVisible] = useState(!animate);
+  const [previousLanguage, setPreviousLanguage] = useState(currentLanguage);
 
   // Get the translated text or fall back to default or key
   let translatedText = t(textKey) || defaultText || textKey;
@@ -47,6 +60,18 @@ export default function TranslatedText({
       translatedText = translatedText.replace(regex, String(value));
     });
   }
+
+  // Handle language change animations
+  useEffect(() => {
+    if (animate && currentLanguage !== previousLanguage) {
+      setIsVisible(false);
+      const timer = setTimeout(() => {
+        setIsVisible(true);
+        setPreviousLanguage(currentLanguage);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [currentLanguage, previousLanguage, animate]);
 
   // Element mapping for dynamic component creation
   const ElementMap: Record<AllowedElements, (props: any) => JSX.Element> = {
@@ -68,21 +93,82 @@ export default function TranslatedText({
 
   const getLanguageClass = (lang: string) => {
     const langClasses = {
-      'sa': 'font-sanskrit',
-      'hi': 'font-hindi', 
-      'kn': 'font-kannada',
-      'ta': 'font-tamil',
-      'te': 'font-telugu',
-      'en': ''
+      'sa': 'font-sanskrit text-yellow-800',
+      'hi': 'font-hindi text-red-800', 
+      'kn': 'font-kannada text-green-800',
+      'ta': 'font-tamil text-orange-800',
+      'te': 'font-telugu text-purple-800',
+      'en': 'text-blue-800'
     };
     return langClasses[lang as keyof typeof langClasses] || '';
   };
 
-  // Render the component
+  const getLanguageDirection = (lang: string) => {
+    // Most Indian scripts are LTR, but this can be extended for RTL languages
+    return 'ltr';
+  };
+
+  // Determine animation classes
+  const animationClasses = animate 
+    ? `language-transition ${isVisible ? 'language-fade-in language-switch-enter' : 'language-switch-exit'}` 
+    : 'language-transition';
+
+  // Language indicator component
+  const LanguageIndicator = () => {
+    if (!showLanguageIndicator) return null;
+    
+    const languageNames = {
+      en: 'EN',
+      kn: 'ಕನ್ನ',
+      te: 'తెలు',
+      ta: 'தமி',
+      hi: 'हिं',
+      sa: 'संस्'
+    };
+
+    return (
+      <span 
+        className={`language-indicator language-indicator-${currentLanguage} ml-2`}
+        title={`Text displayed in ${currentLanguage.toUpperCase()}`}
+        aria-label={`Content language: ${currentLanguage}`}
+      >
+        {languageNames[currentLanguage as keyof typeof languageNames] || currentLanguage.toUpperCase()}
+      </span>
+    );
+  };
+
+  // Render the component with enhanced features
   return (
-    <Element className={`language-transition language-fade-in ${getLanguageClass(currentLanguage)} ${className}`}>
-      {translatedText}
+    <Element 
+      className={`${animationClasses} ${getLanguageClass(currentLanguage)} ${className} transition-all duration-300`}
+      dir={getLanguageDirection(currentLanguage)}
+      lang={currentLanguage}
+      style={{ 
+        opacity: isVisible ? 1 : 0,
+        fontFeatureSettings: '"kern" 1, "liga" 1',
+        textRendering: 'optimizeLegibility'
+      }}
+    >
+      {/* Enhanced text with better typography */}
+      <span className="inline-block">
+        {translatedText}
+      </span>
+      
+      {/* Language indicator */}
+      <LanguageIndicator />
+      
+      {/* Children elements */}
       {children}
+      
+      {/* Subtle hover effect for interactive elements */}
+      {(as === 'button' || as === 'label') && (
+        <style jsx>{`
+          ${as}:hover {
+            transform: translateY(-1px);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          }
+        `}</style>
+      )}
     </Element>
   );
 }
