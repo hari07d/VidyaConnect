@@ -23,7 +23,7 @@ export default function HeroSection({
   title,
   subtitle,
   description,
-  imageUrl = '/attached_assets/FB_IMG_1621519563855.jpg',
+  imageUrl,
   images = [],
   showButton = true,
   buttonText,
@@ -92,10 +92,10 @@ export default function HeroSection({
     }, 1000);
   };
   
-  // Get the current image URL or use the fallback
+  // ALWAYS prioritize database images over fallback
   const currentImageUrl = images && images.length > 0 
     ? images[currentImageIndex]?.imageUrl 
-    : imageUrl;
+    : imageUrl || '/attached_assets/FB_IMG_1621519563855.jpg';
 
 
 
