@@ -112,21 +112,23 @@ function HeroImagesManager() {
     },
     onSuccess: () => {
       console.log("✓ Hero image created successfully - clearing all caches");
-      // Invalidate all hero image queries and force refetch
+      
+      // Clear all possible query cache variations
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["hero-images", "home"] });
+      
+      // Force immediate refetch
       queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
-      // Clear cache for specific page queries too
-      queryClient.invalidateQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-      queryClient.refetchQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-      // Also clear any cached images after delay
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-        console.log("✓ Delayed cache clear completed");
-      }, 1000);
+      queryClient.refetchQueries({ queryKey: ["hero-images"] });
+      queryClient.refetchQueries({ queryKey: ["hero-images", "home"] });
+      
+      // Clear browser cache by forcing no-cache headers on next request
+      queryClient.setQueryData(["hero-images", "home"], undefined);
+      
       toast({
         title: "Success",
-        description: "Hero image created successfully. Homepage will refresh automatically.",
+        description: "Hero image created successfully. The homepage will show the new image immediately.",
       });
       setIsAddDialogOpen(false);
       resetForm();
@@ -148,21 +150,23 @@ function HeroImagesManager() {
     },
     onSuccess: () => {
       console.log("✓ Hero image updated successfully - clearing all caches");
-      // Invalidate all hero image queries and force refetch
+      
+      // Clear all possible query cache variations
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["hero-images", "home"] });
+      
+      // Force immediate refetch
       queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
-      // Clear cache for specific page queries too
-      queryClient.invalidateQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-      queryClient.refetchQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-      // Also clear any cached images after delay
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-        console.log("✓ Delayed cache clear completed");
-      }, 1000);
+      queryClient.refetchQueries({ queryKey: ["hero-images"] });
+      queryClient.refetchQueries({ queryKey: ["hero-images", "home"] });
+      
+      // Clear browser cache
+      queryClient.setQueryData(["hero-images", "home"], undefined);
+      
       toast({
         title: "Success",
-        description: "Hero image updated successfully. Homepage will refresh automatically.",
+        description: "Hero image updated successfully. Changes are visible immediately.",
       });
       setIsEditDialogOpen(false);
       setSelectedImage(null);
@@ -183,21 +187,23 @@ function HeroImagesManager() {
     },
     onSuccess: () => {
       console.log("✓ Hero image deleted successfully - clearing all caches");
-      // Invalidate all hero image queries and force refetch
+      
+      // Clear all possible query cache variations
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["hero-images", "home"] });
+      
+      // Force immediate refetch
       queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
-      // Clear cache for specific page queries too
-      queryClient.invalidateQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-      queryClient.refetchQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-      // Also clear any cached images after delay
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/hero-images", { page: "home" }] });
-        console.log("✓ Delayed cache clear completed");
-      }, 1000);
+      queryClient.refetchQueries({ queryKey: ["hero-images"] });
+      queryClient.refetchQueries({ queryKey: ["hero-images", "home"] });
+      
+      // Clear browser cache
+      queryClient.setQueryData(["hero-images", "home"], undefined);
+      
       toast({
         title: "Success",
-        description: "Hero image deleted successfully. Homepage will refresh automatically.",
+        description: "Hero image deleted successfully. Changes are visible immediately.",
       });
       setIsDeleteDialogOpen(false);
       setSelectedImage(null);

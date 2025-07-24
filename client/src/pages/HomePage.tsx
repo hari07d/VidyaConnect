@@ -82,25 +82,46 @@ export default function HomePage() {
     queryKey: ["/api/activities"],
   });
 
-  // Fetch hero images for home page with robust error handling
+  // Fetch hero images for home page
   const { 
     data: heroImages = [], 
     isLoading: heroLoading,
     error: heroError,
     refetch: refetchHeroImages 
-  } = useQuery<HeroImage[]>({
-    queryKey: ['/api/hero-images', { page: 'home' }],
+  } = useQuery({
+    queryKey: ['hero-images', 'home'],
     queryFn: async () => {
       console.log("Fetching hero images for home page");
-      const response = await fetch(`/api/hero-images?page=home&cache_bust=${Date.now()}`);
-      if (!response.ok) throw new Error('Failed to fetch hero images');
-      const data = await response.json();
-      console.log("Hero images fetched:", data);
-      return data as HeroImage[];
+      
+      try {
+        // Always fetch from the primary endpoint that handles page filtering properly
+        const response = await fetch('/api/hero-images?page=home', {
+          cache: 'no-cache',
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache'
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to fetch hero images: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log("Hero images fetched:", data);
+        
+        // Ensure we always have an array
+        return Array.isArray(data) ? data : [];
+        
+      } catch (error) {
+        console.error("Error fetching hero images:", error);
+        return [];
+      }
     },
-    refetchInterval: 15000, // Refetch every 15 seconds for fresh data
-    refetchOnWindowFocus: true,
-    staleTime: 0, // Always fetch fresh data
+    staleTime: 30000, // Consider data stale after 30 seconds
+    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchOnWindowFocus: true, // Refetch when window regains focus
+    refetchOnMount: true, // Always refetch on component mount
   });
 
   // Define the type for quick links with translation keys
@@ -148,8 +169,8 @@ export default function HomePage() {
           ) : heroImages && heroImages.length > 0 ? (
             // Use database images - this is what should show when images are in admin dashboard
             <div className="rounded-xl overflow-hidden shadow-lg">
-              <div className="mb-2 text-xs text-white bg-green-600 p-2 rounded font-semibold">
-                Admin Dashboard Images Active: "{heroImages[0]?.title || 'Untitled'}" ({heroImages.length} total)
+              <div className="mb-2 text-xs text-orange-600 bg-green-100 p-2 rounded">
+                ✓ Displaying {heroImages.length} image(s) from admin dashboard
               </div>
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
@@ -160,22 +181,24 @@ export default function HomePage() {
               />
             </div>
           ) : (
-            // Emergency fallback - only when database is completely empty
-            <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-red-300">
-              <div className="mb-2 text-xs text-white bg-red-600 p-2 rounded font-semibold">
-                No Images in Admin Dashboard - Please add images in Admin → Hero Images
+            // Fallback when no images in database - this should NOT show if admin has uploaded images
+            <div className="relative rounded-xl overflow-hidden shadow-lg">
+              <div className="mb-2 text-xs text-orange-600 bg-yellow-100 p-2 rounded">
+                ⚠ No images found in admin dashboard - showing fallback image
               </div>
-              <div className="h-[450px] bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center">
-                <div className="text-center text-orange-800 p-8">
-                  <h2 className="text-3xl font-bold mb-4">
-                    <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
+              <FormattedImage 
+                src="/attached_assets/FB_IMG_1621519563855.jpg" 
+                alt="Temple teaching session" 
+                className="w-full h-[450px] object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
+                <div className="p-8 text-white">
+                  <h2 className="text-3xl font-bold mb-2">
+                    <TranslatedText textKey="traditionalTeachings" defaultText="Traditional Teachings" />
                   </h2>
-                  <p className="text-lg mb-4">
-                    <TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />
+                  <p className="text-xl max-w-3xl text-white/90">
+                    <TranslatedText textKey="traditionalTeachingsDesc" defaultText="Experience the depth of ancient wisdom through authentic traditional education" />
                   </p>
-                  <div className="text-sm text-orange-600 bg-white p-3 rounded">
-                    Please add hero images in the Admin Dashboard to display them here
-                  </div>
                 </div>
               </div>
             </div>
