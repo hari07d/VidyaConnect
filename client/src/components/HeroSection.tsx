@@ -93,9 +93,11 @@ export default function HeroSection({
   };
   
   // Get the current image URL or use the fallback
-  const currentImageUrl = hasMultipleImages 
+  const currentImageUrl = images && images.length > 0 
     ? images[currentImageIndex]?.imageUrl 
     : imageUrl;
+
+
 
   return (
     <div className="flex flex-col w-full">

@@ -87,12 +87,12 @@ export default function HomePage() {
     queryKey: ["/api/hero-images", { page: "home" }],
     queryFn: async () => {
       console.log("Fetching hero images for home page");
-      const res = await fetch(`/api/hero-images?page=home&_=${Date.now()}`);
+      const res = await fetch(`/api/hero-images?page=home&cache_bust=${Date.now()}`);
       if (!res.ok) throw new Error("Failed to fetch hero images");
       const images = await res.json();
       console.log("Hero images fetched from database:", images);
       console.log("Number of hero images:", images.length);
-      return images;
+      return images as HeroImage[];
     },
     // Refetch every 10 seconds to ensure fresh images
     refetchInterval: 10000,
@@ -100,8 +100,6 @@ export default function HomePage() {
     refetchOnWindowFocus: true,
     // Don't use stale data
     staleTime: 0,
-    // Force fresh fetch
-    cacheTime: 0,
   });
 
   // Define the type for quick links with translation keys
@@ -150,12 +148,12 @@ export default function HomePage() {
             // Use database images - this is what should show when images are in admin dashboard
             <div className="rounded-xl overflow-hidden shadow-lg">
               <div className="mb-2 text-xs text-orange-600 bg-green-100 p-2 rounded">
-                ✓ Displaying {heroImages.length} image(s) from admin dashboard
+                ✓ Displaying {heroImages.length} image(s) from admin dashboard - "{heroImages[0]?.title || 'Untitled'}" ({heroImages[0]?.imageUrl?.split('/').pop()})
               </div>
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
                 subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
-                images={heroImages}
+                images={heroImages as HeroImage[]}
                 height="md"
                 showButton={false}
               />
