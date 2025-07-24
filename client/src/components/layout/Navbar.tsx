@@ -60,18 +60,15 @@ export default function Navbar() {
                 style={{ filter: 'brightness(1.2) contrast(1.1) saturate(1.1)' }}
               />
             </div>
-            <div className="flex flex-col bg-yellow-200 backdrop-blur-sm rounded-lg px-3 py-2 border-2 border-yellow-400 shadow-lg">
+            <div className="flex flex-col bg-gradient-to-br from-yellow-200 via-orange-200 to-red-200 backdrop-blur-sm rounded-xl px-4 py-3 border-2 border-yellow-400 shadow-2xl transform hover:scale-105 transition-all duration-500 animate-pulse">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-black transition-all duration-300 hover:text-gray-800 cursor-default" 
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-purple-600 to-blue-600 transition-all duration-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 cursor-default animate-bounce" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: 'none',
-                  color: '#000000',
                   fontWeight: '900',
-                  backgroundColor: '#fef08a',
-                  padding: '2px 4px',
-                  borderRadius: '4px'
+                  filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.3)) drop-shadow(0 0 10px rgba(255,215,0,0.5))',
+                  animation: 'glow 2s ease-in-out infinite alternate'
                 }}
               >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
@@ -79,16 +76,13 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-sm sm:text-base md:text-xl font-medium text-red-600 transition-all duration-300 hover:text-red-400 cursor-default" 
+                  className="text-sm sm:text-base md:text-xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 transition-all duration-700 hover:from-pink-500 hover:via-red-500 hover:to-orange-500 cursor-default" 
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
-                    textShadow: 'none',
-                    color: '#dc2626',
                     fontWeight: '600',
-                    backgroundColor: '#fef2f2',
-                    padding: '2px 4px',
-                    borderRadius: '4px'
+                    filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.4)) drop-shadow(0 0 8px rgba(255,165,0,0.6))',
+                    animation: 'shimmer 3s ease-in-out infinite'
                   }}
                 >
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
@@ -133,33 +127,27 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex flex-col items-end bg-orange-200 backdrop-blur-sm rounded-lg px-3 py-2 border-2 border-orange-400 shadow-lg">
+            <div className="hidden sm:flex flex-col items-end bg-gradient-to-bl from-blue-200 via-purple-200 to-pink-200 backdrop-blur-sm rounded-xl px-4 py-3 border-2 border-blue-400 shadow-2xl transform hover:scale-105 transition-all duration-500 animate-pulse">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-black transition-all duration-300 hover:text-gray-800 cursor-default"
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-l from-blue-600 via-indigo-600 to-purple-600 transition-all duration-500 hover:from-purple-600 hover:via-indigo-600 hover:to-blue-600 cursor-default animate-bounce"
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: 'none',
-                  color: '#000000',
                   fontWeight: '900',
-                  backgroundColor: '#fed7aa',
-                  padding: '2px 4px',
-                  borderRadius: '4px'
+                  filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.3)) drop-shadow(0 0 10px rgba(138,43,226,0.5))',
+                  animation: 'glow 2s ease-in-out infinite alternate'
                 }}
               >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-sm sm:text-base md:text-xl font-medium text-purple-700 transition-all duration-300 hover:text-purple-500 cursor-default"
+                className="text-sm sm:text-base md:text-xl font-medium text-transparent bg-clip-text bg-gradient-to-l from-violet-500 via-purple-500 to-indigo-500 transition-all duration-700 hover:from-indigo-500 hover:via-purple-500 hover:to-violet-500 cursor-default"
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
-                  textShadow: 'none',
-                  color: '#7c3aed',
                   fontWeight: '600',
-                  backgroundColor: '#f3e8ff',
-                  padding: '2px 4px',
-                  borderRadius: '4px'
+                  filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.4)) drop-shadow(0 0 8px rgba(147,51,234,0.6))',
+                  animation: 'shimmer 3s ease-in-out infinite'
                 }}
               >
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
