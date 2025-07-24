@@ -62,11 +62,11 @@ export default function Navbar() {
             </div>
             <div className="flex flex-col bg-black/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/30 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg" 
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-200 cursor-default" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,1), 0 0 8px rgba(255,255,255,0.2)'
+                  textShadow: '1px 1px 3px rgba(0,0,0,0.8), 0 0 5px rgba(0,0,0,0.6)'
                 }}
               >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
@@ -74,11 +74,11 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-sm sm:text-base md:text-xl font-medium text-yellow-100 transition-all duration-300 hover:text-white cursor-default drop-shadow-lg" 
+                  className="text-sm sm:text-base md:text-xl font-medium text-yellow-200 transition-all duration-300 hover:text-yellow-100 cursor-default" 
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
-                    textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,1), 0 0 6px rgba(255,255,255,0.2)'
+                    textShadow: '1px 1px 3px rgba(0,0,0,0.8), 0 0 5px rgba(0,0,0,0.6)'
                   }}
                 >
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
@@ -125,21 +125,21 @@ export default function Navbar() {
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:flex flex-col items-end bg-black/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/30 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg"
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-200 cursor-default"
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,1), 0 0 8px rgba(255,255,255,0.2)'
+                  textShadow: '1px 1px 3px rgba(0,0,0,0.8), 0 0 5px rgba(0,0,0,0.6)'
                 }}
               >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-sm sm:text-base md:text-xl font-medium text-yellow-100 transition-all duration-300 hover:text-white cursor-default drop-shadow-lg"
+                className="text-sm sm:text-base md:text-xl font-medium text-yellow-200 transition-all duration-300 hover:text-yellow-100 cursor-default"
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
-                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,1), 0 0 6px rgba(255,255,255,0.2)'
+                  textShadow: '1px 1px 3px rgba(0,0,0,0.8), 0 0 5px rgba(0,0,0,0.6)'
                 }}
               >
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
