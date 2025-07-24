@@ -87,25 +87,50 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-4 sm:gap-6 md:gap-8 z-10">
-            <img 
-              src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
-              alt="Vishnu Tilak"
-              className="h-14 w-auto sm:h-16 md:h-18 object-contain opacity-95 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow border border-white/20 rounded-lg p-1 bg-white/10"
-              style={{ filter: 'brightness(1.1) contrast(1.1)' }}
-            />
-            <img 
-              src="/images/om-symbol.svg"
-              alt="Om Symbol"
-              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-95 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
-              style={{ filter: 'brightness(1.2) drop-shadow(0 0 8px rgba(255,255,255,0.3))' }}
-            />
-            <img 
-              src="/images/balaji-chakra.jpg"
-              alt="Sacred Chakra"
-              className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-95 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow border border-white/20 rounded-lg p-1 bg-white/10"
-              style={{ filter: 'brightness(1.1) contrast(1.1)' }}
-            />
+          <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-2 sm:gap-3 md:gap-4 lg:gap-6 z-10">
+            {/* Vishnu Tilaka */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <img 
+                src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
+                alt="Vishnu Tilak"
+                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
+              />
+            </div>
+
+            {/* Sacred Chakra */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-white/15 rounded-full transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <img 
+                src="/images/balaji-chakra.jpg"
+                alt="Sacred Chakra"
+                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-full border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
+              />
+            </div>
+
+            {/* Om Symbol */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-white/15 rounded-full transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <img 
+                src="/images/om-symbol.svg"
+                alt="Om Symbol"
+                className="h-10 w-auto sm:h-12 md:h-14 lg:h-16 object-contain relative z-10 rounded-full p-1 transition-all duration-500 group-hover:scale-110 shadow-xl"
+                style={{ filter: 'brightness(1.4) drop-shadow(0 0 15px rgba(255,255,255,0.5)) saturate(1.3)' }}
+              />
+            </div>
+
+            {/* Shankha (Conch Shell) */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <img 
+                src="/images/balaji-shankha-1024x1024.jpg"
+                alt="Sacred Shankha"
+                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
