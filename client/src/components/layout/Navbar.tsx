@@ -60,7 +60,7 @@ export default function Navbar() {
                 style={{ filter: 'brightness(1.2) contrast(1.1) saturate(1.1)' }}
               />
             </div>
-            <div className="flex flex-col bg-black/40 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg"></div>
+            <div className="flex flex-col bg-black/40 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg">
               <span 
                 className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default" 
                 style={{ 
@@ -70,7 +70,7 @@ export default function Navbar() {
                   color: '#ffffff',
                   fontWeight: '900'
                 }}
-              ></span>
+              >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
               </span>
               <div className="flex items-center gap-2">
@@ -84,7 +84,7 @@ export default function Navbar() {
                     color: '#ffffff',
                     fontWeight: '600'
                   }}
-                ></span>
+                >
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
                 </span>
               </div>
@@ -127,7 +127,7 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex flex-col items-end bg-black/40 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg"></div>
+            <div className="hidden sm:flex flex-col items-end bg-black/40 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg">
               <span 
                 className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default"
                 style={{ 
@@ -137,7 +137,7 @@ export default function Navbar() {
                   color: '#ffffff',
                   fontWeight: '900'
                 }}
-              ></span>
+              >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
@@ -149,7 +149,7 @@ export default function Navbar() {
                   color: '#ffffff',
                   fontWeight: '600'
                 }}
-              ></span>
+              >
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
               </span>
             </div>
