@@ -189,56 +189,56 @@ export default function Navbar() {
               <NavigationMenuList className="flex flex-col md:flex-row gap-1">
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
-                      <Home className="h-4 w-4 inline"/>
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
+                      <Home className="h-4 w-4 inline text-gray-800"/>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/about">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="aboutUs" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/online-services">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="onlineServices" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/live-stream">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="liveStream" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/temples">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="temples" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/social-service">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="socialService" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/seva-history">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="sevaHistory" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/videos">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="videos" />
                     </Button>
                   </Link>
@@ -299,7 +299,7 @@ export default function Navbar() {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full md:w-auto h-8 px-2 text-sm font-medium transition-all duration-300 hover:bg-primary/5"
+                className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5 border-gray-300"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -338,10 +338,10 @@ export default function Navbar() {
               <Button 
                 variant="ghost" 
                 size="sm"
-                className="text-primary hover:text-primary/90 hover:bg-primary/5 transition-all duration-300 flex gap-1.5 items-center"
+                className="text-gray-800 hover:text-gray-900 hover:bg-primary/5 transition-all duration-300 flex gap-1.5 items-center"
               >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden md:inline ml-1"><TranslatedText textKey="logout" /></span>
+                <LogOut className="h-4 w-4 text-gray-800" />
+                <span className="hidden md:inline ml-1 text-gray-800"><TranslatedText textKey="logout" /></span>
               </Button>
             </div>
           </nav>
