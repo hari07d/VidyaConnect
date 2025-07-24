@@ -125,7 +125,7 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
-            <div className="hidden xs:flex flex-col items-end bg-white/95 backdrop-blur-md rounded-xl px-2 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-blue-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-xs sm:max-w-sm lg:max-w-none">
+            <div className="flex flex-col items-end bg-white/95 backdrop-blur-md rounded-xl px-2 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-blue-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-24 sm:max-w-xs lg:max-w-none">
               <span 
                 className="block text-xs sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-l from-blue-600 via-indigo-600 to-purple-600 transition-all duration-500 leading-tight"
                 style={{ 
