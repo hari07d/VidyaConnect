@@ -1,4 +1,3 @@
-
 /* Enhanced Language-specific styling utilities with improved animations */
 
 /* Custom scrollbar for language dropdown */
@@ -292,4 +291,36 @@
     transform: translateY(0);
     filter: blur(0px);
   }
+}
+
+/* Enhanced scrollbar for dropdowns */
+.overflow-y-auto::-webkit-scrollbar {
+  width: 8px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-track {
+  background: rgba(255, 248, 231, 0.3);
+  border-radius: 4px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #ea580c, #dc2626);
+}
+
+/* Force scrollbar visibility */
+.language-dropdown {
+  scrollbar-width: thin;
+  scrollbar-color: #f97316 rgba(255, 248, 231, 0.3);
+}
+
+/* Ensure text is always readable */
+.language-option-text {
+  color: #7c2d12 !important;
+  text-shadow: none !important;
 }

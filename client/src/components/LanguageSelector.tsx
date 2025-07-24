@@ -1,4 +1,3 @@
-
 import React, { useRef, useState } from "react";
 import { useLanguage, type Language } from "@/hooks/use-language";
 import { Button } from "@/components/ui/button";
@@ -102,10 +101,10 @@ export default function LanguageSelector() {
   const handleLanguageChange = (language: Language) => {
     const previousLanguage = currentLangData.name;
     const newLanguage = languageData[language].name;
-    
+
     setLanguage(language);
     setIsOpen(false);
-    
+
     // Enhanced announcement with sound effect simulation
     const announcement = `Language changed from ${previousLanguage} to ${newLanguage}`;
     const srAnnouncement = document.createElement('div');
@@ -114,7 +113,7 @@ export default function LanguageSelector() {
     srAnnouncement.className = 'sr-only';
     srAnnouncement.textContent = announcement;
     document.body.appendChild(srAnnouncement);
-    
+
     // Clean up announcement after delay
     setTimeout(() => {
       document.body.removeChild(srAnnouncement);
@@ -130,7 +129,7 @@ export default function LanguageSelector() {
     <div role="region" aria-label="Language selection" className="relative">
       {/* Ambient glow effect */}
       <div className={`absolute -inset-1 bg-gradient-to-r ${currentLangData.gradient} rounded-lg blur opacity-25 animate-pulse`}></div>
-      
+
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
         <DropdownMenuTrigger asChild>
           <Button 
@@ -150,7 +149,7 @@ export default function LanguageSelector() {
             >
               {currentLangData.flag}
             </span>
-            
+
             {/* Text display */}
             <div className="hidden sm:flex flex-col items-start leading-tight">
               <span className="text-xs font-medium text-gray-900">
@@ -160,7 +159,7 @@ export default function LanguageSelector() {
                 {currentLangData.nativeName}
               </span>
             </div>
-            
+
             {/* Chevron */}
             <ChevronDown 
               className={`h-3 w-3 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
@@ -168,7 +167,7 @@ export default function LanguageSelector() {
             />
           </Button>
         </DropdownMenuTrigger>
-        
+
         <DropdownMenuContent 
           align="end" 
           className="w-72 max-w-[90vw] p-2 bg-white/95 backdrop-blur-md border-2 shadow-2xl rounded-xl max-h-[70vh] overflow-y-auto"
@@ -193,15 +192,15 @@ export default function LanguageSelector() {
               </p>
             </div>
           </DropdownMenuLabel>
-          
+
           <DropdownMenuSeparator className="my-2" />
-          
+
           {/* Enhanced language options */}
           <div className="grid gap-2 max-h-60 overflow-y-auto pr-1">
             {Object.entries(languageData).map(([key, data]) => {
               const language = key as Language;
               const isSelected = currentLanguage === language;
-              
+
               return (
                 <DropdownMenuItem
                   key={language}
@@ -234,7 +233,7 @@ export default function LanguageSelector() {
                       <div className="absolute -inset-1 bg-white/30 rounded-full animate-ping"></div>
                     )}
                   </div>
-                  
+
                   {/* Enhanced language information */}
                   <div className="flex-1 min-w-0">
                     {/* Main language name */}
@@ -253,7 +252,7 @@ export default function LanguageSelector() {
                         {language.toUpperCase()}
                       </Badge>
                     </div>
-                    
+
                     {/* Native name with enhanced styling */}
                     <p 
                       className={`text-sm font-medium mb-1 ${
@@ -268,13 +267,13 @@ export default function LanguageSelector() {
                     >
                       {data.nativeName}
                     </p>
-                    
+
                     {/* Region */}
                     <p className={`text-xs ${isSelected ? 'text-white/75' : 'text-gray-500'}`}>
                       {data.region}
                     </p>
                   </div>
-                  
+
                   {/* Selection indicator */}
                   <div className="flex items-center flex-shrink-0">
                     {isSelected && (
@@ -288,9 +287,9 @@ export default function LanguageSelector() {
               );
             })}
           </div>
-          
+
           <DropdownMenuSeparator className="my-3" />
-          
+
           {/* Accessibility info */}
           <div className="px-3 py-2 bg-blue-50 rounded-lg border border-blue-100">
             <p className="text-xs text-blue-700 text-center">
@@ -299,38 +298,38 @@ export default function LanguageSelector() {
           </div>
         </DropdownMenuContent>
       </DropdownMenu>
-      
+
       {/* Enhanced screen reader status */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         Current language: {currentLangData.name} ({currentLangData.nativeName}) - {currentLangData.region}
       </div>
-      
+
       {/* Custom styles for animations */}
       <style jsx>{`
         @keyframes subtle-glow {
           0% { filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.4)); }
           100% { filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8)); }
         }
-        
+
         @keyframes checkmark-appear {
           0% { transform: scale(0) rotate(-45deg); opacity: 0; }
           50% { transform: scale(1.2) rotate(-45deg); opacity: 1; }
           100% { transform: scale(1) rotate(0); opacity: 1; }
         }
-        
+
         @keyframes fade-in {
           0% { opacity: 0; transform: translateX(10px); }
           100% { opacity: 1; transform: translateX(0); }
         }
-        
+
         .animate-scale-in {
           animation: checkmark-appear 0.3s ease-out forwards;
         }
-        
+
         .animate-fade-in {
           animation: fade-in 0.3s ease-out forwards;
         }
-        
+
         .animate-bounce-subtle {
           animation: bounce 2s infinite;
         }

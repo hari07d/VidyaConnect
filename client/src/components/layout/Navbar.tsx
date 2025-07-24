@@ -54,7 +54,7 @@ export default function Navbar() {
             <div className="relative group">
               <div className={`absolute inset-0 bg-white/5 rounded-lg transition-all duration-500 group-hover:bg-white/10`} />
               <img 
-                src="/images/temple-logo.jpeg"
+                src="/attached_assets/image_1744870858007.png"
                 alt="Temple Logo"
                 className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-2 border-white/90 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-102 group-hover:shadow-glow"
               />
@@ -80,17 +80,17 @@ export default function Navbar() {
 
           <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-4 sm:gap-6 md:gap-8 z-10">
             <img 
-              src="/images/balaji-shankha-1024x1024.jpg"
+              src="/attached_assets/balaji-shankha-1024x1024.jpg"
               alt="Sacred Shankha"
               className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
             <img 
-              src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
+              src="/attached_assets/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
               alt="Vishnu Tilak"
               className="h-16 w-auto sm:h-18 md:h-20 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
             <img 
-              src="/images/balaji-chakra.jpg"
+              src="/attached_assets/balaji-chakra.jpg"
               alt="Sacred Chakra"
               className="h-12 w-auto sm:h-14 md:h-16 object-contain opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-110 shadow-glow"
             />
@@ -114,7 +114,7 @@ export default function Navbar() {
             <div className="relative group">
               <div className="absolute inset-0 rounded-lg bg-white/10 blur transition-all duration-500 group-hover:bg-white/20" />
               <img 
-                src="/images/krishna.jpg"
+                src="/attached_assets/image_1744870861671.png"
                 alt="Sri Krishna"
                 className="h-16 w-auto sm:h-20 md:h-28 relative z-10 rounded-lg border-2 border-white/30 transition-all duration-500 group-hover:border-white/50 group-hover:scale-105 group-hover:shadow-glow"
               />
