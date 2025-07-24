@@ -33,7 +33,7 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { currentLanguage } = useLanguage();
   const { t } = useTranslation();
-  
+
   // Debug translations
   useEffect(() => {
     console.log("Current language:", currentLanguage);
@@ -289,23 +289,23 @@ export default function Navbar() {
                 <TranslatedText textKey="contact" />
               </Button>
               <div className="hidden md:block h-4 w-px bg-border/50" />
-              
+
               {/* Use NavigationBlocker to prevent navigation for dialog components */}
               <NavigationBlocker>
                 {/* Use our beautiful dialog-based language selector */}
                 <LanguageSelector />
               </NavigationBlocker>
-              
+
               <div className="hidden md:block h-4 w-px bg-border/50" />
-              
+
               {/* Use NavigationBlocker to prevent navigation for dialog components */}
               <NavigationBlocker>
                 {/* Dialog-based Notification Center with admin controls */}
                 <DialogNotificationCenter />
               </NavigationBlocker>
-              
+
               <div className="hidden md:block h-4 w-px bg-border/50" />
-              
+
               <Button 
                 variant="ghost" 
                 size="sm"
