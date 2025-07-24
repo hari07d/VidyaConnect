@@ -151,8 +151,8 @@ export default function Navbar() {
               <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
               <div className="relative bg-white rounded-full p-1">
                 <img 
-                  src="/images/krishna.jpg"
-                  alt="Sri Krishna"
+                  src="/attached_assets/balaji-chakra.jpg"
+                  alt="Sacred Chakra"
                   className="h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 lg:h-36 lg:w-36 object-cover rounded-full border-3 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
