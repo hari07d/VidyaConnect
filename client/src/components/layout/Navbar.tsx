@@ -52,11 +52,11 @@ export default function Navbar() {
         <div className="flex items-center justify-between py-2 px-2 relative">
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="relative group">
-              <div className={`absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg`} />
+              <div className="absolute inset-0 rounded-lg bg-white/15 transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
               <img 
-                src="/images/krishna.jpg"
-                alt="Sri Krishna"
-                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-3 border-white/80 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-105 shadow-xl drop-shadow-lg"
+                src="/images/temple-logo.jpeg"
+                alt="Temple Logo"
+                className="h-16 w-auto sm:h-20 md:h-28 relative z-10 rounded-lg border-3 border-white/80 transition-all duration-500 group-hover:border-white/90 group-hover:scale-105 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.2) contrast(1.1) saturate(1.1)' }}
               />
             </div>
@@ -87,47 +87,14 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-2 sm:gap-3 md:gap-4 lg:gap-6 z-10">
-            {/* Vishnu Tilaka */}
+          <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center justify-center z-10">
+            {/* Vishnu Tilaka - Centered */}
             <div className="relative group">
               <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
               <img 
                 src="/images/lord-vishnu-tilak-icon-hindu-sanatal-tilaka-free-vector.jpg"
                 alt="Vishnu Tilak"
-                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
-                style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
-              />
-            </div>
-
-            {/* Sacred Chakra */}
-            <div className="relative group">
-              <div className="absolute inset-0 bg-white/15 rounded-full transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
-              <img 
-                src="/images/balaji-chakra.jpg"
-                alt="Sacred Chakra"
-                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-full border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
-                style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
-              />
-            </div>
-
-            {/* Om Symbol */}
-            <div className="relative group">
-              <div className="absolute inset-0 bg-white/15 rounded-full transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
-              <img 
-                src="/images/om-symbol.svg"
-                alt="Om Symbol"
-                className="h-10 w-auto sm:h-12 md:h-14 lg:h-16 object-contain relative z-10 rounded-full p-1 transition-all duration-500 group-hover:scale-110 shadow-xl"
-                style={{ filter: 'brightness(1.4) drop-shadow(0 0 15px rgba(255,255,255,0.5)) saturate(1.3)' }}
-              />
-            </div>
-
-            {/* Shankha (Conch Shell) */}
-            <div className="relative group">
-              <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
-              <img 
-                src="/images/balaji-shankha-1024x1024.jpg"
-                alt="Sacred Shankha"
-                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                className="h-16 w-auto sm:h-18 md:h-20 lg:h-22 object-contain relative z-10 rounded-lg border border-white/40 p-2 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
               />
             </div>
@@ -157,11 +124,11 @@ export default function Navbar() {
               </span>
             </div>
             <div className="relative group">
-              <div className="absolute inset-0 rounded-lg bg-white/15 transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <div className={`absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg`} />
               <img 
-                src="/images/temple-logo.jpeg"
-                alt="Temple Logo"
-                className="h-16 w-auto sm:h-20 md:h-28 relative z-10 rounded-lg border-3 border-white/80 transition-all duration-500 group-hover:border-white/90 group-hover:scale-105 shadow-xl drop-shadow-lg"
+                src="/images/krishna.jpg"
+                alt="Sri Krishna"
+                className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-cover border-3 border-white/80 relative z-20 rounded-lg transition-all duration-500 group-hover:scale-105 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.2) contrast(1.1) saturate(1.1)' }}
               />
             </div>
