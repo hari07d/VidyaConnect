@@ -2,6 +2,8 @@ import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { heroImages } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import * as fs from "fs";
+import * as path from "path";
 import {
   type AdminUser,
   type Schedule,
@@ -2031,8 +2033,30 @@ export class MemStorage implements IStorage {
   }
 
   async deleteHeroImage(id: number): Promise<void> {
+    // Get the hero image first to access the imageUrl
+    const [image] = await db.select().from(heroImages).where(eq(heroImages.id, id));
+    if (!image) throw new Error("Hero image not found");
+    
+    // Delete from database
     const result = await db.delete(heroImages).where(eq(heroImages.id, id));
     if (result.rowCount === 0) throw new Error("Hero image not found");
+    
+    // Delete the actual file if it exists in attached_assets
+    if (image.imageUrl && image.imageUrl.startsWith('/attached_assets/')) {
+      const fs = require('fs');
+      const path = require('path');
+      const filePath = path.join(process.cwd(), image.imageUrl);
+      
+      try {
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+          console.log(`Deleted file: ${filePath}`);
+        }
+      } catch (error) {
+        console.error(`Error deleting file ${filePath}:`, error);
+        // Don't throw error here as the database deletion was successful
+      }
+    }
   }
 
   // Wellness Metrics Management
