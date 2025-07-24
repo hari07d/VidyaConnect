@@ -62,12 +62,12 @@ export default function Navbar() {
             </div>
             <div className="flex flex-col bg-black/40 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/50 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default" 
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-yellow-300 transition-all duration-300 hover:text-yellow-100 cursor-default" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
                   textShadow: '4px 4px 8px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,0.9), 2px 2px 4px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.7)',
-                  color: '#ffffff',
+                  color: '#fde047',
                   fontWeight: '900',
                   WebkitTextStroke: '0.5px rgba(0,0,0,0.3)'
                 }}
