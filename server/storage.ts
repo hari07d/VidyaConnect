@@ -2033,30 +2033,48 @@ export class MemStorage implements IStorage {
   }
 
   async deleteHeroImage(id: number): Promise<void> {
+    console.log(`Attempting to delete hero image with ID: ${id}`);
+    
     // Get the hero image first to access the imageUrl
     const [image] = await db.select().from(heroImages).where(eq(heroImages.id, id));
-    if (!image) throw new Error("Hero image not found");
+    if (!image) {
+      console.log(`Hero image with ID ${id} not found in database`);
+      throw new Error("Hero image not found");
+    }
     
-    // Delete from database
-    const result = await db.delete(heroImages).where(eq(heroImages.id, id));
-    if (result.rowCount === 0) throw new Error("Hero image not found");
+    console.log(`Found hero image: ${image.title} with imageUrl: ${image.imageUrl}`);
     
-    // Delete the actual file if it exists in attached_assets
+    // Delete the actual file FIRST before removing from database
     if (image.imageUrl && image.imageUrl.startsWith('/attached_assets/')) {
-      const fs = require('fs');
-      const path = require('path');
-      const filePath = path.join(process.cwd(), image.imageUrl);
+      // Remove leading slash to create proper file path
+      const relativePath = image.imageUrl.substring(1); // Remove leading '/'
+      const filePath = path.join(process.cwd(), relativePath);
+      
+      console.log(`Attempting to delete file at: ${filePath}`);
       
       try {
         if (fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
-          console.log(`Deleted file: ${filePath}`);
+          console.log(`✓ Successfully deleted file: ${filePath}`);
+        } else {
+          console.log(`File not found at: ${filePath}`);
         }
       } catch (error) {
-        console.error(`Error deleting file ${filePath}:`, error);
-        // Don't throw error here as the database deletion was successful
+        console.error(`✗ Error deleting file ${filePath}:`, error);
+        // Continue with database deletion even if file deletion fails
       }
+    } else {
+      console.log(`No file to delete or invalid path: ${image.imageUrl}`);
     }
+    
+    // Delete from database
+    const result = await db.delete(heroImages).where(eq(heroImages.id, id));
+    if (result.rowCount === 0) {
+      console.log(`Failed to delete hero image ${id} from database`);
+      throw new Error("Hero image not found");
+    }
+    
+    console.log(`✓ Successfully deleted hero image ${id} from database`);
   }
 
   // Wellness Metrics Management
