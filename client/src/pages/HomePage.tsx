@@ -82,33 +82,25 @@ export default function HomePage() {
     queryKey: ["/api/activities"],
   });
 
-  // Fetch hero images for home page
+  // Fetch hero images for home page with robust error handling
   const { 
     data: heroImages = [], 
     isLoading: heroLoading,
     error: heroError,
     refetch: refetchHeroImages 
-  } = useQuery({
-    queryKey: ['hero-images', 'home'],
+  } = useQuery<HeroImage[]>({
+    queryKey: ['/api/hero-images', { page: 'home' }],
     queryFn: async () => {
       console.log("Fetching hero images for home page");
-      // First try to get home-specific images
-      let response = await fetch('/api/hero-images?page=home');
+      const response = await fetch(`/api/hero-images?page=home&cache_bust=${Date.now()}`);
       if (!response.ok) throw new Error('Failed to fetch hero images');
-      let data = await response.json();
-
-      // If no home-specific images, try getting all active images
-      if (!data || data.length === 0) {
-        console.log("No home-specific images found, fetching all active images");
-        response = await fetch('/api/hero-images');
-        if (!response.ok) throw new Error('Failed to fetch hero images');
-        data = await response.json();
-      }
-
+      const data = await response.json();
       console.log("Hero images fetched:", data);
-      return data;
+      return data as HeroImage[];
     },
-    refetchInterval: 10000, // Refetch every 10 seconds to get updated images
+    refetchInterval: 15000, // Refetch every 15 seconds for fresh data
+    refetchOnWindowFocus: true,
+    staleTime: 0, // Always fetch fresh data
   });
 
   // Define the type for quick links with translation keys
@@ -156,8 +148,8 @@ export default function HomePage() {
           ) : heroImages && heroImages.length > 0 ? (
             // Use database images - this is what should show when images are in admin dashboard
             <div className="rounded-xl overflow-hidden shadow-lg">
-              <div className="mb-2 text-xs text-orange-600 bg-green-100 p-2 rounded">
-                ✓ Displaying {heroImages.length} image(s) from admin dashboard
+              <div className="mb-2 text-xs text-white bg-green-600 p-2 rounded font-semibold">
+                Admin Dashboard Images Active: "{heroImages[0]?.title || 'Untitled'}" ({heroImages.length} total)
               </div>
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
@@ -168,24 +160,22 @@ export default function HomePage() {
               />
             </div>
           ) : (
-            // Fallback when no images in database - this should NOT show if admin has uploaded images
-            <div className="relative rounded-xl overflow-hidden shadow-lg">
-              <div className="mb-2 text-xs text-orange-600 bg-yellow-100 p-2 rounded">
-                ⚠ No images found in admin dashboard - showing fallback image
+            // Emergency fallback - only when database is completely empty
+            <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-red-300">
+              <div className="mb-2 text-xs text-white bg-red-600 p-2 rounded font-semibold">
+                No Images in Admin Dashboard - Please add images in Admin → Hero Images
               </div>
-              <FormattedImage 
-                src="/attached_assets/FB_IMG_1621519563855.jpg" 
-                alt="Temple teaching session" 
-                className="w-full h-[450px] object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
-                <div className="p-8 text-white">
-                  <h2 className="text-3xl font-bold mb-2">
-                    <TranslatedText textKey="traditionalTeachings" defaultText="Traditional Teachings" />
+              <div className="h-[450px] bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center">
+                <div className="text-center text-orange-800 p-8">
+                  <h2 className="text-3xl font-bold mb-4">
+                    <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
                   </h2>
-                  <p className="text-xl max-w-3xl text-white/90">
-                    <TranslatedText textKey="traditionalTeachingsDesc" defaultText="Experience the depth of ancient wisdom through authentic traditional education" />
+                  <p className="text-lg mb-4">
+                    <TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />
                   </p>
+                  <div className="text-sm text-orange-600 bg-white p-3 rounded">
+                    Please add hero images in the Admin Dashboard to display them here
+                  </div>
                 </div>
               </div>
             </div>

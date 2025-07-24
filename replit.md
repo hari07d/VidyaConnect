@@ -4,6 +4,15 @@
 
 This is a full-stack temple management system built with React, TypeScript, Express.js, and PostgreSQL. The application serves a multi-lingual temple community with features for devotee management, spiritual activities tracking, seva bookings, donations, live streaming, and comprehensive admin controls.
 
+## Recent Changes
+
+**January 24, 2025:**
+- **Fixed Hero Image Display Issue**: Resolved critical disconnect between admin dashboard image storage and frontend display
+- **Enhanced Cache Management**: Implemented proper cache busting and no-cache headers to prevent stale image display
+- **Improved Admin Dashboard Integration**: Hero image section now exclusively displays images stored in admin dashboard
+- **Added Robust Error Handling**: Better logging and fallback mechanisms for hero image management
+- **Responsive Design Fixes**: Made navbar fully responsive across all devices (mobile, tablet, desktop)
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -102,6 +111,9 @@ Preferred communication style: Simple, everyday language.
 - Local file system storage in `/attached_assets`
 - Image optimization and format validation
 - Secure file serving through Express static middleware
+- **Hero Image Management**: Admin dashboard controls which images appear on homepage
+- **Cache Prevention**: No-cache headers ensure fresh image display
+- **Real-time Sync**: 15-second refresh interval keeps frontend updated with admin changes
 
 ### Live Streaming
 - **YouTube API**: Live stream embedding

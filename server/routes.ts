@@ -1703,9 +1703,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Helper function to generate demo data
   function generateDemoData(timeRange: string, dataGenerator: (date: Date) => any) {
     const data = [];
-    ```tool_code
-// Fix hero images API endpoint to properly filter by page parameter
-const today = new Date();
+    const today = new Date();
     let days = 7;
 
     switch (timeRange) {
@@ -1728,22 +1726,34 @@ const today = new Date();
     return data;
   }
 
-  // Hero Images Management
+  // Hero Images Management - Enhanced with better filtering and logging
   app.get("/api/hero-images", async (req, res) => {
     try {
       const page = req.query.page as string;
       console.log(`Fetching hero images for page: "${page}"`);
 
       if (page) {
-        // Get images filtered by specific page
+        // Get images filtered by specific page and ensure they're active
         const images = await storage.getHeroImagesByPage(page);
-        console.log(`Found ${images.length} hero images for page "${page}":`, images.map(img => ({ id: img.id, title: img.title, imageUrl: img.imageUrl, page: img.page, isActive: img.isActive })));
-        res.json(images);
+        const activeImages = images.filter(img => img.isActive);
+        console.log(`Total hero images available for page "${page}": ${images.length}`);
+        console.log(`Active hero images for page "${page}": ${activeImages.length}`);
+        console.log(`Hero images requested for page "${page}": ${activeImages.length} found`);
+        
+        // Set proper cache headers to prevent stale data
+        res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.set('Pragma', 'no-cache');
+        res.set('Expires', '0');
+        
+        res.json(activeImages);
       } else {
-        // Get all images if no page specified
-        const images = await storage.getAllHeroImages();
-        console.log(`Found ${images.length} total hero images:`, images.map(img => ({ id: img.id, title: img.title, imageUrl: img.imageUrl, page: img.page, isActive: img.isActive })));
-        res.json(images);
+        // Get all active images if no page specified
+        const allImages = await storage.getAllHeroImages();
+        const activeImages = allImages.filter(img => img.isActive);
+        console.log(`Found ${activeImages.length} active hero images out of ${allImages.length} total`);
+        
+        res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.json(activeImages);
       }
     } catch (error) {
       console.error("Error fetching hero images:", error);
