@@ -57,7 +57,7 @@ export default function Navbar() {
                 <img 
                   src="/images/temple-logo.jpeg"
                   alt="Temple Logo"
-                  className="h-16 w-16 sm:h-18 sm:w-18 md:h-22 md:w-22 object-cover rounded-full border-2 border-orange-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
+                  className="h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 lg:h-36 lg:w-36 object-cover rounded-full border-3 border-orange-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
               </div>
@@ -153,7 +153,7 @@ export default function Navbar() {
                 <img 
                   src="/images/krishna.jpg"
                   alt="Sri Krishna"
-                  className="h-16 w-16 sm:h-18 sm:w-18 md:h-22 md:w-22 object-cover rounded-full border-2 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
+                  className="h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 lg:h-36 lg:w-36 object-cover rounded-full border-3 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
               </div>
