@@ -62,11 +62,11 @@ export default function Navbar() {
             </div>
             <div className="flex flex-col bg-black/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/30 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-yellow-100 transition-all duration-300 hover:text-yellow-50 cursor-default drop-shadow-lg" 
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '3px 3px 6px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,0.9), 0 0 10px rgba(255,255,255,0.1)'
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,1), 0 0 8px rgba(255,255,255,0.2)'
                 }}
               >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
@@ -74,11 +74,11 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-sm sm:text-base md:text-xl font-medium text-yellow-50 transition-all duration-300 hover:text-white cursor-default drop-shadow-lg" 
+                  className="text-sm sm:text-base md:text-xl font-medium text-yellow-100 transition-all duration-300 hover:text-white cursor-default drop-shadow-lg" 
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
-                    textShadow: '3px 3px 6px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(255,255,255,0.1)'
+                    textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,1), 0 0 6px rgba(255,255,255,0.2)'
                   }}
                 >
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
@@ -87,7 +87,18 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center justify-center z-10">
+          <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-3 z-10">
+            {/* Sacred Chakra */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-white/15 rounded-full transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <img 
+                src="/images/balaji-chakra.jpg"
+                alt="Sacred Chakra"
+                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-full border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
+              />
+            </div>
+
             {/* Vishnu Tilaka - Centered */}
             <div className="relative group">
               <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
@@ -98,26 +109,37 @@ export default function Navbar() {
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
               />
             </div>
+
+            {/* Shankha (Conch Shell) */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <img 
+                src="/images/balaji-shankha-1024x1024.jpg"
+                alt="Sacred Shankha"
+                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:flex flex-col items-end bg-black/20 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/30 shadow-lg">
               <span 
-                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-yellow-100 transition-all duration-300 hover:text-yellow-50 cursor-default drop-shadow-lg"
+                className="text-xs sm:text-sm md:text-xl font-bold tracking-wide text-white transition-all duration-300 hover:text-yellow-100 cursor-default drop-shadow-lg"
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
-                  textShadow: '3px 3px 6px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,0.9), 0 0 10px rgba(255,255,255,0.1)'
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,1), 0 0 8px rgba(255,255,255,0.2)'
                 }}
               >
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-sm sm:text-base md:text-xl font-medium text-yellow-50 transition-all duration-300 hover:text-white cursor-default drop-shadow-lg"
+                className="text-sm sm:text-base md:text-xl font-medium text-yellow-100 transition-all duration-300 hover:text-white cursor-default drop-shadow-lg"
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
-                  textShadow: '3px 3px 6px rgba(0,0,0,0.8), 1px 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(255,255,255,0.1)'
+                  textShadow: '2px 2px 4px rgba(0,0,0,0.9), 1px 1px 2px rgba(0,0,0,1), 0 0 6px rgba(255,255,255,0.2)'
                 }}
               >
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
