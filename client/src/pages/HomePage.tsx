@@ -90,13 +90,18 @@ export default function HomePage() {
       const res = await fetch(`/api/hero-images?page=home&_=${Date.now()}`);
       if (!res.ok) throw new Error("Failed to fetch hero images");
       const images = await res.json();
-      console.log("Hero images fetched:", images);
+      console.log("Hero images fetched from database:", images);
+      console.log("Number of hero images:", images.length);
       return images;
     },
-    // Refetch every 30 seconds to ensure fresh images
-    refetchInterval: 30000,
+    // Refetch every 10 seconds to ensure fresh images
+    refetchInterval: 10000,
     // Also refetch when window gains focus
     refetchOnWindowFocus: true,
+    // Don't use stale data
+    staleTime: 0,
+    // Force fresh fetch
+    cacheTime: 0,
   });
 
   // Define the type for quick links with translation keys
@@ -136,10 +141,17 @@ export default function HomePage() {
       <section className="bg-[#FFF8E7] py-6 px-4">
         <div className="container max-w-[1400px] mx-auto">
           {heroImagesLoading ? (
-            <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[450px]"></div>
-          ) : heroImages.length > 0 ? (
-            // Use the enhanced HeroSection with carousel functionality
+            <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[450px]">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-orange-600">Loading hero images...</div>
+              </div>
+            </div>
+          ) : heroImages && heroImages.length > 0 ? (
+            // Use database images - this is what should show when images are in admin dashboard
             <div className="rounded-xl overflow-hidden shadow-lg">
+              <div className="mb-2 text-xs text-orange-600 bg-green-100 p-2 rounded">
+                ✓ Displaying {heroImages.length} image(s) from admin dashboard
+              </div>
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
                 subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
@@ -149,8 +161,11 @@ export default function HomePage() {
               />
             </div>
           ) : (
-            // Fallback if no hero images are found
+            // Fallback when no images in database - this should NOT show if admin has uploaded images
             <div className="relative rounded-xl overflow-hidden shadow-lg">
+              <div className="mb-2 text-xs text-orange-600 bg-yellow-100 p-2 rounded">
+                ⚠ No images found in admin dashboard - showing fallback image
+              </div>
               <FormattedImage 
                 src="/attached_assets/FB_IMG_1621519563855.jpg" 
                 alt="Temple teaching session" 
