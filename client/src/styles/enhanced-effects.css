@@ -1,6 +1,25 @@
 
 /* Enhanced Language-specific styling utilities with improved animations */
 
+/* Custom scrollbar for language dropdown */
+.language-dropdown-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.language-dropdown-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 3px;
+}
+
+.language-dropdown-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+
+.language-dropdown-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.5);
+}
+
 /* Language indicator improvements */
 .language-indicator {
   @apply inline-flex items-center justify-center h-7 px-3 text-xs font-bold rounded-full shadow-lg;

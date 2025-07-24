@@ -137,53 +137,41 @@ export default function LanguageSelector() {
             ref={triggerRef}
             variant="outline" 
             size="sm" 
-            className="relative gap-2 bg-white/90 backdrop-blur-sm border-2 hover:bg-white/95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-300 hover:scale-105 hover:shadow-lg"
-            aria-label={`Current language: ${currentLangData.name} (${currentLangData.nativeName}). Click to change language`}
+            className="relative gap-2 bg-white/90 backdrop-blur-sm border hover:bg-white/95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 transition-all duration-200"
+            aria-label={`Current language: ${currentLangData.name}. Click to change language`}
             aria-haspopup="menu"
             aria-expanded={isOpen}
           >
-            {/* Animated flag with glow */}
+            {/* Flag */}
             <span 
-              className="text-lg animate-bounce-subtle drop-shadow-sm" 
+              className="text-base" 
               role="img" 
               aria-label={`${currentLangData.region} flag`}
-              style={{
-                filter: 'drop-shadow(0 0 8px rgba(255, 215, 0, 0.6))',
-                animation: 'subtle-glow 2s ease-in-out infinite alternate'
-              }}
             >
               {currentLangData.flag}
             </span>
             
-            {/* Enhanced text display */}
-            <div className="hidden sm:flex flex-col items-start">
-              <span className={`font-medium text-sm ${currentLangData.accent}`}>
+            {/* Text display */}
+            <div className="hidden sm:flex flex-col items-start leading-tight">
+              <span className="text-xs font-medium text-gray-900">
                 {currentLangData.name}
               </span>
-              <span className="text-xs text-muted-foreground font-sanskrit">
+              <span className="text-xs text-gray-600">
                 {currentLangData.nativeName}
               </span>
             </div>
             
-            {/* Animated chevron */}
+            {/* Chevron */}
             <ChevronDown 
               className={`h-3 w-3 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
               aria-hidden="true"
             />
-            
-            {/* Language indicator badge */}
-            <Badge 
-              variant="secondary" 
-              className={`absolute -top-2 -right-2 text-xs px-1 py-0 bg-gradient-to-r ${currentLangData.gradient} text-white border-0 shadow-md`}
-            >
-              {currentLanguage.toUpperCase()}
-            </Badge>
           </Button>
         </DropdownMenuTrigger>
         
         <DropdownMenuContent 
           align="end" 
-          className="w-80 p-2 bg-white/95 backdrop-blur-md border-2 shadow-2xl rounded-xl"
+          className="w-72 max-w-[90vw] p-2 bg-white/95 backdrop-blur-md border-2 shadow-2xl rounded-xl max-h-[70vh] overflow-y-auto"
           role="menu"
           aria-label="Available languages"
         >
@@ -209,7 +197,7 @@ export default function LanguageSelector() {
           <DropdownMenuSeparator className="my-2" />
           
           {/* Enhanced language options */}
-          <div className="grid gap-1">
+          <div className="grid gap-2 max-h-60 overflow-y-auto pr-1">
             {Object.entries(languageData).map(([key, data]) => {
               const language = key as Language;
               const isSelected = currentLanguage === language;
@@ -218,10 +206,10 @@ export default function LanguageSelector() {
                 <DropdownMenuItem
                   key={language}
                   onClick={() => handleLanguageChange(language)}
-                  className={`flex items-center gap-4 p-4 cursor-pointer rounded-lg transition-all duration-300 hover:shadow-md border-2 border-transparent ${
+                  className={`flex items-center gap-3 p-3 cursor-pointer rounded-lg transition-all duration-200 border border-transparent min-h-[4rem] ${
                     isSelected 
-                      ? `bg-gradient-to-r ${data.gradient} text-white shadow-lg border-white/30 transform scale-[1.02]` 
-                      : 'hover:bg-gray-50 hover:border-gray-200 hover:scale-[1.01]'
+                      ? `bg-gradient-to-r ${data.gradient} text-white shadow-md border-white/20` 
+                      : 'hover:bg-gray-50 hover:border-gray-200 text-gray-900'
                   }`}
                   role="menuitemradio"
                   aria-checked={isSelected}
@@ -250,59 +238,50 @@ export default function LanguageSelector() {
                   {/* Enhanced language information */}
                   <div className="flex-1 min-w-0">
                     {/* Main language name */}
-                    <div className="flex items-center gap-2 mb-1">
-                      <p className={`font-bold text-base truncate ${isSelected ? 'text-white' : 'text-gray-900'}`}>
+                    <div className="flex items-center justify-between mb-1">
+                      <p className={`font-semibold text-sm ${isSelected ? 'text-white' : 'text-gray-900'}`}>
                         {data.name}
                       </p>
                       <Badge 
                         variant="outline" 
-                        className={`text-xs px-2 py-0 ${
+                        className={`text-xs px-1.5 py-0.5 ${
                           isSelected 
-                            ? 'border-white/50 text-white bg-white/20' 
-                            : 'border-gray-300 text-gray-600'
+                            ? 'border-white/40 text-white bg-white/20' 
+                            : 'border-gray-300 text-gray-600 bg-gray-50'
                         }`}
                       >
-                        {data.script}
+                        {language.toUpperCase()}
                       </Badge>
                     </div>
                     
                     {/* Native name with enhanced styling */}
                     <p 
-                      className={`text-sm font-medium truncate mb-1 ${
-                        isSelected ? 'text-white/90' : 'text-gray-700'
+                      className={`text-sm font-medium mb-1 ${
+                        isSelected ? 'text-white/95' : 'text-gray-700'
                       }`}
                       dir={data.direction}
                       lang={language}
-                      style={{ fontFamily: 'inherit' }}
+                      style={{ 
+                        fontFamily: 'inherit',
+                        lineHeight: '1.3'
+                      }}
                     >
                       {data.nativeName}
                     </p>
                     
-                    {/* Region with icon */}
-                    <div className="flex items-center gap-1">
-                      <div className={`w-2 h-2 rounded-full ${isSelected ? 'bg-white/60' : 'bg-gray-400'}`}></div>
-                      <p className={`text-xs truncate ${isSelected ? 'text-white/70' : 'text-gray-500'}`}>
-                        {data.region}
-                      </p>
-                    </div>
+                    {/* Region */}
+                    <p className={`text-xs ${isSelected ? 'text-white/75' : 'text-gray-500'}`}>
+                      {data.region}
+                    </p>
                   </div>
                   
                   {/* Selection indicator */}
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex items-center flex-shrink-0">
                     {isSelected && (
-                      <>
-                        <Check 
-                          className="h-5 w-5 text-white animate-scale-in" 
-                          aria-hidden="true"
-                          style={{ animation: 'checkmark-appear 0.3s ease-out forwards' }}
-                        />
-                        <Badge 
-                          variant="secondary" 
-                          className="text-xs bg-white/20 text-white border-white/30 animate-fade-in"
-                        >
-                          ✓ Active
-                        </Badge>
-                      </>
+                      <Check 
+                        className="h-4 w-4 text-white" 
+                        aria-hidden="true"
+                      />
                     )}
                   </div>
                 </DropdownMenuItem>
@@ -312,19 +291,10 @@ export default function LanguageSelector() {
           
           <DropdownMenuSeparator className="my-3" />
           
-          {/* Enhanced accessibility info */}
-          <div className="px-3 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
-              <p className="text-xs font-semibold text-blue-800">
-                Quick Navigation
-              </p>
-            </div>
-            <p className="text-xs text-blue-600 leading-relaxed">
-              Use ↑↓ arrow keys to navigate • Press Enter to select • ESC to close
-            </p>
-            <p className="text-xs text-blue-500 mt-1">
-              🌟 All temple content will be displayed in your selected language
+          {/* Accessibility info */}
+          <div className="px-3 py-2 bg-blue-50 rounded-lg border border-blue-100">
+            <p className="text-xs text-blue-700 text-center">
+              Use ↑↓ keys to navigate • Enter to select • ESC to close
             </p>
           </div>
         </DropdownMenuContent>
