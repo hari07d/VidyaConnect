@@ -79,14 +79,16 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <SunAnimation />
                 <span 
-                  className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-yellow-100 cursor-default" 
+                  className="text-sm sm:text-base md:text-xl font-medium text-red-600 transition-all duration-300 hover:text-red-400 cursor-default" 
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
-                    textShadow: '4px 4px 8px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,0.9), 2px 2px 4px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.7)',
-                    color: '#ffffff',
+                    textShadow: 'none',
+                    color: '#dc2626',
                     fontWeight: '600',
-                    WebkitTextStroke: '0.5px rgba(0,0,0,0.3)'
+                    backgroundColor: '#fef2f2',
+                    padding: '2px 4px',
+                    borderRadius: '4px'
                   }}
                 >
                   <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
@@ -148,14 +150,16 @@ export default function Navbar() {
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-sm sm:text-base md:text-xl font-medium text-white transition-all duration-300 hover:text-yellow-100 cursor-default"
+                className="text-sm sm:text-base md:text-xl font-medium text-purple-700 transition-all duration-300 hover:text-purple-500 cursor-default"
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
-                  textShadow: '4px 4px 8px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,0.9), 2px 2px 4px rgba(0,0,0,0.8), 1px 1px 2px rgba(0,0,0,0.7)',
-                  color: '#ffffff',
+                  textShadow: 'none',
+                  color: '#7c3aed',
                   fontWeight: '600',
-                  WebkitTextStroke: '0.5px rgba(0,0,0,0.3)'
+                  backgroundColor: '#f3e8ff',
+                  padding: '2px 4px',
+                  borderRadius: '4px'
                 }}
               >
                 <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
