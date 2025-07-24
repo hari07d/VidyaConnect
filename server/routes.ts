@@ -85,18 +85,18 @@ const authenticateAdmin = async (
       console.log("Found admin in session:", req.session.admin);
       return next();
     }
-    
+
     // Otherwise check passport authentication
     if (req.isAuthenticated && req.isAuthenticated()) {
       console.log("User is authenticated via passport:", req.user);
-      
+
       // Set admin in session for future requests
       if (req.user) {
         req.session.admin = {
           id: req.user.id,
           username: req.user.username
         };
-        
+
         // Save to session
         await new Promise<void>((resolve, reject) => {
           req.session.save((err) => {
@@ -110,7 +110,7 @@ const authenticateAdmin = async (
           });
         });
       }
-      
+
       console.log("Authentication successful, proceeding with request");
       return next();
     }
@@ -163,9 +163,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       cb(null, filename);
     }
   });
-  
+
   const upload = multer({ storage: uploadStorage });
-  
+
   // File upload endpoint
   app.post('/api/admin/upload', authenticateAdmin, upload.single('file'), (req, res) => {
     try {
@@ -173,13 +173,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('No file in request');
         return res.status(400).json({ message: 'No file uploaded' });
       }
-      
+
       console.log('File uploaded successfully:', req.file.filename);
-      
+
       // Return the path to the uploaded file
       const filePath = `/attached_assets/${req.file.filename}`;
       console.log('Returning file path:', filePath);
-      
+
       res.json({ url: filePath });
     } catch (error) {
       console.error('File upload error:', error);
@@ -816,36 +816,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   });
-  
+
   app.patch("/api/admin/seva-groups/:id/toggle-status", authenticateAdmin, async (req, res) => {
     try {
       const id = Number(req.params.id);
       const group = await storage.getSevaGroupById(id);
-      
+
       if (!group) {
         return res.status(404).json({ message: "Seva group not found" });
       }
-      
+
       console.log("Before toggle, group status:", group.isEnabled);
-      
+
       // Toggle the status
       const newStatus = !group.isEnabled;
       console.log("New status will be:", newStatus);
-      
+
       const updatedGroup = await storage.updateSevaGroup(id, {
         ...group,
         isEnabled: newStatus
       });
-      
+
       console.log("After update, returned group:", updatedGroup);
-      
+
       // Force getting the updated group to verify status change
       const verifiedGroup = await storage.getSevaGroupById(id);
       console.log("Verified group after update:", verifiedGroup);
-      
+
       // Set Content-Type explicitly and send a compact JSON response
       res.setHeader('Content-Type', 'application/json');
-      
+
       // Create simplified response object and send it as JSON
       const responseObject = {
         id: updatedGroup.id,
@@ -853,7 +853,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isEnabled: newStatus,
         status: newStatus ? "enabled" : "disabled"
       };
-      
+
       console.log("Sending simplified response:", responseObject);
       res.json(responseObject);
     } catch (error) {
@@ -880,27 +880,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch seva items" });
     }
   });
-  
+
   app.get("/api/seva-items/group/:groupId", async (req, res) => {
     try {
       const groupId = parseInt(req.params.groupId);
       if (isNaN(groupId)) {
         return res.status(400).json({ message: "Invalid group ID" });
       }
-      
+
       const items = await storage.getSevaItemsByGroup(groupId);
       res.json(items);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch seva items for group" });
     }
   });
-  
+
   app.post("/api/admin/seva-items", authenticateAdmin, async (req, res) => {
     try {
       if (!req.session?.admin?.id) {
         return res.status(401).json({ message: "Admin ID not found in session" });
       }
-      
+
       const data = insertSevaItemSchema.parse(req.body);
       const item = await storage.createSevaItem(data, req.session.admin.id);
       res.status(201).json(item);
@@ -913,14 +913,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   });
-  
+
   app.patch("/api/admin/seva-items/:id", authenticateAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
         return res.status(400).json({ message: "Invalid item ID" });
       }
-      
+
       const data = insertSevaItemSchema.parse(req.body);
       const item = await storage.updateSevaItem(id, data);
       res.json(item);
@@ -932,14 +932,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   });
-  
+
   app.delete("/api/admin/seva-items/:id", authenticateAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
         return res.status(400).json({ message: "Invalid item ID" });
       }
-      
+
       await storage.deleteSevaItem(id);
       res.status(204).send();
     } catch (error) {
@@ -1127,7 +1127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to delete staff member" });
     }
   });
-  
+
   // Wellness Routes
   app.get("/api/wellness/metrics/:userId", async (req, res) => {
     try {
@@ -1186,7 +1186,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (isNaN(id)) {
         return res.status(400).json({ message: "Invalid metric ID" });
       }
-      
+
       await storage.deleteWellnessMetric(id);
       res.status(204).send();
     } catch (error) {
@@ -1252,7 +1252,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (isNaN(id)) {
         return res.status(400).json({ message: "Invalid goal ID" });
       }
-      
+
       const data = insertWellnessGoalSchema.parse(req.body);
       const goal = await storage.updateWellnessGoal(id, data);
       res.json(goal);
@@ -1272,7 +1272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (isNaN(id)) {
         return res.status(400).json({ message: "Invalid goal ID" });
       }
-      
+
       const data = insertWellnessGoalSchema.parse(req.body);
       const goal = await storage.updateWellnessGoal(id, data);
       res.json(goal);
@@ -1292,7 +1292,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (isNaN(id)) {
         return res.status(400).json({ message: "Invalid goal ID" });
       }
-      
+
       await storage.deleteWellnessGoal(id);
       res.status(204).send();
     } catch (error) {
@@ -1307,7 +1307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (isNaN(id)) {
         return res.status(400).json({ message: "Invalid goal ID" });
       }
-      
+
       await storage.deleteWellnessGoal(id);
       res.status(204).send();
     } catch (error) {
@@ -1378,7 +1378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Search error:", error);
       res.status(500).json({ message: "Failed to perform search" });
     }  });
-  
+
   // Donations Management
   app.get("/api/donations", async (_req, res) => {
     try {
@@ -1433,7 +1433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   });
-  
+
   // Projects API
   app.get("/api/projects", async (_req, res) => {
     try {
@@ -1463,10 +1463,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { amount, devoteeId, purpose, category, taxBenefits, projectId } = req.body;
-      
+
       // Amount must be in the smallest currency unit (e.g., cents for USD)
       const amountInCents = Math.round(parseFloat(amount) * 100);
-      
+
       // Create a PaymentIntent with the order amount and currency
       const paymentIntent = await stripe.paymentIntents.create({
         amount: amountInCents,
@@ -1482,7 +1482,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           projectId: projectId?.toString() || ""
         }
       });
-      
+
       // Create a preliminary donation record with pending status
       const donation = await storage.createDonation({
         devoteeId,
@@ -1517,7 +1517,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const sig = req.headers['stripe-signature'] as string;
       const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-      
+
       // If we don't have the webhook secret, just log the event and return success
       if (!endpointSecret) {
         console.log("Webhook signature verification disabled - no STRIPE_WEBHOOK_SECRET");
@@ -1525,19 +1525,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await handleStripeEvent(event);
         return res.json({ received: true });
       }
-      
+
       let event;
-      
+
       try {
         event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
       } catch (err: any) {
         console.error(`Webhook Error: ${err.message}`);
         return res.status(400).send(`Webhook Error: ${err.message}`);
       }
-      
+
       // Handle the event
       await handleStripeEvent(event);
-      
+
       // Return a response to acknowledge receipt of the event
       res.json({ received: true });
     } catch (error) {
@@ -1552,11 +1552,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       case 'payment_intent.succeeded':
         const paymentIntent = event.data.object;
         console.log(`PaymentIntent for ${paymentIntent.amount} was successful!`);
-        
+
         // Find the donation record by payment intent ID
         const donations = await storage.getAllDonations();
         const donation = donations.find(d => d.stripePaymentIntentId === paymentIntent.id);
-        
+
         if (donation) {
           // Update the donation record with success status and receipt URL
           await storage.updateDonationStripeInfo(donation.id, {
@@ -1567,15 +1567,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error(`No donation found for payment intent ${paymentIntent.id}`);
         }
         break;
-        
+
       case 'payment_intent.payment_failed':
         const failedIntent = event.data.object;
         console.log(`PaymentIntent ${failedIntent.id} failed`);
-        
+
         // Find the donation record by payment intent ID
         const failedDonations = await storage.getAllDonations();
         const failedDonation = failedDonations.find(d => d.stripePaymentIntentId === failedIntent.id);
-        
+
         if (failedDonation) {
           // Update the donation record with failed status
           await storage.updateDonationStripeInfo(failedDonation.id, {
@@ -1583,7 +1583,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
         break;
-        
+
       default:
         console.log(`Unhandled event type ${event.type}`);
     }
@@ -1594,7 +1594,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const timeRange = req.query.timeRange as string || 'week';
       console.log(`Fetching seva bookings analytics for time range: ${timeRange}`);
-      
+
       // If we have real bookings data, we could use it here
       const bookings = await storage.getAllSevaBookings();
 
@@ -1617,11 +1617,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const timeRange = req.query.timeRange as string || 'week';
       console.log(`Fetching donations analytics for time range: ${timeRange}`);
-      
+
       // Get actual donation data
       const allDonations = await storage.getAllDonations();
       let filteredDonations = allDonations;
-      
+
       // Filter based on time range
       const now = new Date();
       if (timeRange === 'week') {
@@ -1643,7 +1643,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return donationDate >= oneYearAgo;
         });
       }
-      
+
       // Group by date
       const groupedByDate: Record<string, number> = {};
       filteredDonations.forEach(donation => {
@@ -1651,13 +1651,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const amount = parseFloat(donation.amount as string);
         groupedByDate[date] = (groupedByDate[date] || 0) + amount;
       });
-      
+
       // Convert to array format
       const result = Object.entries(groupedByDate).map(([date, amount]) => ({
         date,
         amount
       })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-      
+
       // If no actual data exists, generate demo data
       if (result.length === 0) {
         console.log("No donation data found, generating demo data");
@@ -1668,7 +1668,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`Generated ${demoData.length} data points for donations`);
         return res.json(demoData);
       }
-      
+
       console.log(`Returning ${result.length} donation data points`);
       res.json(result);
     } catch (error) {
@@ -1703,7 +1703,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Helper function to generate demo data
   function generateDemoData(timeRange: string, dataGenerator: (date: Date) => any) {
     const data = [];
-    const today = new Date();
+    ```tool_code
+// Fix hero images API endpoint to properly filter by page parameter
+const today = new Date();
     let days = 7;
 
     switch (timeRange) {
@@ -1729,17 +1731,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Hero Images Management
   app.get("/api/hero-images", async (req, res) => {
     try {
-      const { page } = req.query;
-      let images;
-      
+      const page = req.query.page as string;
+      console.log(`Fetching hero images for page: "${page}"`);
+
       if (page) {
-        images = await storage.getHeroImagesByPage(page as string);
+        // Get images filtered by specific page
+        const images = await storage.getHeroImagesByPage(page);
+        console.log(`Found ${images.length} hero images for page "${page}":`, images.map(img => ({ id: img.id, title: img.title, imageUrl: img.imageUrl, page: img.page, isActive: img.isActive })));
+        res.json(images);
       } else {
-        images = await storage.getAllHeroImages();
+        // Get all images if no page specified
+        const images = await storage.getAllHeroImages();
+        console.log(`Found ${images.length} total hero images:`, images.map(img => ({ id: img.id, title: img.title, imageUrl: img.imageUrl, page: img.page, isActive: img.isActive })));
+        res.json(images);
       }
-      
-      console.log(`Hero images requested for page "${page}": ${images.length} found`);
-      res.json(images);
     } catch (error) {
       console.error("Error fetching hero images:", error);
       res.status(500).json({ message: "Failed to fetch hero images" });
@@ -1751,21 +1756,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const allImages = await storage.getAllHeroImages();
       const attachedAssetsPath = path.join(process.cwd(), 'attached_assets');
-      
+
       // Get all database image URLs
       const dbImageUrls = allImages.map(img => img.imageUrl);
       console.log("Database hero image URLs:", dbImageUrls);
-      
+
       // Check which files exist in attached_assets
       const existingFiles = fs.readdirSync(attachedAssetsPath)
         .filter(file => file.match(/\.(jpg|jpeg|png|gif|webp)$/i))
         .map(file => `/attached_assets/${file}`);
-      
+
       console.log("Existing image files:", existingFiles);
-      
+
       // Find orphaned files (files that exist but not in database)
       const orphanedFiles = existingFiles.filter(file => !dbImageUrls.includes(file));
-      
+
       res.json({
         databaseImages: allImages,
         existingFiles,
@@ -1836,7 +1841,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const allImages = await storage.getAllHeroImages();
       const attachedAssetsPath = path.join(process.cwd(), 'attached_assets');
-      
+
       // Check if attached_assets directory exists
       if (!fs.existsSync(attachedAssetsPath)) {
         return res.json({
@@ -1846,38 +1851,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
           remainingImages: allImages.length
         });
       }
-      
+
       // Get all database image URLs
       const dbImageUrls = allImages.map(img => img.imageUrl);
       console.log("Database image URLs:", dbImageUrls);
-      
+
       // Get all image files in attached_assets
       const existingFiles = fs.readdirSync(attachedAssetsPath)
         .filter(file => file.match(/\.(jpg|jpeg|png|gif|webp)$/i));
-      
+
       console.log("Existing image files:", existingFiles);
-      
+
       // Find and delete orphaned files
       const deletedFiles = [];
       const skippedFiles = [];
       const errors = [];
-      
+
       for (const file of existingFiles) {
         const fullPath = `/attached_assets/${file}`;
-        
+
         // Skip if this file is referenced in the database
         if (dbImageUrls.includes(fullPath)) {
           console.log(`Skipping ${file} - referenced in database`);
           continue;
         }
-        
+
         // Skip the default fallback image
         if (file === 'FB_IMG_1621519563855.jpg') {
           console.log(`Skipping ${file} - default fallback image`);
           skippedFiles.push(file);
           continue;
         }
-        
+
         try {
           const filePath = path.join(attachedAssetsPath, file);
           if (fs.existsSync(filePath)) {
@@ -1892,7 +1897,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           errors.push({ file, error: error.message });
         }
       }
-      
+
       res.json({
         message: `Cleanup completed. Deleted ${deletedFiles.length} orphaned files.`,
         deletedFiles,
@@ -1913,25 +1918,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/super-create-notification", async (_req, res) => {
     try {
       console.log("🔥 SUPER DIRECT NOTIFICATION CREATOR: Starting...");
-      
+
       // Initialize structures if they don't exist
       if (!storage.notifications) {
         console.log("🔥 Creating notifications map");
         storage.notifications = new Map();
       }
-      
+
       if (!storage.currentIds) {
         console.log("🔥 Creating current IDs tracker");
         storage.currentIds = { notification: 1 };
       }
-      
+
       const now = new Date();
       const nextWeek = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000));
-      
+
       // Create ID
       const notificationId = storage.currentIds.notification++;
       console.log(`🔥 Using notification ID: ${notificationId}`);
-      
+
       // Create notification object
       const notification = {
         id: notificationId,
@@ -1944,13 +1949,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         createdAt: now,
         createdBy: 1 // Hardcoded admin ID
       };
-      
+
       // Store directly in map
       storage.notifications.set(notificationId, notification);
-      
+
       console.log("🔥 SUPER DIRECT - Notification created:", notification);
       console.log("🔥 SUPER DIRECT - All notifications:", Array.from(storage.notifications.values()));
-      
+
       res.json({
         success: true,
         message: "Super direct notification created",
@@ -1966,28 +1971,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
-  
+
   // POST version for form submissions from QuickNotificationCreator
   app.post("/api/super-create-notification", async (req, res) => {
     try {
       console.log("🔥 SUPER DIRECT NOTIFICATION CREATOR (POST): Starting...");
       console.log("🔥 Request body:", req.body);
-      
+
       // Initialize structures if they don't exist
       if (!storage.notifications) {
         console.log("🔥 Creating notifications map");
         storage.notifications = new Map();
       }
-      
+
       if (!storage.currentIds) {
         console.log("🔥 Creating current IDs tracker");
         storage.currentIds = { notification: 1 };
       }
-      
+
       // Create ID
       const notificationId = storage.currentIds.notification++;
       console.log(`🔥 Using notification ID: ${notificationId}`);
-      
+
       // Get data from request body with defaults if not provided
       const { 
         title = "Temple Notification", 
@@ -1997,7 +2002,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validUntil = new Date(new Date().getTime() + (7 * 24 * 60 * 60 * 1000)),
         broadcastNow = true
       } = req.body;
-      
+
       // Create notification object
       const notification = {
         id: notificationId,
@@ -2010,33 +2015,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         createdAt: new Date(),
         createdBy: 1 // Hardcoded admin ID
       };
-      
+
       // Store directly in map
       storage.notifications.set(notificationId, notification);
-      
+
       console.log("🔥 SUPER DIRECT - Notification created:", notification);
-      
+
       // Auto-broadcast if requested
       if (broadcastNow) {
         try {
           console.log("🔥 Auto-broadcasting notification...");
-          
+
           // Reuse the emergency broadcast code
           console.log("EMERGENCY BROADCAST: Starting notification broadcast");
           console.log("EMERGENCY BROADCAST: Broadcasting notification ID", notificationId);
-          
+
           // Find the notification
           const notificationToBroadcast = storage.notifications.get(notificationId);
           if (!notificationToBroadcast) {
             throw new Error(`Notification with ID ${notificationId} not found`);
           }
-          
+
           console.log("EMERGENCY BROADCAST: Found notification:", notificationToBroadcast);
-          
+
           // Simulate broadcast to 5 devotees
           const stats = { success: 5, failed: 0, total: 5 };
           console.log("EMERGENCY BROADCAST: Success with stats:", stats);
-          
+
           res.json({
             success: true,
             message: "Notification created and broadcast successfully",
@@ -2068,21 +2073,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
-  
+
   // Notification Routes
   // Get active notifications - EMERGENCY VERSION
   app.get("/api/notifications", async (_req, res) => {
     try {
       console.log("EMERGENCY NOTIFICATION GETTER: Starting direct fetch");
-      
+
       // Get ALL notifications directly from storage
       const allNotifications = Array.from(storage.notifications ? storage.notifications.values() : []);
       console.log("EMERGENCY: All notifications in storage:", allNotifications);
-      
+
       // Skip the complex filtering and just return everything for now
       // This ensures notifications are displayed while we debug the issue
       const notificationsToReturn = allNotifications;
-      
+
       console.log("EMERGENCY: Returning notifications:", notificationsToReturn);
       res.json(notificationsToReturn);
     } catch (error) {
@@ -2093,7 +2098,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
-  
+
   // Debug endpoint to get all notifications regardless of status/date
   app.get("/api/debug/notifications", async (_req, res) => {
     try {
@@ -2107,7 +2112,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch all notifications" });
     }
   });
-  
+
   // Utility endpoint to create a test notification (for development only)
   app.get("/api/create-test-notification", async (_req, res) => {
     try {
@@ -2115,7 +2120,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const now = new Date();
       const futureDate = new Date();
       futureDate.setDate(now.getDate() + 7); // Valid for 7 days
-      
+
       // First define the notification object with the fields
       const notificationData = {
         title: "Test Notification " + now.toLocaleTimeString(),
@@ -2125,19 +2130,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validFrom: now,
         validUntil: futureDate,
       };
-      
+
       // Log what we're attempting to create
       console.log("Creating test notification with data:", notificationData);
-      
+
       // Create the notification with admin ID 1
       const notification = await storage.createNotification(notificationData, 1);
-      
+
       console.log("Test notification created successfully:", notification);
-      
+
       // Check that notification exists
       const allNotifications = await storage.getAllNotifications();
       console.log(`Total notifications after creation: ${allNotifications.length}`);
-      
+
       res.json({ 
         success: true,
         message: "Test notification created successfully", 
@@ -2153,20 +2158,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
-  
+
   // Emergency notification creator that doesn't use any existing code
   app.get("/api/easy-notification-create", async (_req, res) => {
     try {
       console.log("EMERGENCY NOTIFICATION CREATOR: Starting direct DB insert");
-      
+
       const now = new Date();
       const nextWeek = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000));
-      
+
       // Create the notification directly in memory without using any schema validation
       const notificationId = storage.currentIds.notification++; // Get next ID
-      
+
       console.log("Creating notification with ID:", notificationId);
-      
+
       // Create the notification object with all required fields
       const newNotification = {
         id: notificationId,
@@ -2179,16 +2184,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         createdAt: now,
         createdBy: 1 // Admin ID
       };
-      
+
       // Store it directly in the notifications map
       storage.notifications.set(notificationId, newNotification);
-      
+
       console.log("SUCCESS: Notification created and stored:", newNotification);
-      
+
       // Get latest notifications for verification
       const allNotifications = Array.from(storage.notifications.values());
       console.log("All notifications after creation:", allNotifications);
-      
+
       // Send success response
       res.json({
         success: true,
@@ -2209,7 +2214,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/notifications", bypassAuthentication, async (req, res) => {
     try {
       console.log("EMERGENCY NOTIFICATION CREATION: Starting with data:", req.body);
-      
+
       // Create a notification directly without schema validation
       // Use a hardcoded admin ID (1) to avoid session issues
       const notification = await storage.createNotificationDirect({
@@ -2221,9 +2226,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validUntil: req.body.validUntil ? new Date(req.body.validUntil) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Default to 7 days
         createdBy: 1 // Hardcoded admin ID
       });
-      
+
       console.log("EMERGENCY NOTIFICATION CREATION: Success!", notification);
-      
+
       res.status(201).json(notification);
     } catch (error) {
       console.error("EMERGENCY NOTIFICATION CREATION: Error:", error);
@@ -2265,29 +2270,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/notifications/:id/broadcast", async (req, res) => {
     try {
       console.log("EMERGENCY BROADCAST: Starting notification broadcast");
-      
+
       const notificationId = Number(req.params.id);
       console.log(`EMERGENCY BROADCAST: Broadcasting notification ID ${notificationId}`);
-      
+
       // Get notification directly from storage
       const notification = storage.notifications.get(notificationId);
-      
+
       if (!notification) {
         console.log(`EMERGENCY BROADCAST: Notification ID ${notificationId} not found`);
         return res.status(404).json({ message: "Notification not found" });
       }
-      
+
       console.log(`EMERGENCY BROADCAST: Found notification:`, notification);
-      
+
       // Simplified broadcast - since we don't have real users just return success
       const mockResult = { 
         success: 5, 
         failed: 0, 
         total: 5 
       };
-      
+
       console.log(`EMERGENCY BROADCAST: Success with stats:`, mockResult);
-      
+
       res.json({ 
         message: "Notification broadcast sent successfully",
         stats: mockResult 
@@ -2302,30 +2307,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/notifications/:id/send-to/:devoteeId", async (req, res) => {
     try {
       console.log("EMERGENCY TARGETED SEND: Starting direct notification send");
-      
+
       const notificationId = Number(req.params.id);
       const devoteeId = Number(req.params.devoteeId);
-      
+
       console.log(`EMERGENCY TARGETED SEND: Sending notification ${notificationId} to devotee ${devoteeId}`);
-      
+
       // Get notification directly from storage
       const notification = storage.notifications.get(notificationId);
-      
+
       if (!notification) {
         console.log(`EMERGENCY TARGETED SEND: Notification ID ${notificationId} not found`);
         return res.status(404).json({ message: "Notification not found" });
       }
-      
+
       // Get devotee directly from storage
       const devotee = storage.devotees.get(devoteeId);
-      
+
       if (!devotee) {
         console.log(`EMERGENCY TARGETED SEND: Devotee ID ${devoteeId} not found`);
         return res.status(404).json({ message: "Devotee not found" });
       }
-      
+
       console.log(`EMERGENCY TARGETED SEND: Successfully sent notification to devotee`);
-      
+
       res.json({ message: "Notification sent successfully to devotee" });
     } catch (error) {
       console.error("Error in EMERGENCY TARGETED SEND:", error);
@@ -2340,13 +2345,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!req.session?.admin?.id) {
         return res.status(401).json({ message: "Admin ID not found in session" });
       }
-      
+
       const data = insertEventSchema.parse(req.body);
       const event = await storage.createEvent(data, req.session.admin.id);
-      
+
       // Send notification for the new event
       await notificationCenter.notifyEventCreated(event.id);
-      
+
       res.status(201).json(event);
     } catch (error) {
       console.error("Error creating event:", error);
@@ -2416,26 +2421,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const bookingId = Number(req.params.id);
       const { status } = req.body;
-      
+
       if (!status || !['pending', 'confirmed', 'completed', 'cancelled'].includes(status)) {
         return res.status(400).json({ message: "Invalid status value" });
       }
-      
+
       // Get the booking
       const booking = await storage.getSevaBookingById(bookingId);
       if (!booking) {
         return res.status(404).json({ message: "Seva booking not found" });
       }
-      
+
       // Update the booking status
       const updatedBooking = await storage.updateSevaBooking(bookingId, {
         ...booking,
         status
       });
-      
+
       // Send notification about the status change
       await notificationCenter.notifySevaBookingStatusChanged(bookingId);
-      
+
       res.json({ 
         message: "Booking status updated and notification sent",
         booking: updatedBooking
@@ -2452,7 +2457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const active = req.query.active === "true";
       let settings;
-      
+
       if (active) {
         settings = await storage.getActiveLiveStreamSettings();
         if (!settings) {
@@ -2470,7 +2475,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           settings = await storage.getActiveLiveStreamSettings();
         }
       }
-      
+
       res.json(settings);
     } catch (error) {
       console.error("Error fetching livestream settings:", error);
@@ -2539,16 +2544,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Error deleting livestream settings" });
     }
   });
-  
+
   // LiveStream Channels
   app.get("/api/livestream/channels", async (req, res) => {
     try {
       const settingsId = req.query.settingsId ? parseInt(req.query.settingsId as string, 10) : undefined;
-      
+
       if (!settingsId) {
         return res.status(400).json({ error: "settingsId query parameter is required" });
       }
-      
+
       const channels = await storage.getLiveStreamChannelsBySettings(settingsId);
       res.json(channels);
     } catch (error) {
@@ -2645,16 +2650,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Error deleting livestream channel" });
     }
   });
-  
+
   // LiveStream Schedules
   app.get("/api/livestream/schedules", async (req, res) => {
     try {
       const settingsId = req.query.settingsId ? parseInt(req.query.settingsId as string, 10) : undefined;
-      
+
       if (!settingsId) {
         return res.status(400).json({ error: "settingsId query parameter is required" });
       }
-      
+
       const schedules = await storage.getLiveStreamSchedulesBySettings(settingsId);
       res.json(schedules);
     } catch (error) {
@@ -2751,16 +2756,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Error deleting livestream schedule" });
     }
   });
-  
+
   // LiveStream Deities
   app.get("/api/livestream/deities", async (req, res) => {
     try {
       const settingsId = req.query.settingsId ? parseInt(req.query.settingsId as string, 10) : undefined;
-      
+
       if (!settingsId) {
         return res.status(400).json({ error: "settingsId query parameter is required" });
       }
-      
+
       const deities = await storage.getLiveStreamDeitiesBySettings(settingsId);
       res.json(deities);
     } catch (error) {
@@ -2861,7 +2866,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // =========================================================================
   // Spiritual Activity Tracking API Routes
   // =========================================================================
-  
+
   // Activity Types
   app.get("/api/spiritual/activity-types", async (_req, res) => {
     try {
