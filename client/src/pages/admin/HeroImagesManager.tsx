@@ -49,7 +49,7 @@ function HeroImagesManager() {
   const [selectedImage, setSelectedImage] = useState<HeroImage | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   const [formData, setFormData] = useState<HeroImageFormData>({
     title: "",
     imageUrl: "",
@@ -59,32 +59,32 @@ function HeroImagesManager() {
     description: null,
     altText: null,
   });
-  
+
   // Function to upload a file and get back a URL
   const uploadFile = async (file: File): Promise<string> => {
     try {
       // Generate a unique filename with timestamp to prevent caching issues
       const timestamp = new Date().getTime();
       const filename = `${timestamp}_${file.name}`;
-      
+
       // Create a FormData object to send the file with the new filename
       const formData = new FormData();
       // Rename the file before uploading to avoid conflicts with existing files
       const renamedFile = new File([file], filename, { type: file.type });
       formData.append('file', renamedFile);
-      
+
       console.log('Uploading file with name:', filename);
-      
+
       // Upload the file using fetch API
       const response = await fetch('/api/admin/upload', {
         method: 'POST',
         body: formData,
       });
-      
+
       if (!response.ok) {
         throw new Error('Failed to upload file');
       }
-      
+
       const data = await response.json();
       console.log('File upload successful, server returned URL:', data.url);
       return data.url; // Return the URL of the uploaded file
@@ -95,7 +95,7 @@ function HeroImagesManager() {
   };
 
   // Fetch all hero images
-  const { data: heroImages = [], isLoading } = useQuery<HeroImage[]>({
+  const { data: heroImages = [], isLoading, refetch } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images"],
     queryFn: async () => {
       const res = await fetch("/api/hero-images");
@@ -248,7 +248,7 @@ function HeroImagesManager() {
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     try {
       // If a file was selected, upload it first
       let imageUrl = formData.imageUrl;
@@ -262,7 +262,7 @@ function HeroImagesManager() {
           throw new Error('Failed to upload image file');
         }
       }
-      
+
       // Convert form data to InsertHeroImage format
       const heroImageData: InsertHeroImage = {
         ...formData,
@@ -271,7 +271,7 @@ function HeroImagesManager() {
         description: formData.description,
         altText: formData.altText,
       };
-      
+
       createMutation.mutate(heroImageData);
     } catch (error) {
       toast({
@@ -285,7 +285,7 @@ function HeroImagesManager() {
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedImage) return;
-    
+
     try {
       // If a file was selected, upload it first
       let imageUrl = formData.imageUrl;
@@ -299,7 +299,7 @@ function HeroImagesManager() {
           throw new Error('Failed to upload image file');
         }
       }
-      
+
       // Convert form data to InsertHeroImage format
       const heroImageData: InsertHeroImage = {
         ...formData,
@@ -308,7 +308,7 @@ function HeroImagesManager() {
         description: formData.description,
         altText: formData.altText,
       };
-      
+
       updateMutation.mutate({ id: selectedImage.id, data: heroImageData });
     } catch (error) {
       toast({
@@ -343,7 +343,7 @@ function HeroImagesManager() {
     setIsDeleteDialogOpen(true);
   };
 
-  
+
 
   const [selectedImages, setSelectedImages] = useState<number[]>([]);
   const [bulkAction, setBulkAction] = useState<string>("");
@@ -396,7 +396,7 @@ function HeroImagesManager() {
           description: `Deactivated ${selectedImages.length} images`,
         });
       }
-      
+
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
       setSelectedImages([]);
       setBulkAction("");
@@ -404,6 +404,71 @@ function HeroImagesManager() {
       toast({
         title: "Error",
         description: "Failed to perform bulk action",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.title || !formData.imageUrl) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Ensure page is set to 'home' if not specified
+      const dataToSubmit = {
+        ...formData,
+        page: formData.page || 'home',
+        isActive: formData.isActive !== undefined ? formData.isActive : true,
+        position: formData.position || 0
+      };
+
+      console.log("Submitting hero image data:", dataToSubmit);
+
+      const response = await fetch('/api/admin/hero-images', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(dataToSubmit),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to create hero image');
+      }
+
+      const result = await response.json();
+      console.log("Hero image created successfully:", result);
+
+      toast({
+        title: "Success",
+        description: "Hero image created successfully",
+      });
+
+      setFormData({
+        title: '',
+        description: '',
+        imageUrl: '',
+        altText: '',
+        page: 'home',
+        position: 0,
+        isActive: true,
+      });
+      setIsDialogOpen(false);
+      refetch();
+    } catch (error) {
+      console.error('Error creating hero image:', error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to create hero image",
         variant: "destructive",
       });
     }
@@ -503,7 +568,7 @@ function HeroImagesManager() {
                     <option value="contact">Contact</option>
                   </select>
                 </div>
-                
+
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium">Sort by:</label>
                   <select 
@@ -570,7 +635,7 @@ function HeroImagesManager() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                     />
                   </div>
-                  
+
                   {/* Selection Checkbox */}
                   <div className="absolute top-2 left-2">
                     <input
@@ -625,7 +690,7 @@ function HeroImagesManager() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
-                  
+
                   <div className="space-y-1 text-sm text-gray-600">
                     <div className="flex justify-between">
                       <span>Page:</span>
@@ -701,7 +766,7 @@ function HeroImagesManager() {
             <DialogTitle>Add New Hero Image</DialogTitle>
             <DialogDescription>Add a new hero image to display on the website.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleAddSubmit}>
+          <form onSubmit={handleSubmit}>
             <div className="grid gap-6 py-4">
               <div className="grid gap-2">
                 <Label htmlFor="title">Title *</Label>
@@ -725,7 +790,7 @@ function HeroImagesManager() {
                   placeholder="Brief description of the image"
                 />
               </div>
-              
+
               <div className="grid gap-2">
                 <Label htmlFor="imageUpload">Image Upload *</Label>
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-gray-400 transition-colors">
@@ -767,7 +832,7 @@ function HeroImagesManager() {
                     </p>
                   </div>
                 </div>
-                
+
                 {formData.imageUrl && (
                   <div className="mt-4">
                     <p className="text-sm font-medium mb-2">Preview:</p>
@@ -798,7 +863,7 @@ function HeroImagesManager() {
                   placeholder="Alternative text for accessibility"
                 />
               </div>
-              
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="page">Target Page *</Label>
@@ -831,7 +896,7 @@ function HeroImagesManager() {
                   <p className="text-xs text-gray-500">Lower numbers appear first</p>
                 </div>
               </div>
-              
+
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="isActive"

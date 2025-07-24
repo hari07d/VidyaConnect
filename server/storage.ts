@@ -2002,22 +2002,32 @@ export class MemStorage implements IStorage {
   async getHeroImagesByPage(page?: string): Promise<HeroImage[]> {
     console.log(`Fetching hero images for page: "${page}"`);
 
-    // Build the query step by step
-    let whereConditions = [eq(heroImages.isActive, true)];
+    // If no page specified, return all active images
+    if (!page || page === 'all' || page === 'undefined') {
+      const allActiveImages = await db.select()
+        .from(heroImages)
+        .where(eq(heroImages.isActive, true))
+        .orderBy(heroImages.position);
 
-    if (page && page !== 'all') {
-      whereConditions.push(eq(heroImages.page, page));
+      console.log(`Fetching all active hero images: ${allActiveImages.length} found`);
+      return allActiveImages.map(image => ({
+        ...image,
+        createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+        updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+      })).sort((a, b) => a.position - b.position);
     }
 
-    // Combine conditions with AND
-    const activeImages = await db.select()
+    // Build the query for specific page
+    const pageSpecificImages = await db.select()
       .from(heroImages)
-      .where(and(...whereConditions))
+      .where(and(
+        eq(heroImages.isActive, true),
+        eq(heroImages.page, page)
+      ))
       .orderBy(heroImages.position);
 
-    console.log(`Total hero images available for page "${page}": ${activeImages.length}`);
-    console.log(`Active hero images for page "${page}": ${activeImages.filter(img => img.isActive).length}`);
-    console.log(`Hero images details:`, activeImages.map(img => ({ 
+    console.log(`Hero images for page "${page}": ${pageSpecificImages.length} found`);
+    console.log(`Hero images details:`, pageSpecificImages.map(img => ({ 
       id: img.id, 
       title: img.title, 
       page: img.page, 
@@ -2026,7 +2036,22 @@ export class MemStorage implements IStorage {
       position: img.position
     })));
 
-    return activeImages.map(image => ({
+    // If no page-specific images found, return all active images as fallback
+    if (pageSpecificImages.length === 0) {
+      console.log(`No images found for page "${page}", falling back to all active images`);
+      const allActiveImages = await db.select()
+        .from(heroImages)
+        .where(eq(heroImages.isActive, true))
+        .orderBy(heroImages.position);
+
+      return allActiveImages.map(image => ({
+        ...image,
+        createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+        updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+      })).sort((a, b) => a.position - b.position);
+    }
+
+    return pageSpecificImages.map(image => ({
       ...image,
       createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
       updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),

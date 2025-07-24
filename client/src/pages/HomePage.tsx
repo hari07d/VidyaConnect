@@ -83,23 +83,32 @@ export default function HomePage() {
   });
 
   // Fetch hero images for home page
-  const { data: heroImages = [], isLoading: heroImagesLoading, error: heroImagesError } = useQuery<HeroImage[]>({
-    queryKey: ["/api/hero-images", { page: "home" }],
+  const { 
+    data: heroImages = [], 
+    isLoading: heroLoading,
+    error: heroError,
+    refetch: refetchHeroImages 
+  } = useQuery({
+    queryKey: ['hero-images', 'home'],
     queryFn: async () => {
       console.log("Fetching hero images for home page");
-      const res = await fetch(`/api/hero-images?page=home&cache_bust=${Date.now()}`);
-      if (!res.ok) throw new Error("Failed to fetch hero images");
-      const images = await res.json();
-      console.log("Hero images fetched from database:", images);
-      console.log("Number of hero images:", images.length);
-      return images as HeroImage[];
+      // First try to get home-specific images
+      let response = await fetch('/api/hero-images?page=home');
+      if (!response.ok) throw new Error('Failed to fetch hero images');
+      let data = await response.json();
+
+      // If no home-specific images, try getting all active images
+      if (!data || data.length === 0) {
+        console.log("No home-specific images found, fetching all active images");
+        response = await fetch('/api/hero-images');
+        if (!response.ok) throw new Error('Failed to fetch hero images');
+        data = await response.json();
+      }
+
+      console.log("Hero images fetched:", data);
+      return data;
     },
-    // Refetch every 10 seconds to ensure fresh images
-    refetchInterval: 10000,
-    // Also refetch when window gains focus
-    refetchOnWindowFocus: true,
-    // Don't use stale data
-    staleTime: 0,
+    refetchInterval: 10000, // Refetch every 10 seconds to get updated images
   });
 
   // Define the type for quick links with translation keys
@@ -138,7 +147,7 @@ export default function HomePage() {
       {/* Hero Image Section */}
       <section className="bg-[#FFF8E7] py-6 px-4">
         <div className="container max-w-[1400px] mx-auto">
-          {heroImagesLoading ? (
+          {heroLoading ? (
             <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[450px]">
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-orange-600">Loading hero images...</div>
@@ -148,12 +157,12 @@ export default function HomePage() {
             // Use database images - this is what should show when images are in admin dashboard
             <div className="rounded-xl overflow-hidden shadow-lg">
               <div className="mb-2 text-xs text-orange-600 bg-green-100 p-2 rounded">
-                ✓ Displaying {heroImages.length} image(s) from admin dashboard - "{heroImages[0]?.title || 'Untitled'}" ({heroImages[0]?.imageUrl?.split('/').pop()})
+                ✓ Displaying {heroImages.length} image(s) from admin dashboard
               </div>
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
                 subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
-                images={heroImages as HeroImage[]}
+                images={heroImages}
                 height="md"
                 showButton={false}
               />
@@ -376,7 +385,7 @@ export default function HomePage() {
               <Card key={activity.id} className="overflow-hidden border-orange-100 hover:shadow-lg transition-shadow group">
                 <div className="relative h-48 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden">
                   {/* Decorative pattern overlay */}
-                  <div className="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMtNi42MjcgMC0xMiA1LjM3My0xMiAxMnM1LjM3MyAxMiAxMiAxMiAxMi01LjM3MyAxMi0xMi01LjM3My0xMi0xMi0xMnptLTEyLTZhNiA2IDAgMCAwLTYgNnY2YTYgNiAwIDAgMCA2IDZoNmE2IDYgMCAwIDAgNi02di02YTYgNiAwIDAgMC02LTZoLTZ6IiBmaWxsPSIjZjk3MzE2Ii8+PC9nPjwvc3ZnPg==')] scale-150"></div>
+                  <div className="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggZD0iTTM2IDE4Yy02LjYyNyAwLTEyIDUuMzczLTEyIDEyczUuMzczIDEyIDEyIDEyIDEyLTUuMzczIDEyLTEyLTUuMzczLTEyLTEyLTEyem0tMTItNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNmgtNnoiIGZpbGw9IiNmOTczMTYiLz48L2c+PC9zdmc+')] scale-150"></div>
 
                   {/* Activity icon */}
                   <div className="absolute inset-0 flex items-center justify-center">
