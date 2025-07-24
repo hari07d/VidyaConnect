@@ -1738,10 +1738,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         images = await storage.getAllHeroImages();
       }
       
+      console.log(`Hero images requested for page "${page}": ${images.length} found`);
       res.json(images);
     } catch (error) {
       console.error("Error fetching hero images:", error);
       res.status(500).json({ message: "Failed to fetch hero images" });
+    }
+  });
+
+  // Utility endpoint to check for orphaned hero image files
+  app.get("/api/admin/hero-images/check-files", authenticateAdmin, async (req, res) => {
+    try {
+      const allImages = await storage.getAllHeroImages();
+      const attachedAssetsPath = path.join(process.cwd(), 'attached_assets');
+      
+      // Get all database image URLs
+      const dbImageUrls = allImages.map(img => img.imageUrl);
+      console.log("Database hero image URLs:", dbImageUrls);
+      
+      // Check which files exist in attached_assets
+      const existingFiles = fs.readdirSync(attachedAssetsPath)
+        .filter(file => file.match(/\.(jpg|jpeg|png|gif|webp)$/i))
+        .map(file => `/attached_assets/${file}`);
+      
+      console.log("Existing image files:", existingFiles);
+      
+      // Find orphaned files (files that exist but not in database)
+      const orphanedFiles = existingFiles.filter(file => !dbImageUrls.includes(file));
+      
+      res.json({
+        databaseImages: allImages,
+        existingFiles,
+        orphanedFiles,
+        message: `Found ${orphanedFiles.length} orphaned image files`
+      });
+    } catch (error) {
+      console.error("Error checking hero image files:", error);
+      res.status(500).json({ message: "Failed to check hero image files" });
     }
   });
 
@@ -1795,6 +1828,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting hero image:", error);
       res.status(500).json({ message: "Failed to delete hero image" });
+    }
+  });
+
+  // Clean up orphaned hero image files
+  app.delete("/api/admin/hero-images/cleanup-orphaned", authenticateAdmin, async (req, res) => {
+    try {
+      const allImages = await storage.getAllHeroImages();
+      const attachedAssetsPath = path.join(process.cwd(), 'attached_assets');
+      
+      // Get all database image URLs
+      const dbImageUrls = allImages.map(img => img.imageUrl);
+      
+      // Get all image files in attached_assets
+      const existingFiles = fs.readdirSync(attachedAssetsPath)
+        .filter(file => file.match(/\.(jpg|jpeg|png|gif|webp)$/i));
+      
+      // Find and delete orphaned files
+      const deletedFiles = [];
+      const skippedFiles = [];
+      
+      for (const file of existingFiles) {
+        const fullPath = `/attached_assets/${file}`;
+        
+        // Skip if this file is referenced in the database
+        if (dbImageUrls.includes(fullPath)) {
+          continue;
+        }
+        
+        // Skip the default fallback image
+        if (file === 'FB_IMG_1621519563855.jpg') {
+          skippedFiles.push(file);
+          continue;
+        }
+        
+        try {
+          const filePath = path.join(attachedAssetsPath, file);
+          fs.unlinkSync(filePath);
+          deletedFiles.push(file);
+          console.log(`Deleted orphaned file: ${file}`);
+        } catch (error) {
+          console.error(`Failed to delete file ${file}:`, error);
+        }
+      }
+      
+      res.json({
+        message: `Cleanup completed. Deleted ${deletedFiles.length} orphaned files.`,
+        deletedFiles,
+        skippedFiles,
+        remainingImages: allImages.length
+      });
+    } catch (error) {
+      console.error("Error cleaning up orphaned files:", error);
+      res.status(500).json({ message: "Failed to clean up orphaned files" });
     }
   });
 

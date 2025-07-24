@@ -59,7 +59,7 @@ function getTranslatedValue(text: string, prefix: string, language: string): str
       sa: "वैदिक मन्त्रोच्चारणम्"
     }
   };
-  
+
   // Return translated text if available, otherwise return the original text
   if (language !== 'en' && translations[text] && translations[text][language]) {
     return translations[text][language];
@@ -69,7 +69,7 @@ function getTranslatedValue(text: string, prefix: string, language: string): str
 
 export default function HomePage() {
   const { currentLanguage } = useLanguage();
-  
+
   const { data: schedules = [] } = useQuery<Schedule[]>({
     queryKey: ["/api/schedules"],
   });
@@ -81,18 +81,24 @@ export default function HomePage() {
   const { data: activities = [] } = useQuery<Activity[]>({
     queryKey: ["/api/activities"],
   });
-  
+
   // Fetch hero images for the home page
-  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<HeroImage[]>({
-    queryKey: ["/api/hero-images", "home"],
+  const { data: heroImages = [], isLoading: heroImagesLoading, error: heroImagesError } = useQuery<HeroImage[]>({
+    queryKey: ["/api/hero-images", { page: "home" }],
     queryFn: async () => {
       console.log("Fetching hero images for home page");
-      const res = await fetch("/api/hero-images?page=home");
+      // Add cache-busting parameter to force fresh data
+      const timestamp = new Date().getTime();
+      const res = await fetch(`/api/hero-images?page=home&_=${timestamp}`);
       if (!res.ok) throw new Error("Failed to fetch hero images");
       const data = await res.json();
       console.log("Hero images fetched:", data);
       return data;
     },
+    // Force refresh every 30 seconds to catch any changes
+    refetchInterval: 30000,
+    // Don't use stale data
+    staleTime: 0,
   });
 
   // Define the type for quick links with translation keys
@@ -102,7 +108,7 @@ export default function HomePage() {
     defaultLabel: string;
     href: string;
   }
-  
+
   const quickLinks: QuickLink[] = [
     { icon: FileText, labelKey: "onlineServices", defaultLabel: "Online Services", href: "/services" },
     { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
@@ -127,11 +133,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      
+
       {/* Hero Image Section */}
       <section className="bg-[#FFF8E7] py-6 px-4">
         <div className="container max-w-[1400px] mx-auto">
-          {isLoadingHeroImages ? (
+          {heroImagesLoading ? (
             <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[450px]"></div>
           ) : heroImages.length > 0 ? (
             // Use the enhanced HeroSection with carousel functionality
@@ -182,7 +188,7 @@ export default function HomePage() {
                     {/* Decorative elements */}
                     <div className="absolute top-0 right-0 w-16 h-16 bg-orange-100 rounded-full -mr-8 -mt-8 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     <div className="absolute bottom-0 left-0 w-12 h-12 bg-orange-100 rounded-full -ml-6 -mb-6 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                    
+
                     <CardContent className="p-4 text-center relative z-10 flex flex-col items-center">
                       <div className="bg-white rounded-full p-3 shadow-sm group-hover:shadow-md transition-all mb-3 group-hover:bg-orange-50">
                         <Icon className="h-6 w-6 text-orange-600" />
@@ -191,7 +197,7 @@ export default function HomePage() {
                         <TranslatedText textKey={link.labelKey} defaultText={link.defaultLabel} />
                       </p>
                     </CardContent>
-                    
+
                     {/* Bottom accent bar */}
                     <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div>
                   </Card>
@@ -213,7 +219,7 @@ export default function HomePage() {
               <CardContent className="p-6 z-10 relative">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full -mr-8 -mt-8 z-0"></div>
                 <div className="absolute bottom-0 left-0 w-16 h-16 bg-orange-500/5 rounded-full -ml-4 -mb-4 z-0"></div>
-                
+
                 <div className="flex flex-col items-center text-center space-y-3 z-10">
                   <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
                     <Users className="h-8 w-8 text-orange-600" />
@@ -225,12 +231,12 @@ export default function HomePage() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
               <CardContent className="p-6 z-10 relative">
                 <div className="absolute top-0 left-0 w-20 h-20 bg-orange-500/10 rounded-full -ml-6 -mt-6 z-0"></div>
                 <div className="absolute bottom-0 right-0 w-16 h-16 bg-orange-500/5 rounded-full -mr-4 -mb-4 z-0"></div>
-                
+
                 <div className="flex flex-col items-center text-center space-y-3 z-10">
                   <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
                     <BookOpen className="h-8 w-8 text-orange-600" />
@@ -242,12 +248,12 @@ export default function HomePage() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
               <CardContent className="p-6 z-10 relative">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full -mr-8 -mt-8 z-0"></div>
                 <div className="absolute bottom-0 left-0 w-16 h-16 bg-orange-500/5 rounded-full -ml-4 -mb-4 z-0"></div>
-                
+
                 <div className="flex flex-col items-center text-center space-y-3 z-10">
                   <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
                     <CalendarDays className="h-8 w-8 text-orange-600" />
@@ -259,12 +265,12 @@ export default function HomePage() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
               <CardContent className="p-6 z-10 relative">
                 <div className="absolute top-0 left-0 w-20 h-20 bg-orange-500/10 rounded-full -ml-6 -mt-6 z-0"></div>
                 <div className="absolute bottom-0 right-0 w-16 h-16 bg-orange-500/5 rounded-full -mr-4 -mb-4 z-0"></div>
-                
+
                 <div className="flex flex-col items-center text-center space-y-3 z-10">
                   <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
                     <Heart className="h-8 w-8 text-orange-600" />
@@ -279,7 +285,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      
+
       {/* Featured Spiritual Programs */}
       <section className="py-8 px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">
@@ -294,18 +300,18 @@ export default function HomePage() {
               </Link>
             </Button>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {programs.slice(0, 3).map((program, index) => (
               <Card key={program.id || index} className="border-orange-100 bg-white overflow-hidden hover:shadow-lg transition-shadow relative">
                 {/* Top decorative banner */}
                 <div className="h-3 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600"></div>
-                
+
                 {/* Content */}
                 <CardContent className="p-6 pt-7 relative z-10">
                   {/* Oval shape accent in background */}
                   <div className="absolute right-0 top-0 rounded-full bg-orange-100 w-32 h-32 -mt-10 -mr-10 z-0"></div>
-                  
+
                   <div className="relative z-10">
                     <div className="bg-orange-100 rounded-full w-14 h-14 flex items-center justify-center mb-4">
                       {index % 3 === 0 ? (
@@ -316,16 +322,16 @@ export default function HomePage() {
                         <CalendarDays className="h-7 w-7 text-orange-600" />
                       )}
                     </div>
-                    
+
                     <h3 className="text-xl font-bold text-orange-800 mb-3">{program.name}</h3>
                     <p className="text-sm text-orange-700 mb-4 line-clamp-3">{program.description}</p>
-                    
+
                     <div className="flex items-center justify-between pt-3 border-t border-orange-100">
                       <div className="flex items-center space-x-2">
                         <Clock className="h-4 w-4 text-orange-500" />
                         <span className="text-xs text-orange-600">{program.duration || "8 weeks"}</span>
                       </div>
-                      
+
                       <Button variant="ghost" size="sm" className="text-orange-600 hover:text-orange-700 p-0 h-auto">
                         <TranslatedText textKey="learnMore" defaultText="Learn More" />
                         <ExternalLink className="ml-1 h-3 w-3" />
@@ -353,14 +359,14 @@ export default function HomePage() {
               </Link>
             </Button>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {activities.slice(0, 3).map((activity, index) => (
               <Card key={activity.id} className="overflow-hidden border-orange-100 hover:shadow-lg transition-shadow group">
                 <div className="relative h-48 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden">
                   {/* Decorative pattern overlay */}
                   <div className="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMtNi42MjcgMC0xMiA1LjM3My0xMiAxMnM1LjM3MyAxMiAxMiAxMiAxMi01LjM3MyAxMi0xMi01LjM3My0xMi0xMi0xMnptLTEyLTZhNiA2IDAgMCAwLTYgNnY2YTYgNiAwIDAgMCA2IDZoNmE2IDYgMCAwIDAgNi02di02YTYgNiAwIDAgMC02LTZoLTZ6IiBmaWxsPSIjZjk3MzE2Ii8+PC9nPjwvc3ZnPg==')] scale-150"></div>
-                  
+
                   {/* Activity icon */}
                   <div className="absolute inset-0 flex items-center justify-center">
                     {index === 0 ? (
@@ -371,29 +377,29 @@ export default function HomePage() {
                       <Heart className="h-20 w-20 text-orange-600/30 group-hover:text-orange-600/60 transition-colors" />
                     )}
                   </div>
-                  
+
                   {/* Date badge */}
                   <div className="absolute top-4 right-4 bg-white shadow-md rounded-lg px-3 py-1 text-sm font-medium text-orange-800">
                     {activity.date}
                   </div>
                 </div>
-                
+
                 <CardHeader className="pb-2">
                   <CardTitle className="text-xl text-orange-800 group-hover:text-orange-600 transition-colors">
                     {activity.title}
                   </CardTitle>
                 </CardHeader>
-                
+
                 <CardContent className="space-y-4">
                   <p className="text-sm text-orange-700/90 line-clamp-3">
                     {activity.description}
                   </p>
-                  
+
                   <div className="bg-orange-50 p-3 rounded-lg">
                     <h4 className="text-sm font-medium text-orange-800 mb-1">Impact</h4>
                     <p className="text-xs text-orange-700/80">{activity.impact}</p>
                   </div>
-                  
+
                   <Button 
                     variant="outline" 
                     size="sm" 
@@ -407,7 +413,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      
+
       {/* Temple Schedule Table */}
       <section className="py-8 px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">

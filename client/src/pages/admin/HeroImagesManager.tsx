@@ -385,10 +385,65 @@ function HeroImagesManager() {
               <CardTitle className="text-2xl">Hero Images Management</CardTitle>
               <CardDescription>Manage hero images for different pages</CardDescription>
             </div>
-            <Button onClick={() => setIsAddDialogOpen(true)}>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Hero Image
-            </Button>
+            <div className="flex gap-2">
+              <Button onClick={() => setIsAddDialogOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Hero Image
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={async () => {
+                  try {
+                    const res = await fetch('/api/admin/hero-images/check-files', {
+                      credentials: 'include'
+                    });
+                    const data = await res.json();
+                    console.log('File check result:', data);
+                    toast({
+                      title: "File Check Complete",
+                      description: data.message,
+                    });
+                  } catch (error) {
+                    console.error('Error checking files:', error);
+                    toast({
+                      title: "Error",
+                      description: "Failed to check files",
+                      variant: "destructive",
+                    });
+                  }
+                }}
+              >
+                Check Files
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={async () => {
+                  try {
+                    const res = await fetch('/api/admin/hero-images/cleanup-orphaned', {
+                      method: 'DELETE',
+                      credentials: 'include'
+                    });
+                    const data = await res.json();
+                    console.log('Cleanup result:', data);
+                    toast({
+                      title: "Cleanup Complete",
+                      description: data.message,
+                    });
+                    // Refresh the hero images list
+                    queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+                  } catch (error) {
+                    console.error('Error cleaning up files:', error);
+                    toast({
+                      title: "Error",
+                      description: "Failed to clean up files",
+                      variant: "destructive",
+                    });
+                  }
+                }}
+              >
+                Clean Orphaned Files
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             {isLoading ? (
