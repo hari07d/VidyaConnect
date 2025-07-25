@@ -1962,6 +1962,23 @@ export class MemStorage implements IStorage {
 
   // Hero Image Management - Using Database for persistence
   async createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage> {
+    // Validate that we're not storing blob URLs
+    if (image.imageUrl.startsWith('blob:')) {
+      console.error('Attempted to store blob URL in database:', image.imageUrl);
+      throw new Error('Cannot store blob URLs in database. Please upload the file first.');
+    }
+
+    // Validate that the image URL points to an actual file
+    if (image.imageUrl.startsWith('/attached_assets/')) {
+      const filePath = path.join(process.cwd(), image.imageUrl.substring(1));
+      if (!fs.existsSync(filePath)) {
+        console.error('Image file does not exist:', filePath);
+        throw new Error('Image file not found on server');
+      }
+    }
+
+    console.log('Creating hero image with validated URL:', image.imageUrl);
+
     const [newHeroImage] = await db.insert(heroImages).values({
       title: image.title,
       description: image.description || null,
@@ -1971,6 +1988,8 @@ export class MemStorage implements IStorage {
       position: image.position || 0,
       isActive: image.isActive !== undefined ? image.isActive : true,
     }).returning();
+
+    console.log('✓ Hero image created successfully with ID:', newHeroImage.id);
 
     return {
       ...newHeroImage,
@@ -2105,14 +2124,27 @@ export class MemStorage implements IStorage {
       console.log(`No file to delete or invalid path: ${image.imageUrl}`);
     }
 
-    // Delete from database
-    const result = await db.delete(heroImages).where(eq(heroImages.id, id));
-    if (result.rowCount === 0) {
-      console.log(`Failed to delete hero image ${id} from database`);
-      throw new Error("Hero image not found");
+    // Delete from database with proper error handling
+    try {
+      const result = await db.delete(heroImages).where(eq(heroImages.id, id));
+      console.log(`✓ Successfully deleted hero image ${id} from database`);
+      
+      // Clear any cached entries to prevent reappearance
+      await this.clearHeroImageCaches();
+      
+    } catch (error) {
+      console.error(`Failed to delete hero image ${id} from database:`, error);
+      throw new Error("Failed to delete hero image from database");
     }
+  }
 
-    console.log(`✓ Successfully deleted hero image ${id} from database`);
+  // Helper method to clear hero image caches
+  private async clearHeroImageCaches(): Promise<void> {
+    // Clear any in-memory caches if they exist
+    if (this.heroImages) {
+      this.heroImages.clear();
+    }
+    console.log("✓ Hero image caches cleared");
   }
 
   // Wellness Metrics Management

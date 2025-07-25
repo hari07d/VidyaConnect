@@ -535,41 +535,28 @@ function HeroImagesManager() {
                 variant="outline" 
                 onClick={async () => {
                   try {
-                    // Delete images with blob URLs
-                    const allImages = await fetch('/api/hero-images').then(r => r.json());
-                    const blobImages = allImages.filter(img => img.imageUrl.startsWith('blob:'));
-                    
-                    if (blobImages.length === 0) {
-                      toast({
-                        title: "No Issues Found",
-                        description: "No blob URLs found in database",
-                      });
-                      return;
-                    }
-
-                    for (const img of blobImages) {
-                      await fetch(`/api/admin/hero-images/${img.id}`, {
-                        method: 'DELETE',
-                        credentials: 'include'
-                      });
-                    }
-                    
+                    const res = await fetch('/api/admin/hero-images/database-cleanup', {
+                      method: 'POST',
+                      credentials: 'include'
+                    });
+                    const data = await res.json();
+                    console.log('Database cleanup result:', data);
                     toast({
-                      title: "Cleanup Complete", 
-                      description: `Removed ${blobImages.length} invalid images with blob URLs`,
+                      title: "Database Cleanup Complete",
+                      description: data.message,
                     });
                     queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
                   } catch (error) {
-                    console.error('Error cleaning blob URLs:', error);
+                    console.error('Error cleaning database:', error);
                     toast({
                       title: "Error",
-                      description: "Failed to clean up blob URLs",
+                      description: "Failed to clean up database",
                       variant: "destructive",
                     });
                   }
                 }}
               >
-                Clean Blob URLs
+                Database Cleanup
               </Button>
             </div>
           </CardHeader>

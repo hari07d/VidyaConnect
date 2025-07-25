@@ -1954,6 +1954,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Database integrity check and cleanup
+  app.post("/api/admin/hero-images/database-cleanup", authenticateAdmin, async (req, res) => {
+    try {
+      console.log("Starting database integrity check...");
+      
+      const allImages = await storage.getAllHeroImages();
+      const invalidImages = [];
+      const cleanedImages = [];
+
+      for (const image of allImages) {
+        // Check for blob URLs that shouldn't be in database
+        if (image.imageUrl.startsWith('blob:')) {
+          console.log(`Found invalid blob URL in database: ${image.imageUrl}`);
+          await storage.deleteHeroImage(image.id);
+          invalidImages.push(image);
+          continue;
+        }
+
+        // Check if file exists for /attached_assets/ URLs
+        if (image.imageUrl.startsWith('/attached_assets/')) {
+          const filePath = path.join(process.cwd(), image.imageUrl.substring(1));
+          if (!fs.existsSync(filePath)) {
+            console.log(`Found database entry for missing file: ${image.imageUrl}`);
+            await storage.deleteHeroImage(image.id);
+            invalidImages.push(image);
+            continue;
+          }
+        }
+
+        cleanedImages.push(image);
+      }
+
+      res.json({
+        message: `Database cleanup completed. Removed ${invalidImages.length} invalid entries.`,
+        invalidImages: invalidImages.length,
+        validImages: cleanedImages.length,
+        totalProcessed: allImages.length
+      });
+    } catch (error) {
+      console.error("Error during database cleanup:", error);
+      res.status(500).json({ 
+        message: "Failed to clean up database",
+        error: error.message
+      });
+    }
+  });
+
   // Super Direct Create Notification Endpoint (supports both GET and POST methods)
   app.get("/api/super-create-notification", async (_req, res) => {
     try {
