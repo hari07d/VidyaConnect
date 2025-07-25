@@ -36,17 +36,17 @@ export default function HeroSection({
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('portrait');
+  const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
   const hasMultipleImages = images && images.length > 1;
 
   const detectImageAspectRatio = (imgSrc: string) => {
     const img = new Image();
     img.onload = () => {
       const ratio = img.width / img.height;
-      if (ratio < 0.8) {
-        setImageAspectRatio('portrait');
-      } else if (ratio > 1.3) {
+      if (ratio > 1.3) {
         setImageAspectRatio('landscape');
+      } else if (ratio < 0.8) {
+        setImageAspectRatio('portrait');
       } else {
         setImageAspectRatio('square');
       }
