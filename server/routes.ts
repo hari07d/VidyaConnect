@@ -45,7 +45,7 @@ import bcryptjs from 'bcryptjs';
 let stripe: Stripe | null = null;
 if (process.env.STRIPE_SECRET_KEY) {
   stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: "2023-10-16",
+    apiVersion: "2025-01-27.acacia",
   });
   console.log("Stripe initialized successfully");
 } else {
@@ -58,6 +58,18 @@ declare module 'express-session' {
       id: number;
       username: string;
     };
+  }
+}
+
+declare global {
+  namespace Express {
+    interface User {
+      id: number;
+      username: string;
+      password: string;
+      mobileNumber?: string | null;
+      createdAt: Date | null;
+    }
   }
 }
 
@@ -151,7 +163,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   const stripe = process.env.STRIPE_SECRET_KEY 
-    ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2023-10-16" }) 
+    ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-01-27.acacia" }) 
     : null;
   // Configure multer for file uploads
   const uploadStorage = multer.diskStorage({
@@ -199,7 +211,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error('File upload error:', error);
-      res.status(500).json({ message: 'File upload failed', error: error.message });
+      res.status(500).json({ message: 'File upload failed', error: error instanceof Error ? error.message : String(error) });
     }
   });
   // Admin authentication
@@ -277,8 +289,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Creating new schedule:", req.body);
       const data = insertScheduleSchema.parse(req.body);
 
-      console.log("Creating schedule with admin ID:", req.session.admin.id);
-      const schedule = await storage.createSchedule(data, req.session.admin.id);
+      console.log("Creating schedule with admin ID:", req.session.admin?.id);
+      const schedule = await storage.createSchedule(data, req.session.admin?.id || 1);
       res.json(schedule);
     } catch (error) {
       console.error("Schedule creation error:", error);
@@ -322,7 +334,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/programs", authenticateAdmin, async (req, res) => {
     try {
       const data = insertProgramSchema.parse(req.body);
-      const program = await storage.createProgram(data, req.session.admin.id);
+      const program = await storage.createProgram(data, req.session.admin?.id || 1);
       res.json(program);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -366,7 +378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/activities", authenticateAdmin, async (req, res) => {
     try {
       const data = insertActivitySchema.parse(req.body);
-      const activity = await storage.createActivity(data, req.session.admin.id);
+      const activity = await storage.createActivity(data, req.session.admin?.id || 1);
       res.json(activity);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -597,7 +609,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/surveys", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSurveySchema.parse(req.body);
-      const survey = await storage.createSurvey(data, req.session.admin.id);
+      const survey = await storage.createSurvey(data, req.session.admin?.id || 1);
       res.json(survey);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -664,7 +676,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/fitness/programs", authenticateAdmin, async (req, res) => {
     try {
       const data = insertFitnessProgramSchema.parse(req.body);
-      const program = await storage.createFitnessProgram(data, req.session.admin.id);
+      const program = await storage.createFitnessProgram(data, req.session.admin?.id || 1);
       res.json(program);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -806,7 +818,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: req.body.name,
         description: req.body.description,
         images: []
-      }, req.session.admin.id);
+      }, req.session.admin?.id || 1);
 
       console.log("Successfully created seva group:", group);
       res.json(group);
@@ -849,7 +861,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("New status will be:", newStatus);
 
       const updatedGroup = await storage.updateSevaGroup(id, {
-        ...group,
+        name: group.name,
+        description: group.description,
+        images: group.images as any,
         isEnabled: newStatus
       });
 
@@ -1041,8 +1055,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const admin = await storage.createAdmin({ 
         username, 
         password: hashedPassword,
-        name,
-        email
+        mobileNumber: req.body.mobileNumber
       });
 
       // Remove password from response
@@ -1845,7 +1858,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         console.error("Error creating hero image:", error);
         console.error("Error stack:", error.stack);
-        res.status(500).json({ message: "Failed to create hero image", error: error.message });
+        res.status(500).json({ message: "Failed to create hero image", error: error instanceof Error ? error.message : String(error) });
       }
     }
   });
@@ -1995,7 +2008,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error during database cleanup:", error);
       res.status(500).json({ 
         message: "Failed to clean up database",
-        error: error.message
+        error: error instanceof Error ? error.message : String(error)
       });
     }
   });
@@ -2013,7 +2026,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!storage.currentIds) {
         console.log("🔥 Creating current IDs tracker");
-        storage.currentIds = { notification: 1 };
+        storage.currentIds = { 
+          admin: 1, schedule: 1, program: 1, activity: 1, message: 1, preference: 1, 
+          journey: 1, content: 1, survey: 1, question: 1, response: 1, fitnessProgram: 1,
+          fitnessPreference: 1, fitnessRecommendation: 1, devotee: 1, sevaGroup: 1, 
+          sevaItem: 1, sevaBooking: 1, donation: 1, project: 1, galleryItem: 1, 
+          event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
+          wellnessMetric: 1, wellnessGoal: 1, liveStreamSettings: 1, liveStreamChannel: 1, 
+          liveStreamSchedule: 1, liveStreamDeity: 1, spiritualActivityType: 1, 
+          spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
+          devoteeAchievement: 1, devoteeLevel: 1
+        };
       }
 
       const now = new Date();
@@ -2072,7 +2095,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!storage.currentIds) {
         console.log("🔥 Creating current IDs tracker");
-        storage.currentIds = { notification: 1 };
+        storage.currentIds = { 
+          admin: 1, schedule: 1, program: 1, activity: 1, message: 1, preference: 1, 
+          journey: 1, content: 1, survey: 1, question: 1, response: 1, fitnessProgram: 1,
+          fitnessPreference: 1, fitnessRecommendation: 1, devotee: 1, sevaGroup: 1, 
+          sevaItem: 1, sevaBooking: 1, donation: 1, project: 1, galleryItem: 1, 
+          event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
+          wellnessMetric: 1, wellnessGoal: 1, liveStreamSettings: 1, liveStreamChannel: 1, 
+          liveStreamSchedule: 1, liveStreamDeity: 1, spiritualActivityType: 1, 
+          spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
+          devoteeAchievement: 1, devoteeLevel: 1
+        };
       }
 
       // Create ID
@@ -2328,7 +2361,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin: Update notification
   app.patch("/api/admin/notifications/:id", authenticateAdmin, async (req, res) => {
     try {
-      const data = insertNotificationSchema.partial().parse(req.body);
+      const data = insertNotificationSchema.parse(req.body);
       const notification = await storage.updateNotification(Number(req.params.id), data);
       res.json(notification);
     } catch (error) {
@@ -2433,7 +2466,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const data = insertEventSchema.parse(req.body);
-      const event = await storage.createEvent(data, req.session.admin.id);
+      const event = await storage.createEvent(data, req.session.admin?.id || 1);
 
       // Send notification for the new event
       await notificationCenter.notifyEventCreated(event.id);
@@ -2478,7 +2511,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/admin/events/:id", authenticateAdmin, async (req, res) => {
     try {
       const data = insertEventSchema.partial().parse(req.body);
-      const event = await storage.updateEvent(Number(req.params.id), data);
+      const event = await storage.updateEvent(Number(req.params.id), {
+        time: data.time!,
+        title: data.title!,
+        description: data.description!,
+        date: data.date!,
+        images: data.images,
+        venue: data.venue
+      });
       res.json(event);
     } catch (error) {
       console.error("Error updating event:", error);
@@ -2520,8 +2560,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update the booking status
       const updatedBooking = await storage.updateSevaBooking(bookingId, {
-        ...booking,
-        status
+        amount: booking.amount,
+        paymentType: booking.paymentType,
+        sevaTime: booking.sevaTime,
+        bookingDate: booking.bookingDate,
+        sevaDate: booking.sevaDate,
+        devoteeId: booking.devoteeId,
+        transactionId: booking.transactionId,
+        sevaItemId: booking.sevaItemId
       });
 
       // Send notification about the status change
@@ -2640,7 +2686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "settingsId query parameter is required" });
       }
 
-      const channels = await storage.getLiveStreamChannelsBySettings(settingsId);
+      const channels = await storage.getLiveStreamChannelsBySettings(settingsId!);
       res.json(channels);
     } catch (error) {
       console.error("Error fetching livestream channels:", error);
@@ -2746,7 +2792,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "settingsId query parameter is required" });
       }
 
-      const schedules = await storage.getLiveStreamSchedulesBySettings(settingsId);
+      const schedules = await storage.getLiveStreamSchedulesBySettings(settingsId!);
       res.json(schedules);
     } catch (error) {
       console.error("Error fetching livestream schedules:", error);
@@ -2852,7 +2898,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "settingsId query parameter is required" });
       }
 
-      const deities = await storage.getLiveStreamDeitiesBySettings(settingsId);
+      const deities = await storage.getLiveStreamDeitiesBySettings(settingsId!);
       res.json(deities);
     } catch (error) {
       console.error("Error fetching livestream deities:", error);
@@ -2980,7 +3026,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/spiritual/activity-types", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSpiritualActivityTypeSchema.parse(req.body);
-      const activityType = await storage.createSpiritualActivityType(data, req.session.admin.id);
+      const activityType = await storage.createSpiritualActivityType(data, req.session.admin?.id || 1);
       res.status(201).json(activityType);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -3283,7 +3329,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/spiritual/levels", authenticateAdmin, async (req, res) => {
     try {
       const data = insertDevoteeLevelSchema.parse(req.body);
-      const level = await storage.createDevoteeLevel(data, req.session.admin.id);
+      const level = await storage.createDevoteeLevel(data, req.session.admin?.id || 1);
       res.status(201).json(level);
     } catch (error) {
       if (error instanceof z.ZodError) {

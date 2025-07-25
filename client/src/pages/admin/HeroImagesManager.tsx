@@ -913,8 +913,7 @@ function HeroImagesManager() {
                       <SelectItem value="seva">🙏 Seva</SelectItem>
                       <SelectItem value="education">📚 Education</SelectItem>
                       <SelectItem value="wellness">💆 Wellness</SelectItem>
-                      <SelectItem value```text
-"contact">📞 Contact</SelectItem>
+                      <SelectItem value="contact">📞 Contact</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
