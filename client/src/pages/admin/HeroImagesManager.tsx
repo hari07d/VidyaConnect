@@ -79,6 +79,7 @@ function HeroImagesManager() {
       const response = await fetch('/api/admin/upload', {
         method: 'POST',
         body: formData,
+        credentials: 'include'
       });
 
       if (!response.ok) {
@@ -87,7 +88,13 @@ function HeroImagesManager() {
 
       const data = await response.json();
       console.log('File upload successful, server returned URL:', data.url);
-      return data.url; // Return the URL of the uploaded file
+
+      // Ensure we return a proper file path, not a blob URL
+      if (data.url && !data.url.startsWith('blob:')) {
+        return data.url;
+      } else {
+        throw new Error('Invalid file URL returned from server');
+      }
     } catch (error) {
       console.error('Error uploading file:', error);
       throw error;
@@ -906,7 +913,8 @@ function HeroImagesManager() {
                       <SelectItem value="seva">🙏 Seva</SelectItem>
                       <SelectItem value="education">📚 Education</SelectItem>
                       <SelectItem value="wellness">💆 Wellness</SelectItem>
-                      <SelectItem value="contact">📞 Contact</SelectItem>
+                      <SelectItem value```text
+"contact">📞 Contact</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

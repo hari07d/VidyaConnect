@@ -92,17 +92,22 @@
   bottom: 0;
 }
 
-/* Handle blob URLs (preview images) - use contain to show full image */
+/* Handle blob URLs (preview images only) - use contain to show full image */
 .hero-image-responsive[src*="blob:"] {
   object-fit: contain;
   background-color: #faf5f0;
   position: relative;
 }
 
-/* For database images, ensure they cover the entire container */
+/* For all stored images from database, ensure they cover the entire container */
 .hero-image-responsive:not([src*="blob:"]) {
   object-fit: cover;
   object-position: center center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 
 /* Mobile responsive adjustments */
