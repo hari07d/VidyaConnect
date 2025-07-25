@@ -2619,7 +2619,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const id = parseInt(req.params.id, 10);
       const settings = await storage.getLiveStreamSettingsById(id);
-```text
       if (!settings) {
         return res.status(404).json({ error: "LiveStream settings not found" });
       }
