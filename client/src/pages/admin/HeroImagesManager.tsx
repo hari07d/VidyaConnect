@@ -266,34 +266,58 @@ function HeroImagesManager() {
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    try {
-      // If a file was selected, upload it first
-      let imageUrl = formData.imageUrl;
-      if (selectedFile) {
-        try {
-          // Upload the file to the server
-          imageUrl = await uploadFile(selectedFile);
-          console.log('File uploaded successfully:', imageUrl);
-        } catch (error) {
-          console.error('Error uploading file:', error);
-          throw new Error('Failed to upload image file');
-        }
-      }
-
-      // Convert form data to InsertHeroImage format
-      const heroImageData: InsertHeroImage = {
-        ...formData,
-        imageUrl,
-        // Keep nullable fields
-        description: formData.description,
-        altText: formData.altText,
-      };
-
-      createMutation.mutate(heroImageData);
-    } catch (error) {
+    if (!formData.title) {
       toast({
         title: "Error",
-        description: "Failed to upload image",
+        description: "Please enter a title for the hero image",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!selectedFile) {
+      toast({
+        title: "Error", 
+        description: "Please select an image file to upload",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Upload the file to the server first
+      let imageUrl;
+      try {
+        imageUrl = await uploadFile(selectedFile);
+        console.log('File uploaded successfully:', imageUrl);
+      } catch (error) {
+        console.error('Error uploading file:', error);
+        toast({
+          title: "Error",
+          description: "Failed to upload image file. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Convert form data to InsertHeroImage format with the uploaded URL
+      const heroImageData: InsertHeroImage = {
+        title: formData.title,
+        description: formData.description || null,
+        imageUrl: imageUrl, // Use the uploaded file URL
+        altText: formData.altText || null,
+        page: formData.page || 'home',
+        position: formData.position || 0,
+        isActive: formData.isActive !== undefined ? formData.isActive : true,
+      };
+
+      console.log('Submitting hero image data:', heroImageData);
+      createMutation.mutate(heroImageData);
+    } catch (error) {
+      console.error('Error in handleAddSubmit:', error);
+      toast({
+        title: "Error",
+        description: "Failed to create hero image",
         variant: "destructive",
       });
     }
@@ -303,34 +327,51 @@ function HeroImagesManager() {
     e.preventDefault();
     if (!selectedImage) return;
 
+    if (!formData.title) {
+      toast({
+        title: "Error",
+        description: "Please enter a title for the hero image",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       // If a file was selected, upload it first
       let imageUrl = formData.imageUrl;
       if (selectedFile) {
         try {
-          // Upload the file to the server
           imageUrl = await uploadFile(selectedFile);
           console.log('File uploaded successfully:', imageUrl);
         } catch (error) {
           console.error('Error uploading file:', error);
-          throw new Error('Failed to upload image file');
+          toast({
+            title: "Error",
+            description: "Failed to upload new image file. Please try again.",
+            variant: "destructive",
+          });
+          return;
         }
       }
 
       // Convert form data to InsertHeroImage format
       const heroImageData: InsertHeroImage = {
-        ...formData,
-        imageUrl,
-        // Keep nullable fields
-        description: formData.description,
-        altText: formData.altText,
+        title: formData.title,
+        description: formData.description || null,
+        imageUrl: imageUrl,
+        altText: formData.altText || null,
+        page: formData.page || 'home',
+        position: formData.position || 0,
+        isActive: formData.isActive !== undefined ? formData.isActive : true,
       };
 
+      console.log('Updating hero image with data:', heroImageData);
       updateMutation.mutate({ id: selectedImage.id, data: heroImageData });
     } catch (error) {
+      console.error('Error in handleEditSubmit:', error);
       toast({
         title: "Error",
-        description: "Failed to upload image",
+        description: "Failed to update hero image",
         variant: "destructive",
       });
     }
@@ -426,70 +467,7 @@ function HeroImagesManager() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!formData.title || !formData.imageUrl) {
-      toast({
-        title: "Error",
-        description: "Please fill in all required fields",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      // Ensure page is set to 'home' if not specified
-      const dataToSubmit = {
-        ...formData,
-        page: formData.page || 'home',
-        isActive: formData.isActive !== undefined ? formData.isActive : true,
-        position: formData.position || 0
-      };
-
-      console.log("Submitting hero image data:", dataToSubmit);
-
-      const response = await fetch('/api/admin/hero-images', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(dataToSubmit),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to create hero image');
-      }
-
-      const result = await response.json();
-      console.log("Hero image created successfully:", result);
-
-      toast({
-        title: "Success",
-        description: "Hero image created successfully",
-      });
-
-      setFormData({
-        title: '',
-        description: '',
-        imageUrl: '',
-        altText: '',
-        page: 'home',
-        position: 0,
-        isActive: true,
-      });
-      setIsDialogOpen(false);
-      refetch();
-    } catch (error) {
-      console.error('Error creating hero image:', error);
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to create hero image",
-        variant: "destructive",
-      });
-    }
-  };
+  
 
   return (
     <AdminLayout>
@@ -796,7 +774,7 @@ function HeroImagesManager() {
             <DialogTitle>Add New Hero Image</DialogTitle>
             <DialogDescription>Add a new hero image to display on the website.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleAddSubmit}>
             <div className="grid gap-6 py-4">
               <div className="grid gap-2">
                 <Label htmlFor="title">Title *</Label>
@@ -850,9 +828,22 @@ function HeroImagesManager() {
                               });
                               return;
                             }
+                            
+                            // Validate file type
+                            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                            if (!validTypes.includes(file.type)) {
+                              toast({
+                                title: "Invalid file type",
+                                description: "Please choose a JPG, PNG, or WebP image",
+                                variant: "destructive",
+                              });
+                              return;
+                            }
+                            
                             setSelectedFile(file);
-                            const imageUrl = URL.createObjectURL(file);
-                            setFormData((prev) => ({ ...prev, imageUrl }));
+                            // Create a preview URL for display only
+                            const previewUrl = URL.createObjectURL(file);
+                            setFormData((prev) => ({ ...prev, imageUrl: previewUrl }));
                           }
                         }}
                       />

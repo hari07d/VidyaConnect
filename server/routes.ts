@@ -172,25 +172,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const upload = multer({ storage: uploadStorage });
 
-  // File upload endpoint
-  app.post('/api/admin/upload', authenticateAdmin, upload.single('file'), (req, res) => {
-    try {
-      if (!req.file) {
-        console.error('No file in request');
-        return res.status(400).json({ message: 'No file uploaded' });
+  // File upload endpoint with enhanced error handling
+  app.post("/api/admin/upload", authenticateAdmin, (req, res) => {
+    upload.single('file')(req, res, (err) => {
+      if (err) {
+        console.error("Multer upload error:", err);
+        return res.status(500).json({ 
+          message: "File upload failed", 
+          error: err.message 
+        });
       }
 
-      console.log('File uploaded successfully:', req.file.filename);
+      try {
+        if (!req.file) {
+          return res.status(400).json({ message: "No file uploaded" });
+        }
 
-      // Return the path to the uploaded file
-      const filePath = `/attached_assets/${req.file.filename}`;
-      console.log('Returning file path:', filePath);
+        // Validate file type
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        if (!allowedTypes.includes(req.file.mimetype)) {
+          // Delete the uploaded file if it's not valid
+          const filePath = path.join(process.cwd(), 'attached_assets', req.file.filename);
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+          }
+          return res.status(400).json({ 
+            message: "Invalid file type. Only JPG, PNG, and WebP images are allowed." 
+          });
+        }
 
-      res.json({ url: filePath });
-    } catch (error) {
-      console.error('File upload error:', error);
-      res.status(500).json({ message: 'File upload failed' });
-    }
+        // Generate the URL for the uploaded file
+        const fileUrl = `/attached_assets/${req.file.filename}`;
+
+        console.log('File uploaded successfully:', {
+          originalName: req.file.originalname,
+          filename: req.file.filename,
+          size: req.file.size,
+          mimetype: req.file.mimetype,
+          url: fileUrl
+        });
+
+        res.json({ 
+          message: "File uploaded successfully", 
+          url: fileUrl,
+          filename: req.file.filename,
+          originalName: req.file.originalname,
+          size: req.file.size
+        });
+      } catch (error) {
+        console.error("Error processing uploaded file:", error);
+        res.status(500).json({ message: "Failed to process uploaded file" });
+      }
+    });
   });
   // Admin authentication
   app.post("/api/admin/login", async (req, res) => {
@@ -857,6 +890,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: updatedGroup.id,
         name: updatedGroup.name,
         isEnabled: newStatus,
+```python
         status: newStatus ? "enabled" : "disabled"
       };
 
@@ -1745,19 +1779,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`Total hero images available for page "${page}": ${images.length}`);
         console.log(`Active hero images for page "${page}": ${activeImages.length}`);
         console.log(`Hero images requested for page "${page}": ${activeImages.length} found`);
-        
+
         // Set proper cache headers to prevent stale data
         res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.set('Pragma', 'no-cache');
         res.set('Expires', '0');
-        
+
         res.json(activeImages);
       } else {
         // Get all active images if no page specified
         const allImages = await storage.getAllHeroImages();
         const activeImages = allImages.filter(img => img.isActive);
         console.log(`Found ${activeImages.length} active hero images out of ${allImages.length} total`);
-        
+
         res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.json(activeImages);
       }
@@ -1816,17 +1850,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("🚨 BYPASS: Hero Images admin authentication bypassed for development");
       console.log("Hero image creation request body:", req.body);
-      
+
       const data = insertHeroImageSchema.parse(req.body);
       console.log("Parsed hero image data:", data);
-      
+
       // Use admin ID from session, or fallback to 1 if authentication is bypassed for development
       const adminId = req.session?.admin?.id || 1;
       console.log("Using admin ID:", adminId);
-      
+
       const image = await storage.createHeroImage(data, adminId);
       console.log("Hero image created successfully:", image);
-      
+
       res.status(201).json(image);
     } catch (error) {
       if (error instanceof z.ZodError) {
