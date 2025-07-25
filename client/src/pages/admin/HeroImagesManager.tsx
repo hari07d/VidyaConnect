@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle, Upload } from "lucide-react";
+import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle, Upload, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { FormattedImage } from "@/components/ui/formatted-image";
+import { IntelligentCropManager } from "@/components/IntelligentCropManager";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
 import { withAdminAuth } from "@/lib/adminAuth";
 
@@ -46,6 +47,7 @@ function HeroImagesManager() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isCropDialogOpen, setIsCropDialogOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<HeroImage | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -386,6 +388,11 @@ function HeroImagesManager() {
   const openDeleteDialog = (image: HeroImage) => {
     setSelectedImage(image);
     setIsDeleteDialogOpen(true);
+  };
+
+  const openCropDialog = (image: HeroImage) => {
+    setSelectedImage(image);
+    setIsCropDialogOpen(true);
   };
 
 
@@ -752,9 +759,15 @@ function HeroImagesManager() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => openEditDialog(image)}>
+                          <Pencil className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openCropDialog(image)}>
+                          <Sparkles className="mr-2 h-4 w-4" />
+                          Smart Crop
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => openDeleteDialog(image)}>
+                          <Trash2 className="mr-2 h-4 w-4" />
                           Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -1119,6 +1132,32 @@ function HeroImagesManager() {
               {deleteMutation.isPending ? "Deleting..." : "Delete"}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Intelligent Cropping Dialog */}
+      <Dialog open={isCropDialogOpen} onOpenChange={setIsCropDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-purple-600" />
+              Intelligent Image Cropping
+            </DialogTitle>
+            <DialogDescription>
+              AI-powered image analysis and cropping suggestions for optimal visual composition
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedImage && (
+            <IntelligentCropManager 
+              heroImage={selectedImage}
+              onImageUpdated={(updatedImage) => {
+                setSelectedImage(updatedImage);
+                // Refresh the hero images list
+                queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+              }}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </AdminLayout>

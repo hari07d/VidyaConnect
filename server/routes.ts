@@ -3448,6 +3448,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Intelligent Cropping API Routes
+  // Analyze image for intelligent cropping suggestions
+  app.post("/api/hero-images/:id/analyze", async (req, res) => {
+    try {
+      const heroImageId = parseInt(req.params.id);
+      if (isNaN(heroImageId)) {
+        return res.status(400).json({ message: "Invalid hero image ID" });
+      }
+
+      console.log(`Starting image analysis for hero image ${heroImageId}`);
+      const analyzedImage = await storage.analyzeImageForCropping(heroImageId);
+      
+      res.json({
+        success: true,
+        message: "Image analysis completed successfully",
+        heroImage: analyzedImage
+      });
+    } catch (error) {
+      console.error("Error analyzing hero image:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to analyze image",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Apply a specific crop suggestion to a hero image
+  app.post("/api/hero-images/:id/apply-crop", async (req, res) => {
+    try {
+      const heroImageId = parseInt(req.params.id);
+      const { cropId } = req.body;
+
+      if (isNaN(heroImageId)) {
+        return res.status(400).json({ message: "Invalid hero image ID" });
+      }
+
+      if (!cropId) {
+        return res.status(400).json({ message: "Crop ID is required" });
+      }
+
+      console.log(`Applying crop "${cropId}" to hero image ${heroImageId}`);
+      const croppedImage = await storage.applyCropToHeroImage(heroImageId, cropId);
+
+      res.json({
+        success: true,
+        message: "Crop applied successfully",
+        heroImage: croppedImage
+      });
+    } catch (error) {
+      console.error("Error applying crop to hero image:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to apply crop",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Get crop suggestions for a specific hero image
+  app.get("/api/hero-images/:id/crop-suggestions", async (req, res) => {
+    try {
+      const heroImageId = parseInt(req.params.id);
+      if (isNaN(heroImageId)) {
+        return res.status(400).json({ message: "Invalid hero image ID" });
+      }
+
+      const cropSuggestions = await storage.getHeroImageCropSuggestions(heroImageId);
+      
+      res.json({
+        success: true,
+        cropSuggestions: cropSuggestions || []
+      });
+    } catch (error) {
+      console.error("Error fetching crop suggestions:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to fetch crop suggestions",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

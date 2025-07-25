@@ -26,6 +26,8 @@ import {
   type CalendarBlock,
   type HeroImage,
   type InsertHeroImage,
+  type CropSuggestion,
+  type ImageAnalysis,
   type YoutubeLink,
   type WellnessMetric,
   type WellnessGoal,
@@ -247,6 +249,11 @@ export interface IStorage {
   getHeroImagesByPage(page: string): Promise<HeroImage[]>;
   updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage>;
   deleteHeroImage(id: number): Promise<void>;
+  
+  // Intelligent Cropping Methods
+  analyzeImageForCropping(heroImageId: number): Promise<HeroImage>;
+  applyCropToHeroImage(heroImageId: number, cropId: string): Promise<HeroImage>;
+  getHeroImageCropSuggestions(heroImageId: number): Promise<CropSuggestion[]>;
 
   // Staff Management Methods
   createStaffUser(staff: {
@@ -2136,6 +2143,127 @@ export class MemStorage implements IStorage {
       console.error(`Failed to delete hero image ${id} from database:`, error);
       throw new Error("Failed to delete hero image from database");
     }
+  }
+
+  // Intelligent Cropping Methods Implementation
+  async analyzeImageForCropping(heroImageId: number): Promise<HeroImage> {
+    const image = await this.getHeroImageById(heroImageId);
+    if (!image) throw new Error("Hero image not found");
+
+    // Import analysis service here to avoid circular dependencies
+    const { ImageAnalysisService } = await import('./services/imageAnalysis');
+
+    try {
+      // Analyze the image and generate crop suggestions
+      const { analysis, cropSuggestions } = await ImageAnalysisService.analyzeImage(image.imageUrl);
+
+      // Store original image URL if not already stored
+      const originalImageUrl = image.originalImageUrl || image.imageUrl;
+
+      // Update the hero image with analysis results
+      const [updated] = await db.update(heroImages)
+        .set({
+          originalImageUrl,
+          cropSuggestions: cropSuggestions as any,
+          imageAnalysis: analysis as any,
+          updatedAt: new Date(),
+        })
+        .where(eq(heroImages.id, heroImageId))
+        .returning();
+
+      if (!updated) throw new Error("Failed to update hero image with analysis data");
+
+      console.log(`✓ Image analysis complete for hero image ${heroImageId}: ${cropSuggestions.length} crop suggestions generated`);
+
+      return {
+        ...updated,
+        cropSuggestions: cropSuggestions,
+        imageAnalysis: analysis,
+        createdAt: updated.createdAt?.toISOString() || new Date().toISOString(),
+        updatedAt: updated.updatedAt?.toISOString() || new Date().toISOString(),
+      };
+    } catch (error) {
+      console.error('Error analyzing image for cropping:', error);
+      throw new Error(`Failed to analyze image: ${error.message}`);
+    }
+  }
+
+  async applyCropToHeroImage(heroImageId: number, cropId: string): Promise<HeroImage> {
+    const image = await this.getHeroImageById(heroImageId);
+    if (!image) throw new Error("Hero image not found");
+
+    if (!image.cropSuggestions || !Array.isArray(image.cropSuggestions)) {
+      throw new Error("No crop suggestions available. Please analyze the image first.");
+    }
+
+    // Find the specific crop suggestion
+    const cropSuggestion = image.cropSuggestions.find((crop: CropSuggestion) => crop.id === cropId);
+    if (!cropSuggestion) {
+      throw new Error("Crop suggestion not found");
+    }
+
+    // Import analysis service
+    const { ImageAnalysisService } = await import('./services/imageAnalysis');
+
+    try {
+      // Use original image URL if available, otherwise use current imageUrl
+      const sourceImageUrl = image.originalImageUrl || image.imageUrl;
+      
+      // Generate unique filename for cropped image
+      const timestamp = Date.now();
+      const originalName = path.basename(sourceImageUrl, path.extname(sourceImageUrl));
+      const extension = path.extname(sourceImageUrl);
+      const croppedFileName = `${originalName}_cropped_${cropId}_${timestamp}${extension}`;
+      const croppedImagePath = `/attached_assets/${croppedFileName}`;
+
+      // Apply the crop and save the new image
+      await ImageAnalysisService.applyCrop(sourceImageUrl, cropSuggestion, croppedImagePath);
+
+      // Update crop history
+      const currentHistory = Array.isArray(image.cropHistory) ? image.cropHistory : [];
+      const newHistory = [...currentHistory, {
+        ...cropSuggestion,
+        appliedAt: new Date().toISOString(),
+        appliedImageUrl: croppedImagePath
+      }];
+
+      // Update the database with the new cropped image
+      const [updated] = await db.update(heroImages)
+        .set({
+          imageUrl: croppedImagePath, // Update to use cropped image
+          activeCrop: cropSuggestion as any,
+          cropHistory: newHistory as any,
+          updatedAt: new Date(),
+        })
+        .where(eq(heroImages.id, heroImageId))
+        .returning();
+
+      if (!updated) throw new Error("Failed to update hero image with cropped version");
+
+      console.log(`✓ Successfully applied crop "${cropId}" to hero image ${heroImageId}`);
+
+      return {
+        ...updated,
+        activeCrop: cropSuggestion,
+        cropHistory: newHistory,
+        createdAt: updated.createdAt?.toISOString() || new Date().toISOString(),
+        updatedAt: updated.updatedAt?.toISOString() || new Date().toISOString(),
+      };
+    } catch (error) {
+      console.error('Error applying crop to hero image:', error);
+      throw new Error(`Failed to apply crop: ${error.message}`);
+    }
+  }
+
+  async getHeroImageCropSuggestions(heroImageId: number): Promise<CropSuggestion[]> {
+    const image = await this.getHeroImageById(heroImageId);
+    if (!image) throw new Error("Hero image not found");
+
+    if (!image.cropSuggestions || !Array.isArray(image.cropSuggestions)) {
+      return [];
+    }
+
+    return image.cropSuggestions as CropSuggestion[];
   }
 
   // Helper method to clear hero image caches

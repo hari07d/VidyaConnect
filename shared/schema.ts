@@ -998,6 +998,12 @@ export const heroImages = pgTable("hero_images", {
   page: varchar("page", { length: 50 }).notNull().default("home"),
   position: integer("position").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
+  // Intelligent cropping fields
+  originalImageUrl: varchar("original_image_url", { length: 255 }), // Store original full image
+  cropSuggestions: jsonb("crop_suggestions"), // AI-generated crop recommendations
+  activeCrop: jsonb("active_crop"), // Currently applied crop area
+  imageAnalysis: jsonb("image_analysis"), // Analysis data (focus points, composition, etc.)
+  cropHistory: jsonb("crop_history").default([]), // History of applied crops
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -1009,6 +1015,32 @@ export const insertHeroImageSchema = createInsertSchema(heroImages).omit({
   updatedAt: true,
 });
 
+// Crop suggestion interface for type safety
+export interface CropSuggestion {
+  id: string;
+  type: 'landscape' | 'portrait' | 'square' | 'focus' | 'artistic';
+  confidence: number; // 0-1 confidence score
+  cropArea: {
+    x: number; // X coordinate as percentage (0-100)
+    y: number; // Y coordinate as percentage (0-100)
+    width: number; // Width as percentage (0-100)
+    height: number; // Height as percentage (0-100)
+  };
+  reasoning: string; // Why this crop was suggested
+  focusPoints?: Array<{ x: number; y: number; strength: number }>; // Detected focus points
+}
+
+export interface ImageAnalysis {
+  aspectRatio: number;
+  dominantColors: string[];
+  brightness: number; // 0-1
+  contrast: number; // 0-1
+  focusPoints: Array<{ x: number; y: number; strength: number; type: string }>;
+  compositionType: 'rule-of-thirds' | 'center' | 'diagonal' | 'symmetrical' | 'unknown';
+  faces?: Array<{ x: number; y: number; width: number; height: number; confidence: number }>;
+  objects?: Array<{ x: number; y: number; width: number; height: number; type: string; confidence: number }>;
+}
+
 export interface HeroImage {
   id: number;
   title: string;
@@ -1018,6 +1050,12 @@ export interface HeroImage {
   page: string;
   position: number;
   isActive: boolean;
+  // Intelligent cropping fields
+  originalImageUrl?: string | null;
+  cropSuggestions?: CropSuggestion[] | null;
+  activeCrop?: CropSuggestion | null;
+  imageAnalysis?: ImageAnalysis | null;
+  cropHistory?: CropSuggestion[] | null;
   createdAt: string;
   updatedAt: string;
 }
