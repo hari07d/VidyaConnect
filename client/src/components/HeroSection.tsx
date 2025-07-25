@@ -29,9 +29,9 @@ export default function HeroSection({
   height = 'lg',
 }: HeroSectionProps) {
   const heightClasses = {
-    sm: 'h-[300px] sm:h-[360px] md:h-[420px] lg:h-[480px] xl:h-[520px]',
-    md: 'h-[380px] sm:h-[450px] md:h-[520px] lg:h-[600px] xl:h-[680px] 2xl:h-[720px]',
-    lg: 'h-[450px] sm:h-[520px] md:h-[600px] lg:h-[700px] xl:h-[800px] 2xl:h-[880px]',
+    sm: 'h-[350px] sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[550px]',
+    md: 'h-[450px] sm:h-[500px] md:h-[580px] lg:h-[650px] xl:h-[720px] 2xl:h-[780px]',
+    lg: 'h-[550px] sm:h-[600px] md:h-[680px] lg:h-[750px] xl:h-[850px] 2xl:h-[950px]',
   };
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -124,10 +124,11 @@ export default function HeroSection({
               <FormattedImage
                 src={currentImageUrl}
                 alt="Hero section background"
-                className="w-full h-full object-cover"
+                className="hero-image-responsive w-full h-full object-cover"
                 style={{
-                  filter: isAnimating ? 'blur(3px) brightness(0.6)' : 'brightness(0.8)',
-                  transition: 'all 700ms ease-in-out'
+                  filter: isAnimating ? 'blur(2px) brightness(0.7)' : 'brightness(0.85)',
+                  transition: 'all 500ms ease-in-out',
+                  imageRendering: '-webkit-optimize-contrast'
                 }}
               />
             </div>
