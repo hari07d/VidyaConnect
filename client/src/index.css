@@ -72,56 +72,221 @@
   }
 }
 
-/* Responsive Hero Image Styles */
+/* Enhanced Responsive Hero Image Styles for All Aspect Ratios */
 .hero-image-responsive {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center center;
+  min-height: 100%;
+  transition: all 0.3s ease;
 }
 
-/* Mobile devices */
+/* Portrait images optimization */
+.hero-image-responsive[src*="portrait"], 
+.hero-image-responsive[style*="aspect-ratio: 3/4"],
+.hero-image-responsive[style*="aspect-ratio: 4/5"] {
+  object-fit: cover;
+  object-position: center top;
+  transform: scale(1.1);
+}
+
+/* Square images optimization */
+.hero-image-responsive[src*="square"],
+.hero-image-responsive[style*="aspect-ratio: 1/1"] {
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.05);
+}
+
+/* Ultra-wide images optimization */
+.hero-image-responsive[src*="wide"],
+.hero-image-responsive[style*="aspect-ratio: 21/9"] {
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.0);
+}
+
+/* Mobile devices - Enhanced for all ratios */
 @media (max-width: 640px) {
   .hero-image-responsive {
     object-fit: cover;
+    object-position: center 35%;
+    min-height: 280px;
+  }
+  
+  /* Portrait on mobile */
+  .hero-image-responsive[src*="portrait"] {
+    object-position: center 25%;
+    transform: scale(1.2);
+  }
+  
+  /* Square on mobile */
+  .hero-image-responsive[src*="square"] {
     object-position: center 30%;
+    transform: scale(1.15);
   }
 }
 
-/* Tablet devices */
+/* Tablet devices - Balanced scaling */
 @media (min-width: 641px) and (max-width: 1024px) {
   .hero-image-responsive {
     object-fit: cover;
     object-position: center center;
+    min-height: 380px;
+  }
+  
+  /* Portrait on tablet */
+  .hero-image-responsive[src*="portrait"] {
+    object-position: center 20%;
+    transform: scale(1.15);
+  }
+  
+  /* Square on tablet */
+  .hero-image-responsive[src*="square"] {
+    object-position: center center;
+    transform: scale(1.1);
   }
 }
 
-/* Desktop devices */
+/* Desktop devices - Optimal display */
 @media (min-width: 1025px) {
   .hero-image-responsive {
     object-fit: cover;
     object-position: center center;
+    min-height: 550px;
+  }
+  
+  /* Portrait on desktop */
+  .hero-image-responsive[src*="portrait"] {
+    object-position: center 15%;
+    transform: scale(1.1);
+  }
+  
+  /* Square on desktop */
+  .hero-image-responsive[src*="square"] {
+    object-position: center center;
+    transform: scale(1.05);
   }
 }
 
-/* Ultra-wide screens */
+/* Ultra-wide screens - Maximum quality */
 @media (min-width: 1920px) {
   .hero-image-responsive {
     object-fit: cover;
     object-position: center center;
+    min-height: 750px;
+  }
+  
+  /* All image types scale well on ultra-wide */
+  .hero-image-responsive[src*="portrait"] {
+    object-position: center 10%;
+    transform: scale(1.05);
   }
 }
 
-/* Hero container responsive adjustments */
+/* Aspect Ratio Specific Classes */
+.hero-image-landscape {
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.0);
+}
+
+.hero-image-portrait {
+  object-fit: cover;
+  object-position: center 20%;
+  transform: scale(1.1);
+}
+
+.hero-image-square {
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.05);
+}
+
+/* Mobile specific aspect ratio adjustments */
+@media (max-width: 640px) {
+  .hero-image-landscape {
+    object-position: center 35%;
+    transform: scale(1.05);
+  }
+  
+  .hero-image-portrait {
+    object-position: center 25%;
+    transform: scale(1.2);
+  }
+  
+  .hero-image-square {
+    object-position: center 30%;
+    transform: scale(1.15);
+  }
+}
+
+/* Tablet specific aspect ratio adjustments */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .hero-image-landscape {
+    object-position: center center;
+    transform: scale(1.02);
+  }
+  
+  .hero-image-portrait {
+    object-position: center 20%;
+    transform: scale(1.15);
+  }
+  
+  .hero-image-square {
+    object-position: center center;
+    transform: scale(1.1);
+  }
+}
+
+/* Enhanced Hero container with flexible image handling */
 .hero-container {
   width: 100%;
   margin: 0 auto;
+  position: relative;
+  overflow: hidden;
 }
 
+/* Flexible image container - adjusts to content */
+.hero-image-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Image scaling utilities for different aspect ratios */
+.hero-fit-contain {
+  object-fit: contain !important;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.hero-fit-cover {
+  object-fit: cover !important;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-fit-fill {
+  object-fit: fill !important;
+  width: 100%;
+  height: 100%;
+}
+
+/* Responsive container adjustments */
 @media (max-width: 640px) {
   .hero-container {
     padding: 0;
     border-radius: 0;
+  }
+  
+  .hero-image-container {
+    min-height: 280px;
   }
 }
 
@@ -130,6 +295,10 @@
     max-width: 100%;
     padding: 0 1rem;
   }
+  
+  .hero-image-container {
+    min-height: 380px;
+  }
 }
 
 @media (min-width: 1025px) {
@@ -137,6 +306,30 @@
     max-width: 1400px;
     padding: 0 2rem;
   }
+  
+  .hero-image-container {
+    min-height: 550px;
+  }
+}
+
+/* Smart cropping for problematic images */
+.hero-smart-crop {
+  object-fit: cover;
+  object-position: center center;
+  width: 100%;
+  height: 100%;
+  filter: brightness(1.05) contrast(1.02);
+}
+
+/* Fallback for very small or very large images */
+.hero-image-adaptive {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin: auto;
+  display: block;
 }
 
 /* Advanced animations for temple names */

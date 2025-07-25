@@ -38,7 +38,24 @@ export default function HeroSection({
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
   const hasMultipleImages = images && images.length > 1;
+  
+  // Function to detect image aspect ratio
+  const detectImageAspectRatio = (imageSrc: string) => {
+    const img = new Image();
+    img.onload = () => {
+      const ratio = img.width / img.height;
+      if (ratio > 1.2) {
+        setImageAspectRatio('landscape');
+      } else if (ratio < 0.8) {
+        setImageAspectRatio('portrait');
+      } else {
+        setImageAspectRatio('square');
+      }
+    };
+    img.src = imageSrc;
+  };
   
   // Auto-rotate images if we have multiple
   useEffect(() => {
@@ -96,6 +113,28 @@ export default function HeroSection({
   const currentImageUrl = images && images.length > 0 
     ? images[currentImageIndex]?.imageUrl 
     : imageUrl || '/attached_assets/FB_IMG_1621519563855.jpg';
+  
+  // Detect aspect ratio when image changes
+  useEffect(() => {
+    if (currentImageUrl) {
+      detectImageAspectRatio(formatImageUrl(currentImageUrl));
+    }
+  }, [currentImageUrl]);
+  
+  // Get dynamic classes based on image aspect ratio
+  const getImageClasses = () => {
+    const baseClasses = `hero-image-responsive transform transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`;
+    
+    switch (imageAspectRatio) {
+      case 'portrait':
+        return `${baseClasses} hero-image-portrait`;
+      case 'square':
+        return `${baseClasses} hero-image-square`;
+      case 'landscape':
+      default:
+        return `${baseClasses} hero-image-landscape`;
+    }
+  };
 
 
 
@@ -108,7 +147,7 @@ export default function HeroSection({
             <FormattedImage 
               src={currentImageUrl} 
               alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-              className={`hero-image-responsive transform transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
+              className={getImageClasses()}
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />
