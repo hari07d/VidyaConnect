@@ -72,20 +72,20 @@
   }
 }
 
-/* Hero image responsive styles with optimal sizing */
+/* Hero image fixed sizing - 960x600 pixels */
 .hero-image-responsive {
-  width: 100%;
-  height: 100%;
+  width: 960px;
+  height: 600px;
+  max-width: 100%;
   object-fit: cover;
   object-position: center center;
   display: block;
   background-color: #f8f4f0;
   transition: all 0.3s ease-in-out;
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
 }
@@ -140,21 +140,25 @@
   image-rendering: high-quality;
 }
 
-/* Desktop/Computer specific optimizations - Enhanced Quality */
+/* Desktop optimizations for 960x600 fixed sizing */
 @media (min-width: 1024px) {
   .hero-image-responsive:not([src*="blob:"]) {
+    width: 960px;
+    height: 600px;
     object-fit: cover;
     object-position: center center;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     image-rendering: -webkit-optimize-contrast;
   }
 
-  /* Optimal hero container sizing for desktop */
   .hero-container {
-    max-height: 85vh;
-    min-height: 600px;
-    aspect-ratio: 16/9;
+    width: 960px;
+    height: 600px;
+    max-width: 100%;
+    aspect-ratio: 960/600;
   }
 }
 
@@ -188,62 +192,60 @@
   }
 }
 
-/* Mobile responsive adjustments - Optimized Quality */
+/* Mobile responsive adjustments for 960x600 sizing */
 @media (max-width: 640px) {
   .hero-image-responsive {
+    width: 100%;
+    height: auto;
+    max-height: 375px;
     object-fit: cover;
-    object-position: center 35%;
-    image-rendering: -webkit-optimize-contrast;
-  }
-
-  .hero-image-landscape {
-    object-position: center 25%;
-  }
-
-  .hero-image-portrait {
     object-position: center center;
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    image-rendering: -webkit-optimize-contrast;
   }
 
   .hero-image-responsive[src*="blob:"] {
     object-fit: contain;
     object-position: center center;
-    transform: none;
     padding: 4px;
   }
 
   .hero-container {
-    min-height: 280px;
-    max-height: 400px;
-    aspect-ratio: 4/3;
+    width: 100%;
+    height: auto;
+    max-height: 375px;
+    aspect-ratio: 16/10;
   }
 }
 
-/* Tablet unique sizing (641px - 1024px) - Enhanced Quality */
+/* Tablet responsive styles for 960x600 sizing */
 @media (min-width: 641px) and (max-width: 1024px) {
   .hero-image-responsive {
+    width: 100%;
+    height: auto;
+    max-height: 500px;
     object-fit: cover;
     object-position: center center;
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
     image-rendering: -webkit-optimize-contrast;
-  }
-
-  .hero-image-landscape {
-    object-position: center 20%;
-  }
-
-  .hero-image-portrait {
-    object-position: center center;
   }
 
   .hero-image-responsive[src*="blob:"] {
     object-fit: contain;
     object-position: center center;
-    transform: none;
     padding: 6px;
   }
 
   .hero-container {
-    min-height: 400px;
-    max-height: 550px;
+    width: 100%;
+    height: auto;
+    max-height: 500px;
     aspect-ratio: 16/10;
   }
 }
@@ -309,15 +311,18 @@
   }
 }
 
-/* Optimized hero container with proper aspect ratios */
+/* Hero container optimized for 960x600 fixed size */
 .hero-container {
   width: 100%;
+  max-width: 960px;
+  height: 600px;
   margin: 0 auto;
   position: relative;
   overflow: hidden;
   background-color: #f8f4f0;
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  aspect-ratio: 960/600;
 }
 
 /* Ensure images fill container properly */
