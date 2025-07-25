@@ -127,73 +127,55 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
   ];
 
   return (
-    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[240px_1fr]">
-      <aside className="bg-muted/50 border-r hidden md:block p-6">
-        <div className="flex flex-col h-full">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Admin Dashboard</h2>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={startTour}
-                className="hover:bg-primary/10"
-              >
-                <HelpCircle className="h-5 w-5" />
-              </Button>
-            </div>
-            {username && (
-              <p className="text-sm text-muted-foreground">
-                Logged in as: {username}
-              </p>
-            )}
-            <nav className="space-y-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = location === item.href;
-                return (
-                  <Link key={item.href} href={item.href}>
-                    <a
-                      data-tour={item.tourId}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
-                        isActive ? "bg-accent" : ""
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {item.label}
-                    </a>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-          <div className="mt-auto">
-            <Button
-              variant="ghost"
-              className="w-full justify-start gap-2"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
+    <div className="min-h-screen w-full">
+      {/* Top header with user info and logout */}
+      <header className="bg-white border-b px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <h2 className="text-lg font-semibold">Admin Dashboard</h2>
+          {username && (
+            <p className="text-sm text-muted-foreground">
+              Logged in as: {username}
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={startTour}
+            className="hover:bg-primary/10"
+          >
+            <HelpCircle className="h-5 w-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            className="gap-2"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </Button>
+        </div>
+      </header>
+      
+      {/* Search bar section */}
+      <div className="border-b p-4 bg-gray-50">
+        <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
+          <GlobalSearch />
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="icon">
+              <AlarmClock className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon">
+              <AlertCircle className="h-4 w-4" />
             </Button>
           </div>
         </div>
-      </aside>
-      <main className="flex flex-col">
-        <div className="border-b p-4">
-          <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
-            <GlobalSearch />
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon">
-                <AlarmClock className="h-4 w-4" />
-              </Button>
-              <Button variant="outline" size="icon">
-                <AlertCircle className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-        <div className="p-6 flex-1">
+      </div>
+      
+      {/* Main content area - full width */}
+      <main className="w-full">
+        <div className="p-6 max-w-7xl mx-auto">
           {children}
         </div>
       </main>
