@@ -72,7 +72,7 @@
   }
 }
 
-/* Hero image responsive styles - Enhanced for all image sizes */
+/* Hero image responsive styles - Fixed for perfect fitting */
 .hero-image-responsive {
   width: 100%;
   height: 100%;
@@ -80,60 +80,67 @@
   object-position: center center;
   display: block;
   background-color: #f5f5f5;
-  transition: transform 0.3s ease, object-position 0.3s ease;
+  transition: transform 0.3s ease;
 }
 
-/* Ensure proper aspect ratio handling */
-.hero-image-responsive:not([src*="blob:"]) {
-  min-height: 100%;
-  max-height: 100%;
+/* Ensure all images fill the container properly */
+.hero-image-responsive {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
 
-/* Handle blob URLs (preview images) differently */
+/* Handle blob URLs (preview images) - use contain to show full image */
 .hero-image-responsive[src*="blob:"] {
   object-fit: contain;
   background-color: #faf5f0;
+  position: relative;
 }
 
-/* Mobile first approach */
+/* For database images, ensure they cover the entire container */
+.hero-image-responsive:not([src*="blob:"]) {
+  object-fit: cover;
+  object-position: center center;
+}
+
+/* Mobile responsive adjustments */
 @media (max-width: 640px) {
   .hero-image-responsive {
     object-fit: cover;
-    object-position: center center;
-    min-height: 280px;
+    object-position: center 30%;
   }
-
+  
   .hero-image-responsive[src*="blob:"] {
     object-fit: contain;
-    min-height: 280px;
+    object-position: center center;
   }
 }
 
-/* Tablet styles */
+/* Tablet responsive adjustments */
 @media (min-width: 641px) and (max-width: 1024px) {
   .hero-image-responsive {
     object-fit: cover;
     object-position: center center;
-    min-height: 420px;
   }
-
+  
   .hero-image-responsive[src*="blob:"] {
     object-fit: contain;
-    min-height: 420px;
+    object-position: center center;
   }
 }
 
-/* Desktop styles */
+/* Desktop responsive adjustments */
 @media (min-width: 1025px) {
   .hero-image-responsive {
     object-fit: cover;
     object-position: center center;
-    min-height: 500px;
   }
-
+  
   .hero-image-responsive[src*="blob:"] {
     object-fit: contain;
-    min-height: 500px;
+    object-position: center center;
   }
 }
 

@@ -102,19 +102,13 @@ export default function HeroSection({
   return (
     <div className="flex flex-col w-full">
       {/* Hero Image Container with Enhanced Effects */}
-      <div className={`relative ${heightClasses[height]} overflow-hidden bg-orange-50/30 divine-bg-pattern sacred-geometry-bg temple-gradient-bg flex items-center justify-center`}>
-        <div className="absolute inset-0 z-0 flex items-center justify-center">
-          <div className={`absolute inset-0 transition-all duration-1000 overflow-hidden ${isAnimating ? 'opacity-80 scale-[1.05]' : 'opacity-100'}`}>
+      <div className={`relative ${heightClasses[height]} overflow-hidden bg-orange-50/30 divine-bg-pattern sacred-geometry-bg temple-gradient-bg`}>
+        <div className="absolute inset-0 z-0">
+          <div className={`relative w-full h-full transition-all duration-1000 ${isAnimating ? 'opacity-80 scale-[1.05]' : 'opacity-100'}`}>
             <FormattedImage 
               src={currentImageUrl} 
               alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
               className={`hero-image-responsive transform transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: currentImageUrl?.includes('blob:') ? 'contain' : 'cover',
-                objectPosition: 'center center'
-              }}
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />
