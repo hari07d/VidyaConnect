@@ -207,9 +207,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ message: 'File upload failed - file not found at expected location' });
       }
 
-      // Return the path to the uploaded file
+      // Return the path to the uploaded file - NEVER return blob URLs
       const filePath = `/attached_assets/${req.file.filename}`;
       console.log('File confirmed at location, returning file path:', filePath);
+
+      // Validate that we're not returning a blob URL
+      if (filePath.startsWith('blob:')) {
+        console.error('ERROR: Attempting to return blob URL:', filePath);
+        return res.status(500).json({ message: 'Invalid file path generated' });
+      }
 
       res.json({ 
         url: filePath,
@@ -2034,13 +2040,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         images = await storage.getAllHeroImages();
       }
 
-      // Auto-cleanup any blob URLs found in database
+      // Auto-cleanup any blob URLs found in database - these should never be stored
       const validImages = [];
       let cleanedCount = 0;
       
       for (const image of images) {
+        // Remove any entries with blob URLs immediately
         if (image.imageUrl && image.imageUrl.startsWith('blob:')) {
-          console.log(`Auto-removing blob URL from database: ${image.imageUrl}`);
+          console.log(`URGENT: Auto-removing blob URL from database: ${image.imageUrl}`);
           try {
             await storage.deleteHeroImage(image.id);
             cleanedCount++;
@@ -2071,7 +2078,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       if (cleanedCount > 0) {
-        console.log(`Auto-cleaned ${cleanedCount} invalid hero image entries`);
+        console.log(`Auto-cleaned ${cleanedCount} invalid hero image entries (blob URLs and missing files)`);
       }
 
       console.log(`Found ${validImages.length} valid hero images${page ? ` for page "${page}"` : ''}`);

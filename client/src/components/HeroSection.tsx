@@ -133,7 +133,7 @@ export default function HeroSection({
   return (
     <div className="flex flex-col w-full">
       {/* Hero Image Container with Enhanced Effects */}
-      <div className={`relative ${heightClasses[height]} overflow-hidden bg-orange-50/30 divine-bg-pattern sacred-geometry-bg temple-gradient-bg`}>
+      <div className={`hero-container relative ${heightClasses[height]} overflow-hidden bg-orange-50/30 divine-bg-pattern sacred-geometry-bg temple-gradient-bg`}></div>
         <div className="absolute inset-0 z-0">
           <div className={`relative w-full h-full transition-all duration-1000 ${isAnimating ? 'opacity-80 scale-[1.05]' : 'opacity-100'}`}>
             <FormattedImage 

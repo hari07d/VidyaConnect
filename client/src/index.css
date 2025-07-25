@@ -111,12 +111,9 @@
   object-fit: contain;
   background-color: #faf5f0;
   position: relative;
-  border: 2px dashed #d97706;
-  border-radius: 8px;
-  padding: 8px;
 }
 
-/* For all stored images from database */
+/* For all stored images from database, ensure they cover the entire container */
 .hero-image-responsive:not([src*="blob:"]) {
   object-fit: cover;
   object-position: center center;
@@ -127,24 +124,61 @@
   bottom: 0;
 }
 
-/* Mobile unique sizing (320px - 640px) */
+/* Desktop/Computer specific optimizations */
+@media (min-width: 1024px) {
+  .hero-image-responsive:not([src*="blob:"]) {
+    object-fit: cover;
+    object-position: center center;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Ensure hero container maintains aspect ratio on larger screens */
+  .hero-container {
+    max-height: 80vh;
+    min-height: 500px;
+  }
+}
+
+/* Large desktop screens */
+@media (min-width: 1440px) {
+  .hero-image-responsive:not([src*="blob:"]) {
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  .hero-container {
+    max-height: 75vh;
+    min-height: 600px;
+  }
+}
+
+/* Ultra-wide screens */
+@media (min-width: 1920px) {
+  .hero-container {
+    max-height: 70vh;
+    min-height: 700px;
+  }
+}
+
+/* Mobile responsive adjustments */
 @media (max-width: 640px) {
   .hero-image-responsive {
     object-fit: cover;
     object-position: center 40%;
     transform: scale(1.05);
   }
-  
+
   .hero-image-landscape {
     object-position: center 30%;
     transform: scale(1.1);
   }
-  
+
   .hero-image-portrait {
     object-position: center center;
     transform: scale(1.2);
   }
-  
+
   .hero-image-responsive[src*="blob:"] {
     object-fit: contain;
     object-position: center center;
@@ -160,17 +194,17 @@
     object-position: center center;
     transform: scale(1.02);
   }
-  
+
   .hero-image-landscape {
     object-position: center 25%;
     transform: scale(1.08);
   }
-  
+
   .hero-image-portrait {
     object-position: center center;
     transform: scale(1.15);
   }
-  
+
   .hero-image-responsive[src*="blob:"] {
     object-fit: contain;
     object-position: center center;
@@ -186,17 +220,17 @@
     object-position: center center;
     transform: scale(1.0);
   }
-  
+
   .hero-image-landscape {
     object-position: center 20%;
     transform: scale(1.05);
   }
-  
+
   .hero-image-portrait {
     object-position: center center;
     transform: scale(1.1);
   }
-  
+
   .hero-image-responsive[src*="blob:"] {
     object-fit: contain;
     object-position: center center;
@@ -211,12 +245,12 @@
     object-fit: cover;
     object-position: center center;
   }
-  
+
   .hero-image-landscape {
     object-position: center 15%;
     transform: scale(1.03);
   }
-  
+
   .hero-image-portrait {
     object-position: center center;
     transform: scale(1.08);
@@ -229,12 +263,12 @@
     object-fit: cover;
     object-position: center center;
   }
-  
+
   .hero-image-landscape {
     object-position: center 10%;
     transform: scale(1.02);
   }
-  
+
   .hero-image-portrait {
     object-position: center center;
     transform: scale(1.06);
