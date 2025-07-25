@@ -29,16 +29,33 @@ export default function HeroSection({
   buttonText,
   height = 'lg',
 }: HeroSectionProps) {
-  // Map height prop to responsive heights optimized for different devices
+  // Unique height classes for different screen sizes and aspect ratios
   const heightClasses = {
-    sm: 'h-[280px] sm:h-[320px] md:h-[380px] lg:h-[420px]',
-    md: 'h-[350px] sm:h-[420px] md:h-[480px] lg:h-[550px] xl:h-[600px]',
-    lg: 'h-[420px] sm:h-[480px] md:h-[550px] lg:h-[650px] xl:h-[750px]',
+    sm: 'h-[300px] sm:h-[360px] md:h-[420px] lg:h-[480px] xl:h-[520px]',
+    md: 'h-[380px] sm:h-[450px] md:h-[520px] lg:h-[600px] xl:h-[680px] 2xl:h-[720px]',
+    lg: 'h-[450px] sm:h-[520px] md:h-[600px] lg:h-[700px] xl:h-[800px] 2xl:h-[880px]',
   };
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
   const hasMultipleImages = images && images.length > 1;
+
+  // Detect image aspect ratio for unique sizing
+  const detectImageAspectRatio = (imgSrc: string) => {
+    const img = new Image();
+    img.onload = () => {
+      const ratio = img.width / img.height;
+      if (ratio > 1.3) {
+        setImageAspectRatio('landscape');
+      } else if (ratio < 0.8) {
+        setImageAspectRatio('portrait');
+      } else {
+        setImageAspectRatio('square');
+      }
+    };
+    img.src = imgSrc;
+  };
   
   // Auto-rotate images if we have multiple
   useEffect(() => {
@@ -97,6 +114,20 @@ export default function HeroSection({
     ? images[currentImageIndex]?.imageUrl 
     : imageUrl || '/attached_assets/FB_IMG_1621519563855.jpg';
 
+  // Detect aspect ratio when image changes
+  useEffect(() => {
+    if (currentImageUrl && !currentImageUrl.startsWith('blob:')) {
+      detectImageAspectRatio(currentImageUrl);
+    }
+  }, [currentImageUrl]);
+
+  // Get unique CSS class based on image aspect ratio
+  const getImageSizeClass = () => {
+    const baseClass = 'hero-image-responsive';
+    const aspectClass = `hero-image-${imageAspectRatio}`;
+    return `${baseClass} ${aspectClass}`;
+  };
+
 
 
   return (
@@ -108,7 +139,7 @@ export default function HeroSection({
             <FormattedImage 
               src={currentImageUrl} 
               alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-              className={`hero-image-responsive transform transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
+              className={`${getImageSizeClass()} transform transition-all duration-1000 ${isAnimating ? 'blur-[2px] scale-105' : 'scale-100'}`}
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />

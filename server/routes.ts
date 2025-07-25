@@ -2013,6 +2013,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Auto-cleanup blob URLs on hero images fetch
+  app.get("/api/hero-images", async (req, res) => {
+    try {
+      const page = req.query.page as string;
+      console.log(`Fetching hero images for page: "${page}"`);
+
+      let images;
+      if (page) {
+        images = await storage.getHeroImagesByPage(page);
+      } else {
+        images = await storage.getAllHeroImages();
+      }
+
+      // Auto-cleanup any blob URLs found in database
+      const validImages = [];
+      for (const image of images) {
+        if (image.imageUrl.startsWith('blob:')) {
+          console.log(`Auto-removing blob URL from database: ${image.imageUrl}`);
+          await storage.deleteHeroImage(image.id);
+          continue;
+        }
+        if (image.isActive) {
+          validImages.push(image);
+        }
+      }
+
+      console.log(`Found ${validImages.length} valid hero images${page ? ` for page "${page}"` : ''}`);
+
+      // Set proper cache headers to prevent stale data
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+
+      res.json(validImages);
+    } catch (error) {
+      console.error("Error fetching hero images:", error);
+      res.status(500).json({ message: "Failed to fetch hero images" });
+    }
+  });
+
   // Super Direct Create Notification Endpoint (supports both GET and POST methods)
   app.get("/api/super-create-notification", async (_req, res) => {
     try {
