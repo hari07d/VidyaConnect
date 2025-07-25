@@ -29,11 +29,11 @@ export default function HeroSection({
   buttonText,
   height = 'lg',
 }: HeroSectionProps) {
-  // Map height prop to responsive heights based on viewport
+  // Map height prop to responsive heights optimized for different devices
   const heightClasses = {
-    sm: 'h-[320px] sm:h-[350px] md:h-[400px]',
-    md: 'h-[400px] sm:h-[450px] md:h-[550px] lg:h-[650px]',
-    lg: 'h-[500px] sm:h-[550px] md:h-[650px] lg:h-[800px]',
+    sm: 'h-[280px] sm:h-[320px] md:h-[380px] lg:h-[420px]',
+    md: 'h-[350px] sm:h-[420px] md:h-[480px] lg:h-[550px] xl:h-[600px]',
+    lg: 'h-[420px] sm:h-[480px] md:h-[550px] lg:h-[650px] xl:h-[750px]',
   };
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -108,7 +108,7 @@ export default function HeroSection({
             <FormattedImage 
               src={currentImageUrl} 
               alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-              className={`w-full h-full object-scale-down sm:object-contain md:object-cover transform transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
+              className={`hero-image-responsive transform transition-all duration-1000 ${isAnimating ? 'blur-[4px]' : ''}`}
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />

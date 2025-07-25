@@ -159,7 +159,7 @@ export default function HomePage() {
 
       {/* Hero Image Section */}
       <section className="bg-[#FFF8E7] py-6 px-4">
-        <div className="container max-w-[1400px] mx-auto">
+        <div className="hero-container">
           {heroLoading ? (
             <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[450px]">
               <div className="absolute inset-0 flex items-center justify-center">
