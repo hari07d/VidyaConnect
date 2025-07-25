@@ -29,9 +29,9 @@ export default function HeroSection({
   height = 'lg',
 }: HeroSectionProps) {
   const heightClasses = {
-    sm: 'h-[200px] sm:h-[240px] md:h-[280px] lg:h-[320px] xl:h-[360px]',
-    md: 'h-[250px] sm:h-[300px] md:h-[350px] lg:h-[400px] xl:h-[450px] 2xl:h-[500px]',
-    lg: 'h-[300px] sm:h-[350px] md:h-[400px] lg:h-[450px] xl:h-[500px] 2xl:h-[550px]',
+    sm: 'h-[150px] sm:h-[180px] md:h-[210px] lg:h-[240px] xl:h-[270px]',
+    md: 'h-[180px] sm:h-[220px] md:h-[260px] lg:h-[300px] xl:h-[340px] 2xl:h-[380px]',
+    lg: 'h-[200px] sm:h-[240px] md:h-[280px] lg:h-[320px] xl:h-[360px] 2xl:h-[400px]',
   };
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
