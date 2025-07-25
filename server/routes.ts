@@ -173,57 +173,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const upload = multer({ storage: uploadStorage });
 
   // File upload endpoint with enhanced error handling
-  app.post("/api/admin/upload", authenticateAdmin, (req, res) => {
-    upload.single('file')(req, res, (err) => {
-      if (err) {
-        console.error("Multer upload error:", err);
-        return res.status(500).json({ 
-          message: "File upload failed", 
-          error: err.message 
-        });
+  app.post('/api/admin/upload', authenticateAdmin, upload.single('file'), (req, res) => {
+    try {
+      if (!req.file) {
+        console.error('No file in request');
+        return res.status(400).json({ message: 'No file uploaded' });
       }
 
-      try {
-        if (!req.file) {
-          return res.status(400).json({ message: "No file uploaded" });
-        }
+      console.log('File uploaded successfully:', {
+        originalName: req.file.originalname,
+        filename: req.file.filename,
+        size: req.file.size,
+        mimetype: req.file.mimetype
+      });
 
-        // Validate file type
-        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-        if (!allowedTypes.includes(req.file.mimetype)) {
-          // Delete the uploaded file if it's not valid
-          const filePath = path.join(process.cwd(), 'attached_assets', req.file.filename);
-          if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
-          }
-          return res.status(400).json({ 
-            message: "Invalid file type. Only JPG, PNG, and WebP images are allowed." 
-          });
-        }
+      // Return the path to the uploaded file
+      const filePath = `/attached_assets/${req.file.filename}`;
+      console.log('Returning file path:', filePath);
 
-        // Generate the URL for the uploaded file
-        const fileUrl = `/attached_assets/${req.file.filename}`;
-
-        console.log('File uploaded successfully:', {
-          originalName: req.file.originalname,
-          filename: req.file.filename,
-          size: req.file.size,
-          mimetype: req.file.mimetype,
-          url: fileUrl
-        });
-
-        res.json({ 
-          message: "File uploaded successfully", 
-          url: fileUrl,
-          filename: req.file.filename,
-          originalName: req.file.originalname,
-          size: req.file.size
-        });
-      } catch (error) {
-        console.error("Error processing uploaded file:", error);
-        res.status(500).json({ message: "Failed to process uploaded file" });
-      }
-    });
+      res.json({ 
+        url: filePath,
+        filename: req.file.filename,
+        originalName: req.file.originalname,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error('File upload error:', error);
+      res.status(500).json({ message: 'File upload failed', error: error.message });
+    }
   });
   // Admin authentication
   app.post("/api/admin/login", async (req, res) => {
@@ -912,7 +889,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add Seva Items Management Routes
-  app.get("/api/seva-items", async (_req, res) => {
+  app.get("/api/seva-items", async (_req, res){
     try {
       const items = await storage.getAllSevaItems();
       res.json(items);
@@ -2596,6 +2573,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const id = parseInt(req.params.id, 10);
       const settings = await storage.getLiveStreamSettingsById(id);
+```text
       if (!settings) {
         return res.status(404).json({ error: "LiveStream settings not found" });
       }

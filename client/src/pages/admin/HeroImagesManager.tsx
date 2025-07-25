@@ -123,20 +123,20 @@ function HeroImagesManager() {
     },
     onSuccess: () => {
       console.log("✓ Hero image created successfully - clearing all caches");
-      
+
       // Clear all possible query cache variations
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
       queryClient.invalidateQueries({ queryKey: ["hero-images"] });
       queryClient.invalidateQueries({ queryKey: ["hero-images", "home"] });
-      
+
       // Force immediate refetch
       queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
       queryClient.refetchQueries({ queryKey: ["hero-images"] });
       queryClient.refetchQueries({ queryKey: ["hero-images", "home"] });
-      
+
       // Clear browser cache by forcing no-cache headers on next request
       queryClient.setQueryData(["hero-images", "home"], undefined);
-      
+
       toast({
         title: "Success",
         description: "Hero image created successfully. The homepage will show the new image immediately.",
@@ -161,20 +161,20 @@ function HeroImagesManager() {
     },
     onSuccess: () => {
       console.log("✓ Hero image updated successfully - clearing all caches");
-      
+
       // Clear all possible query cache variations
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
       queryClient.invalidateQueries({ queryKey: ["hero-images"] });
       queryClient.invalidateQueries({ queryKey: ["hero-images", "home"] });
-      
+
       // Force immediate refetch
       queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
       queryClient.refetchQueries({ queryKey: ["hero-images"] });
       queryClient.refetchQueries({ queryKey: ["hero-images", "home"] });
-      
+
       // Clear browser cache
       queryClient.setQueryData(["hero-images", "home"], undefined);
-      
+
       toast({
         title: "Success",
         description: "Hero image updated successfully. Changes are visible immediately.",
@@ -198,20 +198,20 @@ function HeroImagesManager() {
     },
     onSuccess: () => {
       console.log("✓ Hero image deleted successfully - clearing all caches");
-      
+
       // Clear all possible query cache variations
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
       queryClient.invalidateQueries({ queryKey: ["hero-images"] });
       queryClient.invalidateQueries({ queryKey: ["hero-images", "home"] });
-      
+
       // Force immediate refetch
       queryClient.refetchQueries({ queryKey: ["/api/hero-images"] });
       queryClient.refetchQueries({ queryKey: ["hero-images"] });
       queryClient.refetchQueries({ queryKey: ["hero-images", "home"] });
-      
+
       // Clear browser cache
       queryClient.setQueryData(["hero-images", "home"], undefined);
-      
+
       toast({
         title: "Success",
         description: "Hero image deleted successfully. Changes are visible immediately.",
@@ -266,18 +266,9 @@ function HeroImagesManager() {
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.title) {
-      toast({
-        title: "Error",
-        description: "Please enter a title for the hero image",
-        variant: "destructive",
-      });
-      return;
-    }
-
     if (!selectedFile) {
       toast({
-        title: "Error", 
+        title: "Error",
         description: "Please select an image file to upload",
         variant: "destructive",
       });
@@ -286,21 +277,10 @@ function HeroImagesManager() {
 
     try {
       // Upload the file to the server first
-      let imageUrl;
-      try {
-        imageUrl = await uploadFile(selectedFile);
-        console.log('File uploaded successfully:', imageUrl);
-      } catch (error) {
-        console.error('Error uploading file:', error);
-        toast({
-          title: "Error",
-          description: "Failed to upload image file. Please try again.",
-          variant: "destructive",
-        });
-        return;
-      }
+      const imageUrl = await uploadFile(selectedFile);
+      console.log('File uploaded successfully:', imageUrl);
 
-      // Convert form data to InsertHeroImage format with the uploaded URL
+      // Convert form data to InsertHeroImage format
       const heroImageData: InsertHeroImage = {
         title: formData.title,
         description: formData.description || null,
@@ -317,7 +297,7 @@ function HeroImagesManager() {
       console.error('Error in handleAddSubmit:', error);
       toast({
         title: "Error",
-        description: "Failed to create hero image",
+        description: "Failed to upload image. Please try again.",
         variant: "destructive",
       });
     }
@@ -371,7 +351,7 @@ function HeroImagesManager() {
       console.error('Error in handleEditSubmit:', error);
       toast({
         title: "Error",
-        description: "Failed to update hero image",
+        description: "Failed to upload image. Please try again.",
         variant: "destructive",
       });
     }
@@ -467,7 +447,7 @@ function HeroImagesManager() {
     }
   };
 
-  
+
 
   return (
     <AdminLayout>
@@ -828,7 +808,7 @@ function HeroImagesManager() {
                               });
                               return;
                             }
-                            
+
                             // Validate file type
                             const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
                             if (!validTypes.includes(file.type)) {
@@ -839,7 +819,7 @@ function HeroImagesManager() {
                               });
                               return;
                             }
-                            
+
                             setSelectedFile(file);
                             // Create a preview URL for display only
                             const previewUrl = URL.createObjectURL(file);
@@ -938,8 +918,7 @@ function HeroImagesManager() {
                 {createMutation.isPending ? "Creating..." : "Create Hero Image"}
               </Button>
             </DialogFooter>
-          </form>
-        </DialogContent>
+          </form></DialogContent>
       </Dialog>
 
       {/* Edit Hero Image Dialog */}
