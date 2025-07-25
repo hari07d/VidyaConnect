@@ -104,12 +104,14 @@
 /* Unique sizing for different hero image aspect ratios */
 .hero-image-landscape {
   object-fit: cover;
-  object-position: center 30%;
+  object-position: center 40%;
 }
 
 .hero-image-portrait {
   object-fit: cover;
   object-position: center center;
+  /* Portrait images often need slightly different scaling */
+  transform: scale(1.05);
 }
 
 .hero-image-square {

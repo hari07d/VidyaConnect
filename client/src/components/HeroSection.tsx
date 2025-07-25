@@ -36,17 +36,17 @@ export default function HeroSection({
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
+  const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('portrait');
   const hasMultipleImages = images && images.length > 1;
 
   const detectImageAspectRatio = (imgSrc: string) => {
     const img = new Image();
     img.onload = () => {
       const ratio = img.width / img.height;
-      if (ratio > 1.3) {
-        setImageAspectRatio('landscape');
-      } else if (ratio < 0.8) {
+      if (ratio < 0.8) {
         setImageAspectRatio('portrait');
+      } else if (ratio > 1.3) {
+        setImageAspectRatio('landscape');
       } else {
         setImageAspectRatio('square');
       }
@@ -124,11 +124,18 @@ export default function HeroSection({
               <FormattedImage
                 src={currentImageUrl}
                 alt="Hero section background"
-                className="hero-image-responsive w-full h-full object-cover"
+                className={`hero-image-responsive w-full h-full ${
+                  imageAspectRatio === 'portrait' 
+                    ? 'hero-image-portrait' 
+                    : imageAspectRatio === 'landscape'
+                    ? 'hero-image-landscape'
+                    : 'hero-image-square'
+                }`}
                 style={{
                   filter: isAnimating ? 'blur(2px) brightness(0.7)' : 'brightness(0.85)',
                   transition: 'all 500ms ease-in-out',
-                  imageRendering: '-webkit-optimize-contrast'
+                  imageRendering: '-webkit-optimize-contrast',
+                  objectPosition: imageAspectRatio === 'portrait' ? 'center center' : 'center center'
                 }}
               />
             </div>
