@@ -280,11 +280,11 @@ function HeroImagesManager() {
       const imageUrl = await uploadFile(selectedFile);
       console.log('File uploaded successfully:', imageUrl);
 
-      // Convert form data to InsertHeroImage format
+      // Convert form data to InsertHeroImage format - ensure we use the server URL, not blob URL
       const heroImageData: InsertHeroImage = {
         title: formData.title,
         description: formData.description || null,
-        imageUrl: imageUrl, // Use the uploaded file URL
+        imageUrl: imageUrl, // This should be the server path like /attached_assets/filename.jpg
         altText: formData.altText || null,
         page: formData.page || 'home',
         position: formData.position || 0,
@@ -530,6 +530,46 @@ function HeroImagesManager() {
                 }}
               >
                 Clean Orphaned Files
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={async () => {
+                  try {
+                    // Delete images with blob URLs
+                    const allImages = await fetch('/api/hero-images').then(r => r.json());
+                    const blobImages = allImages.filter(img => img.imageUrl.startsWith('blob:'));
+                    
+                    if (blobImages.length === 0) {
+                      toast({
+                        title: "No Issues Found",
+                        description: "No blob URLs found in database",
+                      });
+                      return;
+                    }
+
+                    for (const img of blobImages) {
+                      await fetch(`/api/admin/hero-images/${img.id}`, {
+                        method: 'DELETE',
+                        credentials: 'include'
+                      });
+                    }
+                    
+                    toast({
+                      title: "Cleanup Complete", 
+                      description: `Removed ${blobImages.length} invalid images with blob URLs`,
+                    });
+                    queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+                  } catch (error) {
+                    console.error('Error cleaning blob URLs:', error);
+                    toast({
+                      title: "Error",
+                      description: "Failed to clean up blob URLs",
+                      variant: "destructive",
+                    });
+                  }
+                }}
+              >
+                Clean Blob URLs
               </Button>
             </div>
           </CardHeader>
@@ -821,7 +861,8 @@ function HeroImagesManager() {
                             }
 
                             setSelectedFile(file);
-                            // Create a preview URL for display only
+                            // Don't store blob URL in formData - it will be set after upload
+                            // Only create preview URL for display
                             const previewUrl = URL.createObjectURL(file);
                             setFormData((prev) => ({ ...prev, imageUrl: previewUrl }));
                           }
