@@ -37,6 +37,8 @@ export default function HeroSection({
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
+  const [visualEffect, setVisualEffect] = useState<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate'>('fade');
+  const [overlayEffect, setOverlayEffect] = useState<'gradient' | 'particles' | 'divine' | 'classic'>('classic');
   const hasMultipleImages = images && images.length > 1;
 
   const detectImageAspectRatio = (imgSrc: string) => {
@@ -59,6 +61,13 @@ export default function HeroSection({
     
     const interval = setInterval(() => {
       setIsAnimating(true);
+      
+      // Rotate visual effects
+      const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate'> = ['fade', 'slide', 'zoom', 'blur', 'rotate'];
+      const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic'> = ['gradient', 'particles', 'divine', 'classic'];
+      
+      setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
+      setOverlayEffect(overlays[Math.floor(Math.random() * overlays.length)]);
       
       setTimeout(() => {
         setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
@@ -120,7 +129,15 @@ export default function HeroSection({
       <div className={`relative w-full ${dynamicHeightClass} overflow-hidden bg-gradient-to-br from-orange-50 to-amber-100`}>
         {currentImageUrl && (
           <>
-            <div className={`absolute inset-0 transition-all duration-700 ${isAnimating ? 'scale-110 opacity-50' : 'scale-100 opacity-100'}`}>
+            <div className={`absolute inset-0 transition-all duration-1000 ${
+              isAnimating 
+                ? visualEffect === 'zoom' ? 'scale-125 opacity-40' 
+                : visualEffect === 'slide' ? 'translate-x-8 opacity-40'
+                : visualEffect === 'rotate' ? 'rotate-1 scale-105 opacity-40'
+                : visualEffect === 'blur' ? 'scale-105 opacity-30'
+                : 'scale-110 opacity-50'
+                : 'scale-100 opacity-100'
+            }`}>
               <FormattedImage
                 src={currentImageUrl}
                 alt="Hero section background"
@@ -132,16 +149,53 @@ export default function HeroSection({
                     : 'hero-image-square'
                 }`}
                 style={{
-                  filter: isAnimating ? 'blur(2px) brightness(0.7)' : 'brightness(0.85)',
-                  transition: 'all 500ms ease-in-out',
+                  filter: isAnimating 
+                    ? visualEffect === 'blur' ? 'blur(8px) brightness(0.6) contrast(1.2)' 
+                    : visualEffect === 'zoom' ? 'brightness(0.5) saturate(1.5)'
+                    : visualEffect === 'rotate' ? 'blur(1px) brightness(0.7) hue-rotate(15deg)'
+                    : 'blur(2px) brightness(0.7)' 
+                    : 'brightness(0.85) contrast(1.1) saturate(1.2)',
+                  transition: 'all 800ms cubic-bezier(0.4, 0, 0.2, 1)',
                   imageRendering: '-webkit-optimize-contrast',
                   objectPosition: imageAspectRatio === 'portrait' ? 'center center' : 'center center'
                 }}
               />
             </div>
             
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-            <div className="absolute inset-0 bg-gradient-to-b from-orange-900/30 via-transparent to-amber-900/40"></div>
+            {/* Dynamic overlay effects */}
+            {overlayEffect === 'gradient' && (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-b from-orange-900/30 via-transparent to-amber-900/40"></div>
+              </>
+            )}
+            
+            {overlayEffect === 'particles' && (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-tr from-purple-900/40 via-blue-900/20 to-orange-900/40"></div>
+                <div className="absolute inset-0 bg-gradient-to-bl from-transparent via-amber-900/30 to-red-900/50"></div>
+                <div className="absolute inset-0" style={{
+                  background: 'radial-gradient(circle at 20% 80%, rgba(255,215,0,0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255,140,0,0.1) 0%, transparent 50%)'
+                }}></div>
+              </>
+            )}
+            
+            {overlayEffect === 'divine' && (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-amber-900/20 to-orange-500/10"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-red-900/30 via-transparent to-yellow-900/30"></div>
+                <div className="absolute inset-0" style={{
+                  background: 'radial-gradient(ellipse at center, rgba(255,215,0,0.05) 0%, transparent 70%)'
+                }}></div>
+              </>
+            )}
+            
+            {overlayEffect === 'classic' && (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-b from-orange-900/30 via-transparent to-amber-900/40"></div>
+              </>
+            )}
             
             {hasMultipleImages && (
               <>
@@ -167,31 +221,51 @@ export default function HeroSection({
                   <ChevronRight className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
                 </button>
                 
-                <div className="absolute bottom-[16px] sm:bottom-[24px] md:bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex space-x-[10px] sm:space-x-[16px] md:space-x-[20px] bg-black/40 backdrop-blur-sm px-[16px] py-[8px] sm:px-[24px] sm:py-[12px] md:px-[32px] md:py-[16px] rounded-full border border-white/10 shadow-lg">
-                  {images.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => {
-                        if (index === currentImageIndex || isAnimating) return;
-                        setIsAnimating(true);
-                        
-                        setTimeout(() => {
-                          setCurrentImageIndex(index);
-                        }, 200);
-                        
-                        setTimeout(() => {
-                          setIsAnimating(false);
-                        }, 1000);
-                      }}
-                      className={`w-[12px] h-[12px] sm:w-[16px] sm:h-[16px] md:w-[24px] md:h-[24px] rounded-full transition-all duration-300 ${
-                        index === currentImageIndex 
-                          ? 'bg-orange-600 scale-125 ring-[2px] md:ring-[3px] ring-white' 
-                          : 'bg-white/70 hover:bg-white hover:scale-110'
-                      } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-                      aria-label={`Go to image ${index + 1}`}
-                      disabled={isAnimating}
-                    />
-                  ))}
+                <div className="absolute bottom-[16px] sm:bottom-[24px] md:bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex flex-col items-center space-y-3">
+                  {/* Visual effect indicator */}
+                  <div className="bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full border border-white/10">
+                    <span className="text-white/80 text-xs font-medium">
+                      {visualEffect === 'fade' ? '✨ Fade' : 
+                       visualEffect === 'slide' ? '🌊 Slide' :
+                       visualEffect === 'zoom' ? '🔍 Zoom' :
+                       visualEffect === 'blur' ? '💫 Blur' : '🌀 Rotate'} • 
+                      {overlayEffect === 'gradient' ? 'Classic' :
+                       overlayEffect === 'particles' ? 'Cosmic' :
+                       overlayEffect === 'divine' ? 'Divine' : 'Traditional'}
+                    </span>
+                  </div>
+                  
+                  {/* Image navigation dots */}
+                  <div className="flex space-x-[10px] sm:space-x-[16px] md:space-x-[20px] bg-black/40 backdrop-blur-sm px-[16px] py-[8px] sm:px-[24px] sm:py-[12px] md:px-[32px] md:py-[16px] rounded-full border border-white/10 shadow-lg">
+                    {images.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => {
+                          if (index === currentImageIndex || isAnimating) return;
+                          setIsAnimating(true);
+                          
+                          // Change effect on manual navigation
+                          const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate'> = ['fade', 'slide', 'zoom', 'blur', 'rotate'];
+                          setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
+                          
+                          setTimeout(() => {
+                            setCurrentImageIndex(index);
+                          }, 200);
+                          
+                          setTimeout(() => {
+                            setIsAnimating(false);
+                          }, 1000);
+                        }}
+                        className={`w-[12px] h-[12px] sm:w-[16px] sm:h-[16px] md:w-[24px] md:h-[24px] rounded-full transition-all duration-300 ${
+                          index === currentImageIndex 
+                            ? 'bg-gradient-to-r from-orange-500 to-yellow-500 scale-125 ring-[2px] md:ring-[3px] ring-white shadow-lg' 
+                            : 'bg-white/70 hover:bg-gradient-to-r hover:from-orange-400 hover:to-yellow-400 hover:scale-110'
+                        } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                        aria-label={`Go to image ${index + 1}`}
+                        disabled={isAnimating}
+                      />
+                    ))}
+                  </div>
                 </div>
               </>
             )}

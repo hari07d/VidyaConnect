@@ -72,7 +72,7 @@
   }
 }
 
-/* Hero image fixed sizing - 960x600 pixels */
+/* Hero image fixed sizing - 960x600 pixels with enhanced effects */
 .hero-image-responsive {
   width: 960px;
   height: 600px;
@@ -81,13 +81,55 @@
   object-position: center center;
   display: block;
   background-color: #f8f4f0;
-  transition: all 0.3s ease-in-out;
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
+  animation: subtle-float 20s ease-in-out infinite;
+}
+
+/* Subtle floating animation for hero images */
+@keyframes subtle-float {
+  0%, 100% { 
+    transform: translate(-50%, -50%) scale(1) rotate(0deg); 
+  }
+  25% { 
+    transform: translate(-50%, -51%) scale(1.01) rotate(0.2deg); 
+  }
+  50% { 
+    transform: translate(-50%, -49%) scale(1.02) rotate(-0.1deg); 
+  }
+  75% { 
+    transform: translate(-50%, -50.5%) scale(1.01) rotate(0.1deg); 
+  }
+}
+
+/* Enhanced visual effects for different states */
+.hero-image-responsive:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+  filter: brightness(0.95) contrast(1.1) saturate(1.3);
+}
+
+/* Mystical glow effect */
+.hero-image-responsive::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, transparent, rgba(255,215,0,0.1), transparent);
+  border-radius: inherit;
+  z-index: -1;
+  animation: mystical-glow 15s ease-in-out infinite;
+}
+
+@keyframes mystical-glow {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 
 /* High-quality image rendering */
@@ -411,6 +453,72 @@
 /* Clean text shadow for headings */
 .text-shadow-none {
   text-shadow: none !important;
+}
+
+/* Enhanced particle effects for hero backgrounds */
+@keyframes floating-particles {
+  0% {
+    transform: translateY(0px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(50px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Divine light rays effect */
+@keyframes divine-rays {
+  0% {
+    transform: rotate(0deg);
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 0.1;
+  }
+}
+
+/* Enhanced hero container with dynamic backgrounds */
+.hero-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 70%, rgba(255,140,0,0.05) 0%, transparent 50%),
+              radial-gradient(circle at 70% 30%, rgba(255,215,0,0.03) 0%, transparent 50%);
+  pointer-events: none;
+  animation: divine-rays 30s linear infinite;
+}
+
+/* Spiritual ambience overlay */
+.spiritual-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 25% 25%, rgba(255,140,0,0.1) 0%, transparent 25%),
+    radial-gradient(circle at 75% 75%, rgba(255,215,0,0.08) 0%, transparent 25%),
+    linear-gradient(45deg, rgba(255,100,0,0.05) 0%, transparent 50%, rgba(255,200,0,0.05) 100%);
+  animation: spiritual-pulse 25s ease-in-out infinite;
+}
+
+@keyframes spiritual-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
 }
 
 /* Simple flame animation for temple elements */
