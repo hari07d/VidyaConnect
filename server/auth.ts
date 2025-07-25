@@ -103,13 +103,7 @@ export function setupAuth(app: Express) {
           return next(err);
         }
         console.log("Login successful, session established");
-        res.json({
-          message: "Login successful",
-          admin: {
-            id: user.id,
-            username: user.username
-          }
-        });
+        res.json(user);
       });
     })(req, res, next);
   });

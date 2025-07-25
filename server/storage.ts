@@ -902,15 +902,7 @@ export class MemStorage implements IStorage {
 
     try {
       const isValid = await bcrypt.compare(password, admin.password);
-      if (isValid) {
-        // Return admin without password field
-        return {
-          id: admin.id,
-          username: admin.username,
-          createdAt: admin.createdAt
-        } as AdminUser;
-      }
-      return null;
+      return isValid ? admin : null;
     } catch (error) {
       console.error("Password verification failed:", error);
       return null;

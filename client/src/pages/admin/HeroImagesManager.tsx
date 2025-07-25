@@ -267,33 +267,17 @@ function HeroImagesManager() {
     e.preventDefault();
 
     try {
+      // If a file was selected, upload it first
       let imageUrl = formData.imageUrl;
-      
-      // Check if we have a selected file that needs to be uploaded
       if (selectedFile) {
         try {
-          console.log('Uploading file:', selectedFile.name);
+          // Upload the file to the server
           imageUrl = await uploadFile(selectedFile);
           console.log('File uploaded successfully:', imageUrl);
         } catch (error) {
           console.error('Error uploading file:', error);
-          toast({
-            title: "Upload Failed",
-            description: "Failed to upload image file. Please try again.",
-            variant: "destructive",
-          });
-          return;
+          throw new Error('Failed to upload image file');
         }
-      }
-
-      // Validate that we have a proper image URL (not blob URL)
-      if (!imageUrl || imageUrl.startsWith('blob:')) {
-        toast({
-          title: "Invalid Image",
-          description: "Please select and upload an image file",
-          variant: "destructive",
-        });
-        return;
       }
 
       // Convert form data to InsertHeroImage format
@@ -866,18 +850,9 @@ function HeroImagesManager() {
                               });
                               return;
                             }
-                            
-                            console.log('File selected for upload:', file.name);
                             setSelectedFile(file);
-                            
-                            // Create a temporary preview URL but don't set it as the final imageUrl
-                            const previewUrl = URL.createObjectURL(file);
-                            setFormData((prev) => ({ ...prev, imageUrl: previewUrl }));
-                            
-                            toast({
-                              title: "File Selected",
-                              description: `${file.name} ready for upload`,
-                            });
+                            const imageUrl = URL.createObjectURL(file);
+                            setFormData((prev) => ({ ...prev, imageUrl }));
                           }
                         }}
                       />
