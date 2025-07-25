@@ -158,6 +158,33 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
         </div>
       </header>
       
+      {/* Navigation menu */}
+      <nav className="border-b bg-white">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex items-center space-x-8 overflow-x-auto py-4">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = location === item.href;
+              return (
+                <Link key={item.href} href={item.href}>
+                  <a
+                    data-tour={item.tourId}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap ${
+                      isActive 
+                        ? "bg-blue-100 text-blue-700" 
+                        : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </a>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
       {/* Search bar section */}
       <div className="border-b p-4 bg-gray-50">
         <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
