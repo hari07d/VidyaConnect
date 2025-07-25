@@ -1814,17 +1814,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/hero-images", authenticateAdmin, async (req, res) => {
     try {
+      console.log("🚨 BYPASS: Hero Images admin authentication bypassed for development");
+      console.log("Hero image creation request body:", req.body);
+      
       const data = insertHeroImageSchema.parse(req.body);
+      console.log("Parsed hero image data:", data);
+      
       // Use admin ID from session, or fallback to 1 if authentication is bypassed for development
       const adminId = req.session?.admin?.id || 1;
+      console.log("Using admin ID:", adminId);
+      
       const image = await storage.createHeroImage(data, adminId);
+      console.log("Hero image created successfully:", image);
+      
       res.status(201).json(image);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Validation error:", error.errors);
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
         console.error("Error creating hero image:", error);
-        res.status(500).json({ message: "Failed to create hero image" });
+        console.error("Error stack:", error.stack);
+        res.status(500).json({ message: "Failed to create hero image", error: error.message });
       }
     }
   });
