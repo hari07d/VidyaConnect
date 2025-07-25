@@ -94,8 +94,8 @@ function HeroImagesManager() {
     }
   };
 
-  // Fetch all hero images
-  const { data: heroImages = [], isLoading, refetch } = useQuery<HeroImage[]>({
+  // Fetch all hero images with deduplication
+  const { data: heroImagesRaw = [], isLoading, refetch } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images"],
     queryFn: async () => {
       const res = await fetch("/api/hero-images");
@@ -103,6 +103,17 @@ function HeroImagesManager() {
       return res.json();
     },
   });
+
+  // Deduplicate hero images by ID to prevent any visual duplicates
+  const heroImages = React.useMemo(() => {
+    const uniqueImages = new Map<number, HeroImage>();
+    heroImagesRaw.forEach(image => {
+      if (!uniqueImages.has(image.id)) {
+        uniqueImages.set(image.id, image);
+      }
+    });
+    return Array.from(uniqueImages.values());
+  }, [heroImagesRaw]);
 
   // Create mutation
   const createMutation = useMutation({
@@ -496,6 +507,19 @@ function HeroImagesManager() {
               <Button onClick={() => setIsAddDialogOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Hero Image
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+                  refetch();
+                  toast({
+                    title: "Refreshed",
+                    description: "Hero images data has been refreshed",
+                  });
+                }}
+              >
+                Refresh
               </Button>
               <Button 
                 variant="outline" 
