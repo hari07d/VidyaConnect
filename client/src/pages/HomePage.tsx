@@ -181,26 +181,17 @@ export default function HomePage() {
               />
             </div>
           ) : (
-            // Fallback when no images in database - this should NOT show if admin has uploaded images
-            <div className="relative rounded-xl overflow-hidden shadow-lg">
-              <div className="mb-2 text-xs text-orange-600 bg-yellow-100 p-2 rounded">
-                ⚠ No images found in admin dashboard - showing fallback image
+            // Show message when no images are available - no fallback image
+            <div className="relative rounded-xl overflow-hidden shadow-lg bg-gradient-to-r from-orange-100 to-orange-50 p-8 text-center">
+              <div className="mb-4 text-sm text-orange-600 bg-yellow-100 p-3 rounded-lg inline-block">
+                ℹ️ No hero images configured - Add images through Admin Dashboard
               </div>
-              <FormattedImage 
-                src="/attached_assets/FB_IMG_1621519563855.jpg" 
-                alt="Temple teaching session" 
-                className="w-full h-[450px] object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-orange-900/70 to-transparent flex items-end">
-                <div className="p-8 text-white">
-                  <h2 className="text-3xl font-bold mb-2">
-                    <TranslatedText textKey="traditionalTeachings" defaultText="Traditional Teachings" />
-                  </h2>
-                  <p className="text-xl max-w-3xl text-white/90">
-                    <TranslatedText textKey="traditionalTeachingsDesc" defaultText="Experience the depth of ancient wisdom through authentic traditional education" />
-                  </p>
-                </div>
-              </div>
+              <h2 className="text-3xl font-bold mb-4 text-orange-800">
+                <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
+              </h2>
+              <p className="text-xl text-orange-700 max-w-3xl mx-auto">
+                <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
+              </p>
             </div>
           )}
         </div>
