@@ -45,7 +45,7 @@ import bcryptjs from 'bcryptjs';
 let stripe: Stripe | null = null;
 if (process.env.STRIPE_SECRET_KEY) {
   stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: "2025-01-27.acacia",
+    apiVersion: "2024-11-20.acacia",
   });
   console.log("Stripe initialized successfully");
 } else {
@@ -163,7 +163,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   const stripe = process.env.STRIPE_SECRET_KEY 
-    ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-01-27.acacia" }) 
+    ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-11-20.acacia" }) 
     : null;
   // Configure multer for file uploads
   const uploadStorage = multer.diskStorage({
@@ -2115,7 +2115,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sevaItem: 1, sevaBooking: 1, donation: 1, project: 1, galleryItem: 1, 
           event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
           wellnessMetric: 1, wellnessGoal: 1, liveStreamSettings: 1, liveStreamChannel: 1, 
-          liveStreamSchedule: 1, liveStreamDeity: 1, spiritualActivityType: 1, 
+          liveStreamSchedule: 1, liveStreamDeity: 1, 
           spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
           devoteeAchievement: 1, devoteeLevel: 1
         };
@@ -2184,7 +2184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sevaItem: 1, sevaBooking: 1, donation: 1, project: 1, galleryItem: 1, 
           event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
           wellnessMetric: 1, wellnessGoal: 1, liveStreamSettings: 1, liveStreamChannel: 1, 
-          liveStreamSchedule: 1, liveStreamDeity: 1, spiritualActivityType: 1, 
+          liveStreamSchedule: 1, liveStreamDeity: 1, 
           spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
           devoteeAchievement: 1, devoteeLevel: 1
         };

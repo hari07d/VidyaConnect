@@ -5,7 +5,6 @@ import { formatImageUrl } from "@/lib/utils";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { HeroImage } from "@shared/schema";
-
 import { ReactNode } from "react";
 
 interface HeroSectionProps {
@@ -29,7 +28,6 @@ export default function HeroSection({
   buttonText,
   height = 'lg',
 }: HeroSectionProps) {
-  // Unique height classes for different screen sizes and aspect ratios
   const heightClasses = {
     sm: 'h-[300px] sm:h-[360px] md:h-[420px] lg:h-[480px] xl:h-[520px]',
     md: 'h-[380px] sm:h-[450px] md:h-[520px] lg:h-[600px] xl:h-[680px] 2xl:h-[720px]',
@@ -41,7 +39,6 @@ export default function HeroSection({
   const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
   const hasMultipleImages = images && images.length > 1;
 
-  // Detect image aspect ratio for unique sizing
   const detectImageAspectRatio = (imgSrc: string) => {
     const img = new Image();
     img.onload = () => {
@@ -57,146 +54,143 @@ export default function HeroSection({
     img.src = imgSrc;
   };
   
-  // Auto-rotate images if we have multiple
   useEffect(() => {
     if (!hasMultipleImages) return;
     
     const interval = setInterval(() => {
       setIsAnimating(true);
       
-      // Change image after animation starts
       setTimeout(() => {
         setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
       }, 300);
       
-      // Reset animation state after transition completes
       setTimeout(() => {
         setIsAnimating(false);
       }, 1500);
-      
-    }, 7000); // Change image every 7 seconds
-    
+    }, 8000);
+
     return () => clearInterval(interval);
-  }, [hasMultipleImages, images?.length]);
-  
+  }, [hasMultipleImages, images.length]);
+
+  useEffect(() => {
+    if (images && images.length > 0) {
+      const currentImage = images[currentImageIndex];
+      if (currentImage) {
+        detectImageAspectRatio(formatImageUrl(currentImage.imageUrl));
+      }
+    } else if (imageUrl) {
+      detectImageAspectRatio(formatImageUrl(imageUrl));
+    }
+  }, [currentImageIndex, images, imageUrl]);
+
   const nextImage = () => {
-    if (!hasMultipleImages || isAnimating) return;
+    if (isAnimating || !hasMultipleImages) return;
     setIsAnimating(true);
     
-    // Change image after animation starts
     setTimeout(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 200);
     
-    // Reset animation state after transition completes
     setTimeout(() => {
       setIsAnimating(false);
     }, 1000);
   };
-  
+
   const prevImage = () => {
-    if (!hasMultipleImages || isAnimating) return;
+    if (isAnimating || !hasMultipleImages) return;
     setIsAnimating(true);
     
-    // Change image after animation starts
     setTimeout(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length);
     }, 200);
     
-    // Reset animation state after transition completes
     setTimeout(() => {
       setIsAnimating(false);
     }, 1000);
   };
+
+  const dynamicHeightClass = heightClasses[height];
   
-  // ALWAYS prioritize database images over fallback
   const currentImageUrl = images && images.length > 0 
-    ? images[currentImageIndex]?.imageUrl 
-    : imageUrl || '/attached_assets/FB_IMG_1621519563855.jpg';
-
-  // Detect aspect ratio when image changes
-  useEffect(() => {
-    if (currentImageUrl && !currentImageUrl.startsWith('blob:')) {
-      detectImageAspectRatio(currentImageUrl);
-    }
-  }, [currentImageUrl]);
-
-  // Get unique CSS class based on image aspect ratio
-  const getImageSizeClass = () => {
-    const baseClass = 'hero-image-responsive';
-    const aspectClass = `hero-image-${imageAspectRatio}`;
-    return `${baseClass} ${aspectClass}`;
-  };
-
-
+    ? formatImageUrl(images[currentImageIndex]?.imageUrl || '') 
+    : formatImageUrl(imageUrl || '');
 
   return (
-    <div className="flex flex-col w-full">
-      {/* Hero Image Container with Enhanced Effects */}
-      <div className={`hero-container relative ${heightClasses[height]} overflow-hidden bg-orange-50/30 divine-bg-pattern sacred-geometry-bg temple-gradient-bg`}></div>
-        <div className="absolute inset-0 z-0">
-          <div className={`relative w-full h-full transition-all duration-1000 ${isAnimating ? 'opacity-80 scale-[1.05]' : 'opacity-100'}`}>
-            <FormattedImage 
-              src={currentImageUrl} 
-              alt={hasMultipleImages ? (images[currentImageIndex]?.altText || "Hero background") : "Hero background"} 
-              className={`${getImageSizeClass()} transform transition-all duration-1000 ${isAnimating ? 'blur-[2px] scale-105' : 'scale-100'}`}
-            />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/40" />
-          <div className="absolute inset-0 divine-rays lotus-petal-bg opacity-60" />
-          <div className="absolute inset-0 temple-pattern-overlay" />
-        </div>
-        
-        {/* Navigation Controls - Only show inside image */}
-        {hasMultipleImages && (
+    <div className="relative w-full bg-amber-50">
+      <div className={`relative w-full ${dynamicHeightClass} overflow-hidden bg-gradient-to-br from-orange-50 to-amber-100`}>
+        {currentImageUrl && (
           <>
-            <button 
-              onClick={prevImage} 
-              className="absolute left-[16px] sm:left-[30px] md:left-[60px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[40px] w-[40px] sm:h-[56px] sm:w-[56px] md:h-[80px] md:w-[80px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-[2px] md:border-[3px] border-white/20 hover:border-white/40"
-              aria-label="Previous image"
-            >
-              <ChevronLeft className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
-            </button>
-            <button 
-              onClick={nextImage} 
-              className="absolute right-[16px] sm:right-[30px] md:right-[60px] top-1/2 transform -translate-y-1/2 z-30 bg-orange-600/90 hover:bg-orange-700 text-white h-[40px] w-[40px] sm:h-[56px] sm:w-[56px] md:h-[80px] md:w-[80px] flex items-center justify-center rounded-full shadow-xl transition-all duration-200 hover:scale-110 border-[2px] md:border-[3px] border-white/20 hover:border-white/40"
-              aria-label="Next image"
-            >
-              <ChevronRight className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
-            </button>
-            
-            {/* Image indicators */}
-            <div className="absolute bottom-[16px] sm:bottom-[24px] md:bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex space-x-[10px] sm:space-x-[16px] md:space-x-[20px] bg-black/40 backdrop-blur-sm px-[16px] py-[8px] sm:px-[24px] sm:py-[12px] md:px-[32px] md:py-[16px] rounded-full border border-white/10 shadow-lg">
-              {images.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => {
-                    if (index === currentImageIndex || isAnimating) return;
-                    setIsAnimating(true);
-                    
-                    setTimeout(() => {
-                      setCurrentImageIndex(index);
-                    }, 200);
-                    
-                    setTimeout(() => {
-                      setIsAnimating(false);
-                    }, 1000);
-                  }}
-                  className={`w-[12px] h-[12px] sm:w-[16px] sm:h-[16px] md:w-[24px] md:h-[24px] rounded-full transition-all duration-300 ${
-                    index === currentImageIndex 
-                      ? 'bg-orange-600 scale-125 ring-[2px] md:ring-[3px] ring-white' 
-                      : 'bg-white/70 hover:bg-white hover:scale-110'
-                  } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-                  aria-label={`Go to image ${index + 1}`}
-                  disabled={isAnimating}
-                />
-              ))}
+            <div className={`absolute inset-0 transition-all duration-700 ${isAnimating ? 'scale-110 opacity-50' : 'scale-100 opacity-100'}`}>
+              <FormattedImage
+                src={currentImageUrl}
+                alt="Hero section background"
+                className="w-full h-full object-cover"
+                style={{
+                  filter: isAnimating ? 'blur(3px) brightness(0.6)' : 'brightness(0.8)',
+                  transition: 'all 700ms ease-in-out'
+                }}
+              />
             </div>
+            
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-orange-900/30 via-transparent to-amber-900/40"></div>
+            
+            {hasMultipleImages && (
+              <>
+                <button
+                  onClick={prevImage}
+                  disabled={isAnimating}
+                  className={`absolute left-[16px] sm:left-[24px] md:left-[40px] top-1/2 transform -translate-y-1/2 z-30 ${
+                    isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
+                  } bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white p-[8px] sm:p-[12px] md:p-[16px] rounded-full shadow-lg border border-white/20 transition-all duration-300`}
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
+                </button>
+                
+                <button
+                  onClick={nextImage}
+                  disabled={isAnimating}
+                  className={`absolute right-[16px] sm:right-[24px] md:right-[40px] top-1/2 transform -translate-y-1/2 z-30 ${
+                    isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
+                  } bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white p-[8px] sm:p-[12px] md:p-[16px] rounded-full shadow-lg border border-white/20 transition-all duration-300`}
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
+                </button>
+                
+                <div className="absolute bottom-[16px] sm:bottom-[24px] md:bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex space-x-[10px] sm:space-x-[16px] md:space-x-[20px] bg-black/40 backdrop-blur-sm px-[16px] py-[8px] sm:px-[24px] sm:py-[12px] md:px-[32px] md:py-[16px] rounded-full border border-white/10 shadow-lg">
+                  {images.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => {
+                        if (index === currentImageIndex || isAnimating) return;
+                        setIsAnimating(true);
+                        
+                        setTimeout(() => {
+                          setCurrentImageIndex(index);
+                        }, 200);
+                        
+                        setTimeout(() => {
+                          setIsAnimating(false);
+                        }, 1000);
+                      }}
+                      className={`w-[12px] h-[12px] sm:w-[16px] sm:h-[16px] md:w-[24px] md:h-[24px] rounded-full transition-all duration-300 ${
+                        index === currentImageIndex 
+                          ? 'bg-orange-600 scale-125 ring-[2px] md:ring-[3px] ring-white' 
+                          : 'bg-white/70 hover:bg-white hover:scale-110'
+                      } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                      aria-label={`Go to image ${index + 1}`}
+                      disabled={isAnimating}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </>
         )}
       </div>
       
-      {/* Text Content - Below the image */}
       <div className="w-full bg-amber-50 border-t-[3px] sm:border-t-[4px] border-orange-600">
         <div className="container mx-auto px-[16px] sm:px-[20px] py-[24px] sm:py-[32px] md:py-[48px]">
           <div className="text-center max-w-[1000px] mx-auto space-y-[16px] sm:space-y-[24px] md:space-y-[32px]">
