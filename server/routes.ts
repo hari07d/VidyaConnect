@@ -1815,7 +1815,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/hero-images", authenticateAdmin, async (req, res) => {
     try {
       const data = insertHeroImageSchema.parse(req.body);
-      const image = await storage.createHeroImage(data, req.session.admin.id);
+      // Use admin ID from session, or fallback to 1 if authentication is bypassed for development
+      const adminId = req.session?.admin?.id || 1;
+      const image = await storage.createHeroImage(data, adminId);
       res.status(201).json(image);
     } catch (error) {
       if (error instanceof z.ZodError) {
