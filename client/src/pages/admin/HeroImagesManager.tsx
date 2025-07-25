@@ -454,6 +454,54 @@ function HeroImagesManager() {
     }
   };
 
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        toast({
+          title: "Invalid File Type",
+          description: "Please select a valid image file (JPEG, PNG, GIF, or WebP)",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Validate file size (max 10MB)
+      const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+      if (file.size > maxSize) {
+        toast({
+          title: "File Too Large",
+          description: "Please select an image smaller than 10MB",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Generate a unique filename to prevent conflicts
+      const timestamp = Date.now();
+      const fileExtension = file.name.split('.').pop();
+      const uniqueFilename = `${timestamp}_${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+
+      // Create a new file with the unique name
+      const renamedFile = new File([file], uniqueFilename, { type: file.type });
+
+      setSelectedFile(renamedFile);
+
+      // Create preview URL for display (this is temporary and only for preview)
+      const previewUrl = URL.createObjectURL(file);
+      setFormData(prev => ({ ...prev, imageUrl: previewUrl }));
+
+      console.log("File selected for upload:", {
+        originalName: file.name,
+        uniqueName: uniqueFilename,
+        size: file.size,
+        type: file.type,
+        previewUrl
+      });
+    }
+  };
 
 
   return (
@@ -865,7 +913,8 @@ function HeroImagesManager() {
                     </div>
                     <p className="text-sm text-gray-500">
                       Supported formats: JPG, PNG, WebP (Max 5MB)
-                    </p>
+                    </p>```text
+
                   </div>
                 </div>
 
@@ -985,10 +1034,7 @@ function HeroImagesManager() {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        setSelectedFile(file);
-                        // Create URL for preview
-                        const imageUrl = URL.createObjectURL(file);
-                        setFormData((prev) => ({ ...prev, imageUrl }));
+                        handleFileSelect(e);
                       }
                     }}
                   />

@@ -196,18 +196,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         originalName: req.file.originalname,
         filename: req.file.filename,
         size: req.file.size,
-        mimetype: req.file.mimetype
+        mimetype: req.file.mimetype,
+        path: req.file.path
       });
+
+      // Ensure the file actually exists at the expected location
+      const expectedPath = path.join(process.cwd(), 'attached_assets', req.file.filename);
+      if (!fs.existsSync(expectedPath)) {
+        console.error('File was not saved at expected location:', expectedPath);
+        return res.status(500).json({ message: 'File upload failed - file not found at expected location' });
+      }
 
       // Return the path to the uploaded file
       const filePath = `/attached_assets/${req.file.filename}`;
-      console.log('Returning file path:', filePath);
+      console.log('File confirmed at location, returning file path:', filePath);
 
       res.json({ 
         url: filePath,
         filename: req.file.filename,
         originalName: req.file.originalname,
-        size: req.file.size
+        size: req.file.size,
+        success: true
       });
     } catch (error) {
       console.error('File upload error:', error);
@@ -2013,7 +2022,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Auto-cleanup blob URLs on hero images fetch
   app.get("/api/hero-images", async (req, res) => {
     try {
       const page = req.query.page as string;
@@ -2028,15 +2036,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Auto-cleanup any blob URLs found in database
       const validImages = [];
+      let cleanedCount = 0;
+      
       for (const image of images) {
-        if (image.imageUrl.startsWith('blob:')) {
+        if (image.imageUrl && image.imageUrl.startsWith('blob:')) {
           console.log(`Auto-removing blob URL from database: ${image.imageUrl}`);
-          await storage.deleteHeroImage(image.id);
+          try {
+            await storage.deleteHeroImage(image.id);
+            cleanedCount++;
+          } catch (error) {
+            console.error(`Failed to delete blob URL image ${image.id}:`, error);
+          }
           continue;
         }
+        
+        // Also check for missing files
+        if (image.imageUrl && image.imageUrl.startsWith('/attached_assets/')) {
+          const filePath = path.join(process.cwd(), image.imageUrl.substring(1));
+          if (!fs.existsSync(filePath)) {
+            console.log(`Auto-removing database entry for missing file: ${image.imageUrl}`);
+            try {
+              await storage.deleteHeroImage(image.id);
+              cleanedCount++;
+            } catch (error) {
+              console.error(`Failed to delete missing file image ${image.id}:`, error);
+            }
+            continue;
+          }
+        }
+        
         if (image.isActive) {
           validImages.push(image);
         }
+      }
+
+      if (cleanedCount > 0) {
+        console.log(`Auto-cleaned ${cleanedCount} invalid hero image entries`);
       }
 
       console.log(`Found ${validImages.length} valid hero images${page ? ` for page "${page}"` : ''}`);
