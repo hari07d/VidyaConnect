@@ -6,6 +6,13 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 
 ## Recent Changes
 
+**July 26, 2025:**
+- **Simplified Crop Functionality**: Replaced complex manual crop editor with user-friendly preset crop options
+- **6 Preset Crop Styles**: Added Center, Top Half, Bottom Half, Left Side, Right Side, and Square Center crop presets
+- **Improved User Experience**: Simple click-to-select crop interface instead of complex drag-and-draw controls
+- **Better Error Handling**: Fixed TypeScript errors and improved API request handling in crop functionality
+- **Enhanced Crop UI**: Clean, intuitive interface with visual crop option descriptions
+
 **January 25, 2025:**
 - **Canvas Dependency Issue Fixed**: Resolved critical startup failure due to missing system dependencies for canvas library
 - **Implemented Fallback Image Analysis**: Added graceful degradation when canvas library unavailable, ensuring app stability
