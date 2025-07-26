@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle, Upload, Sparkles } from "lucide-react";
+import { Pencil, Trash2, PlusCircle, Image as ImageIcon, CheckCircle2, XCircle, Upload, Sparkles, Scissors } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,7 +26,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { FormattedImage } from "@/components/ui/formatted-image";
-import { IntelligentCropManager } from "@/components/IntelligentCropManager";
+import { IntelligentCropManager } from '@/components/IntelligentCropManager';
+import { ManualCropEditor } from '@/components/ManualCropEditor';
 import { HeroImage, InsertHeroImage } from "@shared/schema";
 import { withAdminAuth } from "@/lib/adminAuth";
 
@@ -48,6 +49,7 @@ function HeroImagesManager() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isCropDialogOpen, setIsCropDialogOpen] = useState(false);
+  const [isManualCropDialogOpen, setIsManualCropDialogOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<HeroImage | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -926,242 +928,4 @@ function HeroImagesManager() {
                     </div>
                     <p className="text-sm text-gray-500">
                       Supported formats: JPG, PNG, WebP (Max 5MB)
-                    </p>```text
-
-                  </div>
-                </div>
-
-                {formData.imageUrl && (
-                  <div className="mt-4">
-                    <p className="text-sm font-medium mb-2">Preview:</p>
-                    <div className="relative h-48 w-full overflow-hidden rounded-lg border">
-                      <FormattedImage 
-                        src={formData.imageUrl} 
-                        alt="Preview" 
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    {selectedFile && (
-                      <div className="mt-2 text-sm text-gray-600">
-                        <p>File: {selectedFile.name}</p>
-                        <p>Size: {(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="altText">Alt Text (Optional)</Label>
-                <Input
-                  id="altText"
-                  name="altText"
-                  value={formData.altText || ""}
-                  onChange={handleInputChange}
-                  placeholder="Alternative text for accessibility"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="page">Target Page *</Label>
-                  <Select value={formData.page} onValueChange={(value) => handleSelectChange("page", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a page" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="home">🏠 Home</SelectItem>
-                      <SelectItem value="temple">🕉️ Temple</SelectItem>
-                      <SelectItem value="seva">🙏 Seva</SelectItem>
-                      <SelectItem value="education">📚 Education</SelectItem>
-                      <SelectItem value="wellness">💆 Wellness</SelectItem>
-                      <SelectItem value="contact">📞 Contact</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="position">Display Position</Label>
-                  <Input
-                    id="position"
-                    name="position"
-                    type="number"
-                    min="0"
-                    max="99"
-                    value={formData.position}
-                    onChange={handleNumberInputChange}
-                    placeholder="0"
-                  />
-                  <p className="text-xs text-gray-500">Lower numbers appear first</p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="isActive"
-                  checked={formData.isActive}
-                  onCheckedChange={handleCheckboxChange}
-                />
-                <Label htmlFor="isActive">Active (visible on website)</Label>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => {
-                setIsAddDialogOpen(false);
-                resetForm();
-              }}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={createMutation.isPending || !formData.title || !selectedFile}>
-                {createMutation.isPending ? "Creating..." : "Create Hero Image"}
-              </Button>
-            </DialogFooter>
-          </form></DialogContent>
-      </Dialog>
-
-      {/* Edit Hero Image Dialog */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Edit Hero Image</DialogTitle>
-            <DialogDescription>Update the hero image details.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleEditSubmit}>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label htmlFor="edit-title">Title</Label>
-                <Input
-                  id="edit-title"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="edit-imageUpload">Image Upload</Label>
-                <div className="border border-input p-2 rounded-md">
-                  <Input
-                    id="edit-imageUpload"
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        handleFileSelect(e);
-                      }
-                    }}
-                  />
-                </div>
-                {formData.imageUrl && (
-                  <div className="mt-2">
-                    <p className="text-sm text-muted-foreground mb-1">Preview:</p>
-                    <div className="relative h-32 w-full overflow-hidden rounded-md border">
-                      <FormattedImage 
-                        src={formData.imageUrl} 
-                        alt="Preview" 
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="edit-page">Page</Label>
-                  <Select value={formData.page} onValueChange={(value) => handleSelectChange("page", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a page" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="home">Home</SelectItem>
-                      <SelectItem value="temple">Temple</SelectItem>
-                      <SelectItem value="seva">Seva</SelectItem>
-                      <SelectItem value="education">Education</SelectItem>
-                      <SelectItem value="wellness">Wellness</SelectItem>
-                      <SelectItem value="contact">Contact</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="edit-position">Position</Label>
-                  <Input
-                    id="edit-position"
-                    name="position"
-                    type="number"
-                    min="0"
-                    value={formData.position}
-                    onChange={handleNumberInputChange}
-                  />
-                </div>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="edit-isActive"
-                  checked={formData.isActive}
-                  onCheckedChange={handleCheckboxChange}
-                />
-                <Label htmlFor="edit-isActive">Active</Label>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? "Updating..." : "Update"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Confirm Deletion</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete the hero image "{selectedImage?.title}"? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={deleteMutation.isPending}>
-              {deleteMutation.isPending ? "Deleting..." : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Intelligent Cropping Dialog */}
-      <Dialog open={isCropDialogOpen} onOpenChange={setIsCropDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-purple-600" />
-              Intelligent Image Cropping
-            </DialogTitle>
-            <DialogDescription>
-              AI-powered image analysis and cropping suggestions for optimal visual composition
-            </DialogDescription>
-          </DialogHeader>
-          
-          {selectedImage && (
-            <IntelligentCropManager 
-              heroImage={selectedImage}
-              onImageUpdated={(updatedImage) => {
-                setSelectedImage(updatedImage);
-                // Refresh the hero images list
-                queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
-              }}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-    </AdminLayout>
-  );
-}
-
-export default withAdminAuth(HeroImagesManager);
+                    </p>
