@@ -3484,6 +3484,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const heroImageId = parseInt(req.params.id);
       const { cropArea } = req.body;
 
+      console.log(`📸 Manual crop request for image ${heroImageId}:`, cropArea);
+
       if (isNaN(heroImageId)) {
         return res.status(400).json({ message: "Invalid hero image ID" });
       }
@@ -3493,8 +3495,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid crop area data" });
       }
 
-      console.log(`Applying manual crop to hero image ${heroImageId}:`, cropArea);
+      // Validate crop area bounds
+      if (cropArea.x < 0 || cropArea.y < 0 || cropArea.width <= 0 || cropArea.height <= 0 ||
+          cropArea.x + cropArea.width > 1 || cropArea.y + cropArea.height > 1) {
+        return res.status(400).json({ message: "Crop area is out of bounds" });
+      }
+
+      console.log(`✂️ Applying manual crop to hero image ${heroImageId}:`, cropArea);
       const updatedImage = await storage.applyManualCrop(heroImageId, cropArea);
+      
+      console.log(`✅ Manual crop applied successfully to image ${heroImageId}`);
       
       res.json({
         success: true,
@@ -3502,7 +3512,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         heroImage: updatedImage
       });
     } catch (error) {
-      console.error("Error applying manual crop:", error);
+      console.error("❌ Error applying manual crop:", error);
       res.status(500).json({ 
         success: false,
         message: "Failed to apply manual crop",
