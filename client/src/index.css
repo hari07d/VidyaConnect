@@ -473,6 +473,183 @@
   }
 }
 
+/* Advanced visual effect animations */
+@keyframes aurora-shift {
+  0%, 100% { 
+    background-position: 0% 50%; 
+    opacity: 0.3;
+  }
+  25% { 
+    background-position: 100% 50%; 
+    opacity: 0.6;
+  }
+  50% { 
+    background-position: 100% 100%; 
+    opacity: 0.4;
+  }
+  75% { 
+    background-position: 0% 100%; 
+    opacity: 0.7;
+  }
+}
+
+@keyframes mandala-pulse {
+  0%, 100% { 
+    transform: scale(1) rotate(0deg);
+    opacity: 0.1;
+  }
+  25% { 
+    transform: scale(1.1) rotate(5deg);
+    opacity: 0.3;
+  }
+  50% { 
+    transform: scale(1.2) rotate(10deg);
+    opacity: 0.2;
+  }
+  75% { 
+    transform: scale(1.05) rotate(-5deg);
+    opacity: 0.4;
+  }
+}
+
+@keyframes mandala-rotate {
+  0% { 
+    transform: rotate(0deg) scale(1);
+  }
+  25% { 
+    transform: rotate(90deg) scale(1.05);
+  }
+  50% { 
+    transform: rotate(180deg) scale(1.1);
+  }
+  75% { 
+    transform: rotate(270deg) scale(1.05);
+  }
+  100% { 
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes cosmic-drift {
+  0% {
+    background-position: 0% 0%;
+    filter: hue-rotate(0deg);
+  }
+  25% {
+    background-position: 100% 0%;
+    filter: hue-rotate(90deg);
+  }
+  50% {
+    background-position: 100% 100%;
+    filter: hue-rotate(180deg);
+  }
+  75% {
+    background-position: 0% 100%;
+    filter: hue-rotate(270deg);
+  }
+  100% {
+    background-position: 0% 0%;
+    filter: hue-rotate(360deg);
+  }
+}
+
+@keyframes crystal-fractal {
+  0% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1) saturate(1);
+  }
+  25% {
+    transform: scale(1.05) rotate(3deg);
+    filter: brightness(1.2) saturate(1.5);
+  }
+  50% {
+    transform: scale(0.95) rotate(-2deg);
+    filter: brightness(0.8) saturate(2);
+  }
+  75% {
+    transform: scale(1.02) rotate(1deg);
+    filter: brightness(1.1) saturate(1.3);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1) saturate(1);
+  }
+}
+
+@keyframes phoenix-rise {
+  0% {
+    transform: translateY(20px) scale(0.95) rotate(-2deg);
+    filter: brightness(0.7) hue-rotate(0deg);
+    opacity: 0.6;
+  }
+  25% {
+    transform: translateY(-5px) scale(1.02) rotate(1deg);
+    filter: brightness(1.2) hue-rotate(15deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-15px) scale(1.05) rotate(-1deg);
+    filter: brightness(1.5) hue-rotate(30deg);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-8px) scale(1.01) rotate(2deg);
+    filter: brightness(1.1) hue-rotate(45deg);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(20px) scale(0.95) rotate(-2deg);
+    filter: brightness(0.7) hue-rotate(60deg);
+    opacity: 0.6;
+  }
+}
+
+@keyframes ripple-effect {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4);
+  }
+  25% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(255, 215, 0, 0.2);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 20px rgba(255, 140, 0, 0.1);
+  }
+  75% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 30px rgba(255, 69, 0, 0.05);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 40px rgba(255, 0, 0, 0);
+  }
+}
+
+@keyframes wave-motion {
+  0% {
+    transform: translateX(0) skewX(0deg);
+    filter: hue-rotate(0deg);
+  }
+  25% {
+    transform: translateX(5px) skewX(2deg);
+    filter: hue-rotate(15deg);
+  }
+  50% {
+    transform: translateX(-3px) skewX(-1deg);
+    filter: hue-rotate(30deg);
+  }
+  75% {
+    transform: translateX(2px) skewX(1deg);
+    filter: hue-rotate(45deg);
+  }
+  100% {
+    transform: translateX(0) skewX(0deg);
+    filter: hue-rotate(60deg);
+  }
+}
+
 /* Divine light rays effect */
 @keyframes divine-rays {
   0% {
@@ -500,6 +677,27 @@
               radial-gradient(circle at 70% 30%, rgba(255,215,0,0.03) 0%, transparent 50%);
   pointer-events: none;
   animation: divine-rays 30s linear infinite;
+}
+
+/* Advanced effect applications */
+.hero-image-responsive.crystal-effect {
+  animation: crystal-fractal 6s ease-in-out infinite;
+}
+
+.hero-image-responsive.phoenix-effect {
+  animation: phoenix-rise 8s ease-in-out infinite;
+}
+
+.hero-image-responsive.ripple-effect {
+  animation: ripple-effect 4s ease-in-out infinite;
+}
+
+.hero-image-responsive.wave-effect {
+  animation: wave-motion 5s ease-in-out infinite;
+}
+
+.hero-image-responsive.cosmic-effect {
+  animation: cosmic-drift 12s ease-in-out infinite;
 }
 
 /* Spiritual ambience overlay */

@@ -37,8 +37,8 @@ export default function HeroSection({
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
-  const [visualEffect, setVisualEffect] = useState<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate'>('fade');
-  const [overlayEffect, setOverlayEffect] = useState<'gradient' | 'particles' | 'divine' | 'classic'>('classic');
+  const [visualEffect, setVisualEffect] = useState<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'>('fade');
+  const [overlayEffect, setOverlayEffect] = useState<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'>('classic');
   const hasMultipleImages = images && images.length > 1;
 
   const detectImageAspectRatio = (imgSrc: string) => {
@@ -63,8 +63,8 @@ export default function HeroSection({
       setIsAnimating(true);
       
       // Rotate visual effects
-      const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate'> = ['fade', 'slide', 'zoom', 'blur', 'rotate'];
-      const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic'> = ['gradient', 'particles', 'divine', 'classic'];
+      const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'> = ['fade', 'slide', 'zoom', 'blur', 'rotate', 'spiral', 'ripple', 'wave', 'crystal', 'phoenix'];
+      const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora', 'mandala'];
       
       setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
       setOverlayEffect(overlays[Math.floor(Math.random() * overlays.length)]);
@@ -135,6 +135,11 @@ export default function HeroSection({
                 : visualEffect === 'slide' ? 'translate-x-8 opacity-40'
                 : visualEffect === 'rotate' ? 'rotate-1 scale-105 opacity-40'
                 : visualEffect === 'blur' ? 'scale-105 opacity-30'
+                : visualEffect === 'spiral' ? 'rotate-12 scale-110 opacity-35'
+                : visualEffect === 'ripple' ? 'scale-150 opacity-25'
+                : visualEffect === 'wave' ? 'skew-x-3 scale-105 opacity-40'
+                : visualEffect === 'crystal' ? 'scale-110 rotate-2 opacity-30'
+                : visualEffect === 'phoenix' ? 'scale-120 rotate-6 opacity-20'
                 : 'scale-110 opacity-50'
                 : 'scale-100 opacity-100'
             }`}>
@@ -153,6 +158,11 @@ export default function HeroSection({
                     ? visualEffect === 'blur' ? 'blur(8px) brightness(0.6) contrast(1.2)' 
                     : visualEffect === 'zoom' ? 'brightness(0.5) saturate(1.5)'
                     : visualEffect === 'rotate' ? 'blur(1px) brightness(0.7) hue-rotate(15deg)'
+                    : visualEffect === 'spiral' ? 'blur(3px) brightness(0.4) hue-rotate(45deg) saturate(2)'
+                    : visualEffect === 'ripple' ? 'blur(12px) brightness(0.3) contrast(1.8) sepia(0.3)'
+                    : visualEffect === 'wave' ? 'blur(2px) brightness(0.6) hue-rotate(30deg) saturate(1.5)'
+                    : visualEffect === 'crystal' ? 'brightness(0.4) contrast(1.5) saturate(2) hue-rotate(60deg)'
+                    : visualEffect === 'phoenix' ? 'brightness(0.2) contrast(2) saturate(3) hue-rotate(90deg) blur(4px)'
                     : 'blur(2px) brightness(0.7)' 
                     : 'brightness(0.85) contrast(1.1) saturate(1.2)',
                   transition: 'all 800ms cubic-bezier(0.4, 0, 0.2, 1)',
@@ -228,10 +238,20 @@ export default function HeroSection({
                       {visualEffect === 'fade' ? '✨ Fade' : 
                        visualEffect === 'slide' ? '🌊 Slide' :
                        visualEffect === 'zoom' ? '🔍 Zoom' :
-                       visualEffect === 'blur' ? '💫 Blur' : '🌀 Rotate'} • 
+                       visualEffect === 'blur' ? '💫 Blur' : 
+                       visualEffect === 'rotate' ? '🌀 Rotate' :
+                       visualEffect === 'spiral' ? '🌪️ Spiral' :
+                       visualEffect === 'ripple' ? '💧 Ripple' :
+                       visualEffect === 'wave' ? '🌊 Wave' :
+                       visualEffect === 'crystal' ? '💎 Crystal' : '🔥 Phoenix'} • 
                       {overlayEffect === 'gradient' ? 'Classic' :
                        overlayEffect === 'particles' ? 'Cosmic' :
-                       overlayEffect === 'divine' ? 'Divine' : 'Traditional'}
+                       overlayEffect === 'divine' ? 'Divine' :
+                       overlayEffect === 'classic' ? 'Traditional' :
+                       overlayEffect === 'cosmic' ? 'Stellar' :
+                       overlayEffect === 'temple' ? 'Sacred' :
+                       overlayEffect === 'mystical' ? 'Mystical' :
+                       overlayEffect === 'aurora' ? 'Aurora' : 'Mandala'}
                     </span>
                   </div>
                   
@@ -245,8 +265,10 @@ export default function HeroSection({
                           setIsAnimating(true);
                           
                           // Change effect on manual navigation
-                          const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate'> = ['fade', 'slide', 'zoom', 'blur', 'rotate'];
+                          const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'> = ['fade', 'slide', 'zoom', 'blur', 'rotate', 'spiral', 'ripple', 'wave', 'crystal', 'phoenix'];
+                          const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora', 'mandala'];
                           setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
+                          setOverlayEffect(overlays[Math.floor(Math.random() * overlays.length)]);
                           
                           setTimeout(() => {
                             setCurrentImageIndex(index);
