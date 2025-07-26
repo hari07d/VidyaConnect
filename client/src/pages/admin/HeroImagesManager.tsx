@@ -31,8 +31,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
 import { withAdminAuth } from "@/lib/adminAuth";
-import { ManualCropEditor } from "@/components/ManualCropEditor";
-import { PreUploadCropEditor } from "@/components/PreUploadCropEditor";
+import { SimpleCropEditor } from '@/components/SimpleCropEditor';
+import { PreUploadCropEditor } from '@/components/PreUploadCropEditor';
 
 type HeroImageFormData = {
   title: string;
@@ -222,7 +222,7 @@ function HeroImagesManager() {
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!selectedFile) {
       toast({
         title: "Error",
@@ -234,7 +234,7 @@ function HeroImagesManager() {
 
     try {
       const uploadedUrl = await uploadFile(selectedFile);
-      
+
       const imageData: InsertHeroImage = {
         title: formData.title,
         description: formData.description || null,
@@ -258,7 +258,7 @@ function HeroImagesManager() {
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!editingImage) return;
 
     const updates: Partial<InsertHeroImage> = {
@@ -337,7 +337,7 @@ function HeroImagesManager() {
                       credentials: 'include'
                     });
                     const result = await response.json();
-                    
+
                     if (result.success) {
                       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
                       refetch();
@@ -744,13 +744,14 @@ function HeroImagesManager() {
             </DialogDescription>
           </DialogHeader>
           {selectedImageForCrop && (
-            <ManualCropEditor
+            <SimpleCropEditor
               heroImage={selectedImageForCrop}
               onImageUpdated={(updatedImage) => {
                 queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
                 setSelectedImageForCrop(null);
                 refetch();
               }}
+              onCancel={() => setSelectedImageForCrop(null)}
             />
           )}
         </DialogContent>
