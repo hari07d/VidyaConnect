@@ -32,6 +32,7 @@ import { FormattedImage } from "@/components/ui/formatted-image";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
 import { withAdminAuth } from "@/lib/adminAuth";
 import { ManualCropEditor } from "@/components/ManualCropEditor";
+import { PreUploadCropEditor } from "@/components/PreUploadCropEditor";
 
 type HeroImageFormData = {
   title: string;
@@ -295,8 +296,6 @@ function HeroImagesManager() {
       return;
     }
 
-    const previewUrl = URL.createObjectURL(selectedFile);
-    setPreUploadImageUrl(previewUrl);
     setShowPreUploadCrop(true);
   };
 
@@ -692,29 +691,23 @@ function HeroImagesManager() {
       {/* Pre-Upload Manual Crop Dialog */}
       <Dialog open={showPreUploadCrop} onOpenChange={setShowPreUploadCrop}>
         <DialogContent className="sm:max-w-[900px] max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Crop Image Before Upload</DialogTitle>
-            <DialogDescription>
-              Crop your image before uploading to get the perfect frame.
-            </DialogDescription>
-          </DialogHeader>
-          {preUploadImageUrl && (
-            <div className="space-y-4">
-              {/* You would need to create a PreUploadCropEditor component similar to ManualCropEditor */}
-              <div className="text-center text-muted-foreground">
-                Pre-upload crop functionality will be available here.
-                <br />
-                For now, you can upload the image and then use the crop function.
-              </div>
-              <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={() => setShowPreUploadCrop(false)}>
-                  Cancel
-                </Button>
-                <Button onClick={() => setShowPreUploadCrop(false)}>
-                  Skip Crop & Upload
-                </Button>
-              </div>
-            </div>
+          {selectedFile && (
+            <PreUploadCropEditor
+              imageFile={selectedFile}
+              onCropComplete={(croppedFile) => {
+                setSelectedFile(croppedFile);
+                const newPreviewUrl = URL.createObjectURL(croppedFile);
+                setFormData(prev => ({ ...prev, imageUrl: newPreviewUrl }));
+                setShowPreUploadCrop(false);
+                toast({
+                  title: "Image cropped successfully",
+                  description: "Your cropped image is ready to upload",
+                });
+              }}
+              onCancel={() => {
+                setShowPreUploadCrop(false);
+              }}
+            />
           )}
         </DialogContent>
       </Dialog>

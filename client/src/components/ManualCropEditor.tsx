@@ -251,7 +251,7 @@ export function ManualCropEditor({ heroImage, onImageUpdated }: ManualCropEditor
                   
                   {/* Crop selection */}
                   <div
-                    className="absolute border-2 border-white bg-transparent"
+                    className="absolute border-2 border-white bg-transparent shadow-lg"
                     style={{
                       left: `${cropArea.x}%`,
                       top: `${cropArea.y}%`,
@@ -261,13 +261,13 @@ export function ManualCropEditor({ heroImage, onImageUpdated }: ManualCropEditor
                     }}
                   >
                     {/* Corner handles */}
-                    <div className="absolute -top-1 -left-1 w-3 h-3 bg-white border border-gray-400"></div>
-                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-white border border-gray-400"></div>
-                    <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-white border border-gray-400"></div>
-                    <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-white border border-gray-400"></div>
+                    <div className="absolute -top-1 -left-1 w-3 h-3 bg-white border border-gray-400 rounded-sm"></div>
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-white border border-gray-400 rounded-sm"></div>
+                    <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-white border border-gray-400 rounded-sm"></div>
+                    <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-white border border-gray-400 rounded-sm"></div>
                     
                     {/* Crop info */}
-                    <div className="absolute -top-8 left-0 bg-white px-2 py-1 rounded text-xs font-medium shadow">
+                    <div className="absolute -top-8 left-0 bg-white px-2 py-1 rounded text-xs font-medium shadow-md">
                       {Math.round(cropArea.width)}% × {Math.round(cropArea.height)}%
                     </div>
                   </div>
@@ -303,10 +303,10 @@ export function ManualCropEditor({ heroImage, onImageUpdated }: ManualCropEditor
             )}
           </div>
 
-          {/* Manual Controls */}
-          <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
+          {/* Simplified Controls */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Position X: {Math.round(cropArea.x)}%</label>
+              <label className="text-sm font-medium">X: {Math.round(cropArea.x)}%</label>
               <Slider
                 value={[cropArea.x]}
                 onValueChange={([value]) => setCropArea(prev => ({ 
@@ -320,7 +320,7 @@ export function ManualCropEditor({ heroImage, onImageUpdated }: ManualCropEditor
             </div>
             
             <div className="space-y-2">
-              <label className="text-sm font-medium">Position Y: {Math.round(cropArea.y)}%</label>
+              <label className="text-sm font-medium">Y: {Math.round(cropArea.y)}%</label>
               <Slider
                 value={[cropArea.y]}
                 onValueChange={([value]) => setCropArea(prev => ({ 
