@@ -216,7 +216,7 @@ function HeroImagesManager() {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === "checkbox" ? checked : name === "position" ? parseInt(value) || 0 : value,
     }));
   };
 
@@ -327,6 +327,41 @@ function HeroImagesManager() {
                 }}
               >
                 Refresh
+              </Button>
+              <Button 
+                variant="destructive" 
+                onClick={async () => {
+                  try {
+                    const response = await fetch('/api/admin/hero-images/manual-cleanup', {
+                      method: 'POST',
+                      credentials: 'include'
+                    });
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+                      refetch();
+                      toast({
+                        title: "Cleanup Complete",
+                        description: `Removed ${result.cleanedCount} problematic images`,
+                      });
+                    } else {
+                      toast({
+                        title: "Cleanup Failed",
+                        description: result.message,
+                        variant: "destructive",
+                      });
+                    }
+                  } catch (error) {
+                    toast({
+                      title: "Error",
+                      description: "Failed to perform cleanup",
+                      variant: "destructive",
+                    });
+                  }
+                }}
+              >
+                Clean Up Issues
               </Button>
             </div>
           </CardHeader>
