@@ -375,12 +375,23 @@ function HeroImagesManager() {
                 <CardContent className="p-4">
                   <div className="space-y-4">
                     <div className="relative h-48 w-full rounded-lg overflow-hidden bg-gray-100">
-                      <FormattedImage
-                        src={image.imageUrl}
-                        alt={image.title}
-                        className="w-full h-full object-cover"
-                        fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
-                      />
+                      {image.imageUrl.includes('.mp4') || 
+                         image.imageUrl.includes('.webm') || 
+                         image.imageUrl.includes('.mov') ? (
+                          <video
+                            src={image.imageUrl}
+                            className="w-full h-full object-cover"
+                            muted
+                            playsInline
+                          />
+                        ) : (
+                          <FormattedImage
+                            src={image.imageUrl}
+                            alt={image.title}
+                            className="w-full h-full object-cover"
+                            fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
+                          />
+                        )}
                       {!image.isActive && (
                         <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
                           <span className="text-white font-medium">Inactive</span>

@@ -55,24 +55,24 @@ export default function HeroSection({
     };
     img.src = imgSrc;
   };
-  
+
   useEffect(() => {
     if (!hasMultipleImages) return;
-    
+
     const interval = setInterval(() => {
       setIsAnimating(true);
-      
+
       // Rotate visual effects
       const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'> = ['fade', 'slide', 'zoom', 'blur', 'rotate', 'spiral', 'ripple', 'wave', 'crystal', 'phoenix'];
       const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora', 'mandala'];
-      
+
       setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
       setOverlayEffect(overlays[Math.floor(Math.random() * overlays.length)]);
-      
+
       setTimeout(() => {
         setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
       }, 300);
-      
+
       setTimeout(() => {
         setIsAnimating(false);
       }, 1500);
@@ -95,11 +95,11 @@ export default function HeroSection({
   const nextImage = () => {
     if (isAnimating || !hasMultipleImages) return;
     setIsAnimating(true);
-    
+
     setTimeout(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
     }, 200);
-    
+
     setTimeout(() => {
       setIsAnimating(false);
     }, 1000);
@@ -108,21 +108,25 @@ export default function HeroSection({
   const prevImage = () => {
     if (isAnimating || !hasMultipleImages) return;
     setIsAnimating(true);
-    
+
     setTimeout(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length);
     }, 200);
-    
+
     setTimeout(() => {
       setIsAnimating(false);
     }, 1000);
   };
 
   const dynamicHeightClass = heightClasses[height];
-  
+
   const currentImageUrl = images && images.length > 0 
     ? formatImageUrl(images[currentImageIndex]?.imageUrl || '') 
     : formatImageUrl(imageUrl || '');
+
+    const heroImages = images;
+    const [imageLoaded, setImageLoaded] = useState(false);
+    const fadeClass = imageLoaded ? 'opacity-100' : 'opacity-0';
 
   return (
     <div className="relative w-full bg-amber-50">
@@ -143,35 +147,34 @@ export default function HeroSection({
                 : 'scale-110 opacity-50'
                 : 'scale-100 opacity-100'
             }`}>
-              <FormattedImage
-                src={currentImageUrl}
-                alt="Hero section background"
-                className={`hero-image-responsive w-full h-full ${
-                  imageAspectRatio === 'portrait' 
-                    ? 'hero-image-portrait' 
-                    : imageAspectRatio === 'landscape'
-                    ? 'hero-image-landscape'
-                    : 'hero-image-square'
-                }`}
-                style={{
-                  filter: isAnimating 
-                    ? visualEffect === 'blur' ? 'blur(8px) brightness(0.6) contrast(1.2)' 
-                    : visualEffect === 'zoom' ? 'brightness(0.5) saturate(1.5)'
-                    : visualEffect === 'rotate' ? 'blur(1px) brightness(0.7) hue-rotate(15deg)'
-                    : visualEffect === 'spiral' ? 'blur(3px) brightness(0.4) hue-rotate(45deg) saturate(2)'
-                    : visualEffect === 'ripple' ? 'blur(12px) brightness(0.3) contrast(1.8) sepia(0.3)'
-                    : visualEffect === 'wave' ? 'blur(2px) brightness(0.6) hue-rotate(30deg) saturate(1.5)'
-                    : visualEffect === 'crystal' ? 'brightness(0.4) contrast(1.5) saturate(2) hue-rotate(60deg)'
-                    : visualEffect === 'phoenix' ? 'brightness(0.2) contrast(2) saturate(3) hue-rotate(90deg) blur(4px)'
-                    : 'blur(2px) brightness(0.7)' 
-                    : 'brightness(0.85) contrast(1.1) saturate(1.2)',
-                  transition: 'all 800ms cubic-bezier(0.4, 0, 0.2, 1)',
-                  imageRendering: '-webkit-optimize-contrast',
-                  objectPosition: imageAspectRatio === 'portrait' ? 'center center' : 'center center'
-                }}
-              />
+              {heroImages[currentImageIndex].imageUrl.includes('.mp4') || 
+                 heroImages[currentImageIndex].imageUrl.includes('.webm') || 
+                 heroImages[currentImageIndex].imageUrl.includes('.mov') ? (
+                  <video
+                    key={currentImageIndex}
+                    src={heroImages[currentImageIndex].imageUrl}
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+                      fadeClass
+                    }`}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    onLoadedData={() => setImageLoaded(true)}
+                  />
+                ) : (
+                  <FormattedImage
+                    key={currentImageIndex}
+                    src={heroImages[currentImageIndex].imageUrl}
+                    alt={heroImages[currentImageIndex].altText || heroImages[currentImageIndex].title}
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+                      fadeClass
+                    }`}
+                    onLoad={() => setImageLoaded(true)}
+                  />
+                )}
             </div>
-            
+
             {/* Dynamic overlay effects */}
             {overlayEffect === 'gradient' && (
               <>
@@ -179,7 +182,7 @@ export default function HeroSection({
                 <div className="absolute inset-0 bg-gradient-to-b from-orange-900/30 via-transparent to-amber-900/40"></div>
               </>
             )}
-            
+
             {overlayEffect === 'particles' && (
               <>
                 <div className="absolute inset-0 bg-gradient-to-tr from-purple-900/40 via-blue-900/20 to-orange-900/40"></div>
@@ -189,7 +192,7 @@ export default function HeroSection({
                 }}></div>
               </>
             )}
-            
+
             {overlayEffect === 'divine' && (
               <>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-amber-900/20 to-orange-500/10"></div>
@@ -199,14 +202,14 @@ export default function HeroSection({
                 }}></div>
               </>
             )}
-            
+
             {overlayEffect === 'classic' && (
               <>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
                 <div className="absolute inset-0 bg-gradient-to-b from-orange-900/30 via-transparent to-amber-900/40"></div>
               </>
             )}
-            
+
             {hasMultipleImages && (
               <>
                 <button
@@ -219,7 +222,7 @@ export default function HeroSection({
                 >
                   <ChevronLeft className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
                 </button>
-                
+
                 <button
                   onClick={nextImage}
                   disabled={isAnimating}
@@ -230,7 +233,7 @@ export default function HeroSection({
                 >
                   <ChevronRight className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
                 </button>
-                
+
                 <div className="absolute bottom-[16px] sm:bottom-[24px] md:bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex flex-col items-center space-y-3">
                   {/* Visual effect indicator */}
                   <div className="bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full border border-white/10">
@@ -254,7 +257,7 @@ export default function HeroSection({
                        overlayEffect === 'aurora' ? 'Aurora' : 'Mandala'}
                     </span>
                   </div>
-                  
+
                   {/* Image navigation dots */}
                   <div className="flex space-x-[10px] sm:space-x-[16px] md:space-x-[20px] bg-black/40 backdrop-blur-sm px-[16px] py-[8px] sm:px-[24px] sm:py-[12px] md:px-[32px] md:py-[16px] rounded-full border border-white/10 shadow-lg">
                     {images.map((_, index) => (
@@ -263,17 +266,17 @@ export default function HeroSection({
                         onClick={() => {
                           if (index === currentImageIndex || isAnimating) return;
                           setIsAnimating(true);
-                          
+
                           // Change effect on manual navigation
                           const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'> = ['fade', 'slide', 'zoom', 'blur', 'rotate', 'spiral', 'ripple', 'wave', 'crystal', 'phoenix'];
-                          const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora', 'mandala'];
+                          const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora' | 'mandala'];
                           setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
                           setOverlayEffect(overlays[Math.floor(Math.random() * overlays.length)]);
-                          
+
                           setTimeout(() => {
                             setCurrentImageIndex(index);
                           }, 200);
-                          
+
                           setTimeout(() => {
                             setIsAnimating(false);
                           }, 1000);
@@ -294,7 +297,7 @@ export default function HeroSection({
           </>
         )}
       </div>
-      
+
       <div className="w-full bg-amber-50 border-t-[3px] sm:border-t-[4px] border-orange-600">
         <div className="container mx-auto px-[16px] sm:px-[20px] py-[24px] sm:py-[32px] md:py-[48px]">
           <div className="text-center max-w-[1000px] mx-auto space-y-[16px] sm:space-y-[24px] md:space-y-[32px]">
@@ -308,7 +311,7 @@ export default function HeroSection({
                 </span>
               </div>
             </div>
-            
+
             <h1 className="text-[24px] sm:text-[28px] md:text-[36px] lg:text-[48px] font-bold tracking-tighter text-orange-800 mt-[16px] sm:mt-[20px] md:mt-[24px]">
               {title ? (
                 <span className="block">{title}</span>
@@ -316,7 +319,7 @@ export default function HeroSection({
                 <TranslatedText textKey="heroTitle" as="span" className="block" />
               )}
             </h1>
-            
+
             <h2 className="text-[18px] sm:text-[20px] md:text-[24px] lg:text-[28px] text-orange-700">
               {subtitle ? (
                 <span className="block">{subtitle}</span>
@@ -324,7 +327,7 @@ export default function HeroSection({
                 <TranslatedText textKey="heroSubtitle" as="span" className="block" />
               )}
             </h2>
-            
+
             {(description || !title) && (
               <p className="text-[16px] sm:text-[17px] md:text-[18px] leading-[24px] md:leading-[28px] text-orange-900/80 max-w-[800px] mx-auto">
                 {description ? (
@@ -334,7 +337,7 @@ export default function HeroSection({
                 )}
               </p>
             )}
-            
+
             {showButton && (
               <div className="flex flex-col items-center gap-6">
                 <Button size="lg" className="mt-[20px] sm:mt-[24px] md:mt-[32px] h-[40px] sm:h-[48px] md:h-[56px] w-[160px] sm:w-[180px] md:w-[200px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[16px] sm:text-[17px] md:text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
