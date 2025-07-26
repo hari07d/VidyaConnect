@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, Scissors, RotateCcw, Download, Square, Circle, Eye, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
+import { queryClient } from '@/lib/queryClient';
 import type { HeroImage } from '@shared/schema';
 
 interface ManualCropEditorProps {
@@ -43,14 +43,27 @@ export function ManualCropEditor({ heroImage, onImageUpdated }: ManualCropEditor
   // Apply manual crop mutation
   const applyManualCropMutation = useMutation({
     mutationFn: async (cropData: CropArea) => {
-      const response = await apiRequest('POST', `/api/hero-images/${heroImage.id}/manual-crop`, {
-        cropArea: {
-          x: cropData.x / 100,
-          y: cropData.y / 100,
-          width: cropData.width / 100,
-          height: cropData.height / 100
-        }
+      const response = await fetch(`/api/hero-images/${heroImage.id}/manual-crop`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          cropArea: {
+            x: cropData.x / 100,
+            y: cropData.y / 100,
+            width: cropData.width / 100,
+            height: cropData.height / 100
+          }
+        })
       });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Network error' }));
+        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      }
+
       return await response.json() as ApplyCropResponse;
     },
     onSuccess: (data) => {

@@ -21,6 +21,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
 import { withAdminAuth } from "@/lib/adminAuth";
+import { ManualCropEditor } from "@/components/ManualCropEditor";
 
 type HeroImageFormData = {
   title: string;
@@ -36,6 +37,7 @@ function HeroImagesManager() {
   const { toast } = useToast();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedImageForCrop, setSelectedImageForCrop] = useState<HeroImage | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState<HeroImageFormData>({
@@ -256,6 +258,16 @@ function HeroImagesManager() {
                           Added: {new Date(image.createdAt).toLocaleDateString()}
                         </div>
                       </div>
+                      <div className="mt-3 pt-3 border-t">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedImageForCrop(image)}
+                          className="w-full"
+                        >
+                          Manual Crop
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
@@ -419,6 +431,28 @@ function HeroImagesManager() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Manual Crop Editor Dialog */}
+      <Dialog open={!!selectedImageForCrop} onOpenChange={(open) => !open && setSelectedImageForCrop(null)}>
+        <DialogContent className="sm:max-w-[900px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Manual Photo Cropping</DialogTitle>
+            <DialogDescription>
+              Crop and adjust the selected hero image manually with precise control.
+            </DialogDescription>
+          </DialogHeader>
+          {selectedImageForCrop && (
+            <ManualCropEditor
+              heroImage={selectedImageForCrop}
+              onImageUpdated={(updatedImage) => {
+                queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+                setSelectedImageForCrop(null);
+                refetch();
+              }}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </AdminLayout>
