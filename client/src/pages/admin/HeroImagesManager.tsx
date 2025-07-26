@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { PlusCircle, Upload } from "lucide-react";
+import { PlusCircle, Upload, Edit2, Trash2, Scissors } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +17,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import { HeroImage, InsertHeroImage } from "@shared/schema";
@@ -36,8 +46,13 @@ type HeroImageFormData = {
 function HeroImagesManager() {
   const { toast } = useToast();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedImageForCrop, setSelectedImageForCrop] = useState<HeroImage | null>(null);
+  const [editingImage, setEditingImage] = useState<HeroImage | null>(null);
+  const [imageToDelete, setImageToDelete] = useState<HeroImage | null>(null);
+  const [showPreUploadCrop, setShowPreUploadCrop] = useState(false);
+  const [preUploadImageUrl, setPreUploadImageUrl] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState<HeroImageFormData>({
@@ -103,6 +118,7 @@ function HeroImagesManager() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
       setIsAddDialogOpen(false);
+      setShowPreUploadCrop(false);
       resetForm();
       toast({
         title: "Success",
@@ -119,6 +135,62 @@ function HeroImagesManager() {
     },
   });
 
+  // Edit mutation
+  const editMutation = useMutation({
+    mutationFn: async (data: { id: number; updates: Partial<InsertHeroImage> }) => {
+      return apiRequest(`/api/admin/hero-images/${data.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data.updates),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      setIsEditDialogOpen(false);
+      setEditingImage(null);
+      resetForm();
+      toast({
+        title: "Success",
+        description: "Hero image updated successfully",
+      });
+    },
+    onError: (error) => {
+      console.error("Error updating hero image:", error);
+      toast({
+        title: "Error",
+        description: "Failed to update hero image",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return apiRequest(`/api/admin/hero-images/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      setImageToDelete(null);
+      toast({
+        title: "Success",
+        description: "Hero image deleted successfully",
+      });
+    },
+    onError: (error) => {
+      console.error("Error deleting hero image:", error);
+      toast({
+        title: "Error",
+        description: "Failed to delete hero image",
+        variant: "destructive",
+      });
+    },
+  });
+
   const resetForm = () => {
     setFormData({
       title: "",
@@ -130,6 +202,26 @@ function HeroImagesManager() {
       altText: null,
     });
     setSelectedFile(null);
+    setPreUploadImageUrl("");
+    setShowPreUploadCrop(false);
+  };
+
+  const handleEdit = (image: HeroImage) => {
+    setEditingImage(image);
+    setFormData({
+      title: image.title,
+      imageUrl: image.imageUrl,
+      page: image.page,
+      position: image.position,
+      isActive: image.isActive,
+      description: image.description,
+      altText: image.altText,
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDelete = (image: HeroImage) => {
+    setImageToDelete(image);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -174,6 +266,38 @@ function HeroImagesManager() {
         variant: "destructive",
       });
     }
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!editingImage) return;
+
+    const updates: Partial<InsertHeroImage> = {
+      title: formData.title,
+      description: formData.description || null,
+      altText: formData.altText || null,
+      page: formData.page,
+      position: formData.position,
+      isActive: formData.isActive,
+    };
+
+    editMutation.mutate({ id: editingImage.id, updates });
+  };
+
+  const handlePreUploadCrop = () => {
+    if (!selectedFile) {
+      toast({
+        title: "Error",
+        description: "Please select an image file first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(selectedFile);
+    setPreUploadImageUrl(previewUrl);
+    setShowPreUploadCrop(true);
   };
 
   if (isLoading) {
@@ -258,14 +382,35 @@ function HeroImagesManager() {
                           Added: {new Date(image.createdAt).toLocaleDateString()}
                         </div>
                       </div>
-                      <div className="mt-3 pt-3 border-t">
+                      <div className="mt-3 pt-3 border-t space-y-2">
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleEdit(image)}
+                            className="flex-1"
+                          >
+                            <Edit2 className="h-3 w-3 mr-1" />
+                            Edit
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setSelectedImageForCrop(image)}
+                            className="flex-1"
+                          >
+                            <Scissors className="h-3 w-3 mr-1" />
+                            Crop
+                          </Button>
+                        </div>
                         <Button
                           size="sm"
-                          variant="outline"
-                          onClick={() => setSelectedImageForCrop(image)}
+                          variant="destructive"
+                          onClick={() => handleDelete(image)}
                           className="w-full"
                         >
-                          Manual Crop
+                          <Trash2 className="h-3 w-3 mr-1" />
+                          Delete
                         </Button>
                       </div>
                     </div>
@@ -383,6 +528,15 @@ function HeroImagesManager() {
                       fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
                     />
                   </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handlePreUploadCrop}
+                    className="w-full"
+                  >
+                    <Scissors className="mr-2 h-4 w-4" />
+                    Crop Image Before Upload
+                  </Button>
                 </div>
               )}
 
@@ -431,6 +585,137 @@ function HeroImagesManager() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Hero Image Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Hero Image</DialogTitle>
+            <DialogDescription>Update the hero image details.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit}>
+            <div className="grid gap-6 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="edit-title">Title *</Label>
+                <Input
+                  id="edit-title"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleInputChange}
+                  placeholder="Enter a descriptive title for the image"
+                  required
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="edit-description">Description (Optional)</Label>
+                <Input
+                  id="edit-description"
+                  name="description"
+                  value={formData.description || ""}
+                  onChange={handleInputChange}
+                  placeholder="Brief description of the image"
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="edit-page">Page</Label>
+                <Select value={formData.page} onValueChange={(value) => setFormData(prev => ({ ...prev, page: value }))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select page" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="home">Home</SelectItem>
+                    <SelectItem value="about">About</SelectItem>
+                    <SelectItem value="services">Services</SelectItem>
+                    <SelectItem value="contact">Contact</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="edit-position">Position</Label>
+                <Input
+                  id="edit-position"
+                  name="position"
+                  type="number"
+                  value={formData.position}
+                  onChange={handleInputChange}
+                  min="0"
+                />
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="edit-isActive"
+                  checked={formData.isActive}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, isActive: !!checked }))}
+                />
+                <Label htmlFor="edit-isActive">Active (visible on website)</Label>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={editMutation.isPending}>
+                {editMutation.isPending ? "Updating..." : "Update Image"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!imageToDelete} onOpenChange={(open) => !open && setImageToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Hero Image</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{imageToDelete?.title}"? This action cannot be undone and will permanently remove the image from the server.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => imageToDelete && deleteMutation.mutate(imageToDelete.id)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Pre-Upload Manual Crop Dialog */}
+      <Dialog open={showPreUploadCrop} onOpenChange={setShowPreUploadCrop}>
+        <DialogContent className="sm:max-w-[900px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Crop Image Before Upload</DialogTitle>
+            <DialogDescription>
+              Crop your image before uploading to get the perfect frame.
+            </DialogDescription>
+          </DialogHeader>
+          {preUploadImageUrl && (
+            <div className="space-y-4">
+              {/* You would need to create a PreUploadCropEditor component similar to ManualCropEditor */}
+              <div className="text-center text-muted-foreground">
+                Pre-upload crop functionality will be available here.
+                <br />
+                For now, you can upload the image and then use the crop function.
+              </div>
+              <div className="flex justify-end space-x-2">
+                <Button variant="outline" onClick={() => setShowPreUploadCrop(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={() => setShowPreUploadCrop(false)}>
+                  Skip Crop & Upload
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
