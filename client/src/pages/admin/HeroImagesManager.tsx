@@ -97,13 +97,28 @@ function HeroImagesManager() {
   };
 
   // Fetch hero images
-  const { data: heroImages = [], isLoading, refetch } = useQuery<HeroImage[]>({
-    queryKey: ["/api/hero-images"],
+  const { data: heroImages = [], isLoading, refetch } = useQuery({
+    queryKey: ['/api/hero-images', 'admin'],
     queryFn: async () => {
-      const res = await fetch("/api/hero-images");
-      if (!res.ok) throw new Error("Failed to fetch hero images");
-      return res.json();
+      const response = await fetch('/api/hero-images', {
+        credentials: 'include',
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
+      if (!response.ok) throw new Error('Failed to fetch hero images');
+      const data = await response.json();
+
+      // Filter out any problematic images
+      return data.filter(img => 
+        img && 
+        img.imageUrl && 
+        !img.imageUrl.includes('FB_IMG_1621519563855.jpg')
+      );
     },
+    staleTime: 30000, // 30 seconds
+    refetchOnWindowFocus: false
   });
 
   // Add mutation
@@ -112,7 +127,7 @@ function HeroImagesManager() {
       return apiRequest("POST", "/api/admin/hero-images", data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images", 'admin'] });
       setIsAddDialogOpen(false);
       setShowPreUploadCrop(false);
       resetForm();
@@ -137,7 +152,7 @@ function HeroImagesManager() {
       return apiRequest("PUT", `/api/admin/hero-images/${data.id}`, data.updates);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images", 'admin'] });
       setIsEditDialogOpen(false);
       setEditingImage(null);
       resetForm();
@@ -162,7 +177,7 @@ function HeroImagesManager() {
       return apiRequest("DELETE", `/api/admin/hero-images/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/hero-images", 'admin'] });
       setImageToDelete(null);
       toast({
         title: "Success",
@@ -318,7 +333,7 @@ function HeroImagesManager() {
               <Button 
                 variant="outline" 
                 onClick={() => {
-                  queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/hero-images", 'admin'] });
                   refetch();
                   toast({
                     title: "Refreshed",
@@ -339,7 +354,7 @@ function HeroImagesManager() {
                     const result = await response.json();
 
                     if (result.success) {
-                      queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+                      queryClient.invalidateQueries({ queryKey: ["/api/hero-images", 'admin'] });
                       refetch();
                       toast({
                         title: "Cleanup Complete",
@@ -758,7 +773,7 @@ function HeroImagesManager() {
             <SimpleCropEditor
               heroImage={selectedImageForCrop}
               onImageUpdated={(updatedImage) => {
-                queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/hero-images", 'admin'] });
                 setSelectedImageForCrop(null);
                 refetch();
               }}

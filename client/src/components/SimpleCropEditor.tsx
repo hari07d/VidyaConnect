@@ -166,15 +166,24 @@ export function SimpleCropEditor({ heroImage, onImageUpdated, onCancel }: Simple
   };
 
   const handleApplyCrop = () => {
-    if (cropArea.width < 10 || cropArea.height < 10) {
+    if (cropArea.width < 5 || cropArea.height < 5) {
       toast({
         title: "Crop area too small",
-        description: "Please select a larger area to crop",
+        description: "Please select a larger area to crop (minimum 5%)",
         variant: "destructive",
       });
       return;
     }
-    applyCropMutation.mutate(cropArea);
+    
+    // Ensure valid crop area
+    const validCropArea = {
+      x: Math.max(0, Math.min(cropArea.x, 95)),
+      y: Math.max(0, Math.min(cropArea.y, 95)),
+      width: Math.max(5, Math.min(cropArea.width, 100 - cropArea.x)),
+      height: Math.max(5, Math.min(cropArea.height, 100 - cropArea.y))
+    };
+    
+    applyCropMutation.mutate(validCropArea);
   };
 
   return (
