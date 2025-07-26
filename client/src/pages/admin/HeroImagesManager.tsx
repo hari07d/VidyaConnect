@@ -524,26 +524,33 @@ function HeroImagesManager() {
                       <Input
                         id="imageUpload"
                         type="file"
-                        accept="image/jpeg,image/jpg,image/png,image/webp"
+                        accept="image/jpeg,image/jpg,image/png,image/webp,video/mp4,video/webm,video/mov"
                         ref={fileInputRef}
                         className="hidden"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (file) {
-                            if (file.size > 5 * 1024 * 1024) {
+                            // Increase size limit for videos (50MB)
+                            const maxSize = file.type.startsWith('video/') ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
+                            if (file.size > maxSize) {
                               toast({
                                 title: "File too large",
-                                description: "Please choose an image smaller than 5MB",
+                                description: file.type.startsWith('video/') 
+                                  ? "Please choose a video smaller than 50MB" 
+                                  : "Please choose an image smaller than 5MB",
                                 variant: "destructive",
                               });
                               return;
                             }
 
-                            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                            const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                            const validVideoTypes = ['video/mp4', 'video/webm', 'video/mov'];
+                            const validTypes = [...validImageTypes, ...validVideoTypes];
+                            
                             if (!validTypes.includes(file.type)) {
                               toast({
                                 title: "Invalid file type",
-                                description: "Please choose a JPG, PNG, or WebP image",
+                                description: "Please choose a JPG, PNG, WebP image or MP4, WebM, MOV video",
                                 variant: "destructive",
                               });
                               return;
@@ -557,24 +564,33 @@ function HeroImagesManager() {
                       />
                     </div>
                     <p className="text-sm text-gray-500">
-                      Supported formats: JPG, PNG, WebP (Max 5MB)
+                      Supported formats: JPG, PNG, WebP (Max 5MB) • MP4, WebM, MOV videos (Max 50MB)
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Preview image if selected */}
+              {/* Preview image/video if selected */}
               {formData.imageUrl && (
                 <div className="grid gap-2">
-                  <Label>Image Preview</Label>
+                  <Label>{selectedFile?.type.startsWith('video/') ? 'Video Preview' : 'Image Preview'}</Label>
                   <div className="w-full h-48 border border-gray-200 rounded-lg overflow-hidden">
-                    <FormattedImage
-                      src={formData.imageUrl}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                      fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
-                    />
-                  </div>
+                    {selectedFile?.type.startsWith('video/') ? (
+                      <video
+                        src={formData.imageUrl}
+                        className="w-full h-full object-cover"
+                        controls
+                        muted
+                        playsInline
+                      />
+                    ) : (
+                      <FormattedImage
+                        src={formData.imageUrl}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                        fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
+                      />
+                    )}</div>
                   <Button
                     type="button"
                     variant="outline"
