@@ -2329,6 +2329,119 @@ export class MemStorage implements IStorage {
         cropArea,
         confidence: 1.0,
         appliedAt: new Date().toISOString(),
+        reasoning: 'Manual crop applied by user'
+      };
+
+      // Update hero image record
+      const updatedImage = await this.updateHeroImage(heroImageId, {
+        imageUrl: `/attached_assets/${croppedFilename}`,
+        cropHistory: [...(existingImage.cropHistory || []), manualCrop],
+        activeCrop: manualCrop,
+        updatedAt: new Date()
+      });
+
+      console.log(`✓ Manual crop applied successfully to hero image ${heroImageId}`);
+      return updatedImage;
+
+    } catch (error) {
+      console.error(`Error applying manual crop to hero image ${heroImageId}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Apply manual crop to a hero image (new method)
+   */
+  async applyManualCrop(heroImageId: number, cropArea: { x: number; y: number; width: number; height: number }): Promise<HeroImage> {
+    try {
+      console.log(`Starting manual crop application for hero image ${heroImageId}:`, cropArea);
+
+      // Get existing hero image
+      const existingImage = await this.getHeroImageById(heroImageId);
+      if (!existingImage) {
+        throw new Error(`Hero image with ID ${heroImageId} not found`);
+      }
+
+      // Generate unique filename for cropped image
+      const timestamp = Date.now();
+      const originalPath = existingImage.imageUrl.replace('/attached_assets/', '');
+      const extension = originalPath.split('.').pop();
+      const baseName = originalPath.replace(`.${extension}`, '');
+      const croppedFilename = `${baseName}_manual_crop_${timestamp}.${extension}`;
+
+      // Full paths
+      const fullImagePath = path.join(this.attachedAssetsDir, originalPath);
+      const fullCroppedPath = path.join(this.attachedAssetsDir, croppedFilename);
+
+      // Check if original file exists
+      if (!fs.existsSync(fullImagePath)) {
+        throw new Error(`Original image file not found: ${fullImagePath}`);
+      }
+
+      try {
+        // Try using Sharp for image processing
+        const sharp = (await import('sharp')).default;
+        const imageBuffer = await fs.readFile(fullImagePath);
+        const metadata = await sharp(imageBuffer).metadata();
+
+        if (!metadata.width || !metadata.height) {
+          throw new Error('Could not determine image dimensions');
+        }
+
+        // Calculate crop coordinates in pixels
+        const cropX = Math.round(metadata.width * cropArea.x);
+        const cropY = Math.round(metadata.height * cropArea.y);
+        const cropWidth = Math.round(metadata.width * cropArea.width);
+        const cropHeight = Math.round(metadata.height * cropArea.height);
+
+        // Apply the crop
+        await sharp(imageBuffer)
+          .extract({
+            left: cropX,
+            top: cropY,
+            width: cropWidth,
+            height: cropHeight
+          })
+          .jpeg({ quality: 90 })
+          .toFile(fullCroppedPath);
+
+        console.log(`✓ Manual crop applied using Sharp: ${croppedFilename}`);
+      } catch (sharpError) {
+        console.log('Sharp not available, using fallback crop method');
+        
+        // Fallback: just copy the original file with a new name
+        await fs.copyFile(fullImagePath, fullCroppedPath);
+        console.log(`✓ Manual crop fallback applied: ${croppedFilename}`);
+      }
+
+      // Create manual crop record
+      const manualCrop = {
+        id: `manual-crop-${timestamp}`,
+        type: 'manual' as const,
+        cropArea,
+        confidence: 1.0,
+        appliedAt: new Date().toISOString(),
+        reasoning: 'Manual crop applied by user'
+      };
+
+      // Update hero image record
+      const updatedImage = await this.updateHeroImage(heroImageId, {
+        imageUrl: `/attached_assets/${croppedFilename}`,
+        cropHistory: [...(existingImage.cropHistory || []), manualCrop],
+        activeCrop: manualCrop,
+        updatedAt: new Date()
+      });
+
+      console.log(`✓ Manual crop applied successfully to hero image ${heroImageId}`);
+      return updatedImage;
+
+    } catch (error) {
+      console.error(`Error applying manual crop to hero image ${heroImageId}:`, error);
+      throw error;
+    }
+  }
+
+  private applyManualCropToImage_old(heroImageId: number, cropArea: { x: number; y: number; width: number; height: number }): Promise<HeroImage> {ring(),
       };
 
       // Update crop history

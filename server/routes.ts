@@ -3478,10 +3478,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Apply manual crop to a hero image
+  app.post("/api/hero-images/:id/manual-crop", async (req, res) => {
+    try {
+      const heroImageId = parseInt(req.params.id);
+      const { cropArea } = req.body;
+
+      if (isNaN(heroImageId)) {
+        return res.status(400).json({ message: "Invalid hero image ID" });
+      }
+
+      if (!cropArea || typeof cropArea.x !== 'number' || typeof cropArea.y !== 'number' || 
+          typeof cropArea.width !== 'number' || typeof cropArea.height !== 'number') {
+        return res.status(400).json({ message: "Invalid crop area data" });
+      }
+
+      console.log(`Applying manual crop to hero image ${heroImageId}:`, cropArea);
+      const updatedImage = await storage.applyManualCrop(heroImageId, cropArea);
+      
+      res.json({
+        success: true,
+        message: "Manual crop applied successfully",
+        heroImage: updatedImage
+      });
+    } catch (error) {
+      console.error("Error applying manual crop:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to apply manual crop",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   // Apply a specific crop suggestion to a hero image
   app.post("/api/hero-images/:id/apply-crop", async (req, res) => {
     try {
-      const heroImageId = parseInt(req.params.id);
+      const heroImageId = parseInt(req.params.id);t(req.params.id);
       const { cropId } = req.body;
 
       if (isNaN(heroImageId)) {
