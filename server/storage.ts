@@ -2441,45 +2441,7 @@ export class MemStorage implements IStorage {
     }
   }
 
-  private applyManualCropToImage_old(heroImageId: number, cropArea: { x: number; y: number; width: number; height: number }): Promise<HeroImage> {ring(),
-      };
 
-      // Update crop history
-      const currentHistory = Array.isArray(image.cropHistory) ? image.cropHistory : [];
-      const newHistory = [...currentHistory, {
-        cropId: manualCrop.id,
-        appliedAt: manualCrop.appliedAt,
-        cropType: 'manual',
-        cropArea,
-      }];
-
-      // Update the database with the new cropped image
-      const [updated] = await db.update(heroImages)
-        .set({
-          imageUrl: croppedImagePath,
-          activeCrop: manualCrop as any,
-          cropHistory: newHistory as any,
-          updatedAt: new Date(),
-        })
-        .where(eq(heroImages.id, heroImageId))
-        .returning();
-
-      if (!updated) throw new Error("Failed to update hero image with manual crop");
-
-      console.log(`✓ Successfully applied manual crop to hero image ${heroImageId}`);
-
-      return {
-        ...updated,
-        activeCrop: manualCrop,
-        cropHistory: newHistory,
-        createdAt: updated.createdAt?.toISOString() || new Date().toISOString(),
-        updatedAt: updated.updatedAt?.toISOString() || new Date().toISOString(),
-      };
-    } catch (error) {
-      console.error('Error applying manual crop to hero image:', error);
-      throw new Error(`Failed to apply manual crop: ${error.message}`);
-    }
-  }
 
   // Helper method to clear hero image caches
   private async clearHeroImageCaches(): Promise<void> {

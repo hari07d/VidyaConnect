@@ -109,12 +109,7 @@ function HeroImagesManager() {
   // Add mutation
   const addMutation = useMutation({
     mutationFn: async (data: InsertHeroImage) => {
-      return apiRequest("/api/admin/hero-images", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(data),
-      });
+      return apiRequest("POST", "/api/admin/hero-images", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
@@ -139,12 +134,7 @@ function HeroImagesManager() {
   // Edit mutation
   const editMutation = useMutation({
     mutationFn: async (data: { id: number; updates: Partial<InsertHeroImage> }) => {
-      return apiRequest(`/api/admin/hero-images/${data.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(data.updates),
-      });
+      return apiRequest("PUT", `/api/admin/hero-images/${data.id}`, data.updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
@@ -169,10 +159,7 @@ function HeroImagesManager() {
   // Delete mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/admin/hero-images/${id}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+      return apiRequest("DELETE", `/api/admin/hero-images/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/hero-images"] });
