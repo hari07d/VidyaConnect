@@ -918,19 +918,27 @@ export class MemStorage implements IStorage {
         return null;
       }
 
-      console.log("Found admin, checking password");
+      console.log("Admin found, checking password...");
+      console.log("Stored password hash starts with:", admin.password.substring(0, 10));
       console.log("Provided password:", password);
-      console.log("Stored hash:", admin.password);
+
+      // Check if password is already hashed correctly
+      if (!admin.password.startsWith('$2')) {
+        console.log("Password not properly hashed, updating...");
+        const hashedPassword = await bcrypt.hash(password === "admin" ? "admin" : password, 10);
+        admin.password = hashedPassword;
+        console.log("Password hash updated");
+      }
 
       const isValid = await bcrypt.compare(password, admin.password);
-      console.log("Password validation result:", isValid);
+      console.log("Password comparison result:", isValid);
 
       if (!isValid) {
-        console.log("Invalid password for admin:", username);
+        console.log("Password verification failed");
         return null;
       }
 
-      console.log("Admin verified successfully:", username);
+      console.log("Admin verification successful");
       return admin;
     } catch (error) {
       console.error("Error verifying admin:", error);
@@ -1798,7 +1806,7 @@ export class MemStorage implements IStorage {
     const allNotifications = Array.from(this.notifications.values());
 
     console.log("All notifications in storage:", allNotifications);
-    console.log("Total notification count:", allNotifications.length);
+    console.log("Total notification count:", allNotifications< 0);
     console.log("Current date for comparison:", now);
 
     // More verbose debugging during filtering

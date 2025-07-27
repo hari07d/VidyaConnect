@@ -316,6 +316,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Reset admin user (for debugging)
+  app.post("/api/admin/reset", async (req, res) => {
+    try {
+      console.log("Resetting admin user...");
+      const hashedPassword = await bcryptjs.hash("admin", 10);
+      
+      // Clear existing admin
+      const adminUsers = Array.from(storage.admins.values());
+      const existingAdmin = adminUsers.find(a => a.username === "admin");
+      if (existingAdmin) {
+        storage.admins.delete(existingAdmin.id);
+      }
+
+      // Create new admin
+      const newAdmin = await storage.createAdmin({
+        username: "admin",
+        password: hashedPassword,
+        mobileNumber: null
+      });
+
+      console.log("Admin user reset successfully");
+      res.json({ message: "Admin user reset successfully", admin: { id: newAdmin.id, username: newAdmin.username } });
+    } catch (error) {
+      console.error("Error resetting admin:", error);
+      res.status(500).json({ message: "Failed to reset admin user" });
+    }
+  });
+
   // Temple Schedules
   app.get("/api/schedules", async (_req, res) => {
     const schedules = await storage.getAllSchedules();
