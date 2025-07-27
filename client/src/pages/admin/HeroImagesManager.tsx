@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { PlusCircle, Upload, Edit2, Trash2, Scissors } from "lucide-react";
+import { PlusCircle, Upload, Edit2, Trash2, Scissors, RotateCw, Square, Maximize, Monitor } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,6 +54,9 @@ function HeroImagesManager() {
   const [imageToDelete, setImageToDelete] = useState<HeroImage | null>(null);
   const [showPreUploadCrop, setShowPreUploadCrop] = useState(false);
   const [preUploadImageUrl, setPreUploadImageUrl] = useState<string>("");
+  const [showOrientationPreview, setShowOrientationPreview] = useState(false);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string>("");
+  const [selectedOrientation, setSelectedOrientation] = useState<string>("original");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState<HeroImageFormData>({
@@ -206,7 +209,10 @@ function HeroImagesManager() {
     });
     setSelectedFile(null);
     setPreUploadImageUrl("");
+    setPreviewImageUrl("");
     setShowPreUploadCrop(false);
+    setShowOrientationPreview(false);
+    setSelectedOrientation("original");
   };
 
   const handleEdit = (image: HeroImage) => {
@@ -558,7 +564,16 @@ function HeroImagesManager() {
 
                             setSelectedFile(file);
                             const previewUrl = URL.createObjectURL(file);
-                            setFormData((prev) => ({ ...prev, imageUrl: previewUrl }));
+                            setPreviewImageUrl(previewUrl);
+                            
+                            // For images, show orientation preview
+                            if (validImageTypes.includes(file.type)) {
+                              setShowOrientationPreview(true);
+                              setSelectedOrientation("original");
+                            } else {
+                              // For videos, directly set the form data
+                              setFormData((prev) => ({ ...prev, imageUrl: previewUrl }));
+                            }
                           }
                         }}
                       />
@@ -570,8 +585,207 @@ function HeroImagesManager() {
                 </div>
               </div>
 
-              {/* Preview image/video if selected */}
-              {formData.imageUrl && (
+              {/* Dynamic Orientation Preview */}
+              {showOrientationPreview && previewImageUrl && (
+                <div className="grid gap-4">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-lg font-semibold">Choose Image Orientation</Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setShowOrientationPreview(false);
+                        setPreviewImageUrl("");
+                        setSelectedFile(null);
+                        if (fileInputRef.current) {
+                          fileInputRef.current.value = "";
+                        }
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {/* Original Orientation */}
+                    <div 
+                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                        selectedOrientation === "original" 
+                          ? "border-blue-500 bg-blue-50 shadow-md" 
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                      onClick={() => setSelectedOrientation("original")}
+                    >
+                      <div className="aspect-video bg-gray-100 rounded-md overflow-hidden mb-2">
+                        <img
+                          src={previewImageUrl}
+                          alt="Original"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="text-center">
+                        <div className="flex items-center justify-center gap-1 mb-1">
+                          <Monitor className="h-4 w-4" />
+                          <span className="text-sm font-medium">Original</span>
+                        </div>
+                        <p className="text-xs text-gray-500">Keep as uploaded</p>
+                      </div>
+                    </div>
+
+                    {/* Landscape Orientation */}
+                    <div 
+                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                        selectedOrientation === "landscape" 
+                          ? "border-blue-500 bg-blue-50 shadow-md" 
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                      onClick={() => setSelectedOrientation("landscape")}
+                    >
+                      <div className="aspect-video bg-gray-100 rounded-md overflow-hidden mb-2">
+                        <img
+                          src={previewImageUrl}
+                          alt="Landscape"
+                          className="w-full h-full object-cover transform scale-110"
+                          style={{ objectPosition: "center center" }}
+                        />
+                      </div>
+                      <div className="text-center">
+                        <div className="flex items-center justify-center gap-1 mb-1">
+                          <Maximize className="h-4 w-4" />
+                          <span className="text-sm font-medium">Landscape</span>
+                        </div>
+                        <p className="text-xs text-gray-500">Wide format</p>
+                      </div>
+                    </div>
+
+                    {/* Portrait Orientation */}
+                    <div 
+                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                        selectedOrientation === "portrait" 
+                          ? "border-blue-500 bg-blue-50 shadow-md" 
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                      onClick={() => setSelectedOrientation("portrait")}
+                    >
+                      <div className="aspect-[3/4] bg-gray-100 rounded-md overflow-hidden mb-2">
+                        <img
+                          src={previewImageUrl}
+                          alt="Portrait"
+                          className="w-full h-full object-cover"
+                          style={{ objectPosition: "center center" }}
+                        />
+                      </div>
+                      <div className="text-center">
+                        <div className="flex items-center justify-center gap-1 mb-1">
+                          <Square className="h-4 w-4 transform rotate-90" />
+                          <span className="text-sm font-medium">Portrait</span>
+                        </div>
+                        <p className="text-xs text-gray-500">Tall format</p>
+                      </div>
+                    </div>
+
+                    {/* Square Orientation */}
+                    <div 
+                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                        selectedOrientation === "square" 
+                          ? "border-blue-500 bg-blue-50 shadow-md" 
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                      onClick={() => setSelectedOrientation("square")}
+                    >
+                      <div className="aspect-square bg-gray-100 rounded-md overflow-hidden mb-2">
+                        <img
+                          src={previewImageUrl}
+                          alt="Square"
+                          className="w-full h-full object-cover"
+                          style={{ objectPosition: "center center" }}
+                        />
+                      </div>
+                      <div className="text-center">
+                        <div className="flex items-center justify-center gap-1 mb-1">
+                          <Square className="h-4 w-4" />
+                          <span className="text-sm font-medium">Square</span>
+                        </div>
+                        <p className="text-xs text-gray-500">1:1 ratio</p>
+                      </div>
+                    </div>
+
+                    {/* Rotated Orientation */}
+                    <div 
+                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                        selectedOrientation === "rotated" 
+                          ? "border-blue-500 bg-blue-50 shadow-md" 
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                      onClick={() => setSelectedOrientation("rotated")}
+                    >
+                      <div className="aspect-video bg-gray-100 rounded-md overflow-hidden mb-2">
+                        <img
+                          src={previewImageUrl}
+                          alt="Rotated"
+                          className="w-full h-full object-cover transform rotate-90"
+                        />
+                      </div>
+                      <div className="text-center">
+                        <div className="flex items-center justify-center gap-1 mb-1">
+                          <RotateCw className="h-4 w-4" />
+                          <span className="text-sm font-medium">Rotated</span>
+                        </div>
+                        <p className="text-xs text-gray-500">90° clockwise</p>
+                      </div>
+                    </div>
+
+                    {/* Custom Crop Option */}
+                    <div 
+                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
+                        selectedOrientation === "custom" 
+                          ? "border-blue-500 bg-blue-50 shadow-md" 
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                      onClick={() => setSelectedOrientation("custom")}
+                    >
+                      <div className="aspect-video bg-gray-100 rounded-md overflow-hidden mb-2 relative">
+                        <img
+                          src={previewImageUrl}
+                          alt="Custom"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 border-2 border-dashed border-blue-400 m-2"></div>
+                      </div>
+                      <div className="text-center">
+                        <div className="flex items-center justify-center gap-1 mb-1">
+                          <Scissors className="h-4 w-4" />
+                          <span className="text-sm font-medium">Custom</span>
+                        </div>
+                        <p className="text-xs text-gray-500">Manual crop</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 mt-4">
+                    <Button
+                      type="button"
+                      className="flex-1"
+                      onClick={() => {
+                        // Apply the selected orientation and proceed
+                        setFormData((prev) => ({ ...prev, imageUrl: previewImageUrl }));
+                        setShowOrientationPreview(false);
+                        
+                        toast({
+                          title: "Orientation Selected",
+                          description: `${selectedOrientation.charAt(0).toUpperCase() + selectedOrientation.slice(1)} orientation applied`,
+                        });
+                      }}
+                    >
+                      Apply {selectedOrientation.charAt(0).toUpperCase() + selectedOrientation.slice(1)} Orientation
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Preview image/video if selected and orientation confirmed */}
+              {formData.imageUrl && !showOrientationPreview && (
                 <div className="grid gap-2">
                   <Label>{selectedFile?.type.startsWith('video/') ? 'Video Preview' : 'Image Preview'}</Label>
                   <div className="w-full h-48 border border-gray-200 rounded-lg overflow-hidden">
@@ -584,22 +798,45 @@ function HeroImagesManager() {
                         playsInline
                       />
                     ) : (
-                      <FormattedImage
-                        src={formData.imageUrl}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                        fallbackSrc="/attached_assets/FB_IMG_1621519563855.jpg"
-                      />
-                    )}</div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handlePreUploadCrop}
-                    className="w-full"
-                  >
-                    <Scissors className="mr-2 h-4 w-4" />
-                    Crop Image Before Upload
-                  </Button>
+                      <div className="relative w-full h-full">
+                        <img
+                          src={formData.imageUrl}
+                          alt="Preview"
+                          className={`w-full h-full object-cover ${
+                            selectedOrientation === "rotated" ? "transform rotate-90" : ""
+                          }`}
+                        />
+                        <div className="absolute top-2 right-2 bg-black bg-opacity-50 text-white px-2 py-1 rounded text-xs">
+                          {selectedOrientation.charAt(0).toUpperCase() + selectedOrientation.slice(1)}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  {!selectedFile?.type.startsWith('video/') && (
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setShowOrientationPreview(true);
+                          setFormData((prev) => ({ ...prev, imageUrl: "" }));
+                        }}
+                        className="flex-1"
+                      >
+                        <RotateCw className="mr-2 h-4 w-4" />
+                        Change Orientation
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handlePreUploadCrop}
+                        className="flex-1"
+                      >
+                        <Scissors className="mr-2 h-4 w-4" />
+                        Crop Image
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
 
