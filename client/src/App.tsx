@@ -29,6 +29,7 @@ import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
 import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
+import OnlinePujaBookingPage from "@/pages/OnlinePujaBookingPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
 import DonationPage from "@/pages/DonationPage";
 import LiveStreamPage from "@/pages/LiveStreamPage";
@@ -270,6 +271,7 @@ function Router() {
                 <Route path="/fitness" component={FitnessPage} />
                 <Route path="/wellness" component={WellnessDashboardPage} />
                 <Route path="/online-services" component={OnlineServicesPage} />
+                <Route path="/online-puja" component={OnlinePujaBookingPage} />
                 <Route path="/seva-booking" component={SevaBookingPage} />
                 <Route path="/seva-booking/:id">
                   {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
