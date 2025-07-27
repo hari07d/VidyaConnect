@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { PlusCircle, Upload, Edit2, Trash2, Scissors, RotateCw, Square, Maximize, Monitor } from "lucide-react";
+import { PlusCircle, Upload, Edit2, Trash2, Scissors, RotateCw, Square, Maximize, Monitor, Smartphone, Tablet, Camera } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,7 +57,21 @@ function HeroImagesManager() {
   const [showOrientationPreview, setShowOrientationPreview] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string>("");
   const [selectedOrientation, setSelectedOrientation] = useState<string>("original");
+  const [selectedAspectRatio, setSelectedAspectRatio] = useState<string>("16:9");
+  const [showAspectRatioSelector, setShowAspectRatioSelector] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Aspect ratio definitions with visual information
+  const aspectRatios = [
+    { name: "16:9", label: "Widescreen", ratio: 16/9, icon: Monitor, description: "Standard HD/4K display" },
+    { name: "4:3", label: "Traditional", ratio: 4/3, icon: Camera, description: "Classic photo format" },
+    { name: "1:1", label: "Square", ratio: 1, icon: Square, description: "Instagram/social media" },
+    { name: "3:2", label: "Photography", ratio: 3/2, icon: Camera, description: "DSLR standard" },
+    { name: "9:16", label: "Portrait", ratio: 9/16, icon: Smartphone, description: "Mobile/stories format" },
+    { name: "4:5", label: "Portrait+", ratio: 4/5, icon: Tablet, description: "Instagram portrait" },
+    { name: "21:9", label: "Cinematic", ratio: 21/9, icon: Maximize, description: "Ultra-wide format" },
+    { name: "2:3", label: "Book", ratio: 2/3, icon: Tablet, description: "Magazine/book format" }
+  ];
 
   const [formData, setFormData] = useState<HeroImageFormData>({
     title: "",
@@ -212,7 +226,9 @@ function HeroImagesManager() {
     setPreviewImageUrl("");
     setShowPreUploadCrop(false);
     setShowOrientationPreview(false);
+    setShowAspectRatioSelector(false);
     setSelectedOrientation("original");
+    setSelectedAspectRatio("16:9");
   };
 
   const handleEdit = (image: HeroImage) => {
@@ -566,10 +582,10 @@ function HeroImagesManager() {
                             const previewUrl = URL.createObjectURL(file);
                             setPreviewImageUrl(previewUrl);
                             
-                            // For images, show orientation preview
+                            // For images, show aspect ratio selector
                             if (validImageTypes.includes(file.type)) {
-                              setShowOrientationPreview(true);
-                              setSelectedOrientation("original");
+                              setShowAspectRatioSelector(true);
+                              setSelectedAspectRatio("16:9");
                             } else {
                               // For videos, directly set the form data
                               setFormData((prev) => ({ ...prev, imageUrl: previewUrl }));
@@ -585,17 +601,20 @@ function HeroImagesManager() {
                 </div>
               </div>
 
-              {/* Dynamic Orientation Preview */}
-              {showOrientationPreview && previewImageUrl && (
-                <div className="grid gap-4">
+              {/* Visual Aspect Ratio Selector with Live Preview */}
+              {showAspectRatioSelector && previewImageUrl && (
+                <div className="grid gap-6">
                   <div className="flex items-center justify-between">
-                    <Label className="text-lg font-semibold">Choose Image Orientation</Label>
+                    <div>
+                      <Label className="text-lg font-semibold">Choose Aspect Ratio</Label>
+                      <p className="text-sm text-gray-500 mt-1">Select the perfect aspect ratio for your image</p>
+                    </div>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        setShowOrientationPreview(false);
+                        setShowAspectRatioSelector(false);
                         setPreviewImageUrl("");
                         setSelectedFile(null);
                         if (fileInputRef.current) {
@@ -606,186 +625,113 @@ function HeroImagesManager() {
                       Cancel
                     </Button>
                   </div>
-                  
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {/* Original Orientation */}
-                    <div 
-                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
-                        selectedOrientation === "original" 
-                          ? "border-blue-500 bg-blue-50 shadow-md" 
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
-                      onClick={() => setSelectedOrientation("original")}
-                    >
-                      <div className="aspect-video bg-gray-100 rounded-md overflow-hidden mb-2">
+
+                  {/* Large Live Preview */}
+                  <div className="bg-gray-50 rounded-lg p-6">
+                    <div className="flex items-center justify-center">
+                      <div 
+                        className="bg-white border-2 border-gray-200 rounded-lg overflow-hidden shadow-sm max-w-md"
+                        style={{ 
+                          aspectRatio: aspectRatios.find(ar => ar.name === selectedAspectRatio)?.ratio || 16/9,
+                          width: selectedAspectRatio === "9:16" || selectedAspectRatio === "4:5" || selectedAspectRatio === "2:3" ? "200px" : "300px"
+                        }}
+                      >
                         <img
                           src={previewImageUrl}
-                          alt="Original"
+                          alt="Live Preview"
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 mb-1">
-                          <Monitor className="h-4 w-4" />
-                          <span className="text-sm font-medium">Original</span>
-                        </div>
-                        <p className="text-xs text-gray-500">Keep as uploaded</p>
-                      </div>
                     </div>
-
-                    {/* Landscape Orientation */}
-                    <div 
-                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
-                        selectedOrientation === "landscape" 
-                          ? "border-blue-500 bg-blue-50 shadow-md" 
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
-                      onClick={() => setSelectedOrientation("landscape")}
-                    >
-                      <div className="aspect-video bg-gray-100 rounded-md overflow-hidden mb-2">
-                        <img
-                          src={previewImageUrl}
-                          alt="Landscape"
-                          className="w-full h-full object-cover transform scale-110"
-                          style={{ objectPosition: "center center" }}
-                        />
-                      </div>
-                      <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 mb-1">
-                          <Maximize className="h-4 w-4" />
-                          <span className="text-sm font-medium">Landscape</span>
-                        </div>
-                        <p className="text-xs text-gray-500">Wide format</p>
-                      </div>
-                    </div>
-
-                    {/* Portrait Orientation */}
-                    <div 
-                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
-                        selectedOrientation === "portrait" 
-                          ? "border-blue-500 bg-blue-50 shadow-md" 
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
-                      onClick={() => setSelectedOrientation("portrait")}
-                    >
-                      <div className="aspect-[3/4] bg-gray-100 rounded-md overflow-hidden mb-2">
-                        <img
-                          src={previewImageUrl}
-                          alt="Portrait"
-                          className="w-full h-full object-cover"
-                          style={{ objectPosition: "center center" }}
-                        />
-                      </div>
-                      <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 mb-1">
-                          <Square className="h-4 w-4 transform rotate-90" />
-                          <span className="text-sm font-medium">Portrait</span>
-                        </div>
-                        <p className="text-xs text-gray-500">Tall format</p>
-                      </div>
-                    </div>
-
-                    {/* Square Orientation */}
-                    <div 
-                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
-                        selectedOrientation === "square" 
-                          ? "border-blue-500 bg-blue-50 shadow-md" 
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
-                      onClick={() => setSelectedOrientation("square")}
-                    >
-                      <div className="aspect-square bg-gray-100 rounded-md overflow-hidden mb-2">
-                        <img
-                          src={previewImageUrl}
-                          alt="Square"
-                          className="w-full h-full object-cover"
-                          style={{ objectPosition: "center center" }}
-                        />
-                      </div>
-                      <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 mb-1">
-                          <Square className="h-4 w-4" />
-                          <span className="text-sm font-medium">Square</span>
-                        </div>
-                        <p className="text-xs text-gray-500">1:1 ratio</p>
-                      </div>
-                    </div>
-
-                    {/* Rotated Orientation */}
-                    <div 
-                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
-                        selectedOrientation === "rotated" 
-                          ? "border-blue-500 bg-blue-50 shadow-md" 
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
-                      onClick={() => setSelectedOrientation("rotated")}
-                    >
-                      <div className="aspect-video bg-gray-100 rounded-md overflow-hidden mb-2">
-                        <img
-                          src={previewImageUrl}
-                          alt="Rotated"
-                          className="w-full h-full object-cover transform rotate-90"
-                        />
-                      </div>
-                      <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 mb-1">
-                          <RotateCw className="h-4 w-4" />
-                          <span className="text-sm font-medium">Rotated</span>
-                        </div>
-                        <p className="text-xs text-gray-500">90° clockwise</p>
-                      </div>
-                    </div>
-
-                    {/* Custom Crop Option */}
-                    <div 
-                      className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
-                        selectedOrientation === "custom" 
-                          ? "border-blue-500 bg-blue-50 shadow-md" 
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
-                      onClick={() => setSelectedOrientation("custom")}
-                    >
-                      <div className="aspect-video bg-gray-100 rounded-md overflow-hidden mb-2 relative">
-                        <img
-                          src={previewImageUrl}
-                          alt="Custom"
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 border-2 border-dashed border-blue-400 m-2"></div>
-                      </div>
-                      <div className="text-center">
-                        <div className="flex items-center justify-center gap-1 mb-1">
-                          <Scissors className="h-4 w-4" />
-                          <span className="text-sm font-medium">Custom</span>
-                        </div>
-                        <p className="text-xs text-gray-500">Manual crop</p>
-                      </div>
+                    <div className="text-center mt-4">
+                      <p className="text-lg font-semibold text-gray-800">{selectedAspectRatio}</p>
+                      <p className="text-sm text-gray-500">
+                        {aspectRatios.find(ar => ar.name === selectedAspectRatio)?.label} - {aspectRatios.find(ar => ar.name === selectedAspectRatio)?.description}
+                      </p>
                     </div>
                   </div>
+                  
+                  {/* Aspect Ratio Grid */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {aspectRatios.map((aspectRatio) => {
+                      const Icon = aspectRatio.icon;
+                      return (
+                        <div 
+                          key={aspectRatio.name}
+                          className={`border-2 rounded-lg p-3 cursor-pointer transition-all duration-200 hover:scale-105 ${
+                            selectedAspectRatio === aspectRatio.name
+                              ? "border-blue-500 bg-blue-50 shadow-lg scale-105" 
+                              : "border-gray-200 hover:border-blue-300 hover:bg-blue-25"
+                          }`}
+                          onClick={() => setSelectedAspectRatio(aspectRatio.name)}
+                        >
+                          {/* Visual Preview Container */}
+                          <div 
+                            className="bg-gray-100 rounded-md overflow-hidden mb-3 mx-auto"
+                            style={{ 
+                              aspectRatio: aspectRatio.ratio,
+                              width: aspectRatio.name === "9:16" || aspectRatio.name === "4:5" || aspectRatio.name === "2:3" ? "40px" : "60px"
+                            }}
+                          >
+                            <img
+                              src={previewImageUrl}
+                              alt={aspectRatio.label}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          
+                          {/* Ratio Info */}
+                          <div className="text-center">
+                            <div className="flex items-center justify-center gap-1 mb-1">
+                              <Icon className="h-3 w-3" />
+                              <span className="text-xs font-semibold">{aspectRatio.name}</span>
+                            </div>
+                            <p className="text-xs font-medium text-gray-700">{aspectRatio.label}</p>
+                            <p className="text-xs text-gray-500 mt-1 leading-tight">{aspectRatio.description}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
 
-                  <div className="flex gap-2 mt-4">
+                  {/* Action Buttons */}
+                  <div className="flex gap-3 pt-4 border-t">
                     <Button
                       type="button"
+                      variant="outline"
                       className="flex-1"
                       onClick={() => {
-                        // Apply the selected orientation and proceed
+                        // Show advanced crop options
+                        setShowAspectRatioSelector(false);
+                        setShowPreUploadCrop(true);
+                        setPreUploadImageUrl(previewImageUrl);
+                      }}
+                    >
+                      <Scissors className="mr-2 h-4 w-4" />
+                      Advanced Crop
+                    </Button>
+                    <Button
+                      type="button"
+                      className="flex-2"
+                      onClick={() => {
+                        // Apply the selected aspect ratio and proceed
                         setFormData((prev) => ({ ...prev, imageUrl: previewImageUrl }));
-                        setShowOrientationPreview(false);
+                        setShowAspectRatioSelector(false);
                         
                         toast({
-                          title: "Orientation Selected",
-                          description: `${selectedOrientation.charAt(0).toUpperCase() + selectedOrientation.slice(1)} orientation applied`,
+                          title: "Aspect Ratio Applied",
+                          description: `${selectedAspectRatio} ${aspectRatios.find(ar => ar.name === selectedAspectRatio)?.label} format selected`,
                         });
                       }}
                     >
-                      Apply {selectedOrientation.charAt(0).toUpperCase() + selectedOrientation.slice(1)} Orientation
+                      Apply {selectedAspectRatio} Format
                     </Button>
                   </div>
                 </div>
               )}
 
-              {/* Preview image/video if selected and orientation confirmed */}
-              {formData.imageUrl && !showOrientationPreview && (
+              {/* Preview image/video if selected and aspect ratio confirmed */}
+              {formData.imageUrl && !showAspectRatioSelector && (
                 <div className="grid gap-2">
                   <Label>{selectedFile?.type.startsWith('video/') ? 'Video Preview' : 'Image Preview'}</Label>
                   <div className="w-full h-48 border border-gray-200 rounded-lg overflow-hidden">
@@ -802,12 +748,13 @@ function HeroImagesManager() {
                         <img
                           src={formData.imageUrl}
                           alt="Preview"
-                          className={`w-full h-full object-cover ${
-                            selectedOrientation === "rotated" ? "transform rotate-90" : ""
-                          }`}
+                          className="w-full h-full object-cover"
+                          style={{ 
+                            aspectRatio: aspectRatios.find(ar => ar.name === selectedAspectRatio)?.ratio || 16/9 
+                          }}
                         />
                         <div className="absolute top-2 right-2 bg-black bg-opacity-50 text-white px-2 py-1 rounded text-xs">
-                          {selectedOrientation.charAt(0).toUpperCase() + selectedOrientation.slice(1)}
+                          {selectedAspectRatio} {aspectRatios.find(ar => ar.name === selectedAspectRatio)?.label}
                         </div>
                       </div>
                     )}
@@ -818,13 +765,13 @@ function HeroImagesManager() {
                         type="button"
                         variant="outline"
                         onClick={() => {
-                          setShowOrientationPreview(true);
+                          setShowAspectRatioSelector(true);
                           setFormData((prev) => ({ ...prev, imageUrl: "" }));
                         }}
                         className="flex-1"
                       >
-                        <RotateCw className="mr-2 h-4 w-4" />
-                        Change Orientation
+                        <Square className="mr-2 h-4 w-4" />
+                        Change Aspect Ratio
                       </Button>
                       <Button
                         type="button"
