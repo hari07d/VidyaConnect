@@ -222,12 +222,7 @@ export default function OnlineServicesPage() {
                   href="/donations"
                 />
 
-                <ServiceCard
-                  title="Temple Schedule"
-                  description="View upcoming festivals, events, and daily rituals at the temple"
-                  icon={CalendarDays}
-                  href="/schedule"
-                />
+
                 <ServiceCard
                   title="Digital Library"
                   description="Access sacred texts, religious literature, and recorded discourses"
@@ -254,6 +249,12 @@ export default function OnlineServicesPage() {
                 href="/online-puja"
                 isPremium
               />
+              <ServiceCard
+                title="Temple Schedule"
+                description="View upcoming festivals, events, and daily rituals at the temple"
+                icon={CalendarDays}
+                href="/schedule"
+              />
 
             </div>
           </TabsContent>
@@ -265,12 +266,6 @@ export default function OnlineServicesPage() {
                 description="Access sacred texts, religious literature, and recorded discourses"
                 icon={FileText}
                 href="/library"
-              />
-              <ServiceCard
-                title="Temple Schedule"
-                description="View upcoming festivals, events, and daily rituals at the temple"
-                icon={CalendarDays}
-                href="/schedule"
               />
             </div>
           </TabsContent>
