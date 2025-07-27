@@ -232,6 +232,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'File upload failed', error: error instanceof Error ? error.message : String(error) });
     }
   });
+  // Debug endpoint to reset admin password (remove in production)
+  app.get("/api/reset-admin-password", async (req, res) => {
+    try {
+      console.log("RESET: Resetting default admin password");
+      const admin = await storage.resetDefaultAdminPassword();
+      if (admin) {
+        res.json({ 
+          message: "Admin password reset successfully", 
+          username: "admin",
+          password: "password"
+        });
+      } else {
+        res.status(404).json({ message: "Admin user not found" });
+      }
+    } catch (error) {
+      console.error("Error resetting admin password:", error);
+      res.status(500).json({ message: "Failed to reset admin password" });
+    }
+  });
+
   // Admin authentication
   app.post("/api/admin/login", async (req, res) => {
     try {

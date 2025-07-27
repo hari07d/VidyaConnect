@@ -249,7 +249,7 @@ export interface IStorage {
   getHeroImagesByPage(page: string): Promise<HeroImage[]>;
   updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage>;
   deleteHeroImage(id: number): Promise<void>;
-  
+
   // Intelligent Cropping Methods
   analyzeImageForCropping(heroImageId: number): Promise<HeroImage>;
   applyCropToHeroImage(heroImageId: number, cropId: string): Promise<HeroImage>;
@@ -369,6 +369,11 @@ export interface IStorage {
   getLiveStreamDeitiesBySettings(settingsId: number): Promise<LiveStreamDeity[]>;
   updateLiveStreamDeity(id: number, deity: Partial<InsertLiveStreamDeity>): Promise<LiveStreamDeity>;
   deleteLiveStreamDeity(id: number): Promise<void>;
+
+  // ==============================
+  // EMERGENCY METHODS
+  // ==============================
+  resetDefaultAdminPassword(): Promise<AdminUser | null>;
 }
 
 export class MemStorage implements IStorage {
@@ -553,7 +558,7 @@ export class MemStorage implements IStorage {
     // Create default admin with hashed password
     const defaultAdmin = {
       username: "admin",
-      password: await bcrypt.hash("admin123", 10),
+      password: await bcrypt.hash("password", 10),
     };
 
     // Only create if no admin exists
@@ -903,15 +908,32 @@ export class MemStorage implements IStorage {
     return admin || null;
   }
 
-  async verifyAdmin(username: string, password: string): Promise<AdminUser | null> {
-    const admin = await this.getAdminByUsername(username);
-    if (!admin) return null;
-
+  async verifyAdmin(username: string, password: string) {
     try {
+      console.log("Verifying admin credentials for:", username);
+      const admin = await this.getAdminByUsername(username);
+
+      if (!admin) {
+        console.log("Admin not found:", username);
+        return null;
+      }
+
+      console.log("Found admin, checking password");
+      console.log("Provided password:", password);
+      console.log("Stored hash:", admin.password);
+
       const isValid = await bcrypt.compare(password, admin.password);
-      return isValid ? admin : null;
+      console.log("Password validation result:", isValid);
+
+      if (!isValid) {
+        console.log("Invalid password for admin:", username);
+        return null;
+      }
+
+      console.log("Admin verified successfully:", username);
+      return admin;
     } catch (error) {
-      console.error("Password verification failed:", error);
+      console.error("Error verifying admin:", error);
       return null;
     }
   }
@@ -924,11 +946,25 @@ export class MemStorage implements IStorage {
     return Array.from(this.admins.values());
   }
 
-  async deleteAdminUser(id: number): Promise<void> {
-    const admin = await this.getAdminById(id);
-    if (!admin) throw new Error("Admin user not found");
-    if (admin.username === "admin") throw new Error("Cannot delete default admin user");
+  async deleteAdminUser(id: number) {
     this.admins.delete(id);
+  }
+
+  async resetDefaultAdminPassword() {
+    try {
+      const admin = await this.getAdminByUsername("admin");
+      if (admin) {
+        const newPasswordHash = await bcrypt.hash("password", 10);
+        admin.password = newPasswordHash;
+        this.admins.set(admin.id, admin);
+        console.log("Default admin password reset to: password");
+        return admin;
+      }
+      return null;
+    } catch (error) {
+      console.error("Error resetting admin password:", error);
+      return null;
+    }
   }
 
   // Content management
@@ -2135,10 +2171,10 @@ export class MemStorage implements IStorage {
     try {
       const result = await db.delete(heroImages).where(eq(heroImages.id, id));
       console.log(`✓ Successfully deleted hero image ${id} from database`);
-      
+
       // Clear any cached entries to prevent reappearance
       await this.clearHeroImageCaches();
-      
+
     } catch (error) {
       console.error(`Failed to delete hero image ${id} from database:`, error);
       throw new Error("Failed to delete hero image from database");
@@ -2208,7 +2244,7 @@ export class MemStorage implements IStorage {
     try {
       // Use original image URL if available, otherwise use current imageUrl
       const sourceImageUrl = image.originalImageUrl || image.imageUrl;
-      
+
       // Generate unique filename for cropped image
       const timestamp = Date.now();
       const originalName = path.basename(sourceImageUrl, path.extname(sourceImageUrl));
@@ -2275,7 +2311,7 @@ export class MemStorage implements IStorage {
       const imageFilename = path.basename(imageUrl);
       const imageExt = path.extname(imageFilename);
       const imageBasename = path.basename(imageFilename, imageExt);
-      
+
       // Create cropped filename
       const timestamp = Date.now();
       const croppedFilename = `${imageBasename}_manual_crop_${timestamp}${imageExt}`;
@@ -2290,7 +2326,7 @@ export class MemStorage implements IStorage {
         const sharp = require('sharp');
         const imageBuffer = await fs.readFile(fullImagePath);
         const metadata = await sharp(imageBuffer).metadata();
-        
+
         if (!metadata.width || !metadata.height) {
           throw new Error("Could not get image dimensions");
         }
@@ -2315,7 +2351,7 @@ export class MemStorage implements IStorage {
         console.log(`✓ Manual crop applied using Sharp: ${croppedFilename}`);
       } catch (sharpError) {
         console.log('Sharp not available, using fallback crop method');
-        
+
         // Fallback: just copy the original file with a new name
         // In a real implementation, you might want to use a different image processing library
         await fs.copyFile(fullImagePath, fullCroppedPath);
@@ -2408,7 +2444,7 @@ export class MemStorage implements IStorage {
         console.log(`✓ Manual crop applied using Sharp: ${croppedFilename}`);
       } catch (sharpError) {
         console.log('Sharp not available, using fallback crop method');
-        
+
         // Fallback: just copy the original file with a new name
         await fs.copyFile(fullImagePath, fullCroppedPath);
         console.log(`✓ Manual crop fallback applied: ${croppedFilename}`);
