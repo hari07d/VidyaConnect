@@ -682,16 +682,19 @@ export class MemStorage implements IStorage {
       {
         name: "Srikrishna Sannidhi",
         description: "Services dedicated to Lord Krishna",
+        images: [],
         isEnabled: true,
       },
       {
         name: "Hanumatpet Sannidhi",
         description: "Services dedicated to Lord Hanuman",
+        images: [],
         isEnabled: true,
       },
       {
         name: "Special Occasions",
         description: "Services for festivals and special occasions",
+        images: [],
         isEnabled: true,
       }
     ];
