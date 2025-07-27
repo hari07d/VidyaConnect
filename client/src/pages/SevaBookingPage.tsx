@@ -153,11 +153,12 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
   // Booking mutation
   const bookingMutation = useMutation({
     mutationFn: async (data: z.infer<typeof bookingFormSchema>) => {
-      // Convert dates to string format expected by the API
+      // Convert dates to string format and amount to string format expected by the API
       const formattedData = {
         ...data,
         sevaDate: format(data.sevaDate, "yyyy-MM-dd"),
         bookingDate: format(data.bookingDate, "yyyy-MM-dd"),
+        amount: data.amount.toString(),
       };
       
       const response = await apiRequest("POST", "/api/seva-bookings", formattedData);

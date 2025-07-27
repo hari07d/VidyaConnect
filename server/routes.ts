@@ -98,6 +98,12 @@ const authenticateAdmin = async (
       return next();
     }
 
+    // Seva booking bypass for public access
+    if (req.path === '/api/seva-bookings' && req.method === 'POST') {
+      console.log("BYPASS: Seva booking allowed for public access");
+      return next();
+    }
+
     // First check if we have admin in session directly
     if (req.session?.admin?.id) {
       console.log("Found admin in session:", req.session.admin);
@@ -1053,7 +1059,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/seva-bookings", authenticateAdmin, async (req, res) => {
+  app.post("/api/seva-bookings", async (req, res) => {
     try {
       const data = insertSevaBookingSchema.parse(req.body);
       const booking = await storage.createSevaBooking(data);
@@ -1062,6 +1068,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
+        console.error("Error creating seva booking:", error);
         res.status(500).json({ message: "Failed to create seva booking" });
       }
     }
