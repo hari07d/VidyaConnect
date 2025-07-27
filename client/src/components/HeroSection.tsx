@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import TranslatedText from "@/components/TranslatedText";
 import { formatImageUrl } from "@/lib/utils";
@@ -16,6 +16,8 @@ interface HeroSectionProps {
   showButton?: boolean;
   buttonText?: string;
   height?: 'sm' | 'md' | 'lg';
+  fallbackImage?: string;
+  isLoading?: boolean;
 }
 
 export default function HeroSection({
@@ -27,6 +29,8 @@ export default function HeroSection({
   showButton = true,
   buttonText,
   height = 'lg',
+  fallbackImage,
+  isLoading = false,
 }: HeroSectionProps) {
   const heightClasses = {
     sm: 'h-[300px] sm:h-[350px] md:h-[400px] lg:h-[450px] xl:h-[500px]',
@@ -39,7 +43,75 @@ export default function HeroSection({
   const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
   const [visualEffect, setVisualEffect] = useState<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'>('fade');
   const [overlayEffect, setOverlayEffect] = useState<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'>('classic');
-  const hasMultipleImages = images && images.length > 1;
+
+  const heroImages = images;
+  const hasMultipleImages = heroImages && heroImages.length > 1;
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const fadeClass = imageLoaded ? 'opacity-100' : 'opacity-0';
+    // Filter and validate images
+  const validImages = useMemo(() => {
+    if (!heroImages || heroImages.length === 0) {
+      return [];
+    }
+
+    return heroImages.filter(image => {
+      // Check if image object is valid
+      if (!image || typeof image !== 'object') {
+        console.warn('Invalid image object:', image);
+        return false;
+      }
+
+      // Check if imageUrl exists and is valid
+      if (!image.imageUrl || typeof image.imageUrl !== 'string') {
+        console.warn('Invalid or missing imageUrl:', image);
+        return false;
+      }
+
+      // Check if imageUrl is not a blob URL (these shouldn't be in the database)
+      if (image.imageUrl.startsWith('blob:')) {
+        console.warn('Found blob URL in database, skipping:', image.imageUrl);
+        return false;
+      }
+
+      return true;
+    });
+  }, [heroImages]);
+
+  // Reset current index if it's out of bounds or validImages changes
+  useEffect(() => {
+    if (validImages.length === 0) {
+      setCurrentImageIndex(0);
+    } else if (currentImageIndex >= validImages.length) {
+      setCurrentImageIndex(0);
+    }
+  }, [validImages.length, currentImageIndex]);
+
+  // Set up image cycling
+  useEffect(() => {
+    if (validImages.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => {
+        const nextIndex = (prev + 1) % validImages.length;
+        return nextIndex;
+      });
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [validImages.length]);
+
+  // Get current image with safe fallback
+  const currentImage = validImages.length > 0 && currentImageIndex < validImages.length 
+    ? validImages[currentImageIndex] 
+    : null;
+
+  useEffect(() => {
+    if (currentImage) {
+      detectImageAspectRatio(formatImageUrl(currentImage.imageUrl));
+    } else if (imageUrl) {
+      detectImageAspectRatio(formatImageUrl(imageUrl));
+    }
+  }, [currentImage, imageUrl]);
 
   const detectImageAspectRatio = (imgSrc: string) => {
     const img = new Image();
@@ -56,48 +128,12 @@ export default function HeroSection({
     img.src = imgSrc;
   };
 
-  useEffect(() => {
-    if (!hasMultipleImages) return;
-
-    const interval = setInterval(() => {
-      setIsAnimating(true);
-
-      // Rotate visual effects
-      const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'> = ['fade', 'slide', 'zoom', 'blur', 'rotate', 'spiral', 'ripple', 'wave', 'crystal', 'phoenix'];
-      const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora', 'mandala'];
-
-      setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
-      setOverlayEffect(overlays[Math.floor(Math.random() * overlays.length)]);
-
-      setTimeout(() => {
-        setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
-      }, 300);
-
-      setTimeout(() => {
-        setIsAnimating(false);
-      }, 1500);
-    }, 8000);
-
-    return () => clearInterval(interval);
-  }, [hasMultipleImages, images.length]);
-
-  useEffect(() => {
-    if (images && images.length > 0) {
-      const currentImage = images[currentImageIndex];
-      if (currentImage) {
-        detectImageAspectRatio(formatImageUrl(currentImage.imageUrl));
-      }
-    } else if (imageUrl) {
-      detectImageAspectRatio(formatImageUrl(imageUrl));
-    }
-  }, [currentImageIndex, images, imageUrl]);
-
   const nextImage = () => {
     if (isAnimating || !hasMultipleImages) return;
     setIsAnimating(true);
 
     setTimeout(() => {
-      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
+      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % validImages.length);
     }, 200);
 
     setTimeout(() => {
@@ -110,7 +146,7 @@ export default function HeroSection({
     setIsAnimating(true);
 
     setTimeout(() => {
-      setCurrentImageIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length);
+      setCurrentImageIndex((prevIndex) => (prevIndex - 1 + validImages.length) % validImages.length);
     }, 200);
 
     setTimeout(() => {
@@ -119,19 +155,64 @@ export default function HeroSection({
   };
 
   const dynamicHeightClass = heightClasses[height];
+    const heightClass = heightClasses[height];
+  // Show loading state while images are being fetched
+  if (isLoading) {
+    return (
+      <div className="relative w-full bg-amber-50">
+      <div className={`relative w-full ${dynamicHeightClass} overflow-hidden bg-gradient-to-br from-orange-50 to-amber-100`}>
+      <section 
+        className={`relative overflow-hidden bg-gradient-to-r from-orange-600 to-orange-800 ${heightClass}`}
+        role="banner"
+        aria-label="Hero section - Loading"
+      >
+        <div className="absolute inset-0 bg-black/20" />
 
-  const currentImageUrl = images && images.length > 0 
-    ? formatImageUrl(images[currentImageIndex]?.imageUrl || '') 
-    : formatImageUrl(imageUrl || '');
+        <div className="relative z-10 h-full flex items-center justify-center">
+          <div className="text-center text-white px-4">
+            <div className="animate-pulse mb-4">
+              <div className="h-12 bg-white/20 rounded mb-4"></div>
+              <div className="h-6 bg-white/20 rounded"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
+      </div>
+    );
+  }
 
-    const heroImages = images;
-    const [imageLoaded, setImageLoaded] = useState(false);
-    const fadeClass = imageLoaded ? 'opacity-100' : 'opacity-0';
+  // If no valid images and no fallback, show a simple colored background
+  if (!currentImage && !fallbackImage) {
+    return (
+      <div className="relative w-full bg-amber-50">
+      <div className={`relative w-full ${dynamicHeightClass} overflow-hidden bg-gradient-to-br from-orange-50 to-amber-100`}>
+      <section 
+        className={`relative overflow-hidden bg-gradient-to-r from-orange-600 to-orange-800 ${heightClass}`}
+        role="banner"
+        aria-label="Hero section"
+      >
+        <div className="absolute inset-0 bg-black/20" />
+
+        <div className="relative z-10 h-full flex items-center justify-center">
+          <div className="text-center text-white px-4">
+            <h1 className="text-4xl md:text-6xl font-bold mb-4">{title}</h1>
+            {subtitle && (
+              <p className="text-xl md:text-2xl text-orange-100">{subtitle}</p>
+            )}
+          </div>
+        </div>
+      </section>
+      </div>
+      </div>
+    );
+  }
+
 
   return (
     <div className="relative w-full bg-amber-50">
       <div className={`relative w-full ${dynamicHeightClass} overflow-hidden bg-gradient-to-br from-orange-50 to-amber-100`}>
-        {currentImageUrl && (
+        {currentImage && (
           <>
             <div className={`absolute inset-0 transition-all duration-1000 ${
               isAnimating 
@@ -147,12 +228,11 @@ export default function HeroSection({
                 : 'scale-110 opacity-50'
                 : 'scale-100 opacity-100'
             }`}>
-              {heroImages[currentImageIndex].imageUrl.includes('.mp4') || 
-                 heroImages[currentImageIndex].imageUrl.includes('.webm') || 
-                 heroImages[currentImageIndex].imageUrl.includes('.mov') ? (
+              {currentImage?.imageUrl?.includes('.mp4') ||                  currentImage?.imageUrl?.includes('.webm') || 
+                 currentImage?.imageUrl?.includes('.mov') ? (
                   <video
                     key={currentImageIndex}
-                    src={heroImages[currentImageIndex].imageUrl}
+                    src={currentImage?.imageUrl}
                     className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
                       fadeClass
                     }`}
@@ -163,15 +243,17 @@ export default function HeroSection({
                     onLoadedData={() => setImageLoaded(true)}
                   />
                 ) : (
-                  <FormattedImage
-                    key={currentImageIndex}
-                    src={heroImages[currentImageIndex].imageUrl}
-                    alt={heroImages[currentImageIndex].altText || heroImages[currentImageIndex].title}
-                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-                      fadeClass
-                    }`}
-                    onLoad={() => setImageLoaded(true)}
-                  />
+                    <FormattedImage
+                      src={currentImage?.imageUrl || fallbackImage || '/images/temple-logo.jpeg'}
+                      alt={currentImage?.altText || `${title} - Temple view`}
+                      className="w-full h-full object-cover transition-all duration-1000"
+                      loading="eager"
+                      onLoad={() => setImageLoaded(true)}
+                      onError={() => {
+                        console.error('Failed to load hero image:', currentImage?.imageUrl || fallbackImage);
+                        setImageLoaded(true); // Still set to true to show content
+                      }}
+                    />
                 )}
             </div>
 
@@ -260,7 +342,7 @@ export default function HeroSection({
 
                   {/* Image navigation dots */}
                   <div className="flex space-x-[10px] sm:space-x-[16px] md:space-x-[20px] bg-black/40 backdrop-blur-sm px-[16px] py-[8px] sm:px-[24px] sm:py-[12px] md:px-[32px] md:py-[16px] rounded-full border border-white/10 shadow-lg">
-                    {images.map((_, index) => (
+                    {validImages.map((_, index) => (
                       <button
                         key={index}
                         onClick={() => {

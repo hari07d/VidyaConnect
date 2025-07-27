@@ -1061,15 +1061,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/seva-bookings", async (req, res) => {
     try {
+      console.log("Seva booking request received:", req.body);
+      
+      // Validate required fields manually first
+      const { devoteeId, sevaItemId, sevaDate, sevaTime, amount } = req.body;
+      
+      if (!devoteeId) {
+        return res.status(400).json({ message: "Devotee ID is required" });
+      }
+      
+      if (!sevaItemId) {
+        return res.status(400).json({ message: "Seva item ID is required" });
+      }
+      
+      if (!sevaDate) {
+        return res.status(400).json({ message: "Seva date is required" });
+      }
+      
+      if (!sevaTime) {
+        return res.status(400).json({ message: "Seva time is required" });
+      }
+      
+      if (!amount) {
+        return res.status(400).json({ message: "Amount is required" });
+      }
+
+      // Validate that devotee exists
+      const devotee = await storage.getDevoteeById(Number(devoteeId));
+      if (!devotee) {
+        return res.status(400).json({ message: "Selected devotee not found" });
+      }
+
+      // Validate that seva item exists
+      const sevaItem = await storage.getSevaItemById(Number(sevaItemId));
+      if (!sevaItem) {
+        return res.status(400).json({ message: "Selected seva item not found" });
+      }
+
       const data = insertSevaBookingSchema.parse(req.body);
+      console.log("Parsed booking data:", data);
+      
       const booking = await storage.createSevaBooking(data);
-      res.json(booking);
+      console.log("Booking created successfully:", booking);
+      
+      res.status(201).json(booking);
     } catch (error) {
+      console.error("Error creating seva booking:", error);
+      
       if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
+        const errorMessages = error.errors.map(err => `${err.path.join('.')}: ${err.message}`).join(', ');
+        res.status(400).json({ 
+          message: "Invalid data", 
+          errors: error.errors,
+          details: errorMessages
+        });
       } else {
-        console.error("Error creating seva booking:", error);
-        res.status(500).json({ message: "Failed to create seva booking" });
+        res.status(500).json({ 
+          message: "Failed to create seva booking",
+          error: error instanceof Error ? error.message : "Unknown error"
+        });
       }
     }
   });

@@ -153,6 +153,8 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
   // Booking mutation
   const bookingMutation = useMutation({
     mutationFn: async (data: z.infer<typeof bookingFormSchema>) => {
+      console.log("Booking mutation started with data:", data);
+      
       // Convert dates to string format and amount to string format expected by the API
       const formattedData = {
         ...data,
@@ -161,18 +163,32 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
         amount: data.amount.toString(),
       };
       
+      console.log("Formatted booking data:", formattedData);
+      
       const response = await apiRequest("POST", "/api/seva-bookings", formattedData);
-      return response.json();
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP ${response.status}: ${response.statusText}`);
+      }
+      
+      const result = await response.json();
+      console.log("Booking response:", result);
+      return result;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("Booking successful:", data);
       toast({
         title: "Seva Booking Successful",
         description: "Your seva has been scheduled successfully.",
       });
       form.reset();
+      setIsNewDevotee(false);
+      setDevoteeDetails({ name: "", mobileNumber: "" });
       queryClient.invalidateQueries({ queryKey: ["/api/seva-bookings"] });
     },
     onError: (error) => {
+      console.error("Booking mutation error:", error);
       toast({
         title: "Booking Failed",
         description: error.message || "There was an error processing your booking. Please try again.",
@@ -183,43 +199,82 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
 
   // Handle form submission
   const onSubmit = async (values: z.infer<typeof bookingFormSchema>) => {
-    // Check if this is a new devotee
-    if (isNewDevotee && devoteeDetails.name) {
-      try {
+    try {
+      console.log("Form submission started with values:", values);
+      
+      // Validate required fields
+      if (!values.sevaItemId) {
+        toast({
+          title: "Validation Error",
+          description: "Please select a seva type.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (!values.sevaDate) {
+        toast({
+          title: "Validation Error", 
+          description: "Please select a seva date.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Check if this is a new devotee
+      if (isNewDevotee && devoteeDetails.name) {
+        console.log("Creating new devotee:", devoteeDetails);
+        
         // First create the new devotee
         const newDevoteeResponse = await apiRequest("POST", "/api/devotees", {
           name: devoteeDetails.name,
-          mobileNumber: devoteeDetails.mobileNumber,
-          devoteeGroup: "new"
+          mobileNumber: devoteeDetails.mobileNumber || "",
+          devoteeGroup: "new",
+          rashi: "Unknown",
+          nakshatra: "Unknown", 
+          gotra: "Unknown"
         });
         
         if (!newDevoteeResponse.ok) {
-          throw new Error("Failed to create new devotee");
+          const errorData = await newDevoteeResponse.json().catch(() => ({}));
+          throw new Error(errorData.message || "Failed to create new devotee");
         }
         
         const newDevotee = await newDevoteeResponse.json();
+        console.log("New devotee created:", newDevotee);
         
         // Update the values with the new devotee ID
         values.devoteeId = newDevotee.id;
         
-        // Now submit the booking with the new devotee ID
-        bookingMutation.mutate(values);
-        
-        // Show success message
+        // Show success message for devotee creation
         toast({
           title: "New devotee registered",
-          description: "Successfully registered and connected to this booking.",
-        });
-      } catch (error) {
-        toast({
-          title: "Registration Failed",
-          description: "Could not register new devotee. Please try again.",
-          variant: "destructive",
+          description: "Successfully registered devotee. Processing booking...",
         });
       }
-    } else {
-      // Regular submission with existing devotee
+
+      // Validate devotee selection
+      if (!values.devoteeId) {
+        toast({
+          title: "Validation Error",
+          description: "Please select a devotee or enter new devotee details.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      console.log("Submitting booking with final values:", values);
+      
+      // Submit the booking
       bookingMutation.mutate(values);
+      
+    } catch (error) {
+      console.error("Booking submission error:", error);
+      toast({
+        title: "Booking Failed",
+        description: error instanceof Error ? error.message : "Could not process booking. Please try again.",
+        variant: "destructive", 
+      });
     }
   };
 
