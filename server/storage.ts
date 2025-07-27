@@ -677,6 +677,85 @@ export class MemStorage implements IStorage {
       await this.createProject(project, 1);
     }
 
+    // Sample seva groups (categories)
+    const sampleSevaGroups: InsertSevaGroup[] = [
+      {
+        name: "Srikrishna Sannidhi",
+        description: "Services dedicated to Lord Krishna",
+        isEnabled: true,
+      },
+      {
+        name: "Hanumatpet Sannidhi",
+        description: "Services dedicated to Lord Hanuman",
+        isEnabled: true,
+      },
+      {
+        name: "Special Occasions",
+        description: "Services for festivals and special occasions",
+        isEnabled: true,
+      }
+    ];
+
+    for (const group of sampleSevaGroups) {
+      await this.createSevaGroup(group, 1);
+    }
+
+    // Sample seva items
+    const sampleSevaItems: InsertSevaItem[] = [
+      {
+        name: "Rangapooje",
+        groupId: 1,
+        sevaType: "Pooja",
+        amount: "500.00",
+        sevaTime: "6:00 AM",
+        instructions: "Daily morning worship offering to Lord Krishna"
+      },
+      {
+        name: "Archana",
+        groupId: 1,
+        sevaType: "Archana",
+        amount: "100.00",
+        sevaTime: "7:00 AM",
+        instructions: "Name-wise archana with flowers and prayers"
+      },
+      {
+        name: "Abhisheka",
+        groupId: 1,
+        sevaType: "Abhisheka",
+        amount: "1000.00",
+        sevaTime: "8:00 AM",
+        instructions: "Sacred bathing ritual with milk, honey, and holy water"
+      },
+      {
+        name: "Hanuman Pooja",
+        groupId: 2,
+        sevaType: "Pooja",
+        amount: "250.00",
+        sevaTime: "6:30 AM",
+        instructions: "Special worship dedicated to Lord Hanuman"
+      },
+      {
+        name: "Ashtottara Archana",
+        groupId: 2,
+        sevaType: "Archana",
+        amount: "150.00",
+        sevaTime: "7:30 AM",
+        instructions: "108 names archana for Lord Hanuman"
+      },
+      {
+        name: "Birthday Celebrations",
+        groupId: 3,
+        sevaType: "Special",
+        amount: "2000.00",
+        sevaTime: "10:00 AM",
+        instructions: "Special prayers and offerings for birthday celebrations"
+      }
+    ];
+
+    for (const item of sampleSevaItems) {
+      await this.createSevaItem(item, 1);
+    }
+
     // Initialize LiveStream sample data
     const sampleLiveStreamSettings: InsertLiveStreamSettings = {
       title: "Temple Live Stream",

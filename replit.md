@@ -12,6 +12,10 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 - **Storage Layer Type Fixes**: Fixed date/string type mismatches and missing property errors throughout the storage layer
 - **Admin Authentication Fixed**: Resolved admin login issues - default credentials are now username: "admin", password: "password"
 - **Application Successfully Running**: App is now running stable on port 5000 with all core functionality working
+- **Seva Booking System Fixed**: Resolved missing seva categories and items on application restart
+- **Data Persistence Issue Fixed**: Added proper initialization of seva groups and items in storage layer initializeData() method
+- **Public Seva Booking Access**: Removed admin authentication requirement for public seva booking endpoint
+- **Form Data Validation Fixed**: Updated seva booking form to properly format dates and amounts for API submission
 
 **July 26, 2025:**
 - **Online Services Cleanup**: Removed Virtual Darshan, Archana Booking, and E-Prasadam services from online services page
