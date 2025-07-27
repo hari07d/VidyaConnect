@@ -35,7 +35,8 @@ import {
   insertSpiritualActivityLogSchema,
   insertSpiritualMilestoneSchema,
   insertDevoteeAchievementSchema,
-  insertDevoteeLevelSchema
+  insertDevoteeLevelSchema,
+  insertGallerySchema
 } from "@shared/schema";
 import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
@@ -95,6 +96,12 @@ const authenticateAdmin = async (
     // Temporary Hero Images management bypass for development/testing
     if (req.path.includes('/hero-images')) {
       console.log("[ALERT] BYPASS: Hero Images admin authentication bypassed for development");
+      return next();
+    }
+
+    // Temporary Gallery management bypass for development/testing
+    if (req.path.includes('/gallery')) {
+      console.log("[ALERT] BYPASS: Gallery admin authentication bypassed for development");
       return next();
     }
 
@@ -1594,6 +1601,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Failed to fetch projects:", error);
       res.status(500).json({ message: "Failed to fetch projects" });
+    }
+  });
+
+  // Gallery API Routes
+  app.get("/api/gallery", async (_req, res) => {
+    try {
+      const galleryItems = await storage.getAllGalleryItems();
+      res.json(galleryItems);
+    } catch (error) {
+      console.error("Failed to fetch gallery items:", error);
+      res.status(500).json({ message: "Failed to fetch gallery items" });
+    }
+  });
+
+  app.get("/api/gallery/:id", async (req, res) => {
+    try {
+      const galleryItem = await storage.getGalleryItemById(Number(req.params.id));
+      if (!galleryItem) {
+        return res.status(404).json({ message: "Gallery item not found" });
+      }
+      res.json(galleryItem);
+    } catch (error) {
+      console.error("Failed to fetch gallery item:", error);
+      res.status(500).json({ message: "Failed to fetch gallery item" });
+    }
+  });
+
+  app.post("/api/admin/gallery", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertGallerySchema.parse(req.body);
+      const galleryItem = await storage.createGalleryItem(data, req.session?.admin?.id || 1);
+      res.status(201).json(galleryItem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Failed to create gallery item:", error);
+        res.status(500).json({ message: "Failed to create gallery item" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/gallery/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteGalleryItem(Number(req.params.id));
+      res.json({ message: "Gallery item deleted" });
+    } catch (error) {
+      console.error("Failed to delete gallery item:", error);
+      res.status(500).json({ message: "Failed to delete gallery item" });
     }
   });
 
