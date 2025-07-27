@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useLocation } from "wouter";
 import { Edit, Trash2, Power, PowerOff, Filter, Check, CheckSquare } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -79,7 +80,7 @@ export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
+
   const [selectedGroup, setSelectedGroup] = useState<SevaGroup | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedGroups, setSelectedGroups] = useState<Set<number>>(new Set());
@@ -90,6 +91,9 @@ export default function SevaGroupsManager() {
 
   // Local state to manage updates before server response
   const [localGroups, setLocalGroups] = useState<SevaGroup[]>([]);
+  
+  // Track toggle animations and optimistic updates
+  const [togglingGroups, setTogglingGroups] = useState<Set<number>>(new Set());
   
   const { data: sevaGroups = [], refetch } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
@@ -309,18 +313,20 @@ export default function SevaGroupsManager() {
     }
   }
   
-  function handleToggleStatus(group: SevaGroup) {
-    setSelectedGroup(group);
-    setIsStatusDialogOpen(true);
-  }
-  
-  async function toggleStatus(group: SevaGroup) {
+  // Enhanced toggle handler with immediate visual feedback
+  async function handleToggleStatus(group: SevaGroup) {
+    if (togglingGroups.has(group.id)) return; // Prevent double-clicks
+    
+    // Add to toggling set for loading state
+    setTogglingGroups(prev => new Set(prev).add(group.id));
+    
+    // Optimistic update for immediate visual feedback
+    const newStatus = !group.isEnabled;
+    setLocalGroups(prevGroups => prevGroups.map(g => 
+      g.id === group.id ? { ...g, isEnabled: newStatus } : g
+    ));
+    
     try {
-      setIsSubmitting(true);
-      
-      console.log("Toggling status for group:", group);
-      console.log("Current enabled status:", group.isEnabled);
-      
       const response = await fetch(`/api/admin/seva-groups/${group.id}/toggle-status`, {
         method: "PATCH",
         credentials: 'include',
@@ -328,32 +334,6 @@ export default function SevaGroupsManager() {
           'Content-Type': 'application/json'
         }
       });
-      
-      // Safe JSON parsing with enhanced error handling
-      let responseData;
-      let responseText = '';
-      try {
-        responseText = await response.text();
-        console.log("Raw response text:", responseText);
-        
-        // Only try to parse as JSON if there's content and it looks like JSON
-        if (responseText && responseText.trim() && 
-            (responseText.trim().startsWith('{') || responseText.trim().startsWith('['))) {
-          try {
-            responseData = JSON.parse(responseText);
-            console.log("Toggle status response:", responseData);
-          } catch (jsonError) {
-            console.warn("JSON parse failed, using text response instead");
-            responseData = { message: responseText, success: response.ok };
-          }
-        } else {
-          // Handle empty or non-JSON responses
-          responseData = { message: responseText || 'No response content', success: response.ok };
-        }
-      } catch (fetchError) {
-        console.error("Error getting response text:", fetchError);
-        responseData = { message: "Failed to read server response", success: false };
-      }
       
       if (!response.ok) {
         if (response.status === 401) {
@@ -365,24 +345,12 @@ export default function SevaGroupsManager() {
           setLocation("/admin/login");
           return;
         }
-        
-        throw new Error(responseData?.message || "Failed to update status");
+        throw new Error("Failed to update status");
       }
       
-      // Success handling
+      // Update server data
       await refetch();
       queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
-      setIsStatusDialogOpen(false);
-      
-      // Force a clean refetch with a small delay
-      setTimeout(() => {
-        // Manually update our local state with the new status to ensure UI reflects changes
-        setLocalGroups(prevGroups => prevGroups.map(g => 
-          g.id === group.id ? { ...g, isEnabled: !g.isEnabled } : g
-        ));
-        refetch();
-        queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
-      }, 300);
       
       toast({
         title: "Success",
@@ -390,15 +358,28 @@ export default function SevaGroupsManager() {
       });
     } catch (error) {
       console.error("Toggle status error:", error);
+      
+      // Revert optimistic update on error
+      setLocalGroups(prevGroups => prevGroups.map(g => 
+        g.id === group.id ? { ...g, isEnabled: group.isEnabled } : g
+      ));
+      
       toast({
         variant: "destructive",
         title: "Error",
         description: error instanceof Error ? error.message : "Failed to update status",
       });
     } finally {
-      setIsSubmitting(false);
+      // Remove from toggling set
+      setTogglingGroups(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(group.id);
+        return newSet;
+      });
     }
   }
+  
+
   
   // Handle selection of a group
   const handleSelectGroup = (groupId: number) => {
@@ -672,23 +653,59 @@ export default function SevaGroupsManager() {
                 </TableRow>
               ) : (
                 filteredGroups.map((group) => (
-                  <TableRow key={group.id} className={!group.isEnabled ? "opacity-60" : ""}>
+                  <TableRow 
+                    key={group.id} 
+                    className={`transition-all duration-300 ${
+                      !group.isEnabled ? "opacity-60" : ""
+                    } ${togglingGroups.has(group.id) ? "bg-blue-50 scale-[1.02] shadow-sm" : "hover:bg-gray-50"}`}
+                  >
                     <TableCell>
                       <input 
                         type="checkbox" 
-                        className="h-4 w-4 rounded border-gray-300"
+                        className="h-4 w-4 rounded border-gray-300 transition-all duration-200"
                         checked={selectedGroups.has(group.id)} 
                         onChange={() => handleSelectGroup(group.id)}
+                        disabled={togglingGroups.has(group.id)}
                       />
                     </TableCell>
-                    <TableCell className="font-medium">
+                    <TableCell className={`font-medium transition-all duration-300 ${
+                      togglingGroups.has(group.id) ? "text-blue-600" : ""
+                    }`}>
                       {group.name}
+                      {togglingGroups.has(group.id) && (
+                        <span className="ml-2 inline-block w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+                      )}
                     </TableCell>
-                    <TableCell>{group.description}</TableCell>
+                    <TableCell className={`transition-all duration-300 ${
+                      togglingGroups.has(group.id) ? "text-blue-600" : "text-muted-foreground"
+                    }`}>
+                      {group.description}
+                    </TableCell>
                     <TableCell>
-                      <Badge variant={group.isEnabled ? "outline" : "secondary"} className={group.isEnabled ? "bg-green-50 text-green-700 hover:bg-green-50" : "bg-red-50 text-red-700 hover:bg-red-50"}>
-                        {group.isEnabled ? "Enabled" : "Disabled"}
-                      </Badge>
+                      <div className="flex items-center gap-3">
+                        <Switch
+                          checked={localGroups.find(g => g.id === group.id)?.isEnabled ?? group.isEnabled}
+                          onCheckedChange={() => handleToggleStatus(group)}
+                          disabled={togglingGroups.has(group.id)}
+                          className={`transition-all duration-300 ${
+                            togglingGroups.has(group.id) 
+                              ? 'opacity-50 cursor-not-allowed' 
+                              : 'hover:scale-105'
+                          }`}
+                        />
+                        <Badge 
+                          variant={group.isEnabled ? "outline" : "secondary"} 
+                          className={`transition-all duration-300 ${
+                            group.isEnabled 
+                              ? "bg-green-50 text-green-700 border-green-200" 
+                              : "bg-red-50 text-red-700 border-red-200"
+                          } ${togglingGroups.has(group.id) ? 'animate-pulse' : ''}`}
+                        >
+                          {togglingGroups.has(group.id) 
+                            ? 'Updating...' 
+                            : group.isEnabled ? "Enabled" : "Disabled"}
+                        </Badge>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
@@ -710,24 +727,7 @@ export default function SevaGroupsManager() {
                           </Tooltip>
                         </TooltipProvider>
                         
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={() => handleToggleStatus(group)}
-                                className={group.isEnabled ? "text-amber-500 hover:text-amber-700 hover:bg-amber-50" : "text-green-500 hover:text-green-700 hover:bg-green-50"}
-                                title={group.isEnabled ? "Disable" : "Enable"}
-                              >
-                                {group.isEnabled ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>{group.isEnabled ? "Disable" : "Enable"}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+
                         
                         <TooltipProvider>
                           <Tooltip>
@@ -841,59 +841,7 @@ export default function SevaGroupsManager() {
         </AlertDialogContent>
       </AlertDialog>
       
-      {/* Status Toggle Confirmation Dialog */}
-      <AlertDialog open={isStatusDialogOpen} onOpenChange={setIsStatusDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {selectedGroup?.isEnabled ? "Disable" : "Enable"} Category
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {selectedGroup?.isEnabled ? (
-                <>
-                  <p className="mb-2">
-                    Are you sure you want to disable the "{selectedGroup?.name}" category? 
-                    Disabled categories will not be available for new seva bookings.
-                  </p>
-                  
-                  {selectedGroup && getDependentItems(selectedGroup.id).length > 0 && (
-                    <div className="mt-4">
-                      <p className="font-medium text-amber-600 mb-2">⚠️ This category has active seva items:</p>
-                      <ul className="list-disc pl-5 space-y-1 text-sm">
-                        {getDependentItems(selectedGroup.id).map(item => (
-                          <li key={item.id}>{item.name}</li>
-                        ))}
-                      </ul>
-                      <p className="mt-2 text-sm text-muted-foreground">
-                        These items will be hidden from booking pages if you disable this category.
-                      </p>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <p>
-                  Are you sure you want to enable the "{selectedGroup?.name}" category? 
-                  Enabled categories will be available for new seva bookings.
-                </p>
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => selectedGroup && toggleStatus(selectedGroup)}
-              disabled={isSubmitting}
-              className={selectedGroup?.isEnabled 
-                ? "bg-amber-600 hover:bg-amber-700 text-white focus:ring-amber-600" 
-                : "bg-green-600 hover:bg-green-700 text-white focus:ring-green-600"}
-            >
-              {isSubmitting 
-                ? (selectedGroup?.isEnabled ? "Disabling..." : "Enabling...") 
-                : (selectedGroup?.isEnabled ? "Disable" : "Enable")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+
     </div>
   );
 }
