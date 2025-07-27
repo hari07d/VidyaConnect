@@ -651,23 +651,23 @@ export class MemStorage implements IStorage {
         title: "Temple Renovation",
         description: "Major renovation of the main temple hall and surrounding areas to enhance the spiritual experience for devotees.",
         status: "active",
-        startDate: new Date("2025-01-15"),
-        endDate: new Date("2025-12-31"),
+        startDate: "2025-01-15",
+        endDate: "2025-12-31",
         images: ["/attached_assets/SVT1__23.12.17.jpg", "/attached_assets/SVT2__23.12.17.jpg"]
       },
       {
         title: "New Educational Wing",
         description: "Construction of a new educational wing with modern facilities for Vedic studies and Sanskrit language programs.",
         status: "active",
-        startDate: new Date("2025-03-01"),
-        endDate: new Date("2026-06-30"),
+        startDate: "2025-03-01",
+        endDate: "2026-06-30",
         images: ["/attached_assets/SVT3__23.12.17.jpg"]
       },
       {
         title: "Community Kitchen Expansion",
         description: "Expanding our Annadanam kitchen facilities to serve more devotees and community members.",
         status: "upcoming",
-        startDate: new Date("2025-07-01"),
+        startDate: "2025-07-01",
         endDate: null,
         images: ["/attached_assets/SVT4__23.12.17.jpg"]
       }

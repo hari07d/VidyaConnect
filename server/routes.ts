@@ -45,7 +45,7 @@ import bcryptjs from 'bcryptjs';
 let stripe: Stripe | null = null;
 if (process.env.STRIPE_SECRET_KEY) {
   stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: "2024-11-20.acacia",
+    apiVersion: "2025-03-31.basil",
   });
   console.log("Stripe initialized successfully");
 } else {
@@ -163,7 +163,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   const stripe = process.env.STRIPE_SECRET_KEY 
-    ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-11-20.acacia" }) 
+    ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-03-31.basil" }) 
     : null;
   // Configure multer for file uploads
   const uploadStorage = multer.diskStorage({
@@ -1923,7 +1923,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
         console.error("Error creating hero image:", error);
-        console.error("Error stack:", error.stack);
+        console.error("Error stack:", (error as Error).stack);
         res.status(500).json({ message: "Failed to create hero image", error: error instanceof Error ? error.message : String(error) });
       }
     }
@@ -2012,7 +2012,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         } catch (error) {
           console.error(`✗ Failed to delete file ${file}:`, error);
-          errors.push({ file, error: error.message });
+          errors.push({ file, error: (error as Error).message });
         }
       }
 
@@ -2027,7 +2027,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error cleaning up orphaned files:", error);
       res.status(500).json({ 
         message: "Failed to clean up orphaned files",
-        error: error.message
+        error: (error as Error).message
       });
     }
   });
@@ -2167,7 +2167,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
           wellnessMetric: 1, wellnessGoal: 1, liveStreamSettings: 1, liveStreamChannel: 1, 
           liveStreamSchedule: 1, liveStreamDeity: 1, 
-          spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
+          spiritualActivityType: 1, spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
           devoteeAchievement: 1, devoteeLevel: 1
         };
       }
@@ -2236,7 +2236,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
           wellnessMetric: 1, wellnessGoal: 1, liveStreamSettings: 1, liveStreamChannel: 1, 
           liveStreamSchedule: 1, liveStreamDeity: 1, 
-          spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
+          spiritualActivityType: 1, spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
           devoteeAchievement: 1, devoteeLevel: 1
         };
       }
@@ -3572,7 +3572,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Apply a specific crop suggestion to a hero image
   app.post("/api/hero-images/:id/apply-crop", async (req, res) => {
     try {
-      const heroImageId = parseInt(req.params.id);t(req.params.id);
+      const heroImageId = parseInt(req.params.id);
       const { cropId } = req.body;
 
       if (isNaN(heroImageId)) {
