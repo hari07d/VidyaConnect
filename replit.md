@@ -6,6 +6,13 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 
 ## Recent Changes
 
+**July 27, 2025:**
+- **App Startup Issues Fixed**: Resolved critical TypeScript errors that were preventing the application from starting
+- **Stripe API Version Update**: Updated Stripe API version from "2024-11-20.acacia" to "2025-03-31.basil" to match current dependencies
+- **Storage Layer Type Fixes**: Fixed date/string type mismatches and missing property errors throughout the storage layer
+- **Admin Authentication Fixed**: Resolved admin login issues - default credentials are now username: "admin", password: "password"
+- **Application Successfully Running**: App is now running stable on port 5000 with all core functionality working
+
 **July 26, 2025:**
 - **Online Services Cleanup**: Removed Virtual Darshan, Archana Booking, and E-Prasadam services from online services page
 - **Streamlined Service Offerings**: Cleaned up both "All Services" and "Devotional" tabs to focus on core temple services
