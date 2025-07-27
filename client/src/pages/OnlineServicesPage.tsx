@@ -208,13 +208,7 @@ export default function OnlineServicesPage() {
                   href="/online-puja"
                   isPremium
                 />
-                <ServiceCard
-                  title="Virtual Darshan"
-                  description="Experience live darshan of the deities through our high-quality video streaming"
-                  icon={Star}
-                  href="/virtual-darshan"
-                  isNew
-                />
+
                 <ServiceCard
                   title="Devotee Registration"
                   description="Register as a devotee to receive updates and special invitations to temple events"
@@ -227,13 +221,7 @@ export default function OnlineServicesPage() {
                   icon={Heart}
                   href="/donations"
                 />
-                <ServiceCard
-                  title="E-Prasadam"
-                  description="Order blessed prasadam to be delivered to your home"
-                  icon={Gift}
-                  href="/prasadam"
-                  isPremium
-                />
+
                 <ServiceCard
                   title="Temple Schedule"
                   description="View upcoming festivals, events, and daily rituals at the temple"
@@ -252,13 +240,7 @@ export default function OnlineServicesPage() {
                   icon={Building}
                   href="/hall-booking"
                 />
-                <ServiceCard
-                  title="Archana Booking"
-                  description="Book archana services with your name and nakshatra details"
-                  icon={Clock}
-                  href="/archana"
-                  isNew
-                />
+
               </div>
             </section>
           </TabsContent>
@@ -272,27 +254,7 @@ export default function OnlineServicesPage() {
                 href="/online-puja"
                 isPremium
               />
-              <ServiceCard
-                title="Virtual Darshan"
-                description="Experience live darshan of the deities through our high-quality video streaming"
-                icon={Star}
-                href="/virtual-darshan"
-                isNew
-              />
-              <ServiceCard
-                title="E-Prasadam"
-                description="Order blessed prasadam to be delivered to your home"
-                icon={Gift}
-                href="/prasadam"
-                isPremium
-              />
-              <ServiceCard
-                title="Archana Booking"
-                description="Book archana services with your name and nakshatra details"
-                icon={Clock}
-                href="/archana"
-                isNew
-              />
+
             </div>
           </TabsContent>
 

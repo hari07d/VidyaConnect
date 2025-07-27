@@ -7,6 +7,8 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 ## Recent Changes
 
 **July 26, 2025:**
+- **Online Services Cleanup**: Removed Virtual Darshan, Archana Booking, and E-Prasadam services from online services page
+- **Streamlined Service Offerings**: Cleaned up both "All Services" and "Devotional" tabs to focus on core temple services
 - **Simplified Crop Functionality**: Replaced complex manual crop editor with user-friendly preset crop options
 - **6 Preset Crop Styles**: Added Center, Top Half, Bottom Half, Left Side, Right Side, and Square Center crop presets
 - **Improved User Experience**: Simple click-to-select crop interface instead of complex drag-and-draw controls
