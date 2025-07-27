@@ -133,12 +133,20 @@ export default function SevaGroupsManager() {
     try {
       setIsSubmitting(true);
 
+      // Include all required fields from the schema
+      const createData = {
+        name: values.name,
+        description: values.description,
+        images: [], // New groups start with empty images
+        isEnabled: true // New groups are enabled by default
+      };
+
       const response = await fetch("/api/admin/seva-groups", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify(createData),
         credentials: 'include'
       });
 
@@ -199,12 +207,20 @@ export default function SevaGroupsManager() {
     try {
       setIsSubmitting(true);
       
+      // Include all required fields from the schema
+      const updateData = {
+        name: values.name,
+        description: values.description,
+        images: selectedGroup.images || [], // Preserve existing images
+        isEnabled: selectedGroup.isEnabled // Preserve existing status
+      };
+      
       const response = await fetch(`/api/admin/seva-groups/${selectedGroup.id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify(updateData),
         credentials: 'include'
       });
       

@@ -16,6 +16,7 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 - **Data Persistence Issue Fixed**: Added proper initialization of seva groups and items in storage layer initializeData() method
 - **Public Seva Booking Access**: Removed admin authentication requirement for public seva booking endpoint
 - **Form Data Validation Fixed**: Updated seva booking form to properly format dates and amounts for API submission
+- **Admin Seva Category Edit Fixed**: Resolved validation errors when editing seva categories by including all required schema fields (name, description, images, isEnabled)
 
 **July 26, 2025:**
 - **Online Services Cleanup**: Removed Virtual Darshan, Archana Booking, and E-Prasadam services from online services page
