@@ -3575,15 +3575,96 @@ export class DatabaseStorage implements IStorage {
   async updateYoutubeLink(): Promise<any> { throw new Error("Not implemented"); }
   async deleteYoutubeLink(): Promise<void> { }
   
-  async createHeroImage(): Promise<any> { throw new Error("Not implemented"); }
-  async getHeroImageById(): Promise<any | null> { return null; }
-  async getAllHeroImages(): Promise<any[]> { return []; }
-  async updateHeroImage(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteHeroImage(): Promise<void> { }
-  async updateHeroImageCrop(): Promise<any> { throw new Error("Not implemented"); }
-  async setHeroImageAnalysis(): Promise<any> { throw new Error("Not implemented"); }
-  async toggleHeroImageStatus(): Promise<void> { }
-  async generateHeroImageId(): Promise<number> { return 1; }
+  // Hero Image Management - Database Implementation
+  async createHeroImage(image: any, adminId: number): Promise<any> {
+    const [newImage] = await db
+      .insert(heroImages)
+      .values({
+        ...image,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      })
+      .returning();
+    return newImage;
+  }
+
+  async getHeroImageById(id: number): Promise<any | null> {
+    const [image] = await db
+      .select()
+      .from(heroImages)
+      .where(eq(heroImages.id, id));
+    return image || null;
+  }
+
+  async getAllHeroImages(page?: string): Promise<any[]> {
+    let query = db.select().from(heroImages);
+    
+    if (page) {
+      query = query.where(eq(heroImages.page, page));
+    }
+    
+    return await query.orderBy(desc(heroImages.createdAt));
+  }
+
+  async updateHeroImage(id: number, image: any): Promise<any> {
+    const [updatedImage] = await db
+      .update(heroImages)
+      .set({
+        ...image,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(eq(heroImages.id, id))
+      .returning();
+    return updatedImage;
+  }
+
+  async deleteHeroImage(id: number): Promise<void> {
+    await db.delete(heroImages).where(eq(heroImages.id, id));
+  }
+
+  async updateHeroImageCrop(id: number, crop: any): Promise<any> {
+    const [updatedImage] = await db
+      .update(heroImages)
+      .set({
+        activeCrop: crop,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(eq(heroImages.id, id))
+      .returning();
+    return updatedImage;
+  }
+
+  async setHeroImageAnalysis(id: number, analysis: any): Promise<any> {
+    const [updatedImage] = await db
+      .update(heroImages)
+      .set({
+        imageAnalysis: analysis,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(eq(heroImages.id, id))
+      .returning();
+    return updatedImage;
+  }
+
+  async toggleHeroImageStatus(id: number): Promise<void> {
+    const existing = await this.getHeroImageById(id);
+    if (existing) {
+      await db
+        .update(heroImages)
+        .set({
+          isActive: !existing.isActive,
+          updatedAt: new Date().toISOString(),
+        })
+        .where(eq(heroImages.id, id));
+    }
+  }
+
+  async generateHeroImageId(): Promise<number> {
+    const result = await db
+      .select({ maxId: sql<number>`COALESCE(MAX(${heroImages.id}), 0)` })
+      .from(heroImages);
+    return (result[0]?.maxId || 0) + 1;
+  }
   
   async createWellnessMetric(): Promise<any> { throw new Error("Not implemented"); }
   async getWellnessMetricById(): Promise<any | null> { return null; }
