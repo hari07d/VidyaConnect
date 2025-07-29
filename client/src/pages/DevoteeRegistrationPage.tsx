@@ -366,48 +366,12 @@ export default function DevoteeRegistrationPage() {
                         <FormLabel className="text-orange-700">
                           <TranslatedText textKey="devotee.gotra" />*
                         </FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={t("devotee.gotra.placeholder")} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="Angirasa">Angirasa</SelectItem>
-                            <SelectItem value="Atri">Atri</SelectItem>
-                            <SelectItem value="Bharadwaja">Bharadwaja</SelectItem>
-                            <SelectItem value="Bhrigu">Bhrigu</SelectItem>
-                            <SelectItem value="Gautama">Gautama</SelectItem>
-                            <SelectItem value="Jamadagni">Jamadagni</SelectItem>
-                            <SelectItem value="Kashyapa">Kashyapa</SelectItem>
-                            <SelectItem value="Vasishtha">Vasishtha</SelectItem>
-                            <SelectItem value="Vishwamitra">Vishwamitra</SelectItem>
-                            <SelectItem value="Agastya">Agastya</SelectItem>
-                            <SelectItem value="Kaundinya">Kaundinya</SelectItem>
-                            <SelectItem value="Maudgalya">Maudgalya</SelectItem>
-                            <SelectItem value="Naidhruva">Naidhruva</SelectItem>
-                            <SelectItem value="Shandilya">Shandilya</SelectItem>
-                            <SelectItem value="Kaushika">Kaushika</SelectItem>
-                            <SelectItem value="Vatsa">Vatsa</SelectItem>
-                            <SelectItem value="Upamanyu">Upamanyu</SelectItem>
-                            <SelectItem value="Parashara">Parashara</SelectItem>
-                            <SelectItem value="Dhananjaya">Dhananjaya</SelectItem>
-                            <SelectItem value="Yaska">Yaska</SelectItem>
-                            <SelectItem value="Parashurama">Parashurama</SelectItem>
-                            <SelectItem value="Vatula">Vatula</SelectItem>
-                            <SelectItem value="Garga">Garga</SelectItem>
-                            <SelectItem value="Harita">Harita</SelectItem>
-                            <SelectItem value="Markandeya">Markandeya</SelectItem>
-                            <SelectItem value="Atharvan">Atharvan</SelectItem>
-                            <SelectItem value="Kratu">Kratu</SelectItem>
-                            <SelectItem value="Pulastya">Pulastya</SelectItem>
-                            <SelectItem value="Pulaha">Pulaha</SelectItem>
-                            <SelectItem value="Saptarishi">Saptarishi</SelectItem>
-                            <SelectItem value="Other">
-                              <TranslatedText textKey="devotee.gotra.other" />
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <FormControl>
+                          <Input
+                            placeholder={t("devotee.gotra.placeholder")}
+                            {...field}
+                          />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}

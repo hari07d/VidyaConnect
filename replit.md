@@ -15,6 +15,9 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 - **Admin Integration**: Integrated spiritual spinners throughout admin components including DevoteesManager, GalleryManager, and SevaGroupsManager
 - **Cultural Alignment**: Designed spinners to align with temple management context using saffron, gold, and deep orange spiritual colors
 - **Admin Navigation Enhancement**: Added "Spiritual Spinners" section to admin navigation for easy access to spinner showcase
+- **Rashi Field Enhancement**: Updated Rashi dropdown with proper Sanskrit names (Mesha, Vrishabha, Mithuna, Karkataka, Simha, Kanya, Tula, Vrishchika, Dhanu, Makara, Kumba, Meena)
+- **Gotra Field Usability Fix**: Converted gotra from restrictive dropdown to open text input allowing users to enter any custom gotra name
+- **Form Consistency**: Ensured both public DevoteeRegistrationPage and admin DevoteesManager use consistent field types and validation
 
 **July 27, 2025:**
 - **App Startup Issues Fixed**: Resolved critical TypeScript errors that were preventing the application from starting
