@@ -76,10 +76,7 @@ export default function DevoteesManager() {
   // Create devotee mutation
   const createMutation = useMutation({
     mutationFn: async (values: z.infer<typeof insertDevoteeSchema>) => {
-      return apiRequest("/api/devotees", {
-        method: "POST",
-        body: values,
-      });
+      return apiRequest("POST", "/api/devotees", values);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/devotees"] });
@@ -94,10 +91,7 @@ export default function DevoteesManager() {
   // Update devotee mutation
   const updateMutation = useMutation({
     mutationFn: async ({ id, values }: { id: number; values: z.infer<typeof insertDevoteeSchema> }) => {
-      return apiRequest(`/api/devotees/${id}`, {
-        method: "PATCH",
-        body: values,
-      });
+      return apiRequest("PATCH", `/api/devotees/${id}`, values);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/devotees"] });
@@ -112,9 +106,7 @@ export default function DevoteesManager() {
   // Delete devotee mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/devotees/${id}`, {
-        method: "DELETE",
-      });
+      return apiRequest("DELETE", `/api/devotees/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/devotees"] });
