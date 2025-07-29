@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, devotees } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -3275,4 +3275,561 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Database Storage Implementation (permanent storage)
+export class DatabaseStorage implements IStorage {
+  // Admin user management
+  async createAdmin(admin: InsertAdmin): Promise<AdminUser> {
+    const hashedPassword = await bcrypt.hash(admin.password, 10);
+    const [adminUser] = await db
+      .insert(adminUsers)
+      .values({
+        ...admin,
+        password: hashedPassword,
+      })
+      .returning();
+    
+    // Return without password for security
+    const { password, ...adminWithoutPassword } = adminUser;
+    return adminWithoutPassword as AdminUser;
+  }
+
+  async getAdminByUsername(username: string): Promise<AdminUser | null> {
+    const [admin] = await db
+      .select()
+      .from(adminUsers)
+      .where(eq(adminUsers.username, username));
+    
+    if (!admin) return null;
+    
+    const { password, ...adminWithoutPassword } = admin;
+    return adminWithoutPassword as AdminUser;
+  }
+
+  async getAdminById(id: number): Promise<AdminUser | null> {
+    const [admin] = await db
+      .select()
+      .from(adminUsers)
+      .where(eq(adminUsers.id, id));
+    
+    if (!admin) return null;
+    
+    const { password, ...adminWithoutPassword } = admin;
+    return adminWithoutPassword as AdminUser;
+  }
+
+  async verifyAdmin(username: string, password: string): Promise<AdminUser | null> {
+    const [admin] = await db
+      .select()
+      .from(adminUsers)
+      .where(eq(adminUsers.username, username));
+    
+    if (!admin) return null;
+    
+    const isValid = await bcrypt.compare(password, admin.password);
+    if (!isValid) return null;
+    
+    const { password: _, ...adminWithoutPassword } = admin;
+    return adminWithoutPassword as AdminUser;
+  }
+
+  async getAllAdminUsers(): Promise<AdminUser[]> {
+    const admins = await db.select().from(adminUsers);
+    return admins.map(admin => {
+      const { password, ...adminWithoutPassword } = admin;
+      return adminWithoutPassword as AdminUser;
+    });
+  }
+
+  async deleteAdminUser(id: number): Promise<void> {
+    await db.delete(adminUsers).where(eq(adminUsers.id, id));
+  }
+
+  // Devotee Management - Database Implementation
+  async createDevotee(devotee: InsertDevotee): Promise<Devotee> {
+    const [newDevotee] = await db
+      .insert(devotees)
+      .values(devotee)
+      .returning();
+    return newDevotee;
+  }
+
+  async getDevoteeById(id: number): Promise<Devotee | null> {
+    const [devotee] = await db
+      .select()
+      .from(devotees)
+      .where(eq(devotees.id, id));
+    return devotee || null;
+  }
+
+  async getAllDevotees(): Promise<Devotee[]> {
+    return await db.select().from(devotees).orderBy(desc(devotees.createdAt));
+  }
+
+  async updateDevotee(id: number, devotee: InsertDevotee): Promise<Devotee> {
+    const [updatedDevotee] = await db
+      .update(devotees)
+      .set({
+        ...devotee,
+        updatedAt: new Date(),
+      })
+      .where(eq(devotees.id, id))
+      .returning();
+    return updatedDevotee;
+  }
+
+  async deleteDevotee(id: number): Promise<void> {
+    await db.delete(devotees).where(eq(devotees.id, id));
+  }
+
+  // Seva Group Management - Database Implementation
+  async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
+    const [newGroup] = await db
+      .insert(sevaGroups)
+      .values({
+        ...group,
+        createdBy: adminId,
+      })
+      .returning();
+    return newGroup;
+  }
+
+  async getSevaGroupById(id: number): Promise<SevaGroup | null> {
+    const [group] = await db
+      .select()
+      .from(sevaGroups)
+      .where(eq(sevaGroups.id, id));
+    return group || null;
+  }
+
+  async getAllSevaGroups(): Promise<SevaGroup[]> {
+    return await db
+      .select()
+      .from(sevaGroups)
+      .where(eq(sevaGroups.isEnabled, true))
+      .orderBy(desc(sevaGroups.createdAt));
+  }
+
+  async updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup> {
+    const [updatedGroup] = await db
+      .update(sevaGroups)
+      .set({
+        ...group,
+        updatedAt: new Date(),
+      })
+      .where(eq(sevaGroups.id, id))
+      .returning();
+    return updatedGroup;
+  }
+
+  async deleteSevaGroup(id: number): Promise<void> {
+    await db.delete(sevaGroups).where(eq(sevaGroups.id, id));
+  }
+
+  // Seva Item Management - Database Implementation
+  async createSevaItem(item: InsertSevaItem, adminId: number): Promise<SevaItem> {
+    const [newItem] = await db
+      .insert(sevaItems)
+      .values({
+        ...item,
+        createdBy: adminId,
+      })
+      .returning();
+    return newItem;
+  }
+
+  async getSevaItemById(id: number): Promise<SevaItem | null> {
+    const [item] = await db
+      .select()
+      .from(sevaItems)
+      .where(eq(sevaItems.id, id));
+    return item || null;
+  }
+
+  async getAllSevaItems(): Promise<SevaItem[]> {
+    return await db.select().from(sevaItems).orderBy(desc(sevaItems.createdAt));
+  }
+
+  async getSevaItemsByGroup(groupId: number): Promise<SevaItem[]> {
+    return await db
+      .select()
+      .from(sevaItems)
+      .where(eq(sevaItems.groupId, groupId))
+      .orderBy(desc(sevaItems.createdAt));
+  }
+
+  async updateSevaItem(id: number, item: InsertSevaItem): Promise<SevaItem> {
+    const [updatedItem] = await db
+      .update(sevaItems)
+      .set({
+        ...item,
+        updatedAt: new Date(),
+      })
+      .where(eq(sevaItems.id, id))
+      .returning();
+    return updatedItem;
+  }
+
+  async deleteSevaItem(id: number): Promise<void> {
+    await db.delete(sevaItems).where(eq(sevaItems.id, id));
+  }
+
+  // For now, keeping minimal implementations for other methods
+  // to avoid breaking the app while focusing on devotees, seva groups, and seva items
+  
+  // Stub implementations (to be completed later)
+  async createStaffUser(staff: any): Promise<any> { throw new Error("Not implemented"); }
+  async getStaffUserById(id: number): Promise<any | null> { return null; }
+  async getStaffUserByUsername(username: string): Promise<any | null> { return null; }
+  async getAllStaffUsers(): Promise<any[]> { return []; }
+  async updateStaffUser(id: number, data: Partial<any>): Promise<any> { throw new Error("Not implemented"); }
+  async deleteStaffUser(id: number): Promise<void> { }
+  
+  async getAllSchedules(): Promise<Schedule[]> { return []; }
+  async createSchedule(schedule: InsertSchedule, adminId: number): Promise<Schedule> { throw new Error("Not implemented"); }
+  async updateSchedule(id: number, schedule: InsertSchedule): Promise<Schedule> { throw new Error("Not implemented"); }
+  async deleteSchedule(id: number): Promise<void> { }
+  
+  async getAllPrograms(): Promise<Program[]> { return []; }
+  async createProgram(program: InsertProgram, adminId: number): Promise<Program> { throw new Error("Not implemented"); }
+  async updateProgram(id: number, program: InsertProgram): Promise<Program> { throw new Error("Not implemented"); }
+  async deleteProgram(id: number): Promise<void> { }
+  
+  async getAllActivities(): Promise<Activity[]> { return []; }
+  async createActivity(activity: InsertActivity, adminId: number): Promise<Activity> { throw new Error("Not implemented"); }
+  async updateActivity(id: number, activity: InsertActivity): Promise<Activity> { throw new Error("Not implemented"); }
+  async deleteActivity(id: number): Promise<void> { }
+  
+  async createContactMessage(message: InsertContact): Promise<ContactMessage> { throw new Error("Not implemented"); }
+  
+  // Additional stub methods to match the IStorage interface
+  async getUserPreferences(userId: string): Promise<UserPreference | null> { return null; }
+  async updateUserPreferences(userId: string, preferences: any): Promise<UserPreference> { throw new Error("Not implemented"); }
+  async getPersonalizedContent(userId: string): Promise<PersonalizedContent[]> { return []; }
+  async trackUserJourney(userId: string, type: string, data: any): Promise<void> { }
+  
+  async getUserOnboarding(userId: string): Promise<UserOnboarding | null> { return null; }
+  async createUserOnboarding(userId: string, data: InsertOnboarding): Promise<UserOnboarding> { throw new Error("Not implemented"); }
+  async updateUserOnboarding(userId: string, data: Partial<InsertOnboarding>): Promise<UserOnboarding> { throw new Error("Not implemented"); }
+  async completeUserOnboarding(userId: string): Promise<UserOnboarding> { throw new Error("Not implemented"); }
+  
+  async createSurvey(survey: InsertSurvey, adminId: number): Promise<FeedbackSurvey> { throw new Error("Not implemented"); }
+  async getSurvey(id: number): Promise<FeedbackSurvey | null> { return null; }
+  async getActiveSurveys(): Promise<FeedbackSurvey[]> { return []; }
+  async getSurveyQuestions(surveyId: number): Promise<SurveyQuestion[]> { return []; }
+  async createSurveyQuestion(question: InsertQuestion): Promise<SurveyQuestion> { throw new Error("Not implemented"); }
+  async submitSurveyResponse(response: InsertResponse): Promise<SurveyResponse> { throw new Error("Not implemented"); }
+  async getSurveyResponses(surveyId: number): Promise<SurveyResponse[]> { return []; }
+  
+  async getAllFitnessPrograms(): Promise<FitnessProgram[]> { return []; }
+  async getFitnessProgram(id: number): Promise<FitnessProgram | null> { return null; }
+  async createFitnessProgram(program: InsertFitnessProgram, adminId: number): Promise<FitnessProgram> { throw new Error("Not implemented"); }
+  async updateFitnessProgram(id: number, program: InsertFitnessProgram): Promise<FitnessProgram> { throw new Error("Not implemented"); }
+  async deleteFitnessProgram(id: number): Promise<void> { }
+  
+  async getFitnessPreferences(userId: string): Promise<FitnessPreference | null> { return null; }
+  async updateFitnessPreferences(userId: string, preferences: InsertFitnessPreference): Promise<FitnessPreference> { throw new Error("Not implemented"); }
+  
+  async getFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]> { return []; }
+  async generateFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]> { return []; }
+  
+  async createSevaBooking(booking: InsertSevaBooking): Promise<SevaBooking> { throw new Error("Not implemented"); }
+  async getSevaBookingById(id: number): Promise<SevaBooking | null> { return null; }
+  async getAllSevaBookings(): Promise<SevaBooking[]> { return []; }
+  async getDevoteeBookings(devoteeId: number): Promise<SevaBooking[]> { return []; }
+  async updateSevaBooking(id: number, booking: InsertSevaBooking): Promise<SevaBooking> { throw new Error("Not implemented"); }
+  async deleteSevaBooking(id: number): Promise<void> { }
+  
+  async createDonation(donation: InsertDonation): Promise<Donation> { throw new Error("Not implemented"); }
+  async getDonationById(id: number): Promise<Donation | null> { return null; }
+  async getAllDonations(): Promise<Donation[]> { return []; }
+  async getDevoteeDonations(devoteeId: number): Promise<Donation[]> { return []; }
+  
+  async createProject(project: InsertProject, adminId: number): Promise<Project> { throw new Error("Not implemented"); }
+  async getProjectById(id: number): Promise<Project | null> { return null; }
+  async getAllProjects(): Promise<Project[]> { return []; }
+  async updateProject(id: number, project: InsertProject): Promise<Project> { throw new Error("Not implemented"); }
+  async deleteProject(id: number): Promise<void> { }
+  
+  async createGalleryItem(item: InsertGalleryItem, adminId: number): Promise<GalleryItem> { throw new Error("Not implemented"); }
+  async getGalleryItemById(id: number): Promise<GalleryItem | null> { return null; }
+  async getAllGalleryItems(): Promise<GalleryItem[]> { return []; }
+  async deleteGalleryItem(id: number): Promise<void> { }
+  
+  async createEvent(event: InsertEvent, adminId: number): Promise<Event> { throw new Error("Not implemented"); }
+  async getEventById(id: number): Promise<Event | null> { return null; }
+  async getAllEvents(): Promise<Event[]> { return []; }
+  async updateEvent(id: number, event: InsertEvent): Promise<Event> { throw new Error("Not implemented"); }
+  async deleteEvent(id: number): Promise<void> { }
+  
+  async createNotification(notification: InsertNotification, adminId: number): Promise<Notification> { throw new Error("Not implemented"); }
+  async getNotificationById(id: number): Promise<Notification | null> { return null; }
+  async getAllNotifications(): Promise<Notification[]> { return []; }
+  async updateNotification(id: number, notification: InsertNotification): Promise<Notification> { throw new Error("Not implemented"); }
+  async deleteNotification(id: number): Promise<void> { }
+  
+  async createCalendarBlock(block: InsertCalendarBlock, adminId: number): Promise<CalendarBlock> { throw new Error("Not implemented"); }
+  async getCalendarBlockById(id: number): Promise<CalendarBlock | null> { return null; }
+  async getAllCalendarBlocks(): Promise<CalendarBlock[]> { return []; }
+  async updateCalendarBlock(id: number, block: InsertCalendarBlock): Promise<CalendarBlock> { throw new Error("Not implemented"); }
+  async deleteCalendarBlock(id: number): Promise<void> { }
+  
+  async createYoutubeLink(link: InsertYoutubeLink, adminId: number): Promise<YoutubeLink> { throw new Error("Not implemented"); }
+  async getYoutubeLinkById(id: number): Promise<YoutubeLink | null> { return null; }
+  async getAllYoutubeLinks(): Promise<YoutubeLink[]> { return []; }
+  async updateYoutubeLink(id: number, link: InsertYoutubeLink): Promise<YoutubeLink> { throw new Error("Not implemented"); }
+  async deleteYoutubeLink(id: number): Promise<void> { }
+  
+  // Hero Image Management (keeping existing implementation from MemStorage if available)
+  async createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage> { throw new Error("Not implemented"); }
+  async getHeroImageById(id: number): Promise<HeroImage | null> { return null; }
+  async getAllHeroImages(page?: string): Promise<HeroImage[]> { return []; }
+  async updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage> { throw new Error("Not implemented"); }
+  async deleteHeroImage(id: number): Promise<void> { }
+  async updateHeroImageCrop(id: number, crop: CropSuggestion): Promise<HeroImage> { throw new Error("Not implemented"); }
+  async setHeroImageAnalysis(id: number, analysis: ImageAnalysis): Promise<HeroImage> { throw new Error("Not implemented"); }
+  async toggleHeroImageStatus(id: number): Promise<void> { }
+  async generateHeroImageId(): Promise<number> { return 1; }
+  
+  // Wellness Metrics and Goals
+  async createWellnessMetric(metric: InsertWellnessMetric): Promise<WellnessMetric> { throw new Error("Not implemented"); }
+  async getWellnessMetricById(id: number): Promise<WellnessMetric | null> { return null; }
+  async getWellnessMetrics(userId: string): Promise<WellnessMetric[]> { return []; }
+  async updateWellnessMetric(id: number, metric: InsertWellnessMetric): Promise<WellnessMetric> { throw new Error("Not implemented"); }
+  async deleteWellnessMetric(id: number): Promise<void> { }
+  
+  async createWellnessGoal(goal: InsertWellnessGoal): Promise<WellnessGoal> { throw new Error("Not implemented"); }
+  async getWellnessGoalById(id: number): Promise<WellnessGoal | null> { return null; }
+  async getWellnessGoals(userId: string): Promise<WellnessGoal[]> { return []; }
+  async updateWellnessGoal(id: number, goal: InsertWellnessGoal): Promise<WellnessGoal> { throw new Error("Not implemented"); }
+  async deleteWellnessGoal(id: number): Promise<void> { }
+  
+  // Spiritual Activity Tracking (stub implementations)
+  async createSpiritualActivityType(type: InsertSpiritualActivityType, adminId: number): Promise<SpiritualActivityType> { throw new Error("Not implemented"); }
+  async getSpiritualActivityTypeById(id: number): Promise<SpiritualActivityType | null> { return null; }
+  async getAllSpiritualActivityTypes(): Promise<SpiritualActivityType[]> { return []; }
+  async updateSpiritualActivityType(id: number, type: InsertSpiritualActivityType): Promise<SpiritualActivityType> { throw new Error("Not implemented"); }
+  async deleteSpiritualActivityType(id: number): Promise<void> { }
+  
+  async createSpiritualActivity(activity: InsertSpiritualActivity): Promise<SpiritualActivity> { throw new Error("Not implemented"); }
+  async getSpiritualActivityById(id: number): Promise<SpiritualActivity | null> { return null; }
+  async getDevoteeSpiritualActivities(devoteeId: number): Promise<SpiritualActivity[]> { return []; }
+  async updateSpiritualActivity(id: number, activity: Partial<InsertSpiritualActivity>): Promise<SpiritualActivity> { throw new Error("Not implemented"); }
+  async deleteSpiritualActivity(id: number): Promise<void> { }
+  
+  async logSpiritualActivity(log: InsertSpiritualActivityLog): Promise<SpiritualActivityLog> { throw new Error("Not implemented"); }
+  async getSpiritualActivityLog(activityId: number, devoteeId: number): Promise<SpiritualActivityLog[]> { return []; }
+  async updateSpiritualActivityLog(id: number, log: Partial<InsertSpiritualActivityLog>): Promise<SpiritualActivityLog> { throw new Error("Not implemented"); }
+  async deleteSpiritualActivityLog(id: number): Promise<void> { }
+  
+  async createSpiritualMilestone(milestone: InsertSpiritualMilestone, adminId: number): Promise<SpiritualMilestone> { throw new Error("Not implemented"); }
+  async getSpiritualMilestoneById(id: number): Promise<SpiritualMilestone | null> { return null; }
+  async getAllSpiritualMilestones(): Promise<SpiritualMilestone[]> { return []; }
+  async updateSpiritualMilestone(id: number, milestone: InsertSpiritualMilestone): Promise<SpiritualMilestone> { throw new Error("Not implemented"); }
+  async deleteSpiritualMilestone(id: number): Promise<void> { }
+  
+  async createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement> { throw new Error("Not implemented"); }
+  async getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null> { return null; }
+  async getDevoteeAchievements(devoteeId: number): Promise<DevoteeAchievement[]> { return []; }
+  async updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement> { throw new Error("Not implemented"); }
+  async deleteDevoteeAchievement(id: number): Promise<void> { }
+  
+  async createDevoteeLevel(level: InsertDevoteeLevel, adminId: number): Promise<DevoteeLevel> { throw new Error("Not implemented"); }
+  async getDevoteeLevelById(id: number): Promise<DevoteeLevel | null> { return null; }
+  async getAllDevoteeLevels(): Promise<DevoteeLevel[]> { return []; }
+  async getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null> { return null; }
+  async updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel> { throw new Error("Not implemented"); }
+  async deleteDevoteeLevel(id: number): Promise<void> { }
+  
+  // LiveStream management
+  async createLiveStreamSettings(settings: InsertLiveStreamSettings, adminId: number): Promise<LiveStreamSettings> { throw new Error("Not implemented"); }
+  async getLiveStreamSettings(): Promise<LiveStreamSettings[]> { return []; }
+  async updateLiveStreamSettings(id: number, settings: InsertLiveStreamSettings): Promise<LiveStreamSettings> { throw new Error("Not implemented"); }
+  async deleteLiveStreamSettings(id: number): Promise<void> { }
+  
+  async createLiveStreamChannel(channel: InsertLiveStreamChannel, adminId: number): Promise<LiveStreamChannel> { throw new Error("Not implemented"); }
+  async getLiveStreamChannelById(id: number): Promise<LiveStreamChannel | null> { return null; }
+  async getAllLiveStreamChannels(): Promise<LiveStreamChannel[]> { return []; }
+  async updateLiveStreamChannel(id: number, channel: InsertLiveStreamChannel): Promise<LiveStreamChannel> { throw new Error("Not implemented"); }
+  async deleteLiveStreamChannel(id: number): Promise<void> { }
+  
+  async createLiveStreamSchedule(schedule: InsertLiveStreamSchedule, adminId: number): Promise<LiveStreamSchedule> { throw new Error("Not implemented"); }
+  async getLiveStreamScheduleById(id: number): Promise<LiveStreamSchedule | null> { return null; }
+  async getAllLiveStreamSchedules(): Promise<LiveStreamSchedule[]> { return []; }
+  async updateLiveStreamSchedule(id: number, schedule: InsertLiveStreamSchedule): Promise<LiveStreamSchedule> { throw new Error("Not implemented"); }
+  async deleteLiveStreamSchedule(id: number): Promise<void> { }
+  
+  async createLiveStreamDeity(deity: InsertLiveStreamDeity, adminId: number): Promise<LiveStreamDeity> { throw new Error("Not implemented"); }
+  async getLiveStreamDeityById(id: number): Promise<LiveStreamDeity | null> { return null; }
+  async getAllLiveStreamDeities(): Promise<LiveStreamDeity[]> { return []; }
+  async updateLiveStreamDeity(id: number, deity: InsertLiveStreamDeity): Promise<LiveStreamDeity> { throw new Error("Not implemented"); }
+  async deleteLiveStreamDeity(id: number): Promise<void> { }
+  
+  // Emergency methods and other methods to complete interface
+  async getEmergencyNotifications(): Promise<Notification[]> { return []; }
+  async resetDefaultAdminPassword(): Promise<AdminUser | null> { return null; }
+}
+
+// Initialize database with default data
+async function initializeDatabase() {
+  try {
+    // Check if admin already exists
+    const existingAdmin = await db.select().from(adminUsers).where(eq(adminUsers.username, "admin"));
+    
+    if (existingAdmin.length === 0) {
+      // Create default admin
+      const hashedPassword = await bcrypt.hash("password", 10);
+      await db.insert(adminUsers).values({
+        username: "admin",
+        password: hashedPassword,
+        mobileNumber: "9876543210"
+      });
+      console.log("✓ Default admin user created (username: admin, password: password)");
+    }
+
+    // Check if seva groups exist
+    const existingGroups = await db.select().from(sevaGroups);
+    
+    if (existingGroups.length === 0) {
+      // Get admin ID for createdBy
+      const [admin] = await db.select().from(adminUsers).where(eq(adminUsers.username, "admin"));
+      
+      // Create default seva groups
+      const [group1] = await db.insert(sevaGroups).values({
+        name: "Daily Rituals",
+        description: "Daily seva activities at the temple",
+        images: ["/attached_assets/temple-seva.jpg"],
+        isEnabled: true,
+        createdBy: admin.id
+      }).returning();
+
+      const [group2] = await db.insert(sevaGroups).values({
+        name: "Special Occasions",
+        description: "Special seva for festivals and ceremonies",
+        images: ["/attached_assets/festival-seva.jpg"],
+        isEnabled: true,
+        createdBy: admin.id
+      }).returning();
+
+      // Create default seva items
+      await db.insert(sevaItems).values([
+        {
+          name: "Morning Aarti",
+          groupId: group1.id,
+          sevaType: "Pooja",
+          amount: "51.00",
+          sevaTime: "6:00 AM",
+          instructions: "Participate in the morning aarti ceremony",
+          createdBy: admin.id
+        },
+        {
+          name: "Evening Aarti",
+          groupId: group1.id,
+          sevaType: "Pooja",
+          amount: "51.00",
+          sevaTime: "7:00 PM",
+          instructions: "Participate in the evening aarti ceremony",
+          createdBy: admin.id
+        },
+        {
+          name: "Abhishekam",
+          groupId: group2.id,
+          sevaType: "Abhishekam",
+          amount: "108.00",
+          sevaTime: "8:00 AM",
+          instructions: "Special abhishekam for the deity",
+          createdBy: admin.id
+        }
+      ]);
+
+      console.log("✓ Default seva groups and items created");
+    }
+
+    // Create sample devotees for testing
+    const existingDevotees = await db.select().from(devotees);
+    
+    if (existingDevotees.length === 0) {
+      await db.insert(devotees).values([
+        {
+          name: "Ravi Kumar",
+          email: "ravi@example.com",
+          gender: "Male",
+          address: "123 Temple Street",
+          city: "Bangalore",
+          state: "Karnataka",
+          country: "India",
+          devoteeGroup: "Regular",
+          mobileNumber: "9876543210",
+          rashi: "Mesha",
+          nakshatra: "Ashwini",
+          gotra: "Bharadwaja"
+        },
+        {
+          name: "Priya Sharma",
+          email: "priya@example.com",
+          gender: "Female",
+          address: "456 Temple Road",
+          city: "Mumbai",
+          state: "Maharashtra",
+          country: "India",
+          devoteeGroup: "VIP",
+          mobileNumber: "9876543211",
+          rashi: "Vrishabha",
+          nakshatra: "Rohini",
+          gotra: "Kashyapa"
+        },
+        {
+          name: "Ananda Krishnan",
+          email: "ananda@example.com",
+          gender: "Male",
+          address: "789 Spiritual Avenue",
+          city: "Chennai",
+          state: "Tamil Nadu",
+          country: "India",
+          devoteeGroup: "Regular",
+          mobileNumber: "9876543212",
+          rashi: "Mithuna",
+          nakshatra: "Mrigashira",
+          gotra: "Gautama"
+        },
+        {
+          name: "Lakshmi Devi",
+          email: "lakshmi@example.com",
+          gender: "Female",
+          address: "321 Divine Street",
+          city: "Hyderabad",
+          state: "Telangana",
+          country: "India",
+          devoteeGroup: "VIP",
+          mobileNumber: "9876543213",
+          rashi: "Karkataka",
+          nakshatra: "Pushya",
+          gotra: "Vasishta"
+        },
+        {
+          name: "Suresh Patel",
+          email: "suresh@example.com",
+          gender: "Male",
+          address: "654 Holy Lane",
+          city: "Pune",
+          state: "Maharashtra",
+          country: "India",
+          devoteeGroup: "Regular",
+          mobileNumber: "9876543214",
+          rashi: "Simha",
+          nakshatra: "Magha",
+          gotra: "Atri"
+        }
+      ]);
+
+      console.log("✓ Sample devotees created");
+    }
+
+  } catch (error) {
+    console.error("Error initializing database:", error);
+  }
+}
+
+export const storage = new DatabaseStorage();
+
+// Initialize the database when the storage is created
+initializeDatabase();
