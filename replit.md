@@ -10,7 +10,7 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 - **CRITICAL: Database Migration Data Loss Fully Resolved**: Successfully completed PostgreSQL database migration with permanent storage and restored all missing data
 - **Complete Data Restoration**: Successfully restored all lost data including devotees, seva categories, seva items, and admin user information
 - **Hero Images API Fixed**: Resolved duplicate routes and missing DatabaseStorage methods - hero images now working correctly with 4 active images
-- **8 Sample Devotees Added**: Restored devotee records with complete astrological details including Rajesh Kumar, Priya Devi, Anand Sharma, Lakshmi Bai, Venkatesh Rao, Meera Rani, Suresh Acharya, and Kavitha Murthy
+- **13 Devotees Successfully Added**: Restored original 8 devotees plus 5 additional ones (Shrihari, Shachidevi, Madhusudan, Geetha, Srinidhi) with complete astrological details and proper devotee group classifications
 - **5 Seva Categories Restored**: Puja Services, Donation Services, Educational Programs, Festival Services, and Spiritual Guidance
 - **10 Seva Items Restored**: Complete seva offerings including Mahapuja (₹500), Abhishekam (₹300), Archana (₹100), Annadanam (₹1000), Temple Maintenance (₹200), Vedic Classes (₹150), Sanskrit Course (₹250), Diwali Celebration (₹750), Navaratri Services (₹600), and Personal Consultation (₹100)
 - **4 Admin Users Available**: Default admin, temple_admin, head_priest, and admin_manager accounts are now active
