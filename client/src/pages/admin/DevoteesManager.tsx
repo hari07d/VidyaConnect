@@ -53,6 +53,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import * as z from 'zod';
+import { DataLoadingOverlay, FormLoadingOverlay } from "@/components/ui/loading-overlay";
+import { OmSpinner } from "@/components/ui/spiritual-spinner";
 
 export default function DevoteesManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -250,7 +252,10 @@ export default function DevoteesManager() {
                   disabled={createMutation.isPending || updateMutation.isPending}
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
-                    "Saving..."
+                    <div className="flex items-center gap-2">
+                      <OmSpinner size="sm" />
+                      Saving...
+                    </div>
                   ) : (
                     "Save Devotee"
                   )}
@@ -324,7 +329,14 @@ export default function DevoteesManager() {
                               onClick={() => deleteMutation.mutate(devotee.id)}
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             >
-                              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                              {deleteMutation.isPending ? (
+                                <div className="flex items-center gap-2">
+                                  <OmSpinner size="sm" />
+                                  Deleting...
+                                </div>
+                              ) : (
+                                "Delete"
+                              )}
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>

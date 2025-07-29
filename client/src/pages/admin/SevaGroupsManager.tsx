@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useLocation } from "wouter";
 import { Edit, Trash2, Power, PowerOff, Filter, Check, CheckSquare } from "lucide-react";
+import { TempleSpinner } from "@/components/ui/spiritual-spinner";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {

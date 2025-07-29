@@ -27,6 +27,7 @@ import {
   ImagePlus,
   AlertCircle,
   BookOpen,
+  Loader2,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -124,6 +125,7 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "wellness-metrics",
     },
     { href: "/admin/reports", icon: FileText, label: "Reports", tourId: "reports" },
+    { href: "/admin/spinners", icon: Loader2, label: "Spiritual Spinners", tourId: "spinners" },
   ];
 
   return (

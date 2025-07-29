@@ -33,6 +33,7 @@ import {
   Maximize
 } from "lucide-react";
 import type { GalleryItem, InsertGalleryItem } from "@shared/schema";
+import { LotusSpinner } from "@/components/ui/spiritual-spinner";
 
 export default function GalleryManager() {
   const { toast } = useToast();

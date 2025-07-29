@@ -51,6 +51,7 @@ import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import LiveStreamManager from "@/pages/admin/LiveStreamManager";
+import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
 
 import TranslationTestPage from "@/pages/TranslationTestPage";
 import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
@@ -209,6 +210,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(ReportsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/spinners">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SpinnerShowcase)} />
             </Switch>
           </AdminLayout>
         </Route>
