@@ -2286,6 +2286,31 @@ export class MemStorage implements IStorage {
     }
   }
 
+  async getHeroImageById(id: number): Promise<any | null> {
+    const [image] = await db.select()
+      .from(heroImages)
+      .where(eq(heroImages.id, id));
+    
+    if (!image) return null;
+    
+    return {
+      ...image,
+      createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+      updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+    };
+  }
+
+  async deleteHeroImage(id: number): Promise<void> {
+    console.log(`DatabaseStorage: Attempting to delete hero image with ID: ${id}`);
+    try {
+      await db.delete(heroImages).where(eq(heroImages.id, id));
+      console.log(`DatabaseStorage: Successfully deleted hero image with ID: ${id}`);
+    } catch (error) {
+      console.error(`DatabaseStorage: Error deleting hero image ${id}:`, error);
+      throw error;
+    }
+  }
+
   async updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage> {
     const [updated] = await db.update(heroImages)
       .set({
@@ -3603,7 +3628,56 @@ export class DatabaseStorage implements IStorage {
       query = query.where(eq(heroImages.page, page));
     }
     
-    return await query.orderBy(desc(heroImages.createdAt));
+    const images = await query.orderBy(desc(heroImages.createdAt));
+    return images.map(image => ({
+      ...image,
+      createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+      updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+    }));
+  }
+
+  async getHeroImagesByPage(page?: string): Promise<any[]> {
+    console.log(`DatabaseStorage: Fetching hero images for page: "${page}"`);
+    
+    try {
+      // Always fetch all active images first
+      const allActiveImages = await db.select()
+        .from(heroImages)
+        .where(eq(heroImages.isActive, true))
+        .orderBy(heroImages.position);
+      
+      console.log(`Total active hero images available: ${allActiveImages.length}`);
+      
+      // If no page specified or requesting all pages, return all active images
+      if (!page || page === 'all' || page === 'undefined') {
+        console.log(`Returning all ${allActiveImages.length} active images`);
+        return allActiveImages.map(image => ({
+          ...image,
+          createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+          updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+        }));
+      }
+      
+      // Filter for specific page
+      const pageSpecificImages = allActiveImages.filter(img => img.page === page);
+      console.log(`Found ${pageSpecificImages.length} images for page "${page}"`);
+      
+      // Always return page-specific images if they exist, otherwise return all active images
+      const imagesToReturn = pageSpecificImages.length > 0 ? pageSpecificImages : allActiveImages;
+      
+      if (pageSpecificImages.length === 0 && allActiveImages.length > 0) {
+        console.log(`No page-specific images for "${page}", returning all ${allActiveImages.length} active images`);
+      }
+      
+      return imagesToReturn.map(image => ({
+        ...image,
+        createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
+        updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
+      }));
+    } catch (error) {
+      console.error(`DatabaseStorage: Error fetching hero images for page "${page}":`, error);
+      return [];
+    }
   }
 
   async updateHeroImage(id: number, image: any): Promise<any> {
