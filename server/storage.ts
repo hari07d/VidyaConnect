@@ -759,6 +759,94 @@ export class MemStorage implements IStorage {
       await this.createSevaItem(item, 1);
     }
 
+    // Sample devotees for admin dashboard and seva bookings
+    const sampleDevotees: InsertDevotee[] = [
+      {
+        name: "Ravi Kumar",
+        devoteeGroup: "Regular",
+        mobileNumber: "9876543210",
+        rashi: "Mesha",
+        nakshatra: "Ashwini",
+        gotra: "Bharadwaja"
+      },
+      {
+        name: "Priya Sharma",
+        devoteeGroup: "VIP", 
+        mobileNumber: "9876543211",
+        rashi: "Vrishabha",
+        nakshatra: "Rohini",
+        gotra: "Kashyapa"
+      },
+      {
+        name: "Ananda Krishnan",
+        devoteeGroup: "Regular",
+        mobileNumber: "9876543212",
+        rashi: "Mithuna",
+        nakshatra: "Mrigashira",
+        gotra: "Atri"
+      },
+      {
+        name: "Lakshmi Devi",
+        devoteeGroup: "Senior",
+        mobileNumber: "9876543213",
+        rashi: "Karkataka",
+        nakshatra: "Pushya",
+        gotra: "Vasishta"
+      },
+      {
+        name: "Srinivas Rao",
+        devoteeGroup: "Patron",
+        mobileNumber: "9876543214",
+        rashi: "Simha",
+        nakshatra: "Magha",
+        gotra: "Angirasa"
+      },
+      {
+        name: "Meera Patel",
+        devoteeGroup: "Regular",
+        mobileNumber: "9876543215",
+        rashi: "Kanya",
+        nakshatra: "Uttara Phalguni",
+        gotra: "Jamadagni"
+      },
+      {
+        name: "Vishnu Murthy",
+        devoteeGroup: "VIP",
+        mobileNumber: "9876543216",
+        rashi: "Tula",
+        nakshatra: "Chitra",
+        gotra: "Gautama"
+      },
+      {
+        name: "Radha Krishnan",
+        devoteeGroup: "Patron",
+        mobileNumber: "9876543217",
+        rashi: "Vrischika",
+        nakshatra: "Anuradha",
+        gotra: "Bharadwaja"
+      },
+      {
+        name: "Suresh Babu",
+        devoteeGroup: "Senior",
+        mobileNumber: "9876543218",
+        rashi: "Dhanus",
+        nakshatra: "Mula",
+        gotra: "Kashyapa"
+      },
+      {
+        name: "Ganga Devi",
+        devoteeGroup: "Regular",
+        mobileNumber: "9876543219",
+        rashi: "Makara",
+        nakshatra: "Uttara Ashadha",
+        gotra: "Vasishta"
+      }
+    ];
+
+    for (const devotee of sampleDevotees) {
+      await this.createDevotee(devotee);
+    }
+
     // Initialize LiveStream sample data
     const sampleLiveStreamSettings: InsertLiveStreamSettings = {
       title: "Temple Live Stream",
