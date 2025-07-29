@@ -36,6 +36,7 @@ import { InsertDevotee } from "@shared/schema";
 import { useLanguage, useTranslation } from "@/hooks/use-language";
 import TranslatedText from "@/components/TranslatedText";
 import { cn } from "@/lib/utils";
+import { OmSpinner } from "@/components/ui/spiritual-spinner";
 
 // Form validation schema with extended fields
 const devoteeSchema = z.object({
@@ -49,7 +50,7 @@ const devoteeSchema = z.object({
   country: z.string().default("India"),
   pincode: z.string().optional(),
   devoteeGroup: z.string().min(1, "Devotee group is required"),
-  mobileNumber: z.string().optional(),
+  mobileNumber: z.string().min(1, "Mobile number is required"),
   whatsappNumber: z.string().optional(),
   rashi: z.string().min(1, "Rashi is required"),
   nakshatra: z.string().min(1, "Nakshatra is required"),
@@ -148,10 +149,12 @@ export default function DevoteeRegistrationPage() {
       form.reset();
       setFamilyMembers([]);
     } catch (error) {
+      console.error("Registration error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       toast({
         variant: "destructive",
         title: t("error"),
-        description: t("registration.error"),
+        description: errorMessage,
       });
     } finally {
       setIsSubmitting(false);
@@ -209,6 +212,26 @@ export default function DevoteeRegistrationPage() {
                         </FormLabel>
                         <FormControl>
                           <Input placeholder={t("devotee.email.placeholder")} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="mobileNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-orange-700">
+                          <TranslatedText textKey="devotee.mobile" />*
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="tel"
+                            placeholder={t("devotee.mobile.placeholder")}
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -614,7 +637,10 @@ export default function DevoteeRegistrationPage() {
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
-                  <TranslatedText textKey="devotee.submitting" />
+                  <div className="flex items-center gap-2">
+                    <OmSpinner size="sm" />
+                    <TranslatedText textKey="devotee.submitting" />
+                  </div>
                 ) : (
                   <TranslatedText textKey="devotee.submit" />
                 )}
