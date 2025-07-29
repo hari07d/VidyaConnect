@@ -68,6 +68,7 @@ type DevoteeFormValues = z.infer<typeof devoteeSchema>;
 
 export default function DevoteeRegistrationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
   const [familyMembers, setFamilyMembers] = useState<{name: string, relation: string, age?: number}[]>([]);
   const [familyMemberName, setFamilyMemberName] = useState("");
   const [familyMemberRelation, setFamilyMemberRelation] = useState("");
@@ -125,6 +126,9 @@ export default function DevoteeRegistrationPage() {
     try {
       setIsSubmitting(true);
       
+      // Add smooth loading delay for better UX
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
       // Update the family members from our state
       values.familyMembers = familyMembers;
       
@@ -141,13 +145,24 @@ export default function DevoteeRegistrationPage() {
         throw new Error(data.message || "Failed to register devotee");
       }
 
+      // Show success state briefly
+      setSubmitSuccess(true);
+      await new Promise(resolve => setTimeout(resolve, 800));
+
       toast({
         title: t("success"),
         description: t("registration.success"),
+        duration: 4000,
       });
 
+      // Reset form with smooth transition
       form.reset();
       setFamilyMembers([]);
+      setSubmitSuccess(false);
+      
+      // Scroll to top smoothly
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      
     } catch (error) {
       console.error("Registration error:", error);
       const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
@@ -155,6 +170,7 @@ export default function DevoteeRegistrationPage() {
         variant: "destructive",
         title: t("error"),
         description: errorMessage,
+        duration: 5000,
       });
     } finally {
       setIsSubmitting(false);
@@ -633,16 +649,37 @@ export default function DevoteeRegistrationPage() {
             <div className="pt-6 border-t mt-6">
               <Button
                 type="submit"
-                className="w-full bg-orange-500 text-white hover:bg-orange-600 h-12 text-lg font-medium shadow-lg transition-colors duration-200"
+                className={cn(
+                  "w-full h-12 text-lg font-medium shadow-lg transition-all duration-300 transform",
+                  isSubmitting 
+                    ? "bg-orange-400 text-white cursor-not-allowed scale-95" 
+                    : "bg-orange-500 text-white hover:bg-orange-600 hover:shadow-xl hover:scale-105 active:scale-95"
+                )}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
-                  <div className="flex items-center gap-2">
-                    <OmSpinner size="sm" />
-                    <TranslatedText textKey="devotee.submitting" />
+                  <div className="flex items-center gap-3 animate-pulse">
+                    <div className="spiritual-spinner-glow">
+                      <OmSpinner size="sm" />
+                    </div>
+                    <span className="animate-fade-in font-medium">
+                      <TranslatedText textKey="devotee.submitting" />
+                    </span>
                   </div>
                 ) : (
-                  <TranslatedText textKey="devotee.submit" />
+                  <div className="flex items-center justify-center gap-2 group">
+                    <span className="font-semibold">
+                      <TranslatedText textKey="devotee.submit" />
+                    </span>
+                    <svg 
+                      className="w-5 h-5 transition-all duration-300 group-hover:translate-x-1 group-hover:scale-110" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </div>
                 )}
               </Button>
             </div>

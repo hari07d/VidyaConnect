@@ -143,6 +143,64 @@
   transform: translateZ(0);
 }
 
+/* Smooth devotee registration button animations */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes button-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes smooth-bounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.98);
+  }
+}
+
+/* Custom button animations */
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.animate-button-pulse {
+  animation: button-pulse 2s ease-in-out infinite;
+}
+
+.animate-smooth-bounce {
+  animation: smooth-bounce 0.2s ease-in-out;
+}
+
+/* Enhanced spiritual spinner glow */
+.spiritual-spinner-glow {
+  box-shadow: 0 0 20px rgba(255, 138, 0, 0.3);
+  animation: spinner-glow 2s ease-in-out infinite;
+}
+
+@keyframes spinner-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 138, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(255, 138, 0, 0.6);
+  }
+}
+
 /* Unique sizing for different hero image aspect ratios */
 .hero-image-landscape {
   object-fit: cover;

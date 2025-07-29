@@ -18,6 +18,10 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 - **Rashi Field Enhancement**: Updated Rashi dropdown with proper Sanskrit names (Mesha, Vrishabha, Mithuna, Karkataka, Simha, Kanya, Tula, Vrishchika, Dhanu, Makara, Kumba, Meena)
 - **Gotra Field Usability Fix**: Converted gotra from restrictive dropdown to open text input allowing users to enter any custom gotra name
 - **Form Consistency**: Ensured both public DevoteeRegistrationPage and admin DevoteesManager use consistent field types and validation
+- **Devotee Registration Enhancement**: Added missing mobile number field and made it required to match database schema
+- **Admin Deletion Fix**: Fixed API request syntax issues in DevoteesManager preventing devotee deletion functionality
+- **Smooth Button Animations**: Enhanced devotee registration submit button with smooth scaling, hover effects, and loading states
+- **Enhanced UX**: Added 800ms loading delay, spiritual spinner glow effect, success animations, and smooth scroll to top after form submission
 
 **July 27, 2025:**
 - **App Startup Issues Fixed**: Resolved critical TypeScript errors that were preventing the application from starting
