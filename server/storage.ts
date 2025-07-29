@@ -3275,7 +3275,7 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Database Storage Implementation (permanent storage)
+// Simplified Database Storage Implementation (permanent storage)
 export class DatabaseStorage implements IStorage {
   // Admin user management
   async createAdmin(admin: InsertAdmin): Promise<AdminUser> {
@@ -3473,204 +3473,195 @@ export class DatabaseStorage implements IStorage {
     await db.delete(sevaItems).where(eq(sevaItems.id, id));
   }
 
-  // For now, keeping minimal implementations for other methods
-  // to avoid breaking the app while focusing on devotees, seva groups, and seva items
-  
-  // Stub implementations (to be completed later)
-  async createStaffUser(staff: any): Promise<any> { throw new Error("Not implemented"); }
-  async getStaffUserById(id: number): Promise<any | null> { return null; }
-  async getStaffUserByUsername(username: string): Promise<any | null> { return null; }
+  // Minimal stub implementations for interface compliance
+  async createStaffUser(): Promise<any> { throw new Error("Not implemented"); }
+  async getStaffUserById(): Promise<any | null> { return null; }
+  async getStaffUserByUsername(): Promise<any | null> { return null; }
   async getAllStaffUsers(): Promise<any[]> { return []; }
-  async updateStaffUser(id: number, data: Partial<any>): Promise<any> { throw new Error("Not implemented"); }
-  async deleteStaffUser(id: number): Promise<void> { }
+  async updateStaffUser(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteStaffUser(): Promise<void> { }
   
-  async getAllSchedules(): Promise<Schedule[]> { return []; }
-  async createSchedule(schedule: InsertSchedule, adminId: number): Promise<Schedule> { throw new Error("Not implemented"); }
-  async updateSchedule(id: number, schedule: InsertSchedule): Promise<Schedule> { throw new Error("Not implemented"); }
-  async deleteSchedule(id: number): Promise<void> { }
+  async getAllSchedules(): Promise<any[]> { return []; }
+  async createSchedule(): Promise<any> { throw new Error("Not implemented"); }
+  async updateSchedule(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteSchedule(): Promise<void> { }
   
-  async getAllPrograms(): Promise<Program[]> { return []; }
-  async createProgram(program: InsertProgram, adminId: number): Promise<Program> { throw new Error("Not implemented"); }
-  async updateProgram(id: number, program: InsertProgram): Promise<Program> { throw new Error("Not implemented"); }
-  async deleteProgram(id: number): Promise<void> { }
+  async getAllPrograms(): Promise<any[]> { return []; }
+  async createProgram(): Promise<any> { throw new Error("Not implemented"); }
+  async updateProgram(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteProgram(): Promise<void> { }
   
-  async getAllActivities(): Promise<Activity[]> { return []; }
-  async createActivity(activity: InsertActivity, adminId: number): Promise<Activity> { throw new Error("Not implemented"); }
-  async updateActivity(id: number, activity: InsertActivity): Promise<Activity> { throw new Error("Not implemented"); }
-  async deleteActivity(id: number): Promise<void> { }
+  async getAllActivities(): Promise<any[]> { return []; }
+  async createActivity(): Promise<any> { throw new Error("Not implemented"); }
+  async updateActivity(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteActivity(): Promise<void> { }
   
-  async createContactMessage(message: InsertContact): Promise<ContactMessage> { throw new Error("Not implemented"); }
+  async createContactMessage(): Promise<any> { throw new Error("Not implemented"); }
   
-  // Additional stub methods to match the IStorage interface
-  async getUserPreferences(userId: string): Promise<UserPreference | null> { return null; }
-  async updateUserPreferences(userId: string, preferences: any): Promise<UserPreference> { throw new Error("Not implemented"); }
-  async getPersonalizedContent(userId: string): Promise<PersonalizedContent[]> { return []; }
-  async trackUserJourney(userId: string, type: string, data: any): Promise<void> { }
+  async getUserPreferences(): Promise<any | null> { return null; }
+  async updateUserPreferences(): Promise<any> { throw new Error("Not implemented"); }
+  async getPersonalizedContent(): Promise<any[]> { return []; }
+  async trackUserJourney(): Promise<void> { }
   
-  async getUserOnboarding(userId: string): Promise<UserOnboarding | null> { return null; }
-  async createUserOnboarding(userId: string, data: InsertOnboarding): Promise<UserOnboarding> { throw new Error("Not implemented"); }
-  async updateUserOnboarding(userId: string, data: Partial<InsertOnboarding>): Promise<UserOnboarding> { throw new Error("Not implemented"); }
-  async completeUserOnboarding(userId: string): Promise<UserOnboarding> { throw new Error("Not implemented"); }
+  async getUserOnboarding(): Promise<any | null> { return null; }
+  async createUserOnboarding(): Promise<any> { throw new Error("Not implemented"); }
+  async updateUserOnboarding(): Promise<any> { throw new Error("Not implemented"); }
+  async completeUserOnboarding(): Promise<any> { throw new Error("Not implemented"); }
   
-  async createSurvey(survey: InsertSurvey, adminId: number): Promise<FeedbackSurvey> { throw new Error("Not implemented"); }
-  async getSurvey(id: number): Promise<FeedbackSurvey | null> { return null; }
-  async getActiveSurveys(): Promise<FeedbackSurvey[]> { return []; }
-  async getSurveyQuestions(surveyId: number): Promise<SurveyQuestion[]> { return []; }
-  async createSurveyQuestion(question: InsertQuestion): Promise<SurveyQuestion> { throw new Error("Not implemented"); }
-  async submitSurveyResponse(response: InsertResponse): Promise<SurveyResponse> { throw new Error("Not implemented"); }
-  async getSurveyResponses(surveyId: number): Promise<SurveyResponse[]> { return []; }
+  async createSurvey(): Promise<any> { throw new Error("Not implemented"); }
+  async getSurvey(): Promise<any | null> { return null; }
+  async getActiveSurveys(): Promise<any[]> { return []; }
+  async getSurveyQuestions(): Promise<any[]> { return []; }
+  async createSurveyQuestion(): Promise<any> { throw new Error("Not implemented"); }
+  async submitSurveyResponse(): Promise<any> { throw new Error("Not implemented"); }
+  async getSurveyResponses(): Promise<any[]> { return []; }
   
-  async getAllFitnessPrograms(): Promise<FitnessProgram[]> { return []; }
-  async getFitnessProgram(id: number): Promise<FitnessProgram | null> { return null; }
-  async createFitnessProgram(program: InsertFitnessProgram, adminId: number): Promise<FitnessProgram> { throw new Error("Not implemented"); }
-  async updateFitnessProgram(id: number, program: InsertFitnessProgram): Promise<FitnessProgram> { throw new Error("Not implemented"); }
-  async deleteFitnessProgram(id: number): Promise<void> { }
+  async getAllFitnessPrograms(): Promise<any[]> { return []; }
+  async getFitnessProgram(): Promise<any | null> { return null; }
+  async createFitnessProgram(): Promise<any> { throw new Error("Not implemented"); }
+  async updateFitnessProgram(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteFitnessProgram(): Promise<void> { }
   
-  async getFitnessPreferences(userId: string): Promise<FitnessPreference | null> { return null; }
-  async updateFitnessPreferences(userId: string, preferences: InsertFitnessPreference): Promise<FitnessPreference> { throw new Error("Not implemented"); }
+  async getFitnessPreferences(): Promise<any | null> { return null; }
+  async updateFitnessPreferences(): Promise<any> { throw new Error("Not implemented"); }
   
-  async getFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]> { return []; }
-  async generateFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]> { return []; }
+  async getFitnessRecommendations(): Promise<any[]> { return []; }
+  async generateFitnessRecommendations(): Promise<any[]> { return []; }
   
-  async createSevaBooking(booking: InsertSevaBooking): Promise<SevaBooking> { throw new Error("Not implemented"); }
-  async getSevaBookingById(id: number): Promise<SevaBooking | null> { return null; }
-  async getAllSevaBookings(): Promise<SevaBooking[]> { return []; }
-  async getDevoteeBookings(devoteeId: number): Promise<SevaBooking[]> { return []; }
-  async updateSevaBooking(id: number, booking: InsertSevaBooking): Promise<SevaBooking> { throw new Error("Not implemented"); }
-  async deleteSevaBooking(id: number): Promise<void> { }
+  async createSevaBooking(): Promise<any> { throw new Error("Not implemented"); }
+  async getSevaBookingById(): Promise<any | null> { return null; }
+  async getAllSevaBookings(): Promise<any[]> { return []; }
+  async getDevoteeBookings(): Promise<any[]> { return []; }
+  async updateSevaBooking(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteSevaBooking(): Promise<void> { }
   
-  async createDonation(donation: InsertDonation): Promise<Donation> { throw new Error("Not implemented"); }
-  async getDonationById(id: number): Promise<Donation | null> { return null; }
-  async getAllDonations(): Promise<Donation[]> { return []; }
-  async getDevoteeDonations(devoteeId: number): Promise<Donation[]> { return []; }
+  async createDonation(): Promise<any> { throw new Error("Not implemented"); }
+  async getDonationById(): Promise<any | null> { return null; }
+  async getAllDonations(): Promise<any[]> { return []; }
+  async getDevoteeDonations(): Promise<any[]> { return []; }
   
-  async createProject(project: InsertProject, adminId: number): Promise<Project> { throw new Error("Not implemented"); }
-  async getProjectById(id: number): Promise<Project | null> { return null; }
-  async getAllProjects(): Promise<Project[]> { return []; }
-  async updateProject(id: number, project: InsertProject): Promise<Project> { throw new Error("Not implemented"); }
-  async deleteProject(id: number): Promise<void> { }
+  async createProject(): Promise<any> { throw new Error("Not implemented"); }
+  async getProjectById(): Promise<any | null> { return null; }
+  async getAllProjects(): Promise<any[]> { return []; }
+  async updateProject(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteProject(): Promise<void> { }
   
-  async createGalleryItem(item: InsertGalleryItem, adminId: number): Promise<GalleryItem> { throw new Error("Not implemented"); }
-  async getGalleryItemById(id: number): Promise<GalleryItem | null> { return null; }
-  async getAllGalleryItems(): Promise<GalleryItem[]> { return []; }
-  async deleteGalleryItem(id: number): Promise<void> { }
+  async createGalleryItem(): Promise<any> { throw new Error("Not implemented"); }
+  async getGalleryItemById(): Promise<any | null> { return null; }
+  async getAllGalleryItems(): Promise<any[]> { return []; }
+  async deleteGalleryItem(): Promise<void> { }
   
-  async createEvent(event: InsertEvent, adminId: number): Promise<Event> { throw new Error("Not implemented"); }
-  async getEventById(id: number): Promise<Event | null> { return null; }
-  async getAllEvents(): Promise<Event[]> { return []; }
-  async updateEvent(id: number, event: InsertEvent): Promise<Event> { throw new Error("Not implemented"); }
-  async deleteEvent(id: number): Promise<void> { }
+  async createEvent(): Promise<any> { throw new Error("Not implemented"); }
+  async getEventById(): Promise<any | null> { return null; }
+  async getAllEvents(): Promise<any[]> { return []; }
+  async updateEvent(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteEvent(): Promise<void> { }
   
-  async createNotification(notification: InsertNotification, adminId: number): Promise<Notification> { throw new Error("Not implemented"); }
-  async getNotificationById(id: number): Promise<Notification | null> { return null; }
-  async getAllNotifications(): Promise<Notification[]> { return []; }
-  async updateNotification(id: number, notification: InsertNotification): Promise<Notification> { throw new Error("Not implemented"); }
-  async deleteNotification(id: number): Promise<void> { }
+  async createNotification(): Promise<any> { throw new Error("Not implemented"); }
+  async getNotificationById(): Promise<any | null> { return null; }
+  async getAllNotifications(): Promise<any[]> { return []; }
+  async updateNotification(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteNotification(): Promise<void> { }
   
-  async createCalendarBlock(block: InsertCalendarBlock, adminId: number): Promise<CalendarBlock> { throw new Error("Not implemented"); }
-  async getCalendarBlockById(id: number): Promise<CalendarBlock | null> { return null; }
-  async getAllCalendarBlocks(): Promise<CalendarBlock[]> { return []; }
-  async updateCalendarBlock(id: number, block: InsertCalendarBlock): Promise<CalendarBlock> { throw new Error("Not implemented"); }
-  async deleteCalendarBlock(id: number): Promise<void> { }
+  async createCalendarBlock(): Promise<any> { throw new Error("Not implemented"); }
+  async getCalendarBlockById(): Promise<any | null> { return null; }
+  async getAllCalendarBlocks(): Promise<any[]> { return []; }
+  async updateCalendarBlock(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteCalendarBlock(): Promise<void> { }
   
-  async createYoutubeLink(link: InsertYoutubeLink, adminId: number): Promise<YoutubeLink> { throw new Error("Not implemented"); }
-  async getYoutubeLinkById(id: number): Promise<YoutubeLink | null> { return null; }
-  async getAllYoutubeLinks(): Promise<YoutubeLink[]> { return []; }
-  async updateYoutubeLink(id: number, link: InsertYoutubeLink): Promise<YoutubeLink> { throw new Error("Not implemented"); }
-  async deleteYoutubeLink(id: number): Promise<void> { }
+  async createYoutubeLink(): Promise<any> { throw new Error("Not implemented"); }
+  async getYoutubeLinkById(): Promise<any | null> { return null; }
+  async getAllYoutubeLinks(): Promise<any[]> { return []; }
+  async updateYoutubeLink(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteYoutubeLink(): Promise<void> { }
   
-  // Hero Image Management (keeping existing implementation from MemStorage if available)
-  async createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage> { throw new Error("Not implemented"); }
-  async getHeroImageById(id: number): Promise<HeroImage | null> { return null; }
-  async getAllHeroImages(page?: string): Promise<HeroImage[]> { return []; }
-  async updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage> { throw new Error("Not implemented"); }
-  async deleteHeroImage(id: number): Promise<void> { }
-  async updateHeroImageCrop(id: number, crop: CropSuggestion): Promise<HeroImage> { throw new Error("Not implemented"); }
-  async setHeroImageAnalysis(id: number, analysis: ImageAnalysis): Promise<HeroImage> { throw new Error("Not implemented"); }
-  async toggleHeroImageStatus(id: number): Promise<void> { }
+  async createHeroImage(): Promise<any> { throw new Error("Not implemented"); }
+  async getHeroImageById(): Promise<any | null> { return null; }
+  async getAllHeroImages(): Promise<any[]> { return []; }
+  async updateHeroImage(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteHeroImage(): Promise<void> { }
+  async updateHeroImageCrop(): Promise<any> { throw new Error("Not implemented"); }
+  async setHeroImageAnalysis(): Promise<any> { throw new Error("Not implemented"); }
+  async toggleHeroImageStatus(): Promise<void> { }
   async generateHeroImageId(): Promise<number> { return 1; }
   
-  // Wellness Metrics and Goals
-  async createWellnessMetric(metric: InsertWellnessMetric): Promise<WellnessMetric> { throw new Error("Not implemented"); }
-  async getWellnessMetricById(id: number): Promise<WellnessMetric | null> { return null; }
-  async getWellnessMetrics(userId: string): Promise<WellnessMetric[]> { return []; }
-  async updateWellnessMetric(id: number, metric: InsertWellnessMetric): Promise<WellnessMetric> { throw new Error("Not implemented"); }
-  async deleteWellnessMetric(id: number): Promise<void> { }
+  async createWellnessMetric(): Promise<any> { throw new Error("Not implemented"); }
+  async getWellnessMetricById(): Promise<any | null> { return null; }
+  async getWellnessMetrics(): Promise<any[]> { return []; }
+  async updateWellnessMetric(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteWellnessMetric(): Promise<void> { }
   
-  async createWellnessGoal(goal: InsertWellnessGoal): Promise<WellnessGoal> { throw new Error("Not implemented"); }
-  async getWellnessGoalById(id: number): Promise<WellnessGoal | null> { return null; }
-  async getWellnessGoals(userId: string): Promise<WellnessGoal[]> { return []; }
-  async updateWellnessGoal(id: number, goal: InsertWellnessGoal): Promise<WellnessGoal> { throw new Error("Not implemented"); }
-  async deleteWellnessGoal(id: number): Promise<void> { }
+  async createWellnessGoal(): Promise<any> { throw new Error("Not implemented"); }
+  async getWellnessGoalById(): Promise<any | null> { return null; }
+  async getWellnessGoals(): Promise<any[]> { return []; }
+  async updateWellnessGoal(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteWellnessGoal(): Promise<void> { }
   
-  // Spiritual Activity Tracking (stub implementations)
-  async createSpiritualActivityType(type: InsertSpiritualActivityType, adminId: number): Promise<SpiritualActivityType> { throw new Error("Not implemented"); }
-  async getSpiritualActivityTypeById(id: number): Promise<SpiritualActivityType | null> { return null; }
-  async getAllSpiritualActivityTypes(): Promise<SpiritualActivityType[]> { return []; }
-  async updateSpiritualActivityType(id: number, type: InsertSpiritualActivityType): Promise<SpiritualActivityType> { throw new Error("Not implemented"); }
-  async deleteSpiritualActivityType(id: number): Promise<void> { }
+  async createSpiritualActivityType(): Promise<any> { throw new Error("Not implemented"); }
+  async getSpiritualActivityTypeById(): Promise<any | null> { return null; }
+  async getAllSpiritualActivityTypes(): Promise<any[]> { return []; }
+  async updateSpiritualActivityType(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteSpiritualActivityType(): Promise<void> { }
   
-  async createSpiritualActivity(activity: InsertSpiritualActivity): Promise<SpiritualActivity> { throw new Error("Not implemented"); }
-  async getSpiritualActivityById(id: number): Promise<SpiritualActivity | null> { return null; }
-  async getDevoteeSpiritualActivities(devoteeId: number): Promise<SpiritualActivity[]> { return []; }
-  async updateSpiritualActivity(id: number, activity: Partial<InsertSpiritualActivity>): Promise<SpiritualActivity> { throw new Error("Not implemented"); }
-  async deleteSpiritualActivity(id: number): Promise<void> { }
+  async createSpiritualActivity(): Promise<any> { throw new Error("Not implemented"); }
+  async getSpiritualActivityById(): Promise<any | null> { return null; }
+  async getDevoteeSpiritualActivities(): Promise<any[]> { return []; }
+  async updateSpiritualActivity(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteSpiritualActivity(): Promise<void> { }
   
-  async logSpiritualActivity(log: InsertSpiritualActivityLog): Promise<SpiritualActivityLog> { throw new Error("Not implemented"); }
-  async getSpiritualActivityLog(activityId: number, devoteeId: number): Promise<SpiritualActivityLog[]> { return []; }
-  async updateSpiritualActivityLog(id: number, log: Partial<InsertSpiritualActivityLog>): Promise<SpiritualActivityLog> { throw new Error("Not implemented"); }
-  async deleteSpiritualActivityLog(id: number): Promise<void> { }
+  async logSpiritualActivity(): Promise<any> { throw new Error("Not implemented"); }
+  async getSpiritualActivityLog(): Promise<any[]> { return []; }
+  async updateSpiritualActivityLog(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteSpiritualActivityLog(): Promise<void> { }
   
-  async createSpiritualMilestone(milestone: InsertSpiritualMilestone, adminId: number): Promise<SpiritualMilestone> { throw new Error("Not implemented"); }
-  async getSpiritualMilestoneById(id: number): Promise<SpiritualMilestone | null> { return null; }
-  async getAllSpiritualMilestones(): Promise<SpiritualMilestone[]> { return []; }
-  async updateSpiritualMilestone(id: number, milestone: InsertSpiritualMilestone): Promise<SpiritualMilestone> { throw new Error("Not implemented"); }
-  async deleteSpiritualMilestone(id: number): Promise<void> { }
+  async createSpiritualMilestone(): Promise<any> { throw new Error("Not implemented"); }
+  async getSpiritualMilestoneById(): Promise<any | null> { return null; }
+  async getAllSpiritualMilestones(): Promise<any[]> { return []; }
+  async updateSpiritualMilestone(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteSpiritualMilestone(): Promise<void> { }
   
-  async createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement> { throw new Error("Not implemented"); }
-  async getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null> { return null; }
-  async getDevoteeAchievements(devoteeId: number): Promise<DevoteeAchievement[]> { return []; }
-  async updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement> { throw new Error("Not implemented"); }
-  async deleteDevoteeAchievement(id: number): Promise<void> { }
+  async createDevoteeAchievement(): Promise<any> { throw new Error("Not implemented"); }
+  async getDevoteeAchievementById(): Promise<any | null> { return null; }
+  async getDevoteeAchievements(): Promise<any[]> { return []; }
+  async updateDevoteeAchievement(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteDevoteeAchievement(): Promise<void> { }
   
-  async createDevoteeLevel(level: InsertDevoteeLevel, adminId: number): Promise<DevoteeLevel> { throw new Error("Not implemented"); }
-  async getDevoteeLevelById(id: number): Promise<DevoteeLevel | null> { return null; }
-  async getAllDevoteeLevels(): Promise<DevoteeLevel[]> { return []; }
-  async getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null> { return null; }
-  async updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel> { throw new Error("Not implemented"); }
-  async deleteDevoteeLevel(id: number): Promise<void> { }
+  async createDevoteeLevel(): Promise<any> { throw new Error("Not implemented"); }
+  async getDevoteeLevelById(): Promise<any | null> { return null; }
+  async getAllDevoteeLevels(): Promise<any[]> { return []; }
+  async getDevoteeLevelByPoints(): Promise<any | null> { return null; }
+  async updateDevoteeLevel(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteDevoteeLevel(): Promise<void> { }
   
-  // LiveStream management
-  async createLiveStreamSettings(settings: InsertLiveStreamSettings, adminId: number): Promise<LiveStreamSettings> { throw new Error("Not implemented"); }
-  async getLiveStreamSettings(): Promise<LiveStreamSettings[]> { return []; }
-  async updateLiveStreamSettings(id: number, settings: InsertLiveStreamSettings): Promise<LiveStreamSettings> { throw new Error("Not implemented"); }
-  async deleteLiveStreamSettings(id: number): Promise<void> { }
+  async createLiveStreamSettings(): Promise<any> { throw new Error("Not implemented"); }
+  async getLiveStreamSettings(): Promise<any[]> { return []; }
+  async updateLiveStreamSettings(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteLiveStreamSettings(): Promise<void> { }
   
-  async createLiveStreamChannel(channel: InsertLiveStreamChannel, adminId: number): Promise<LiveStreamChannel> { throw new Error("Not implemented"); }
-  async getLiveStreamChannelById(id: number): Promise<LiveStreamChannel | null> { return null; }
-  async getAllLiveStreamChannels(): Promise<LiveStreamChannel[]> { return []; }
-  async updateLiveStreamChannel(id: number, channel: InsertLiveStreamChannel): Promise<LiveStreamChannel> { throw new Error("Not implemented"); }
-  async deleteLiveStreamChannel(id: number): Promise<void> { }
+  async createLiveStreamChannel(): Promise<any> { throw new Error("Not implemented"); }
+  async getLiveStreamChannelById(): Promise<any | null> { return null; }
+  async getAllLiveStreamChannels(): Promise<any[]> { return []; }
+  async updateLiveStreamChannel(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteLiveStreamChannel(): Promise<void> { }
   
-  async createLiveStreamSchedule(schedule: InsertLiveStreamSchedule, adminId: number): Promise<LiveStreamSchedule> { throw new Error("Not implemented"); }
-  async getLiveStreamScheduleById(id: number): Promise<LiveStreamSchedule | null> { return null; }
-  async getAllLiveStreamSchedules(): Promise<LiveStreamSchedule[]> { return []; }
-  async updateLiveStreamSchedule(id: number, schedule: InsertLiveStreamSchedule): Promise<LiveStreamSchedule> { throw new Error("Not implemented"); }
-  async deleteLiveStreamSchedule(id: number): Promise<void> { }
+  async createLiveStreamSchedule(): Promise<any> { throw new Error("Not implemented"); }
+  async getLiveStreamScheduleById(): Promise<any | null> { return null; }
+  async getAllLiveStreamSchedules(): Promise<any[]> { return []; }
+  async updateLiveStreamSchedule(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteLiveStreamSchedule(): Promise<void> { }
   
-  async createLiveStreamDeity(deity: InsertLiveStreamDeity, adminId: number): Promise<LiveStreamDeity> { throw new Error("Not implemented"); }
-  async getLiveStreamDeityById(id: number): Promise<LiveStreamDeity | null> { return null; }
-  async getAllLiveStreamDeities(): Promise<LiveStreamDeity[]> { return []; }
-  async updateLiveStreamDeity(id: number, deity: InsertLiveStreamDeity): Promise<LiveStreamDeity> { throw new Error("Not implemented"); }
-  async deleteLiveStreamDeity(id: number): Promise<void> { }
+  async createLiveStreamDeity(): Promise<any> { throw new Error("Not implemented"); }
+  async getLiveStreamDeityById(): Promise<any | null> { return null; }
+  async getAllLiveStreamDeities(): Promise<any[]> { return []; }
+  async updateLiveStreamDeity(): Promise<any> { throw new Error("Not implemented"); }
+  async deleteLiveStreamDeity(): Promise<void> { }
   
-  // Emergency methods and other methods to complete interface
-  async getEmergencyNotifications(): Promise<Notification[]> { return []; }
-  async resetDefaultAdminPassword(): Promise<AdminUser | null> { return null; }
+  async getEmergencyNotifications(): Promise<any[]> { return []; }
+  async resetDefaultAdminPassword(): Promise<any | null> { return null; }
 }
 
-// Initialize database with default data
-async function initializeDatabase() {
+// Initialize only essential admin user - no sample data
+async function initializeBasicAdminIfNeeded() {
   try {
     // Check if admin already exists
     const existingAdmin = await db.select().from(adminUsers).where(eq(adminUsers.username, "admin"));
@@ -3686,143 +3677,7 @@ async function initializeDatabase() {
       console.log("✓ Default admin user created (username: admin, password: password)");
     }
 
-    // Check if seva groups exist
-    const existingGroups = await db.select().from(sevaGroups);
-    
-    if (existingGroups.length === 0) {
-      // Get admin ID for createdBy
-      const [admin] = await db.select().from(adminUsers).where(eq(adminUsers.username, "admin"));
-      
-      // Create default seva groups
-      const [group1] = await db.insert(sevaGroups).values({
-        name: "Daily Rituals",
-        description: "Daily seva activities at the temple",
-        images: ["/attached_assets/temple-seva.jpg"],
-        isEnabled: true,
-        createdBy: admin.id
-      }).returning();
-
-      const [group2] = await db.insert(sevaGroups).values({
-        name: "Special Occasions",
-        description: "Special seva for festivals and ceremonies",
-        images: ["/attached_assets/festival-seva.jpg"],
-        isEnabled: true,
-        createdBy: admin.id
-      }).returning();
-
-      // Create default seva items
-      await db.insert(sevaItems).values([
-        {
-          name: "Morning Aarti",
-          groupId: group1.id,
-          sevaType: "Pooja",
-          amount: "51.00",
-          sevaTime: "6:00 AM",
-          instructions: "Participate in the morning aarti ceremony",
-          createdBy: admin.id
-        },
-        {
-          name: "Evening Aarti",
-          groupId: group1.id,
-          sevaType: "Pooja",
-          amount: "51.00",
-          sevaTime: "7:00 PM",
-          instructions: "Participate in the evening aarti ceremony",
-          createdBy: admin.id
-        },
-        {
-          name: "Abhishekam",
-          groupId: group2.id,
-          sevaType: "Abhishekam",
-          amount: "108.00",
-          sevaTime: "8:00 AM",
-          instructions: "Special abhishekam for the deity",
-          createdBy: admin.id
-        }
-      ]);
-
-      console.log("✓ Default seva groups and items created");
-    }
-
-    // Create sample devotees for testing
-    const existingDevotees = await db.select().from(devotees);
-    
-    if (existingDevotees.length === 0) {
-      await db.insert(devotees).values([
-        {
-          name: "Ravi Kumar",
-          email: "ravi@example.com",
-          gender: "Male",
-          address: "123 Temple Street",
-          city: "Bangalore",
-          state: "Karnataka",
-          country: "India",
-          devoteeGroup: "Regular",
-          mobileNumber: "9876543210",
-          rashi: "Mesha",
-          nakshatra: "Ashwini",
-          gotra: "Bharadwaja"
-        },
-        {
-          name: "Priya Sharma",
-          email: "priya@example.com",
-          gender: "Female",
-          address: "456 Temple Road",
-          city: "Mumbai",
-          state: "Maharashtra",
-          country: "India",
-          devoteeGroup: "VIP",
-          mobileNumber: "9876543211",
-          rashi: "Vrishabha",
-          nakshatra: "Rohini",
-          gotra: "Kashyapa"
-        },
-        {
-          name: "Ananda Krishnan",
-          email: "ananda@example.com",
-          gender: "Male",
-          address: "789 Spiritual Avenue",
-          city: "Chennai",
-          state: "Tamil Nadu",
-          country: "India",
-          devoteeGroup: "Regular",
-          mobileNumber: "9876543212",
-          rashi: "Mithuna",
-          nakshatra: "Mrigashira",
-          gotra: "Gautama"
-        },
-        {
-          name: "Lakshmi Devi",
-          email: "lakshmi@example.com",
-          gender: "Female",
-          address: "321 Divine Street",
-          city: "Hyderabad",
-          state: "Telangana",
-          country: "India",
-          devoteeGroup: "VIP",
-          mobileNumber: "9876543213",
-          rashi: "Karkataka",
-          nakshatra: "Pushya",
-          gotra: "Vasishta"
-        },
-        {
-          name: "Suresh Patel",
-          email: "suresh@example.com",
-          gender: "Male",
-          address: "654 Holy Lane",
-          city: "Pune",
-          state: "Maharashtra",
-          country: "India",
-          devoteeGroup: "Regular",
-          mobileNumber: "9876543214",
-          rashi: "Simha",
-          nakshatra: "Magha",
-          gotra: "Atri"
-        }
-      ]);
-
-      console.log("✓ Sample devotees created");
-    }
+    console.log("✓ Admin user already exists or created successfully");
 
   } catch (error) {
     console.error("Error initializing database:", error);
@@ -3831,5 +3686,5 @@ async function initializeDatabase() {
 
 export const storage = new DatabaseStorage();
 
-// Initialize the database when the storage is created
-initializeDatabase();
+// Database initialization runs once only when needed
+initializeBasicAdminIfNeeded();
