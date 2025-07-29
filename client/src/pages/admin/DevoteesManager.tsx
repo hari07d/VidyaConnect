@@ -33,6 +33,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -213,9 +220,27 @@ export default function DevoteesManager() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Rashi</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Enter rashi" {...field} />
-                      </FormControl>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select rashi" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Mesha">Mesha</SelectItem>
+                          <SelectItem value="Vrishabha">Vrishabha</SelectItem>
+                          <SelectItem value="Mithuna">Mithuna</SelectItem>
+                          <SelectItem value="Karkataka">Karkataka</SelectItem>
+                          <SelectItem value="Simha">Simha</SelectItem>
+                          <SelectItem value="Kanya">Kanya</SelectItem>
+                          <SelectItem value="Tula">Tula</SelectItem>
+                          <SelectItem value="Vrishchika">Vrishchika</SelectItem>
+                          <SelectItem value="Dhanu">Dhanu</SelectItem>
+                          <SelectItem value="Makara">Makara</SelectItem>
+                          <SelectItem value="Kumba">Kumba</SelectItem>
+                          <SelectItem value="Meena">Meena</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}

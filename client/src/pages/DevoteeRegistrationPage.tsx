@@ -290,18 +290,18 @@ export default function DevoteeRegistrationPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="Mesh (Aries)">Mesh (Aries)</SelectItem>
-                            <SelectItem value="Vrishabh (Taurus)">Vrishabh (Taurus)</SelectItem>
-                            <SelectItem value="Mithun (Gemini)">Mithun (Gemini)</SelectItem>
-                            <SelectItem value="Kark (Cancer)">Kark (Cancer)</SelectItem>
-                            <SelectItem value="Singh (Leo)">Singh (Leo)</SelectItem>
-                            <SelectItem value="Kanya (Virgo)">Kanya (Virgo)</SelectItem>
-                            <SelectItem value="Tula (Libra)">Tula (Libra)</SelectItem>
-                            <SelectItem value="Vrishchik (Scorpio)">Vrishchik (Scorpio)</SelectItem>
-                            <SelectItem value="Dhanu (Sagittarius)">Dhanu (Sagittarius)</SelectItem>
-                            <SelectItem value="Makar (Capricorn)">Makar (Capricorn)</SelectItem>
-                            <SelectItem value="Kumbh (Aquarius)">Kumbh (Aquarius)</SelectItem>
-                            <SelectItem value="Meen (Pisces)">Meen (Pisces)</SelectItem>
+                            <SelectItem value="Mesha">Mesha</SelectItem>
+                            <SelectItem value="Vrishabha">Vrishabha</SelectItem>
+                            <SelectItem value="Mithuna">Mithuna</SelectItem>
+                            <SelectItem value="Karkataka">Karkataka</SelectItem>
+                            <SelectItem value="Simha">Simha</SelectItem>
+                            <SelectItem value="Kanya">Kanya</SelectItem>
+                            <SelectItem value="Tula">Tula</SelectItem>
+                            <SelectItem value="Vrishchika">Vrishchika</SelectItem>
+                            <SelectItem value="Dhanu">Dhanu</SelectItem>
+                            <SelectItem value="Makara">Makara</SelectItem>
+                            <SelectItem value="Kumba">Kumba</SelectItem>
+                            <SelectItem value="Meena">Meena</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
