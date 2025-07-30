@@ -16,8 +16,7 @@ import {
   User, 
   LogOut, 
   ChevronDown,
-  Gift,
-  Sparkles
+  Gift
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
@@ -270,18 +269,7 @@ export default function Navbar() {
                     </Button>
                   </Link>
                 </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/spiritual-activity">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-amber-500/80 text-white hover:bg-amber-600 transition-all duration-300 shadow-sm flex items-center gap-1.5"
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      <TranslatedText textKey="spiritualJourney" defaultText="Spiritual Journey" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
+
                 {/* Translation Test button hidden as requested */}
               </NavigationMenuList>
             </NavigationMenu>
