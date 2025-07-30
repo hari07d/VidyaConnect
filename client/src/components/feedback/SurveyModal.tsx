@@ -11,12 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { Loader2, Star, StarHalf, MessageSquare } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
+import { useJourney } from "@/components/JourneyTracker";
 
 export function SurveyModal() {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
-  const userId = "default-user"; // Simplified for non-journey mode
+  const { userId } = useJourney();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [responses, setResponses] = useState<Record<number, any>>({});
 

@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-
+import { useJourney } from "./JourneyTracker";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -20,7 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 
 interface PreferencesForm {
-  contentPriority: "education" | "events" | "social";
+  contentPriority: "education" | "spiritual" | "social";
   notificationsEnabled: boolean;
   language: "english" | "sanskrit" | "kannada";
   accessibility: {
@@ -30,8 +30,7 @@ interface PreferencesForm {
 }
 
 export default function UserPreferences() {
-  // Simplified preferences without journey tracking
-  const preferences = null;
+  const { preferences, updatePreferences } = useJourney();
   const { toast } = useToast();
 
   const form = useForm<PreferencesForm>({
@@ -47,7 +46,7 @@ export default function UserPreferences() {
   });
 
   const onSubmit = (data: PreferencesForm) => {
-    // TODO: Implement preferences saving without journey tracking
+    updatePreferences(data);
     toast({
       title: "Preferences Updated",
       description: "Your personalization settings have been saved.",
@@ -82,7 +81,7 @@ export default function UserPreferences() {
                   </FormControl>
                   <SelectContent>
                     <SelectItem value="education">Educational Programs</SelectItem>
-                    <SelectItem value="events">Temple Events</SelectItem>
+                    <SelectItem value="spiritual">Spiritual Activities</SelectItem>
                     <SelectItem value="social">Social Initiatives</SelectItem>
                   </SelectContent>
                 </Select>

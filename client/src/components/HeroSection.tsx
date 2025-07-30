@@ -426,7 +426,7 @@ export default function HeroSection({
                   {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
                 </Button>
                 <div className="mt-2 text-orange-700 italic font-medium">
-                  <TranslatedText textKey="templeJourneyBegins" className="text-[16px] sm:text-[18px]" />
+                  <TranslatedText textKey="spiritualJourneyBegins" className="text-[16px] sm:text-[18px]" />
                 </div>
               </div>
             )}

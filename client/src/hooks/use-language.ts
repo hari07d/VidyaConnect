@@ -186,7 +186,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     heroSubtitle: 'A Sacred Space for Spiritual Growth',
     heroDescription: 'Experience the divine presence and ancient wisdom in our temple',
     heroCTA: 'Begin Your Journey',
-    templeJourneyBegins: 'Your Temple Journey Begins Here',
+    spiritualJourneyBegins: 'Your Spiritual Journey Begins Here',
 
     // Navigation
     home: 'Home',
@@ -347,7 +347,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     heroSubtitle: 'ಆಧ್ಯಾತ್ಮಿಕ ಬೆಳವಣಿಗೆಗೆ ಪವಿತ್ರ ಸ್ಥಳ',
     heroDescription: 'ನಮ್ಮ ದೇವಾಲಯದಲ್ಲಿ ದೈವಿಕ ಉಪಸ್ಥಿತಿ ಮತ್ತು ಪ್ರಾಚೀನ ಜ್ಞಾನವನ್ನು ಅನುಭವಿಸಿ',
     heroCTA: 'ನಿಮ್ಮ ಪ್ರಯಾಣವನ್ನು ಆರಂಭಿಸಿ',
-    templeJourneyBegins: 'ನಿಮ್ಮ ದೇವಾಲಯ ಪ್ರಯಾಣವು ಇಲ್ಲಿ ಆರಂಭವಾಗುತ್ತದೆ',
+    spiritualJourneyBegins: 'ನಿಮ್ಮ ಆಧ್ಯಾತ್ಮಿಕ ಪ್ರಯಾಣವು ಇಲ್ಲಿ ಆರಂಭವಾಗುತ್ತದೆ',
 
     home: 'ಮುಖಪುಟ',
     aboutUs: 'ನಮ್ಮ ಬಗ್ಗೆ',
@@ -495,7 +495,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     heroSubtitle: 'ఆధ్యాత్మిక వృద్ధికి పవిత్ర స్థలం',
     heroDescription: 'మా దేవాలయంలో దైవిక ఉనికిని మరియు పురాతన జ్ఞానాన్ని అనుభవించండి',
     heroCTA: 'మీ ప్రయాణాన్ని ప్రారంభించండి',
-    templeJourneyBegins: 'మీ దేవాలయ ప్రయాణం ఇక్కడ ప్రారంభమవుతుంది',
+    spiritualJourneyBegins: 'మీ ఆధ్యాత్మిక ప్రయాణం ఇక్కడ ప్రారంభమవుతుంది',
 
     home: 'హోమ్',
     aboutUs: 'మా గురించి',
@@ -607,7 +607,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     heroSubtitle: 'ஆன்மீக வளர்ச்சிக்கான புனித இடம்',
     heroDescription: 'எங்கள் கோயிலில் தெய்வீக பிரசன்னத்தையும் பழமையான ஞானத்தையும் அனுபவியுங்கள்',
     heroCTA: 'உங்கள் பயணத்தை தொடங்குங்கள்',
-    templeJourneyBegins: 'உங்கள் கோயில் பயணம் இங்கே தொடங்குகிறது',
+    spiritualJourneyBegins: 'உங்கள் ஆன்மீக பயணம் இங்கே தொடங்குகிறது',
 
     home: 'முகப்பு',
     aboutUs: 'எங்களை பற்றி',
@@ -719,7 +719,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     heroSubtitle: 'आध्यात्मिक विकास के लिए एक पवित्र स्थान',
     heroDescription: 'हमारे मंदिर में दैवीय उपस्थिति और प्राचीन ज्ञान का अनुभव करें',
     heroCTA: 'अपनी यात्रा शुरू करें',
-    templeJourneyBegins: 'आपकी मंदिर यात्रा यहाँ से शुरू होती है',
+    spiritualJourneyBegins: 'आपकी आध्यात्मिक यात्रा यहां से शुरू होती है',
 
     home: 'मुख्यपृष्ठ',
     aboutUs: 'हमारे बारे में',
@@ -831,7 +831,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     heroSubtitle: 'आध्यात्मिक विकासाय पवित्रस्थानम्',
     heroDescription: 'अस्माकं देवालये दैवीयां उपस्थितिं प्राचीनज्ञानं च अनुभवन्तु',
     heroCTA: 'यात्रां प्रारभन्तु',
-    templeJourneyBegins: 'भवतः मन्दिर यात्रा अत्र प्रारभते',
+    spiritualJourneyBegins: 'भवतः आध्यात्मिक यात्रा अत्र प्रारभते',
 
     home: 'मुख्यपृष्ठम्',
     aboutUs: 'अस्माकं विषये',

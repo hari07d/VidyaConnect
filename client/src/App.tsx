@@ -12,7 +12,7 @@ import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
 import ContactPage from "@/pages/ContactPage";
 import DevoteeRegistrationPage from "@/pages/DevoteeRegistrationPage";
 import DevoteeDashboard from "@/pages/DevoteeDashboard";
-
+import SpiritualActivityPage from "@/pages/SpiritualActivityPage";
 import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
 import SchedulesManager from "@/pages/admin/SchedulesManager";
@@ -24,8 +24,8 @@ import FitnessPage from "@/pages/FitnessPage";
 import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { withAdminAuth } from "@/lib/adminAuth";
-
-
+import { JourneyProvider } from "@/components/JourneyTracker";
+import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
 import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
@@ -60,7 +60,8 @@ import "./index.css";
 import "./styles/enhanced-effects.css";
 
 
-
+// Generate a temporary user ID for demo purposes
+const tempUserId = Math.random().toString(36).substring(7);
 
 function Router() {
   return (
@@ -259,7 +260,8 @@ function Router() {
           </AdminLayout>
         </Route>
 
-
+        {/* Add Onboarding Route */}
+        <Route path="/onboarding" component={OnboardingPage} />
 
         {/* Public Routes */}
         <Route>
@@ -286,7 +288,7 @@ function Router() {
                 <Route path="/donations" component={DonationPage} />
                 <Route path="/live-stream" component={LiveStreamPage} />
                 <Route path="/devotee/dashboard" component={DevoteeDashboard} />
-
+                <Route path="/spiritual-activity" component={SpiritualActivityPage} />
                 {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
                 <Route path="/language">
                   <script dangerouslySetInnerHTML={{
@@ -323,12 +325,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AccessibilityProvider>
-        <PrivacyProvider>
-          <Router />
-          <Toaster />
-        </PrivacyProvider>
-      </AccessibilityProvider>
+      <JourneyProvider userId={tempUserId}>
+        <AccessibilityProvider>
+          <PrivacyProvider>
+            <Router />
+            <Toaster />
+          </PrivacyProvider>
+        </AccessibilityProvider>
+      </JourneyProvider>
     </QueryClientProvider>
   );
 }

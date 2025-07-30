@@ -174,7 +174,7 @@ export default function HomePage() {
               </div>
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
-                subtitle={<TranslatedText textKey="templeJourneyBegins" defaultText="Your Temple Journey Begins Here" />}
+                subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
                 images={heroImages}
                 height="md"
                 showButton={false}
