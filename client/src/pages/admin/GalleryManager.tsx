@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   PlusCircle, 
   Upload, 
@@ -51,6 +52,78 @@ export default function GalleryManager() {
   const [previewImageUrl, setPreviewImageUrl] = useState<string>("");
   const [showAspectRatioSelector, setShowAspectRatioSelector] = useState(false);
   const [selectedAspectRatio, setSelectedAspectRatio] = useState<string>("16:9");
+
+  // Animation variants
+  const galleryContainerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.2
+      }
+    }
+  };
+
+  const galleryItemVariants = {
+    hidden: { 
+      opacity: 0, 
+      y: 20,
+      scale: 0.9
+    },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      scale: 1,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 15,
+        duration: 0.6
+      }
+    },
+    exit: {
+      opacity: 0,
+      scale: 0.8,
+      y: -20,
+      transition: {
+        duration: 0.3
+      }
+    }
+  };
+
+  const viewModeTransition = {
+    type: "spring",
+    stiffness: 200,
+    damping: 20,
+    duration: 0.4
+  };
+
+  const dialogVariants = {
+    hidden: { 
+      opacity: 0, 
+      scale: 0.8,
+      y: 50
+    },
+    visible: { 
+      opacity: 1, 
+      scale: 1,
+      y: 0,
+      transition: {
+        type: "spring",
+        stiffness: 300,
+        damping: 30
+      }
+    },
+    exit: {
+      opacity: 0,
+      scale: 0.8,
+      y: 50,
+      transition: {
+        duration: 0.2
+      }
+    }
+  };
 
   // Form data
   const [formData, setFormData] = useState<InsertGalleryItem>({
@@ -260,19 +333,34 @@ export default function GalleryManager() {
     <AdminLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex justify-between items-center">
-          <div>
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex justify-between items-center"
+        >
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.1, duration: 0.5 }}
+          >
             <h1 className="text-3xl font-bold">Gallery Management</h1>
             <p className="text-gray-500 mt-1">Manage temple gallery images with categories and visual organization</p>
-          </div>
-          <Button
-            onClick={() => setIsCreateDialogOpen(true)}
-            className="flex items-center gap-2"
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
           >
-            <PlusCircle className="h-4 w-4" />
-            Add Image
-          </Button>
-        </div>
+            <Button
+              onClick={() => setIsCreateDialogOpen(true)}
+              className="flex items-center gap-2"
+            >
+              <PlusCircle className="h-4 w-4" />
+              Add Image
+            </Button>
+          </motion.div>
+        </motion.div>
 
         {/* Filters and Search */}
         <Card>
@@ -334,42 +422,206 @@ export default function GalleryManager() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-              </div>
-            ) : filteredItems.length === 0 ? (
-              <div className="text-center py-12">
-                <ImageIcon className="mx-auto h-12 w-12 text-gray-400" />
-                <p className="mt-2 text-lg font-medium text-gray-900">No gallery items found</p>
-                <p className="text-gray-500">
-                  {searchTerm || categoryFilter !== "all" 
-                    ? "Try adjusting your search or filter criteria" 
-                    : "Add your first gallery item to get started"}
-                </p>
-              </div>
-            ) : (
-              <div className={
-                viewMode === 'grid' 
-                  ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-                  : "space-y-4"
-              }>
-                {filteredItems.map((item) => {
-                  const categoryInfo = getCategoryInfo(item.category);
-                  
-                  return viewMode === 'grid' ? (
-                    <div key={item.id} className="group relative bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
-                      <div className="aspect-[4/3] bg-gray-100">
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                        />
-                      </div>
-                      <div className="p-4">
-                        <div className="flex items-start justify-between mb-2">
-                          <h3 className="font-semibold text-gray-900 truncate">{item.title}</h3>
-                          <div className="flex gap-1">
+            <AnimatePresence mode="wait">
+              {isLoading ? (
+                <motion.div 
+                  key="loading"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="flex items-center justify-center py-12"
+                >
+                  <LotusSpinner size="lg" color="saffron" />
+                </motion.div>
+              ) : filteredItems.length === 0 ? (
+                <motion.div 
+                  key="empty"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.4 }}
+                  className="text-center py-12"
+                >
+                  <motion.div
+                    initial={{ scale: 0.8 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                  >
+                    <ImageIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                  </motion.div>
+                  <motion.p 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                    className="text-lg font-medium text-gray-900 mb-2"
+                  >
+                    No gallery items found
+                  </motion.p>
+                  <motion.p 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                    className="text-gray-500"
+                  >
+                    {searchTerm || categoryFilter !== "all" 
+                      ? "Try adjusting your search or filter criteria" 
+                      : "Add your first gallery item to get started"}
+                  </motion.p>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={`${viewMode}-${categoryFilter}-${searchTerm}`}
+                  layout
+                  variants={galleryContainerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="hidden"
+                  transition={viewModeTransition}
+                  className={
+                    viewMode === 'grid' 
+                      ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                      : "space-y-4"
+                  }
+                >
+                  <AnimatePresence mode="popLayout">
+                    {filteredItems.map((item, index) => {
+                      const categoryInfo = getCategoryInfo(item.category);
+                      
+                      return viewMode === 'grid' ? (
+                        <motion.div
+                          key={item.id}
+                          layout
+                          variants={galleryItemVariants}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                          whileHover={{ 
+                            y: -8,
+                            scale: 1.02,
+                            transition: { duration: 0.2 }
+                          }}
+                          whileTap={{ scale: 0.98 }}
+                          className="group relative bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300"
+                        >
+                          <div className="aspect-[4/3] bg-gray-100 overflow-hidden">
+                            <motion.img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              initial={{ scale: 1.1, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ duration: 0.6, delay: index * 0.1 }}
+                              whileHover={{ scale: 1.05 }}
+                              className="w-full h-full object-cover transition-transform duration-300"
+                            />
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              whileHover={{ opacity: 1 }}
+                              className="absolute inset-0 bg-black bg-opacity-20 flex items-center justify-center"
+                            >
+                              <motion.div
+                                initial={{ scale: 0 }}
+                                whileHover={{ scale: 1 }}
+                                transition={{ delay: 0.1 }}
+                                className="flex gap-2"
+                              >
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  className="bg-white/90 hover:bg-white"
+                                  onClick={() => {
+                                    setSelectedItem(item);
+                                    setIsEditDialogOpen(true);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="destructive"
+                                  size="sm"
+                                  className="bg-red-500/90 hover:bg-red-600"
+                                  onClick={() => {
+                                    setSelectedItem(item);
+                                    setIsDeleteDialogOpen(true);
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </motion.div>
+                            </motion.div>
+                          </div>
+                          <motion.div 
+                            className="p-4"
+                            initial={{ y: 10, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ delay: index * 0.1 + 0.3 }}
+                          >
+                            <div className="flex items-start justify-between mb-2">
+                              <h3 className="font-semibold text-gray-900 truncate">{item.title}</h3>
+                            </div>
+                            {item.description && (
+                              <p className="text-sm text-gray-600 mb-3 line-clamp-2">{item.description}</p>
+                            )}
+                            <div className="flex items-center justify-between">
+                              <motion.div
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                              >
+                                <Badge className={categoryInfo.color}>
+                                  {categoryInfo.label}
+                                </Badge>
+                              </motion.div>
+                              <div className="flex items-center text-xs text-gray-500">
+                                <Calendar className="h-3 w-3 mr-1" />
+                                {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown'}
+                              </div>
+                            </div>
+                          </motion.div>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key={item.id}
+                          layout
+                          variants={galleryItemVariants}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                          whileHover={{ 
+                            x: 4,
+                            scale: 1.01,
+                            transition: { duration: 0.2 }
+                          }}
+                          className="flex items-center gap-4 p-4 bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-all duration-300"
+                        >
+                          <motion.div 
+                            className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0"
+                            whileHover={{ scale: 1.1 }}
+                            transition={{ duration: 0.2 }}
+                          >
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </motion.div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-semibold text-gray-900">{item.title}</h3>
+                            {item.description && (
+                              <p className="text-sm text-gray-600 mt-1 truncate">{item.description}</p>
+                            )}
+                            <div className="flex items-center gap-2 mt-2">
+                              <Badge className={categoryInfo.color}>
+                                {categoryInfo.label}
+                              </Badge>
+                              <span className="text-xs text-gray-500">
+                                {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown'}
+                              </span>
+                            </div>
+                          </div>
+                          <motion.div 
+                            className="flex gap-2"
+                            initial={{ opacity: 0.7 }}
+                            whileHover={{ opacity: 1 }}
+                          >
                             <Button
                               variant="ghost"
                               size="sm"
@@ -390,80 +642,42 @@ export default function GalleryManager() {
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
-                          </div>
-                        </div>
-                        {item.description && (
-                          <p className="text-sm text-gray-600 mb-3 line-clamp-2">{item.description}</p>
-                        )}
-                        <div className="flex items-center justify-between">
-                          <Badge className={categoryInfo.color}>
-                            {categoryInfo.label}
-                          </Badge>
-                          <div className="flex items-center text-xs text-gray-500">
-                            <Calendar className="h-3 w-3 mr-1" />
-                            {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown'}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div key={item.id} className="flex items-center gap-4 p-4 bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
-                      <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900">{item.title}</h3>
-                        {item.description && (
-                          <p className="text-sm text-gray-600 mt-1 truncate">{item.description}</p>
-                        )}
-                        <div className="flex items-center gap-2 mt-2">
-                          <Badge className={categoryInfo.color}>
-                            {categoryInfo.label}
-                          </Badge>
-                          <span className="text-xs text-gray-500">
-                            {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedItem(item);
-                            setIsEditDialogOpen(true);
-                          }}
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedItem(item);
-                            setIsDeleteDialogOpen(true);
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                          </motion.div>
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </CardContent>
         </Card>
 
         {/* Create Dialog */}
-        {isCreateDialogOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <h2 className="text-xl font-semibold mb-4">Add New Gallery Item</h2>
+        <AnimatePresence>
+          {isCreateDialogOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  setIsCreateDialogOpen(false);
+                  resetForm();
+                }
+              }}
+            >
+              <motion.div
+                variants={dialogVariants}  
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h2 className="text-xl font-semibold mb-4">Add New Gallery Item</h2>
               
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Image Upload */}
@@ -686,31 +900,76 @@ export default function GalleryManager() {
                   </Button>
                 </div>
               </form>
-            </div>
-          </div>
-        )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Delete Confirmation Dialog */}
-        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete Gallery Item</AlertDialogTitle>
-              <AlertDialogDescription>
-                Are you sure you want to delete "{selectedItem?.title}"? 
-                This action cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() => selectedItem && deleteMutation.mutate(selectedItem.id)}
-                className="bg-red-600 hover:bg-red-700"
+        <AnimatePresence>
+          {isDeleteDialogOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  setIsDeleteDialogOpen(false);
+                }
+              }}
+            >
+              <motion.div
+                variants={dialogVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="bg-white rounded-lg p-6 w-full max-w-md"
+                onClick={(e) => e.stopPropagation()}
               >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                    <Trash2 className="h-6 w-6 text-red-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">Delete Gallery Item</h3>
+                    <p className="text-sm text-gray-500">This action cannot be undone</p>
+                  </div>
+                </div>
+                <motion.p 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                  className="text-gray-600 mb-6"
+                >
+                  Are you sure you want to delete "<strong>{selectedItem?.title}</strong>"?
+                </motion.p>
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="flex gap-3 justify-end"
+                >
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsDeleteDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={() => selectedItem && deleteMutation.mutate(selectedItem.id)}
+                    disabled={deleteMutation.isPending}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                  </Button>
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </AdminLayout>
   );
