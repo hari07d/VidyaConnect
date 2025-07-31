@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, devotees } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, devotees, gallery } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -3595,10 +3595,32 @@ export class DatabaseStorage implements IStorage {
   async updateProject(): Promise<any> { throw new Error("Not implemented"); }
   async deleteProject(): Promise<void> { }
   
-  async createGalleryItem(): Promise<any> { throw new Error("Not implemented"); }
-  async getGalleryItemById(): Promise<any | null> { return null; }
-  async getAllGalleryItems(): Promise<any[]> { return []; }
-  async deleteGalleryItem(): Promise<void> { }
+  async createGalleryItem(item: InsertGalleryItem, adminId: number): Promise<GalleryItem> {
+    const [newItem] = await db
+      .insert(gallery)
+      .values({
+        ...item,
+        createdBy: adminId,
+      })
+      .returning();
+    return newItem;
+  }
+
+  async getGalleryItemById(id: number): Promise<GalleryItem | null> {
+    const [item] = await db
+      .select()
+      .from(gallery)
+      .where(eq(gallery.id, id));
+    return item || null;
+  }
+
+  async getAllGalleryItems(): Promise<GalleryItem[]> {
+    return await db.select().from(gallery).orderBy(desc(gallery.createdAt));
+  }
+
+  async deleteGalleryItem(id: number): Promise<void> {
+    await db.delete(gallery).where(eq(gallery.id, id));
+  }
   
   async createEvent(): Promise<any> { throw new Error("Not implemented"); }
   async getEventById(): Promise<any | null> { return null; }
