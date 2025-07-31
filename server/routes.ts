@@ -267,21 +267,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
   // Admin authentication
   app.post("/api/admin/login", async (req, res) => {
     try {
-      console.log("Login attempt started");
       const { username, password } = req.body;
 
       if (!username || !password) {
         return res.status(400).json({ message: "Username and password required" });
       }
 
-      console.log("Verifying admin credentials for:", username);
       const admin = await storage.verifyAdmin(username, password);
 
       if (!admin) {
-        console.log("Invalid credentials for:", username);
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
@@ -291,20 +289,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         username: admin.username
       };
 
-      // Save session.  This part remains as it is crucial for session management.
+      // Save session
       await new Promise<void>((resolve, reject) => {
         req.session.save((err) => {
           if (err) {
             console.error("Session save error:", err);
             reject(err);
           } else {
-            console.log("Session saved successfully");
             resolve();
           }
         });
       });
 
-      console.log("Login successful for:", username);
       res.json({ 
         message: "Login successful",
         admin: {
@@ -314,7 +310,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Login error:", error);
-      res.status(500).json({ message: "Login failed" });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Login failed" });
     }
   });
 

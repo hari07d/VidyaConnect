@@ -32,17 +32,10 @@ export function setupAuth(app: Express) {
     new LocalStrategy(async (username, password, done) => {
       try {
         console.log("Attempting login for username:", username);
-        const admin = await storage.getAdminByUsername(username);
+        const admin = await storage.verifyAdmin(username, password);
 
         if (!admin) {
-          console.log("Admin not found");
-          return done(null, false, { message: "Invalid credentials" });
-        }
-
-        const isValid = await bcrypt.compare(password, admin.password);
-        console.log("Password validation:", isValid);
-
-        if (!isValid) {
+          console.log("Invalid credentials for:", username);
           return done(null, false, { message: "Invalid credentials" });
         }
 
