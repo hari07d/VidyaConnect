@@ -1023,6 +1023,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error creating seva item:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else if (error instanceof Error && error.message.includes("already exists")) {
+        res.status(409).json({ message: error.message });
       } else {
         res.status(500).json({ message: "Failed to create seva item" });
       }
@@ -1040,8 +1042,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const item = await storage.updateSevaItem(id, data);
       res.json(item);
     } catch (error) {
+      console.error("Error updating seva item:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else if (error instanceof Error && error.message.includes("already exists")) {
+        res.status(409).json({ message: error.message });
       } else {
         res.status(500).json({ message: "Failed to update seva item" });
       }

@@ -3455,7 +3455,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Seva Item Management - Database Implementation
+  async getSevaItemByNameAndGroup(name: string, groupId: number): Promise<SevaItem | null> {
+    const [item] = await db
+      .select()
+      .from(sevaItems)
+      .where(and(eq(sevaItems.name, name), eq(sevaItems.groupId, groupId)));
+    return item || null;
+  }
+
   async createSevaItem(item: InsertSevaItem, adminId: number): Promise<SevaItem> {
+    // Check for duplicate seva item in the same group
+    const existingItem = await this.getSevaItemByNameAndGroup(item.name, item.groupId);
+    if (existingItem) {
+      throw new Error(`Seva item "${item.name}" already exists in this group`);
+    }
+
     const [newItem] = await db
       .insert(sevaItems)
       .values({
@@ -3487,6 +3501,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateSevaItem(id: number, item: InsertSevaItem): Promise<SevaItem> {
+    // Check for duplicate seva item in the same group (excluding current item)
+    const existingItem = await this.getSevaItemByNameAndGroup(item.name, item.groupId);
+    if (existingItem && existingItem.id !== id) {
+      throw new Error(`Seva item "${item.name}" already exists in this group`);
+    }
+
     const [updatedItem] = await db
       .update(sevaItems)
       .set({
