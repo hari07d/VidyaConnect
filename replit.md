@@ -6,6 +6,15 @@ This is a full-stack temple management system built with React, TypeScript, Expr
 
 ## Recent Changes
 
+**July 31, 2025:**
+- **Seva Item Duplicate Prevention System Implemented**: Added comprehensive validation to prevent duplicate seva items within the same group
+- **Database Cleanup**: Removed existing duplicate seva items (duplicate "Panchamrutha" and "Rangapooje" entries) to ensure data integrity
+- **Enhanced Validation Logic**: Created `getSevaItemByNameAndGroup()` method for duplicate checking during both creation and updates
+- **Improved Error Handling**: Added specific HTTP 409 Conflict responses for duplicate detection with clear error messages
+- **Cascade Deletion System**: Enhanced seva group deletion to automatically remove associated seva items, maintaining referential integrity
+- **Comprehensive Testing**: Verified duplicate prevention works correctly - blocks duplicates and allows unique items
+- **API Enhancement**: Updated seva item creation and update endpoints with proper duplicate validation and error responses
+
 **July 29, 2025:**
 - **CRITICAL: Database Migration Data Loss Fully Resolved**: Successfully completed PostgreSQL database migration with permanent storage and restored all missing data
 - **Complete Data Restoration**: Successfully restored all lost data including devotees, seva categories, seva items, and admin user information
