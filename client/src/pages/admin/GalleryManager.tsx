@@ -401,7 +401,7 @@ export default function GalleryManager() {
                           </Badge>
                           <div className="flex items-center text-xs text-gray-500">
                             <Calendar className="h-3 w-3 mr-1" />
-                            {new Date(item.createdAt).toLocaleDateString()}
+                            {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown'}
                           </div>
                         </div>
                       </div>
@@ -425,7 +425,7 @@ export default function GalleryManager() {
                             {categoryInfo.label}
                           </Badge>
                           <span className="text-xs text-gray-500">
-                            {new Date(item.createdAt).toLocaleDateString()}
+                            {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Unknown'}
                           </span>
                         </div>
                       </div>
