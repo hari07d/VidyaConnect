@@ -3447,6 +3447,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteSevaGroup(id: number): Promise<void> {
+    // First delete all seva items associated with this group
+    await db.delete(sevaItems).where(eq(sevaItems.groupId, id));
+    
+    // Then delete the seva group
     await db.delete(sevaGroups).where(eq(sevaGroups.id, id));
   }
 

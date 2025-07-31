@@ -971,10 +971,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/admin/seva-groups/:id", authenticateAdmin, async (req, res) => {
     try {
-      await storage.deleteSevaGroup(Number(req.params.id));
+      const groupId = Number(req.params.id);
+      if (isNaN(groupId)) {
+        return res.status(400).json({ message: "Invalid seva group ID" });
+      }
+
+      await storage.deleteSevaGroup(groupId);
       res.json({ message: "Seva group deleted successfully" });
     } catch (error) {
-      res.status(500).json({ message: "Failed to delete seva group" });
+      console.error("Error deleting seva group:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to delete seva group" 
+      });
     }
   });
 
