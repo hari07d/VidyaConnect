@@ -44,4 +44,4 @@ Preferred communication style: Simple, everyday language.
 - **Email Service**: **SendGrid** for transactional emails and notifications, utilizing template-based systems.
 - **File Storage**: Local file system storage in `/attached_assets` for images, with optimization, format validation, and secure serving. This includes a Hero Image Management system with admin dashboard controls and cache prevention.
 - **Live Streaming**: **YouTube API** for live stream embedding and audio streaming for temple radio, incorporating seasonal sound systems.
-- **Media Gallery**: User-facing gallery feature with photo and video sections, search functionality, category filtering, and smooth animations. Videos are now integrated within the gallery instead of separate tabs.
+- **Gallery**: User-facing gallery feature with photo and video sections, search functionality, category filtering, and smooth animations. Videos are integrated within the gallery instead of separate tabs.
