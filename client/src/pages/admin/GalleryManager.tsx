@@ -34,7 +34,9 @@ import {
   Maximize,
   Play,
   Clock,
-  ExternalLink
+  ExternalLink,
+  Link as LinkIcon,
+  FileVideo
 } from "lucide-react";
 import type { GalleryItem, InsertGalleryItem, VideoItem, InsertVideoItem } from "@shared/schema";
 import { LotusSpinner } from "@/components/ui/spiritual-spinner";
@@ -57,6 +59,10 @@ export default function GalleryManager() {
   const [previewImageUrl, setPreviewImageUrl] = useState<string>("");
   const [showAspectRatioSelector, setShowAspectRatioSelector] = useState(false);
   const [selectedAspectRatio, setSelectedAspectRatio] = useState<string>("16:9");
+  
+  // Video upload state
+  const [videoUploadMode, setVideoUploadMode] = useState<'file' | 'url'>('url');
+  const [videoFile, setVideoFile] = useState<File | null>(null);
 
   // Animation variants
   const galleryContainerVariants = {
@@ -412,13 +418,52 @@ export default function GalleryManager() {
       thumbnailUrl: "",
       duration: ""
     });
+    setVideoFile(null);
+    setVideoUploadMode('url');
+  };
+
+  // Video file handling
+  const handleVideoFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 100 * 1024 * 1024) { // 100MB limit for videos
+        toast({
+          title: "Video file too large",
+          description: "Please select a video smaller than 100MB",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (!file.type.startsWith('video/')) {
+        toast({
+          title: "Invalid file type",
+          description: "Please select a video file",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setVideoFile(file);
+      const url = URL.createObjectURL(file);
+      setVideoFormData(prev => ({ ...prev, videoUrl: url }));
+    }
   };
 
   // Handle video form submission
   const handleVideoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!videoFormData.videoUrl) {
+    if (videoUploadMode === 'file' && !videoFile) {
+      toast({
+        title: "Missing Video File",
+        description: "Please upload a video file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (videoUploadMode === 'url' && !videoFormData.videoUrl) {
       toast({
         title: "Missing Video URL",
         description: "Please provide a video URL",
@@ -427,7 +472,26 @@ export default function GalleryManager() {
       return;
     }
 
-    createVideoMutation.mutate(videoFormData);
+    // If uploading a file, upload it first
+    if (videoUploadMode === 'file' && videoFile) {
+      try {
+        const uploadResult = await uploadMutation.mutateAsync(videoFile);
+        const videoData = {
+          ...videoFormData,
+          videoUrl: uploadResult.url
+        };
+        createVideoMutation.mutate(videoData);
+      } catch (error) {
+        toast({
+          title: "Upload Failed",
+          description: "Failed to upload video file",
+          variant: "destructive",
+        });
+      }
+    } else {
+      // Direct URL submission
+      createVideoMutation.mutate(videoFormData);
+    }
   };
 
   // Filter gallery items
@@ -1285,17 +1349,88 @@ export default function GalleryManager() {
                 ) : (
                   /* Video Form Section */
                   <div className="space-y-4">
-                    {/* Video URL */}
+                    {/* Video Upload Options */}
                     <div className="grid gap-2">
-                      <Label htmlFor="videoUrl">Video URL</Label>
-                      <Input
-                        id="videoUrl"
-                        value={videoFormData.videoUrl}
-                        onChange={(e) => setVideoFormData(prev => ({ ...prev, videoUrl: e.target.value }))}
-                        placeholder="Enter video URL (YouTube, Vimeo, etc.)"
-                        required
-                      />
+                      <Label>Video Source</Label>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          variant={videoUploadMode === 'file' ? 'default' : 'outline'}
+                          onClick={() => setVideoUploadMode('file')}
+                          className="flex-1"
+                        >
+                          <Upload className="h-4 w-4 mr-2" />
+                          Upload File
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={videoUploadMode === 'url' ? 'default' : 'outline'}
+                          onClick={() => setVideoUploadMode('url')}
+                          className="flex-1"
+                        >
+                          <LinkIcon className="h-4 w-4 mr-2" />
+                          Video URL
+                        </Button>
+                      </div>
                     </div>
+
+                    {/* Video Upload/URL Input */}
+                    {videoUploadMode === 'file' ? (
+                      <div className="grid gap-2">
+                        <Label htmlFor="videoFile">Upload Video File</Label>
+                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                          <input
+                            type="file"
+                            id="videoFile"
+                            accept="video/*"
+                            onChange={handleVideoFileChange}
+                            className="hidden"
+                          />
+                          <label htmlFor="videoFile" className="cursor-pointer">
+                            {videoFile ? (
+                              <div className="space-y-2">
+                                <FileVideo className="mx-auto h-8 w-8 text-blue-500" />
+                                <p className="text-sm font-medium">{videoFile.name}</p>
+                                <p className="text-xs text-gray-500">
+                                  {(videoFile.size / (1024 * 1024)).toFixed(2)} MB
+                                </p>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    setVideoFile(null);
+                                    setVideoFormData(prev => ({ ...prev, videoUrl: '' }));
+                                  }}
+                                >
+                                  Remove File
+                                </Button>
+                              </div>
+                            ) : (
+                              <div className="space-y-2">
+                                <FileVideo className="mx-auto h-8 w-8 text-gray-400" />
+                                <p className="text-sm font-medium">Click to upload video</p>
+                                <p className="text-xs text-gray-500">
+                                  MP4, WebM, MOV up to 100MB
+                                </p>
+                              </div>
+                            )}
+                          </label>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="grid gap-2">
+                        <Label htmlFor="videoUrl">Video URL</Label>
+                        <Input
+                          id="videoUrl"
+                          value={videoFormData.videoUrl}
+                          onChange={(e) => setVideoFormData(prev => ({ ...prev, videoUrl: e.target.value }))}
+                          placeholder="Enter video URL (YouTube, Vimeo, etc.)"
+                          required
+                        />
+                      </div>
+                    )}
 
                     {/* Title */}
                     <div className="grid gap-2">
