@@ -5,24 +5,41 @@ import session from "express-session";
 import * as bcrypt from "bcryptjs";
 import { storage } from "./storage";
 import MemoryStore from "memorystore";
+import pgSession from "connect-pg-simple";
+import { pool } from "./db";
 
 const MemoryStoreSession = MemoryStore(session);
+const PostgreSQLStore = pgSession(session);
 
 export function setupAuth(app: Express) {
+  // Use PostgreSQL for session storage in production/persistent mode, MemoryStore for development
+  const usePostgreSQLSessions = true; // Set to true for persistent sessions
+  
+  const sessionStore = usePostgreSQLSessions 
+    ? new PostgreSQLStore({
+        pool: pool,
+        tableName: 'session',
+        createTableIfMissing: true,
+      })
+    : new MemoryStoreSession({
+        checkPeriod: 86400000, // prune expired entries every 24h
+      });
+
   const sessionSettings: session.SessionOptions = {
-    secret: "your-secret-key",
+    secret: process.env.SESSION_SECRET || "temple-management-secret-key-change-in-production",
     resave: false,
     saveUninitialized: false,
-    store: new MemoryStoreSession({
-      checkPeriod: 86400000, // prune expired entries every 24h
-    }),
+    store: sessionStore,
     cookie: {
       secure: process.env.NODE_ENV === "production",
-      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days for persistent login
       httpOnly: true,
       sameSite: 'lax'
     },
   };
+
+  console.log(`Session storage: ${usePostgreSQLSessions ? 'PostgreSQL (persistent)' : 'Memory (temporary)'}`);
+  console.log(`Session max age: ${sessionSettings.cookie?.maxAge} ms (${(sessionSettings.cookie?.maxAge as number) / (1000 * 60 * 60 * 24)} days)`);
 
   app.use(session(sessionSettings));
   app.use(passport.initialize());

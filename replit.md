@@ -22,7 +22,7 @@ Preferred communication style: Simple, everyday language.
 ### Backend Architecture
 - **Runtime**: Node.js with Express.js
 - **Language**: TypeScript with ESM modules
-- **Authentication**: Passport.js with local strategy and session management; uses bcrypt for password hashing and secure cookie configuration.
+- **Authentication**: Passport.js with local strategy and **PostgreSQL-based persistent session management**; uses bcrypt for password hashing and secure cookie configuration. Sessions persist across server restarts for 7 days, preventing authentication loss. Includes automatic session recovery and health checking mechanisms.
 - **File Upload**: Multer
 - **Payment Processing**: Stripe integration
 - **Email Service**: SendGrid

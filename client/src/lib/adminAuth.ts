@@ -10,6 +10,7 @@ interface AdminAuthState {
   username: string | null;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  checkAuthStatus: () => Promise<boolean>;
 }
 
 export const useAdminAuth = create<AdminAuthState>()(
@@ -47,6 +48,27 @@ export const useAdminAuth = create<AdminAuthState>()(
           set({ isAuthenticated: false, username: null });
         }
       },
+      checkAuthStatus: async () => {
+        try {
+          const res = await apiRequest("GET", "/api/auth/status");
+          const status = await res.json();
+          
+          console.log("Server auth status:", status);
+          
+          // Update local state based on server status
+          if (status.isAuthenticated && status.userInfo) {
+            set({ isAuthenticated: true, username: status.userInfo.username });
+            return true;
+          } else {
+            set({ isAuthenticated: false, username: null });
+            return false;
+          }
+        } catch (error) {
+          console.error("Auth status check failed:", error);
+          set({ isAuthenticated: false, username: null });
+          return false;
+        }
+      },
     }),
     {
       name: "admin-auth",
@@ -54,19 +76,55 @@ export const useAdminAuth = create<AdminAuthState>()(
   )
 );
 
-// Higher-order component for admin route protection
+// Higher-order component for admin route protection with automatic session recovery
 export function withAdminAuth<P extends object>(
   Component: ComponentType<P>
 ): ComponentType<P & { params?: Record<string, string> }> {
   return function ProtectedRoute(props: P & { params?: Record<string, string> }) {
-    const isAuthenticated = useAdminAuth((state) => state.isAuthenticated);
+    const { isAuthenticated, checkAuthStatus } = useAdminAuth();
     const [, setLocation] = useLocation();
+    const [checking, setChecking] = React.useState(true);
 
     useEffect(() => {
+      const verifyAuth = async () => {
+        try {
+          console.log("🔄 Checking authentication status...");
+          const isValid = await checkAuthStatus();
+          
+          if (!isValid) {
+            console.log("❌ Authentication invalid, redirecting to login");
+            setLocation("/admin/login");
+          } else {
+            console.log("✅ Authentication valid, proceeding");
+          }
+        } catch (error) {
+          console.error("🔥 Auth check failed:", error);
+          setLocation("/admin/login");
+        } finally {
+          setChecking(false);
+        }
+      };
+
       if (!isAuthenticated) {
-        setLocation("/admin/login");
+        verifyAuth();
+      } else {
+        setChecking(false);
       }
-    }, [isAuthenticated, setLocation]);
+    }, [isAuthenticated, checkAuthStatus, setLocation]);
+
+    // Show loading while checking authentication
+    if (checking) {
+      return React.createElement('div', { 
+        style: { 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          height: '100vh',
+          fontSize: '18px',
+          color: '#333'
+        } 
+      }, '🔐 Verifying authentication...');
+    }
 
     if (!isAuthenticated) {
       return null;

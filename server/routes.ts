@@ -114,18 +114,22 @@ const authenticateAdmin = async (
 
     // Check passport authentication first (most reliable)
     if (req.isAuthenticated && req.isAuthenticated() && req.user) {
-      console.log("User is authenticated via passport:", req.user);
+      console.log("✓ User authenticated via passport:", req.user.username);
       return next();
     }
 
     // Fallback: check if we have admin in session directly
     if (req.session?.admin?.id) {
-      console.log("Found admin in session:", req.session.admin);
+      console.log("✓ Found admin in session:", req.session.admin.username);
       return next();
     }
 
-    console.log("Not authenticated - no valid passport session or admin session found");
-    return res.status(401).json({ message: "Authentication required" });
+    console.log("✗ Authentication failed - no valid session found");
+    return res.status(401).json({ 
+      message: "Authentication required",
+      hint: "Please log in again",
+      loginUrl: "/admin/login"
+    });
   } catch (error) {
     console.error("Authentication error:", error);
     res.status(500).json({ message: "Authentication error" });
@@ -245,6 +249,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
   // NOTE: Admin login/logout routes are handled in auth.ts
+
+  // Session health check endpoint
+  app.get("/api/auth/status", (req, res) => {
+    const authStatus = {
+      isAuthenticated: req.isAuthenticated?.() || false,
+      hasUser: !!req.user,
+      hasAdminSession: !!req.session?.admin,
+      sessionId: req.sessionID,
+      userInfo: req.user ? { 
+        id: req.user.id, 
+        username: req.user.username 
+      } : null,
+      adminSessionInfo: req.session?.admin || null
+    };
+    
+    console.log("Auth status check:", authStatus);
+    res.json(authStatus);
+  });
 
   // Reset admin user (for debugging)
   app.post("/api/admin/reset", async (req, res) => {
