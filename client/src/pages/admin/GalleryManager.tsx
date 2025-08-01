@@ -168,23 +168,30 @@ export default function GalleryManager() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('file', file);
-      
+
       const response = await fetch('/api/admin/upload', {
         method: 'POST',
         body: formData,
       });
-      
+
       if (!response.ok) {
         throw new Error('Upload failed');
       }
-      
+
       return response.json();
     },
   });
 
   // Create gallery item mutation
   const createMutation = useMutation({
-    mutationFn: (data: InsertGalleryItem) => apiRequest('/api/admin/gallery', 'POST', data),
+    mutationFn: async (values: InsertGalleryItem) => {
+      const response = await apiRequest("POST", "/api/admin/gallery", values);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to create gallery item");
+      }
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/gallery'] });
       setIsCreateDialogOpen(false);
@@ -205,7 +212,14 @@ export default function GalleryManager() {
 
   // Delete gallery item mutation
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/admin/gallery/${id}`, 'DELETE'),
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/admin/gallery/${id}`);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to delete gallery item");
+      }
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/gallery'] });
       setIsDeleteDialogOpen(false);
@@ -260,7 +274,7 @@ export default function GalleryManager() {
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.imageUrl) {
       toast({
         title: "Missing Image",
@@ -281,7 +295,7 @@ export default function GalleryManager() {
       const uploadResult = await uploadMutation.mutateAsync(selectedFile);
       setFormData(prev => ({ ...prev, imageUrl: uploadResult.url }));
       setShowAspectRatioSelector(false);
-      
+
       toast({
         title: "Image Uploaded",
         description: `${selectedAspectRatio} format applied successfully`,
@@ -486,7 +500,7 @@ export default function GalleryManager() {
                   <AnimatePresence mode="popLayout">
                     {filteredItems.map((item, index) => {
                       const categoryInfo = getCategoryInfo(item.category);
-                      
+
                       return viewMode === 'grid' ? (
                         <motion.div
                           key={item.id}
@@ -678,7 +692,7 @@ export default function GalleryManager() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <h2 className="text-xl font-semibold mb-4">Add New Gallery Item</h2>
-              
+
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Image Upload */}
                 <div className="grid gap-2">
@@ -754,7 +768,7 @@ export default function GalleryManager() {
                             </p>
                           </div>
                         </div>
-                        
+
                         {/* Aspect Ratio Grid */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                           {aspectRatios.map((aspectRatio) => {
