@@ -3834,28 +3834,88 @@ export class DatabaseStorage implements IStorage {
   async updateDevoteeLevel(): Promise<any> { throw new Error("Not implemented"); }
   async deleteDevoteeLevel(): Promise<void> { }
   
-  async createLiveStreamSettings(): Promise<any> { throw new Error("Not implemented"); }
-  async getLiveStreamSettings(): Promise<any[]> { return []; }
-  async updateLiveStreamSettings(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteLiveStreamSettings(): Promise<void> { }
+  // LiveStream Management - Fall back to MemStorage implementation
+  private memStorage = new MemStorage();
+
+  async createLiveStreamSettings(settings: InsertLiveStreamSettings, adminId: number): Promise<LiveStreamSettings> {
+    return await this.memStorage.createLiveStreamSettings(settings, adminId);
+  }
+
+  async getLiveStreamSettingsById(id: number): Promise<LiveStreamSettings | null> {
+    return await this.memStorage.getLiveStreamSettingsById(id);
+  }
+
+  async getActiveLiveStreamSettings(): Promise<LiveStreamSettings | null> {
+    return await this.memStorage.getActiveLiveStreamSettings();
+  }
+
+  async updateLiveStreamSettings(id: number, settings: Partial<InsertLiveStreamSettings>): Promise<LiveStreamSettings> {
+    return await this.memStorage.updateLiveStreamSettings(id, settings);
+  }
+
+  async deleteLiveStreamSettings(id: number): Promise<void> {
+    return await this.memStorage.deleteLiveStreamSettings(id);
+  }
   
-  async createLiveStreamChannel(): Promise<any> { throw new Error("Not implemented"); }
-  async getLiveStreamChannelById(): Promise<any | null> { return null; }
-  async getAllLiveStreamChannels(): Promise<any[]> { return []; }
-  async updateLiveStreamChannel(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteLiveStreamChannel(): Promise<void> { }
+  async createLiveStreamChannel(channel: InsertLiveStreamChannel): Promise<LiveStreamChannel> {
+    return await this.memStorage.createLiveStreamChannel(channel);
+  }
+
+  async getLiveStreamChannelById(id: number): Promise<LiveStreamChannel | null> {
+    return await this.memStorage.getLiveStreamChannelById(id);
+  }
+
+  async getLiveStreamChannelsBySettings(settingsId: number): Promise<LiveStreamChannel[]> {
+    return await this.memStorage.getLiveStreamChannelsBySettings(settingsId);
+  }
+
+  async updateLiveStreamChannel(id: number, channel: Partial<InsertLiveStreamChannel>): Promise<LiveStreamChannel> {
+    return await this.memStorage.updateLiveStreamChannel(id, channel);
+  }
+
+  async deleteLiveStreamChannel(id: number): Promise<void> {
+    return await this.memStorage.deleteLiveStreamChannel(id);
+  }
   
-  async createLiveStreamSchedule(): Promise<any> { throw new Error("Not implemented"); }
-  async getLiveStreamScheduleById(): Promise<any | null> { return null; }
-  async getAllLiveStreamSchedules(): Promise<any[]> { return []; }
-  async updateLiveStreamSchedule(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteLiveStreamSchedule(): Promise<void> { }
+  async createLiveStreamSchedule(schedule: InsertLiveStreamSchedule): Promise<LiveStreamSchedule> {
+    return await this.memStorage.createLiveStreamSchedule(schedule);
+  }
+
+  async getLiveStreamScheduleById(id: number): Promise<LiveStreamSchedule | null> {
+    return await this.memStorage.getLiveStreamScheduleById(id);
+  }
+
+  async getLiveStreamSchedulesBySettings(settingsId: number): Promise<LiveStreamSchedule[]> {
+    return await this.memStorage.getLiveStreamSchedulesBySettings(settingsId);
+  }
+
+  async updateLiveStreamSchedule(id: number, schedule: Partial<InsertLiveStreamSchedule>): Promise<LiveStreamSchedule> {
+    return await this.memStorage.updateLiveStreamSchedule(id, schedule);
+  }
+
+  async deleteLiveStreamSchedule(id: number): Promise<void> {
+    return await this.memStorage.deleteLiveStreamSchedule(id);
+  }
   
-  async createLiveStreamDeity(): Promise<any> { throw new Error("Not implemented"); }
-  async getLiveStreamDeityById(): Promise<any | null> { return null; }
-  async getAllLiveStreamDeities(): Promise<any[]> { return []; }
-  async updateLiveStreamDeity(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteLiveStreamDeity(): Promise<void> { }
+  async createLiveStreamDeity(deity: InsertLiveStreamDeity): Promise<LiveStreamDeity> {
+    return await this.memStorage.createLiveStreamDeity(deity);
+  }
+
+  async getLiveStreamDeityById(id: number): Promise<LiveStreamDeity | null> {
+    return await this.memStorage.getLiveStreamDeityById(id);
+  }
+
+  async getLiveStreamDeitiesBySettings(settingsId: number): Promise<LiveStreamDeity[]> {
+    return await this.memStorage.getLiveStreamDeitiesBySettings(settingsId);
+  }
+
+  async updateLiveStreamDeity(id: number, deity: Partial<InsertLiveStreamDeity>): Promise<LiveStreamDeity> {
+    return await this.memStorage.updateLiveStreamDeity(id, deity);
+  }
+
+  async deleteLiveStreamDeity(id: number): Promise<void> {
+    return await this.memStorage.deleteLiveStreamDeity(id);
+  }
   
   async getEmergencyNotifications(): Promise<any[]> { return []; }
   async resetDefaultAdminPassword(): Promise<any | null> { return null; }
