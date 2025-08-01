@@ -211,7 +211,7 @@ export default function GalleryPage() {
           <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[300px]"></div>
         ) : heroImages.length > 0 ? (
           <HeroSection
-            title="Temple Gallery"
+            title="Sacred Media Gallery"
             subtitle="Cherished moments and sacred memories"
             images={heroImages}
             height="sm"
@@ -219,7 +219,7 @@ export default function GalleryPage() {
           />
         ) : (
           <HeroSection
-            title="Temple Gallery"
+            title="Sacred Media Gallery"
             subtitle="Cherished moments and sacred memories"
             imageUrl="/attached_assets/SVT2__23.12.17.jpg"
             height="sm"
@@ -233,7 +233,7 @@ export default function GalleryPage() {
         <div className="mb-8 space-y-4">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
             <h1 className="text-3xl font-bold text-orange-900">
-              <TranslatedText textKey="gallery.title" defaultText="Temple Gallery" />
+              <TranslatedText textKey="mediaGallery.title" defaultText="Sacred Media Gallery" />
             </h1>
             
             <div className="flex items-center gap-2">
@@ -290,14 +290,14 @@ export default function GalleryPage() {
           <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
             <TabsTrigger value="photos" className="flex items-center gap-2">
               <ImageIcon className="h-4 w-4" />
-              <TranslatedText textKey="gallery.photos" defaultText="Photos" />
+              <TranslatedText textKey="mediaGallery.photos" defaultText="Photos" />
               <Badge variant="secondary" className="ml-1">
                 {filteredGalleryItems.length}
               </Badge>
             </TabsTrigger>
             <TabsTrigger value="videos" className="flex items-center gap-2">
               <Video className="h-4 w-4" />
-              <TranslatedText textKey="gallery.videos" defaultText="Videos" />
+              <TranslatedText textKey="mediaGallery.videos" defaultText="Videos" />
               <Badge variant="secondary" className="ml-1">
                 {filteredVideoItems.length}
               </Badge>
@@ -321,10 +321,10 @@ export default function GalleryPage() {
               <div className="text-center py-12">
                 <ImageIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">
-                  <TranslatedText textKey="gallery.noPhotos" defaultText="No photos found" />
+                  <TranslatedText textKey="mediaGallery.noPhotos" defaultText="No photos found" />
                 </h3>
                 <p className="text-gray-500">
-                  <TranslatedText textKey="gallery.tryDifferentSearch" defaultText="Try adjusting your search or category filter" />
+                  <TranslatedText textKey="mediaGallery.tryDifferentSearch" defaultText="Try adjusting your search or category filter" />
                 </p>
               </div>
             )}
@@ -337,10 +337,10 @@ export default function GalleryPage() {
               <div className="text-center py-12">
                 <Video className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">
-                  <TranslatedText textKey="gallery.noVideos" defaultText="No videos found" />
+                  <TranslatedText textKey="mediaGallery.noVideos" defaultText="No videos found" />
                 </h3>
                 <p className="text-gray-500">
-                  <TranslatedText textKey="gallery.tryDifferentSearch" defaultText="Try adjusting your search or category filter" />
+                  <TranslatedText textKey="mediaGallery.tryDifferentSearch" defaultText="Try adjusting your search or category filter" />
                 </p>
               </div>
             )}
