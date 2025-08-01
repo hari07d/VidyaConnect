@@ -55,6 +55,7 @@ import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
 
 import TranslationTestPage from "@/pages/TranslationTestPage";
 import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
+import GalleryPage from "@/pages/GalleryPage";
 
 import "./index.css";
 import "./styles/enhanced-effects.css";
@@ -281,6 +282,7 @@ function Router() {
                 </Route>
                 <Route path="/donations" component={DonationPage} />
                 <Route path="/live-stream" component={LiveStreamPage} />
+                <Route path="/gallery" component={GalleryPage} />
                 <Route path="/devotee/dashboard" component={DevoteeDashboard} />
                 <Route path="/spiritual-activity" component={SpiritualActivityPage} />
                 {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
