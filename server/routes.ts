@@ -267,64 +267,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
 
-  // Admin authentication
-  app.post("/api/admin/login", async (req, res) => {
-    try {
-      const { username, password } = req.body;
-
-      if (!username || !password) {
-        return res.status(400).json({ message: "Username and password required" });
-      }
-
-      const admin = await storage.verifyAdmin(username, password);
-
-      if (!admin) {
-        return res.status(401).json({ message: "Invalid credentials" });
-      }
-
-      // Set admin in session
-      req.session.admin = {
-        id: admin.id,
-        username: admin.username
-      };
-
-      // Save session
-      await new Promise<void>((resolve, reject) => {
-        req.session.save((err) => {
-          if (err) {
-            console.error("Session save error:", err);
-            reject(err);
-          } else {
-            resolve();
-          }
-        });
-      });
-
-      res.json({ 
-        message: "Login successful",
-        admin: {
-          id: admin.id,
-          username: admin.username
-        }
-      });
-    } catch (error) {
-      console.error("Login error:", error);
-      res.status(500).json({ message: error instanceof Error ? error.message : "Login failed" });
-    }
-  });
-
-  // Admin logout
-  app.post("/api/admin/logout", (req, res) => {
-    console.log("Logout request received");
-    req.session.destroy((err) => {
-      if (err) {
-        console.error("Logout error:", err);
-        return res.status(500).json({ message: "Logout failed" });
-      }
-      console.log("Logout successful");
-      res.json({ message: "Logged out successfully" });
-    });
-  });
+  // NOTE: Admin login/logout routes are handled in auth.ts
 
   // Reset admin user (for debugging)
   app.post("/api/admin/reset", async (req, res) => {

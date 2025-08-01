@@ -1047,6 +1047,7 @@ export class MemStorage implements IStorage {
       id,
       username: admin.username,
       password: admin.password, // Expect password to be already hashed
+      mobileNumber: admin.mobileNumber || null,
       createdAt: now,
     };
     this.admins.set(id, newAdmin);
