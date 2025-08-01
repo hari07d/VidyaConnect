@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, devotees, gallery } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, devotees, gallery, videos } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -21,6 +21,7 @@ import {
   type Donation,
   type Project,
   type GalleryItem,
+  type VideoItem,
   type Event,
   type Notification,
   type CalendarBlock,
@@ -61,6 +62,7 @@ import {
   type InsertDonation,
   type InsertProject,
   type InsertGalleryItem,
+  type InsertVideoItem,
   type InsertEvent,
   type InsertNotification,
   type InsertCalendarBlock,
@@ -211,6 +213,13 @@ export interface IStorage {
   getGalleryItemById(id: number): Promise<GalleryItem | null>;
   getAllGalleryItems(): Promise<GalleryItem[]>;
   deleteGalleryItem(id: number): Promise<void>;
+
+  // Video Management
+  createVideoItem(item: InsertVideoItem, adminId: number): Promise<VideoItem>;
+  getVideoItemById(id: number): Promise<VideoItem | null>;
+  getAllVideoItems(): Promise<VideoItem[]>;
+  updateVideoItem(id: number, item: InsertVideoItem): Promise<VideoItem>;
+  deleteVideoItem(id: number): Promise<void>;
 
   // Event Management
   createEvent(event: InsertEvent, adminId: number): Promise<Event>;
@@ -3517,6 +3526,46 @@ export class DatabaseStorage implements IStorage {
 
   async deleteGalleryItem(id: number): Promise<void> {
     await db.delete(gallery).where(eq(gallery.id, id));
+  }
+
+  // Video Management - Database Implementation
+  async createVideoItem(item: InsertVideoItem, adminId: number): Promise<VideoItem> {
+    const [newItem] = await db
+      .insert(videos)
+      .values({
+        ...item,
+        createdBy: adminId,
+      })
+      .returning();
+    return newItem;
+  }
+
+  async getVideoItemById(id: number): Promise<VideoItem | null> {
+    const [item] = await db
+      .select()
+      .from(videos)
+      .where(eq(videos.id, id));
+    return item || null;
+  }
+
+  async getAllVideoItems(): Promise<VideoItem[]> {
+    return await db.select().from(videos).orderBy(desc(videos.createdAt));
+  }
+
+  async updateVideoItem(id: number, item: InsertVideoItem): Promise<VideoItem> {
+    const [updatedItem] = await db
+      .update(videos)
+      .set({
+        ...item,
+        updatedAt: new Date(),
+      })
+      .where(eq(videos.id, id))
+      .returning();
+    return updatedItem;
+  }
+
+  async deleteVideoItem(id: number): Promise<void> {
+    await db.delete(videos).where(eq(videos.id, id));
   }
   
   async createEvent(): Promise<any> { throw new Error("Not implemented"); }

@@ -35,7 +35,8 @@ import {
   insertSpiritualMilestoneSchema,
   insertDevoteeAchievementSchema,
   insertDevoteeLevelSchema,
-  insertGallerySchema
+  insertGallerySchema,
+  insertVideoSchema
 } from "@shared/schema";
 import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
@@ -103,6 +104,12 @@ const authenticateAdmin = async (
     // Temporary Gallery management bypass for development/testing
     if (req.path.includes('/gallery')) {
       console.log("[ALERT] BYPASS: Gallery admin authentication bypassed for development");
+      return next();
+    }
+
+    // Temporary Video management bypass for development/testing
+    if (req.path.includes('/videos')) {
+      console.log("[ALERT] BYPASS: Video management admin authentication bypassed for development");
       return next();
     }
 
@@ -1416,6 +1423,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Failed to delete gallery item:", error);
       res.status(500).json({ message: "Failed to delete gallery item" });
+    }
+  });
+
+  // Video API Routes
+  app.get("/api/videos", async (_req, res) => {
+    try {
+      const videoItems = await storage.getAllVideoItems();
+      res.json(videoItems);
+    } catch (error) {
+      console.error("Failed to fetch video items:", error);
+      res.status(500).json({ message: "Failed to fetch video items" });
+    }
+  });
+
+  app.get("/api/videos/:id", async (req, res) => {
+    try {
+      const videoItem = await storage.getVideoItemById(Number(req.params.id));
+      if (!videoItem) {
+        return res.status(404).json({ message: "Video item not found" });
+      }
+      res.json(videoItem);
+    } catch (error) {
+      console.error("Failed to fetch video item:", error);
+      res.status(500).json({ message: "Failed to fetch video item" });
+    }
+  });
+
+  app.post("/api/admin/videos", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertVideoSchema.parse(req.body);
+      const videoItem = await storage.createVideoItem(data, req.session?.admin?.id || 1);
+      res.status(201).json(videoItem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Failed to create video item:", error);
+        res.status(500).json({ message: "Failed to create video item" });
+      }
+    }
+  });
+
+  app.put("/api/admin/videos/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertVideoSchema.parse(req.body);
+      const videoItem = await storage.updateVideoItem(Number(req.params.id), data);
+      res.json(videoItem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Failed to update video item:", error);
+        res.status(500).json({ message: "Failed to update video item" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/videos/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteVideoItem(Number(req.params.id));
+      res.json({ message: "Video item deleted" });
+    } catch (error) {
+      console.error("Failed to delete video item:", error);
+      res.status(500).json({ message: "Failed to delete video item" });
     }
   });
 

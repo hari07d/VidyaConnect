@@ -299,6 +299,20 @@ export const gallery = pgTable("gallery", {
   createdBy: serial("created_by").references(() => adminUsers.id),
 });
 
+// Videos
+export const videos = pgTable("videos", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  videoUrl: text("video_url").notNull(), // YouTube URL or local video file path
+  thumbnailUrl: text("thumbnail_url"), // Optional thumbnail image
+  category: text("category").notNull(),
+  duration: text("duration"), // Video duration in format like "5:30"
+  videoType: text("video_type").notNull().default("youtube"), // youtube, local, vimeo
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
 // Events
 export const events = pgTable("events", {
   id: serial("id").primaryKey(),
@@ -751,6 +765,16 @@ export const insertGallerySchema = createInsertSchema(gallery).pick({
   category: true,
 });
 
+export const insertVideoSchema = createInsertSchema(videos).pick({
+  title: true,
+  description: true,
+  videoUrl: true,
+  thumbnailUrl: true,
+  category: true,
+  duration: true,
+  videoType: true,
+});
+
 export const insertEventSchema = createInsertSchema(events).pick({
   title: true,
   description: true,
@@ -870,6 +894,7 @@ export type SevaBooking = typeof sevaBookings.$inferSelect;
 export type Donation = typeof donations.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type GalleryItem = typeof gallery.$inferSelect;
+export type VideoItem = typeof videos.$inferSelect;
 export type Event = typeof events.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
 export type CalendarBlock = typeof calendarBlocks.$inferSelect;
@@ -912,6 +937,7 @@ export type InsertSevaBooking = z.infer<typeof insertSevaBookingSchema>;
 export type InsertDonation = z.infer<typeof insertDonationSchema>;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type InsertGalleryItem = z.infer<typeof insertGallerySchema>;
+export type InsertVideoItem = z.infer<typeof insertVideoSchema>;
 export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type InsertCalendarBlock = z.infer<typeof insertCalendarBlockSchema>;

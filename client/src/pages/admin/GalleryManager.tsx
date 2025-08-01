@@ -31,9 +31,12 @@ import {
   Tablet,
   Camera,
   Square,
-  Maximize
+  Maximize,
+  Play,
+  Clock,
+  ExternalLink
 } from "lucide-react";
-import type { GalleryItem, InsertGalleryItem } from "@shared/schema";
+import type { GalleryItem, InsertGalleryItem, VideoItem, InsertVideoItem } from "@shared/schema";
 import { LotusSpinner } from "@/components/ui/spiritual-spinner";
 
 export default function GalleryManager() {
@@ -41,10 +44,12 @@ export default function GalleryManager() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // State management
+  const [activeTab, setActiveTab] = useState<'photos' | 'videos'>('photos');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const [selectedVideoItem, setSelectedVideoItem] = useState<VideoItem | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -133,6 +138,15 @@ export default function GalleryManager() {
     category: ""
   });
 
+  const [videoFormData, setVideoFormData] = useState<InsertVideoItem>({
+    title: "",
+    description: "",
+    videoUrl: "",
+    category: "",
+    thumbnail: "",
+    duration: ""
+  });
+
   // Aspect ratio definitions
   const aspectRatios = [
     { name: "16:9", label: "Widescreen", ratio: 16/9, icon: Monitor, description: "Standard HD/4K display" },
@@ -161,6 +175,12 @@ export default function GalleryManager() {
   const { data: galleryItems = [], isLoading } = useQuery({
     queryKey: ['/api/gallery'],
     queryFn: () => fetch('/api/gallery').then(res => res.json()) as Promise<GalleryItem[]>
+  });
+
+  // Fetch video items
+  const { data: videoItems = [], isLoading: isLoadingVideos } = useQuery({
+    queryKey: ['/api/videos'],
+    queryFn: () => fetch('/api/videos').then(res => res.json()) as Promise<VideoItem[]>
   });
 
   // Upload file mutation
@@ -233,6 +253,62 @@ export default function GalleryManager() {
       toast({
         title: "Error",
         description: error.message || "Failed to delete gallery item",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Create video item mutation
+  const createVideoMutation = useMutation({
+    mutationFn: async (values: InsertVideoItem) => {
+      const response = await apiRequest("POST", "/api/admin/videos", values);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to create video item");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
+      setIsCreateDialogOpen(false);
+      resetVideoForm();
+      toast({
+        title: "Success",
+        description: "Video item created successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create video item",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete video item mutation
+  const deleteVideoMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/admin/videos/${id}`);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to delete video item");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
+      setIsDeleteDialogOpen(false);
+      setSelectedVideoItem(null);
+      toast({
+        title: "Success",
+        description: "Video item deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete video item",
         variant: "destructive",
       });
     },
@@ -326,8 +402,44 @@ export default function GalleryManager() {
     }
   };
 
+  // Reset video form
+  const resetVideoForm = () => {
+    setVideoFormData({
+      title: "",
+      description: "",
+      videoUrl: "",
+      category: "",
+      thumbnail: "",
+      duration: ""
+    });
+  };
+
+  // Handle video form submission
+  const handleVideoSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!videoFormData.videoUrl) {
+      toast({
+        title: "Missing Video URL",
+        description: "Please provide a video URL",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createVideoMutation.mutate(videoFormData);
+  };
+
   // Filter gallery items
   const filteredItems = galleryItems.filter(item => {
+    const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (item.description && item.description.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesCategory = categoryFilter === "all" || item.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
+
+  // Filter video items
+  const filteredVideoItems = videoItems.filter(item => {
     const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          (item.description && item.description.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesCategory = categoryFilter === "all" || item.category === categoryFilter;
@@ -358,8 +470,8 @@ export default function GalleryManager() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1, duration: 0.5 }}
           >
-            <h1 className="text-3xl font-bold">Gallery Management</h1>
-            <p className="text-gray-500 mt-1">Manage temple gallery images with categories and visual organization</p>
+            <h1 className="text-3xl font-bold">Media Management</h1>
+            <p className="text-gray-500 mt-1">Manage temple photos and videos with categories and visual organization</p>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, x: 20 }}
@@ -371,13 +483,289 @@ export default function GalleryManager() {
               className="flex items-center gap-2"
             >
               <PlusCircle className="h-4 w-4" />
-              Add Image
+              {activeTab === 'photos' ? 'Add Photo' : 'Add Video'}
             </Button>
           </motion.div>
         </motion.div>
 
-        {/* Filters and Search */}
-        <Card>
+        {/* Tabs for Photos and Videos */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.5 }}
+        >
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'photos' | 'videos')}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="photos" className="flex items-center gap-2">
+                <ImageIcon className="h-4 w-4" />
+                Photos ({filteredItems.length})
+              </TabsTrigger>
+              <TabsTrigger value="videos" className="flex items-center gap-2">
+                <Monitor className="h-4 w-4" />
+                Videos ({filteredVideoItems.length})
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="photos" className="space-y-6">
+              {/* Photo Filters and Search */}
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="flex-1">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                        <Input
+                          placeholder="Search photos..."
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          className="pl-10"
+                        />
+                      </div>
+                    </div>
+                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                      <SelectTrigger className="w-48">
+                        <SelectValue placeholder="Filter by category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Categories</SelectItem>
+                        {categories.map(category => (
+                          <SelectItem key={category.value} value={category.value}>
+                            {category.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <div className="flex gap-2">
+                      <Button
+                        variant={viewMode === 'grid' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setViewMode('grid')}
+                      >
+                        <Grid className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant={viewMode === 'list' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setViewMode('list')}
+                      >
+                        <List className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Photo Gallery */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ImageIcon className="h-5 w-5" />
+                    Photos ({filteredItems.length} items)
+                  </CardTitle>
+                  <CardDescription>
+                    Visual organization of temple gallery images by categories
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AnimatePresence mode="wait">
+                    {isLoading ? (
+                      <motion.div 
+                        key="loading"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="flex items-center justify-center py-12"
+                      >
+                        <LotusSpinner size="lg" color="saffron" />
+                      </motion.div>
+                    ) : filteredItems.length === 0 ? (
+                      <motion.div 
+                        key="empty"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.4 }}
+                        className="text-center py-12"
+                      >
+                        <motion.div
+                          initial={{ scale: 0.8 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                        >
+                          <ImageIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                        </motion.div>
+                        <motion.p 
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 0.3 }}
+                          className="text-lg font-medium text-gray-900 mb-2"
+                        >
+                          No photos found
+                        </motion.p>
+                        <motion.p 
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 0.4 }}
+                          className="text-gray-500"
+                        >
+                          {searchTerm || categoryFilter !== "all" 
+                            ? "Try adjusting your search or filter criteria" 
+                            : "Add your first photo to get started"}
+                        </motion.p>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key={`${viewMode}-${categoryFilter}-${searchTerm}`}
+                        layout
+                        initial="hidden"
+                        animate="visible"
+                        exit="hidden"
+                        variants={galleryContainerVariants}
+                        className={viewMode === 'grid' 
+                          ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+                          : "space-y-4"
+                        }
+                      >
+                        {/* Photo grid items will be here */}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="videos" className="space-y-6">
+              {/* Video Filters and Search */}
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="flex-1">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                        <Input
+                          placeholder="Search videos..."
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          className="pl-10"
+                        />
+                      </div>
+                    </div>
+                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                      <SelectTrigger className="w-48">
+                        <SelectValue placeholder="Filter by category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Categories</SelectItem>
+                        {categories.map(category => (
+                          <SelectItem key={category.value} value={category.value}>
+                            {category.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <div className="flex gap-2">
+                      <Button
+                        variant={viewMode === 'grid' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setViewMode('grid')}
+                      >
+                        <Grid className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant={viewMode === 'list' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setViewMode('list')}
+                      >
+                        <List className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Video Gallery */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Monitor className="h-5 w-5" />
+                    Videos ({filteredVideoItems.length} items)
+                  </CardTitle>
+                  <CardDescription>
+                    Temple video content organized by categories
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AnimatePresence mode="wait">
+                    {isLoadingVideos ? (
+                      <motion.div 
+                        key="loading"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="flex items-center justify-center py-12"
+                      >
+                        <LotusSpinner size="lg" color="saffron" />
+                      </motion.div>
+                    ) : filteredVideoItems.length === 0 ? (
+                      <motion.div 
+                        key="empty"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.4 }}
+                        className="text-center py-12"
+                      >
+                        <motion.div
+                          initial={{ scale: 0.8 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                        >
+                          <Monitor className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                        </motion.div>
+                        <motion.p 
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 0.3 }}
+                          className="text-lg font-medium text-gray-900 mb-2"
+                        >
+                          No videos found
+                        </motion.p>
+                        <motion.p 
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 0.4 }}
+                          className="text-gray-500"
+                        >
+                          {searchTerm || categoryFilter !== "all" 
+                            ? "Try adjusting your search or filter criteria" 
+                            : "Add your first video to get started"}
+                        </motion.p>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key={`videos-${viewMode}-${categoryFilter}-${searchTerm}`}
+                        layout
+                        initial="hidden"
+                        animate="visible"
+                        exit="hidden"
+                        variants={galleryContainerVariants}
+                        className={viewMode === 'grid' 
+                          ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" 
+                          : "space-y-4"
+                        }
+                      >
+                        {/* Video grid items will be here */}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </motion.div>
+
+        {/* Legacy filters for old layout - will be removed */}
+        <Card style={{ display: 'none' }}>
           <CardContent className="pt-6">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1">
