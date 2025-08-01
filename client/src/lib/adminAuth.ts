@@ -24,13 +24,14 @@ export const useAdminAuth = create<AdminAuthState>()(
           
           console.log("Login response:", data);
           
-          // Check if the response has a username directly
-          if (!data.username) {
+          // Handle both response formats: direct user object or wrapped response
+          const userObj = data.admin || data;
+          if (!userObj || !userObj.username) {
             console.error("Invalid server response:", data);
             throw new Error("Invalid response from server");
           }
           
-          set({ isAuthenticated: true, username: data.username });
+          set({ isAuthenticated: true, username: userObj.username });
         } catch (error) {
           console.error("Login error:", error);
           throw error;

@@ -83,7 +83,9 @@ const authenticateAdmin = async (
     console.log("Checking admin authentication:", {
       sessionId: req.sessionID,
       adminInfo: req.session?.admin,
-      cookies: req.headers.cookie
+      isAuthenticated: req.isAuthenticated?.(),
+      hasUser: !!req.user,
+      userInfo: req.user ? { id: req.user.id, username: req.user.username } : null
     });
 
     // Temporary LiveStream management bypass for development/testing
@@ -110,44 +112,19 @@ const authenticateAdmin = async (
       return next();
     }
 
+    // Check passport authentication first (most reliable)
+    if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+      console.log("User is authenticated via passport:", req.user);
+      return next();
+    }
 
-
-    // First check if we have admin in session directly
+    // Fallback: check if we have admin in session directly
     if (req.session?.admin?.id) {
       console.log("Found admin in session:", req.session.admin);
       return next();
     }
 
-    // Otherwise check passport authentication
-    if (req.isAuthenticated && req.isAuthenticated()) {
-      console.log("User is authenticated via passport:", req.user);
-
-      // Set admin in session for future requests
-      if (req.user) {
-        req.session.admin = {
-          id: req.user.id,
-          username: req.user.username
-        };
-
-        // Save to session
-        await new Promise<void>((resolve, reject) => {
-          req.session.save((err) => {
-            if (err) {
-              console.error("Session save error in middleware:", err);
-              reject(err);
-            } else {
-              console.log("Session updated with admin data");
-              resolve();
-            }
-          });
-        });
-      }
-
-      console.log("Authentication successful, proceeding with request");
-      return next();
-    }
-
-    console.log("Not authenticated");
+    console.log("Not authenticated - no valid passport session or admin session found");
     return res.status(401).json({ message: "Authentication required" });
   } catch (error) {
     console.error("Authentication error:", error);
