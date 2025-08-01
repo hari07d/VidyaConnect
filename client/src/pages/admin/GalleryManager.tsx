@@ -143,7 +143,7 @@ export default function GalleryManager() {
     description: "",
     videoUrl: "",
     category: "",
-    thumbnail: "",
+    thumbnailUrl: "",
     duration: ""
   });
 
@@ -409,7 +409,7 @@ export default function GalleryManager() {
       description: "",
       videoUrl: "",
       category: "",
-      thumbnail: "",
+      thumbnailUrl: "",
       duration: ""
     });
   };
@@ -576,7 +576,7 @@ export default function GalleryManager() {
                         exit={{ opacity: 0 }}
                         className="flex items-center justify-center py-12"
                       >
-                        <LotusSpinner size="lg" color="saffron" />
+                        <LotusSpinner size="lg" />
                       </motion.div>
                     ) : filteredItems.length === 0 ? (
                       <motion.div 
@@ -704,7 +704,7 @@ export default function GalleryManager() {
                         exit={{ opacity: 0 }}
                         className="flex items-center justify-center py-12"
                       >
-                        <LotusSpinner size="lg" color="saffron" />
+                        <LotusSpinner size="lg" />
                       </motion.div>
                     ) : filteredVideoItems.length === 0 ? (
                       <motion.div 
@@ -833,7 +833,7 @@ export default function GalleryManager() {
                   exit={{ opacity: 0 }}
                   className="flex items-center justify-center py-12"
                 >
-                  <LotusSpinner size="lg" color="saffron" />
+                  <LotusSpinner size="lg" />
                 </motion.div>
               ) : filteredItems.length === 0 ? (
                 <motion.div 
@@ -1079,12 +1079,15 @@ export default function GalleryManager() {
                 className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
-                <h2 className="text-xl font-semibold mb-4">Add New Gallery Item</h2>
+                <h2 className="text-xl font-semibold mb-4">
+                  {activeTab === 'photos' ? 'Add New Photo' : 'Add New Video'}
+                </h2>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Image Upload */}
-                <div className="grid gap-2">
-                  <Label>Image</Label>
+              <form onSubmit={activeTab === 'photos' ? handleSubmit : handleVideoSubmit} className="space-y-4">
+                {activeTab === 'photos' ? (
+                  /* Photo Upload Section */
+                  <div className="grid gap-2">
+                    <Label>Image</Label>
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
                     {!showAspectRatioSelector && !formData.imageUrl && (
                       <div className="text-center">
@@ -1234,51 +1237,133 @@ export default function GalleryManager() {
                       </div>
                     )}
                   </div>
-                </div>
+                  
+                  {/* Title */}
+                  <div className="grid gap-2">
+                    <Label htmlFor="title">Title</Label>
+                    <Input
+                      id="title"
+                      value={formData.title}
+                      onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                      placeholder="Enter photo title"
+                      required
+                    />
+                  </div>
 
-                {/* Title */}
-                <div className="grid gap-2">
-                  <Label htmlFor="title">Title</Label>
-                  <Input
-                    id="title"
-                    value={formData.title}
-                    onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                    placeholder="Enter gallery item title"
-                    required
-                  />
-                </div>
+                  {/* Description */}
+                  <div className="grid gap-2">
+                    <Label htmlFor="description">Description</Label>
+                    <Textarea
+                      id="description"
+                      value={formData.description || ""}
+                      onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                      placeholder="Enter photo description"
+                      rows={3}
+                    />
+                  </div>
 
-                {/* Description */}
-                <div className="grid gap-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description || ""}
-                    onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                    placeholder="Enter gallery item description"
-                    rows={3}
-                  />
+                  {/* Category */}
+                  <div className="grid gap-2">
+                    <Label htmlFor="category">Category</Label>
+                    <Select
+                      value={formData.category}
+                      onValueChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map(category => (
+                          <SelectItem key={category.value} value={category.value}>
+                            {category.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
+                ) : (
+                  /* Video Form Section */
+                  <div className="space-y-4">
+                    {/* Video URL */}
+                    <div className="grid gap-2">
+                      <Label htmlFor="videoUrl">Video URL</Label>
+                      <Input
+                        id="videoUrl"
+                        value={videoFormData.videoUrl}
+                        onChange={(e) => setVideoFormData(prev => ({ ...prev, videoUrl: e.target.value }))}
+                        placeholder="Enter video URL (YouTube, Vimeo, etc.)"
+                        required
+                      />
+                    </div>
 
-                {/* Category */}
-                <div className="grid gap-2">
-                  <Label htmlFor="category">Category</Label>
-                  <Select
-                    value={formData.category}
-                    onValueChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories.map(category => (
-                        <SelectItem key={category.value} value={category.value}>
-                          {category.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                    {/* Title */}
+                    <div className="grid gap-2">
+                      <Label htmlFor="videoTitle">Title</Label>
+                      <Input
+                        id="videoTitle"
+                        value={videoFormData.title}
+                        onChange={(e) => setVideoFormData(prev => ({ ...prev, title: e.target.value }))}
+                        placeholder="Enter video title"
+                        required
+                      />
+                    </div>
+
+                    {/* Description */}
+                    <div className="grid gap-2">
+                      <Label htmlFor="videoDescription">Description</Label>
+                      <Textarea
+                        id="videoDescription"
+                        value={videoFormData.description || ""}
+                        onChange={(e) => setVideoFormData(prev => ({ ...prev, description: e.target.value }))}
+                        placeholder="Enter video description"
+                        rows={3}
+                      />
+                    </div>
+
+                    {/* Thumbnail URL */}
+                    <div className="grid gap-2">
+                      <Label htmlFor="thumbnailUrl">Thumbnail URL (Optional)</Label>
+                      <Input
+                        id="thumbnailUrl"
+                        value={videoFormData.thumbnailUrl || ""}
+                        onChange={(e) => setVideoFormData(prev => ({ ...prev, thumbnailUrl: e.target.value }))}
+                        placeholder="Enter thumbnail image URL"
+                      />
+                    </div>
+
+                    {/* Duration */}
+                    <div className="grid gap-2">
+                      <Label htmlFor="duration">Duration (Optional)</Label>
+                      <Input
+                        id="duration"
+                        value={videoFormData.duration || ""}
+                        onChange={(e) => setVideoFormData(prev => ({ ...prev, duration: e.target.value }))}
+                        placeholder="e.g., 5:30, 1h 20m"
+                      />
+                    </div>
+
+                    {/* Category */}
+                    <div className="grid gap-2">
+                      <Label htmlFor="videoCategory">Category</Label>
+                      <Select
+                        value={videoFormData.category}
+                        onValueChange={(value) => setVideoFormData(prev => ({ ...prev, category: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {categories.map(category => (
+                            <SelectItem key={category.value} value={category.value}>
+                              {category.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
 
                 {/* Actions */}
                 <div className="flex gap-2 pt-4">
@@ -1287,7 +1372,11 @@ export default function GalleryManager() {
                     variant="outline"
                     onClick={() => {
                       setIsCreateDialogOpen(false);
-                      resetForm();
+                      if (activeTab === 'photos') {
+                        resetForm();
+                      } else {
+                        resetVideoForm();
+                      }
                     }}
                     className="flex-1"
                   >
@@ -1295,10 +1384,17 @@ export default function GalleryManager() {
                   </Button>
                   <Button
                     type="submit"
-                    disabled={createMutation.isPending || !formData.title || !formData.category || !formData.imageUrl}
+                    disabled={
+                      activeTab === 'photos' 
+                        ? (createMutation.isPending || !formData.title || !formData.category || !formData.imageUrl)
+                        : (createVideoMutation.isPending || !videoFormData.title || !videoFormData.category || !videoFormData.videoUrl)
+                    }
                     className="flex-1"
                   >
-                    {createMutation.isPending ? "Creating..." : "Create Item"}
+                    {activeTab === 'photos' 
+                      ? (createMutation.isPending ? "Creating..." : "Create Photo")
+                      : (createVideoMutation.isPending ? "Creating..." : "Create Video")
+                    }
                   </Button>
                 </div>
               </form>
