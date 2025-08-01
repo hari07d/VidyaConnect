@@ -118,12 +118,7 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       label: "LiveStream",
       tourId: "livestream",
     },
-    {
-      href: "/admin/wellness-metrics",
-      icon: Heart,
-      label: "Wellness Metrics",
-      tourId: "wellness-metrics",
-    },
+
     { href: "/admin/reports", icon: FileText, label: "Reports", tourId: "reports" },
     { href: "/admin/spinners", icon: Loader2, label: "Spiritual Spinners", tourId: "spinners" },
   ];

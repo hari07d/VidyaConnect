@@ -18,8 +18,7 @@ import {
   insertSevaItemSchema,
   insertSevaBookingSchema,
   insertAdminSchema,
-  insertWellnessMetricSchema,
-  insertWellnessGoalSchema,
+
   insertHeroImageSchema,
   insertDevoteeSchema,
   insertOnboardingSchema,
@@ -1298,193 +1297,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Wellness Routes
-  app.get("/api/wellness/metrics/:userId", async (req, res) => {
-    try {
-      const metrics = await storage.getWellnessMetrics(req.params.userId);
-      res.json(metrics);
-    } catch (error) {
-      console.error("Error fetching wellness metrics:", error);
-      res.status(500).json({ message: "Failed to fetch wellness metrics" });
-    }
-  });
 
-  app.post("/api/wellness/metrics", async (req, res) => {
-    try {
-      const data = insertWellnessMetricSchema.parse(req.body);
-      const metric = await storage.createWellnessMetric(data);
-      res.status(201).json(metric);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        console.error("Error creating wellness metric:", error);
-        res.status(500).json({ message: "Failed to create wellness metric" });
-      }
-    }
-  });
-
-  // Admin Wellness Metrics Routes
-  app.get("/api/admin/wellness/metrics/all", authenticateAdmin, async (req, res) => {
-    try {
-      const metrics = await storage.getAllWellnessMetrics();
-      res.json(metrics);
-    } catch (error) {
-      console.error("Error fetching all wellness metrics:", error);
-      res.status(500).json({ message: "Failed to fetch all wellness metrics" });
-    }
-  });
-
-  app.post("/api/admin/wellness/metrics", authenticateAdmin, async (req, res) => {
-    try {
-      const data = insertWellnessMetricSchema.parse(req.body);
-      const metric = await storage.createWellnessMetric(data);
-      res.status(201).json(metric);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        console.error("Error creating wellness metric:", error);
-        res.status(500).json({ message: "Failed to create wellness metric" });
-      }
-    }
-  });
-
-  app.delete("/api/admin/wellness/metrics/:id", authenticateAdmin, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ message: "Invalid metric ID" });
-      }
-
-      await storage.deleteWellnessMetric(id);
-      res.status(204).send();
-    } catch (error) {
-      console.error("Error deleting wellness metric:", error);
-      res.status(500).json({ message: "Failed to delete wellness metric" });
-    }
-  });
-
-  app.get("/api/wellness/goals/:userId", async (req, res) => {
-    try {
-      const goals = await storage.getWellnessGoals(req.params.userId);
-      res.json(goals);
-    } catch (error) {
-      console.error("Error fetching wellness goals:", error);
-      res.status(500).json({ message: "Failed to fetch wellness goals" });
-    }
-  });
-
-  app.post("/api/wellness/goals", async (req, res) => {
-    try {
-      const data = insertWellnessGoalSchema.parse(req.body);
-      const goal = await storage.createWellnessGoal(data);
-      res.status(201).json(goal);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        console.error("Error creating wellness goal:", error);
-        res.status(500).json({ message: "Failed to create wellness goal" });
-      }
-    }
-  });
-
-  // Admin Wellness Goals Routes
-  app.get("/api/admin/wellness/goals/all", authenticateAdmin, async (req, res) => {
-    try {
-      const goals = await storage.getAllWellnessGoals();
-      res.json(goals);
-    } catch (error) {
-      console.error("Error fetching all wellness goals:", error);
-      res.status(500).json({ message: "Failed to fetch all wellness goals" });
-    }
-  });
-
-  app.post("/api/admin/wellness/goals", authenticateAdmin, async (req, res) => {
-    try {
-      const data = insertWellnessGoalSchema.parse(req.body);
-      const goal = await storage.createWellnessGoal(data);
-      res.status(201).json(goal);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        console.error("Error creating wellness goal:", error);
-        res.status(500).json({ message: "Failed to create wellness goal" });
-      }
-    }
-  });
-
-  app.patch("/api/wellness/goals/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ message: "Invalid goal ID" });
-      }
-
-      const data = insertWellnessGoalSchema.parse(req.body);
-      const goal = await storage.updateWellnessGoal(id, data);
-      res.json(goal);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        console.error("Error updating wellness goal:", error);
-        res.status(500).json({ message: "Failed to update wellness goal" });
-      }
-    }
-  });
-
-  app.patch("/api/admin/wellness/goals/:id", authenticateAdmin, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ message: "Invalid goal ID" });
-      }
-
-      const data = insertWellnessGoalSchema.parse(req.body);
-      const goal = await storage.updateWellnessGoal(id, data);
-      res.json(goal);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        console.error("Error updating wellness goal:", error);
-        res.status(500).json({ message: "Failed to update wellness goal" });
-      }
-    }
-  });
-
-  app.delete("/api/wellness/goals/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ message: "Invalid goal ID" });
-      }
-
-      await storage.deleteWellnessGoal(id);
-      res.status(204).send();
-    } catch (error) {
-      console.error("Error deleting wellness goal:", error);
-      res.status(500).json({ message: "Failed to delete wellness goal" });
-    }
-  });
-
-  app.delete("/api/admin/wellness/goals/:id", authenticateAdmin, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) {
-        return res.status(400).json({ message: "Invalid goal ID" });
-      }
-
-      await storage.deleteWellnessGoal(id);
-      res.status(204).send();
-    } catch (error) {
-      console.error("Error deleting wellness goal:", error);
-      res.status(500).json({ message: "Failed to delete wellness goal" });
-    }
-  });
 
   app.get("/api/search", async (req, res) => {
     const { query, type } = req.query;
@@ -2256,7 +2069,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           fitnessPreference: 1, fitnessRecommendation: 1, devotee: 1, sevaGroup: 1, 
           sevaItem: 1, sevaBooking: 1, donation: 1, project: 1, galleryItem: 1, 
           event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
-          wellnessMetric: 1, wellnessGoal: 1, liveStreamSettings: 1, liveStreamChannel: 1, 
+          liveStreamSettings: 1, liveStreamChannel: 1, 
           liveStreamSchedule: 1, liveStreamDeity: 1, 
           spiritualActivityType: 1, spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
           devoteeAchievement: 1, devoteeLevel: 1
@@ -2325,7 +2138,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           fitnessPreference: 1, fitnessRecommendation: 1, devotee: 1, sevaGroup: 1, 
           sevaItem: 1, sevaBooking: 1, donation: 1, project: 1, galleryItem: 1, 
           event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
-          wellnessMetric: 1, wellnessGoal: 1, liveStreamSettings: 1, liveStreamChannel: 1, 
+          liveStreamSettings: 1, liveStreamChannel: 1, 
           liveStreamSchedule: 1, liveStreamDeity: 1, 
           spiritualActivityType: 1, spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
           devoteeAchievement: 1, devoteeLevel: 1

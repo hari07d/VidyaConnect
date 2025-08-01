@@ -29,8 +29,7 @@ import {
   type CropSuggestion,
   type ImageAnalysis,
   type YoutubeLink,
-  type WellnessMetric,
-  type WellnessGoal,
+
   type InsertAdmin,
   type InsertSchedule,
   type InsertProgram,
@@ -54,8 +53,7 @@ import {
   type InsertFitnessProgram,
   type InsertFitnessPreference,
   type InsertFitnessRecommendation,
-  type InsertWellnessMetric,
-  type InsertWellnessGoal,
+
   type InsertDevotee,
   type InsertSevaGroup,
   type InsertSevaItem,
@@ -270,19 +268,7 @@ export interface IStorage {
   updateStaffUser(id: number, data: Partial<any>): Promise<any>;
   deleteStaffUser(id: number): Promise<void>;
 
-  // Wellness Metrics Management
-  getWellnessMetrics(userId: string): Promise<WellnessMetric[]>;
-  getWellnessMetricById(id: number): Promise<WellnessMetric | null>;
-  createWellnessMetric(metric: InsertWellnessMetric): Promise<WellnessMetric>;
-  updateWellnessMetric(id: number, metric: InsertWellnessMetric): Promise<WellnessMetric>;
-  deleteWellnessMetric(id: number): Promise<void>;
 
-  // Wellness Goals Management
-  getWellnessGoals(userId: string): Promise<WellnessGoal[]>;
-  getWellnessGoalById(id: number): Promise<WellnessGoal | null>;
-  createWellnessGoal(goal: InsertWellnessGoal): Promise<WellnessGoal>;
-  updateWellnessGoal(id: number, goal: InsertWellnessGoal): Promise<WellnessGoal>;
-  deleteWellnessGoal(id: number): Promise<void>;
 
   // Search Implementation Methods
   searchSchedules(searchTerm: string): Promise<Schedule[]>;
@@ -393,8 +379,7 @@ export class MemStorage implements IStorage {
   public fitnessPrograms: Map<number, FitnessProgram>;
   public fitnessPreferences: Map<string, FitnessPreference>;
   public fitnessRecommendations: Map<string, FitnessRecommendation[]>;
-  public wellnessMetrics: Map<number, WellnessMetric>;
-  public wellnessGoals: Map<number, WellnessGoal>;
+
   public devotees: Map<number, Devotee>;
   public sevaGroups: Map<number, SevaGroup>;
   public sevaItems: Map<number, SevaItem>;
@@ -439,8 +424,7 @@ export class MemStorage implements IStorage {
     fitnessProgram: number;
     fitnessPreference: number;
     fitnessRecommendation: number;
-    wellnessMetric: number;
-    wellnessGoal: number;
+
     devotee: number;
     sevaGroup: number;
     sevaItem: number;
@@ -476,8 +460,7 @@ export class MemStorage implements IStorage {
     this.fitnessPrograms = new Map();
     this.fitnessPreferences = new Map();
     this.fitnessRecommendations = new Map();
-    this.wellnessMetrics = new Map();
-    this.wellnessGoals = new Map();
+
     this.devotees = new Map();
     this.sevaGroups = new Map();
     this.sevaItems = new Map();
@@ -520,8 +503,7 @@ export class MemStorage implements IStorage {
       fitnessProgram: 1,
       fitnessPreference: 1,
       fitnessRecommendation: 1,
-      wellnessMetric: 1,
-      wellnessGoal: 1,
+
       devotee: 1,
       sevaGroup: 1,
       sevaItem: 1,
@@ -2691,93 +2673,7 @@ export class MemStorage implements IStorage {
     console.log("✓ Hero image caches cleared");
   }
 
-  // Wellness Metrics Management
-  async getWellnessMetrics(userId: string): Promise<WellnessMetric[]> {
-    return Array.from(this.wellnessMetrics.values())
-      .filter(metric => metric.userId === userId);
-  }
 
-  async getAllWellnessMetrics(): Promise<WellnessMetric[]> {
-    return Array.from(this.wellnessMetrics.values());
-  }
-
-  async getWellnessMetricById(id: number): Promise<WellnessMetric | null> {
-    return this.wellnessMetrics.get(id) || null;
-  }
-
-  async createWellnessMetric(metric: InsertWellnessMetric): Promise<WellnessMetric> {
-    const id = this.currentIds.wellnessMetric++;
-    const now = new Date();
-    const newMetric: WellnessMetric = {
-      ...metric,
-      id,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.wellnessMetrics.set(id, newMetric);
-    return newMetric;
-  }
-
-  async updateWellnessMetric(id: number, metric: InsertWellnessMetric): Promise<WellnessMetric> {
-    const existing = this.wellnessMetrics.get(id);
-    if (!existing) throw new Error("Wellness metric not found");
-    const updated: WellnessMetric = {
-      ...existing,
-      ...metric,
-      updatedAt: new Date(),
-    };
-    this.wellnessMetrics.set(id, updated);
-    return updated;
-  }
-
-  async deleteWellnessMetric(id: number): Promise<void> {
-    if (!this.wellnessMetrics.has(id)) throw new Error("Wellness metric not found");
-    this.wellnessMetrics.delete(id);
-  }
-
-  // Wellness Goals Management
-  async getWellnessGoals(userId: string): Promise<WellnessGoal[]> {
-    return Array.from(this.wellnessGoals.values())
-      .filter(goal => goal.userId === userId);
-  }
-
-  async getAllWellnessGoals(): Promise<WellnessGoal[]> {
-    return Array.from(this.wellnessGoals.values());
-  }
-
-  async getWellnessGoalById(id: number): Promise<WellnessGoal | null> {
-    return this.wellnessGoals.get(id) || null;
-  }
-
-  async createWellnessGoal(goal: InsertWellnessGoal): Promise<WellnessGoal> {
-    const id = this.currentIds.wellnessGoal++;
-    const now = new Date();
-    const newGoal: WellnessGoal = {
-      ...goal,
-      id,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.wellnessGoals.set(id, newGoal);
-    return newGoal;
-  }
-
-  async updateWellnessGoal(id: number, goal: InsertWellnessGoal): Promise<WellnessGoal> {
-    const existing = this.wellnessGoals.get(id);
-    if (!existing) throw new Error("Wellness goal not found");
-    const updated: WellnessGoal = {
-      ...existing,
-      ...goal,
-      updatedAt: new Date(),
-    };
-    this.wellnessGoals.set(id, updated);
-    return updated;
-  }
-
-  async deleteWellnessGoal(id: number): Promise<void> {
-    if (!this.wellnessGoals.has(id)) throw new Error("Wellness goal not found");
-    this.wellnessGoals.delete(id);
-  }
 
   // LiveStream Management Methods
   // Settings
@@ -3786,17 +3682,7 @@ export class DatabaseStorage implements IStorage {
     return (result[0]?.maxId || 0) + 1;
   }
   
-  async createWellnessMetric(): Promise<any> { throw new Error("Not implemented"); }
-  async getWellnessMetricById(): Promise<any | null> { return null; }
-  async getWellnessMetrics(): Promise<any[]> { return []; }
-  async updateWellnessMetric(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteWellnessMetric(): Promise<void> { }
-  
-  async createWellnessGoal(): Promise<any> { throw new Error("Not implemented"); }
-  async getWellnessGoalById(): Promise<any | null> { return null; }
-  async getWellnessGoals(): Promise<any[]> { return []; }
-  async updateWellnessGoal(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteWellnessGoal(): Promise<void> { }
+
   
   async createSpiritualActivityType(): Promise<any> { throw new Error("Not implemented"); }
   async getSpiritualActivityTypeById(): Promise<any | null> { return null; }

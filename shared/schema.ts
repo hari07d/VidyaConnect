@@ -177,38 +177,7 @@ export const fitnessRecommendations = pgTable("fitness_recommendations", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// New Wellness Dashboard Tables
-export const wellnessMetrics = pgTable("wellness_metrics", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id", { length: 255 }).notNull(),
-  date: date("date").notNull(),
-  metrics: jsonb("metrics").notNull(), // Store various wellness metrics
-  notes: text("notes"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
 
-export const wellnessGoals = pgTable("wellness_goals", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id", { length: 255 }).notNull(),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  targetDate: date("target_date"),
-  status: text("status").notNull(), // 'in-progress', 'completed', 'abandoned'
-  category: text("category").notNull(), // 'meditation', 'yoga', 'spiritual', etc.
-  progress: integer("progress").notNull().default(0), // 0-100
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const wellnessProgress = pgTable("wellness_progress", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id", { length: 255 }).notNull(),
-  goalId: serial("goal_id").references(() => wellnessGoals.id),
-  date: date("date").notNull(),
-  value: integer("value").notNull(), // Progress value (e.g., minutes meditated)
-  notes: text("notes"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
 
 // Temple Devotees/Users
 export const devotees = pgTable("devotees", {
@@ -622,30 +591,7 @@ export const insertFitnessRecommendationSchema = createInsertSchema(fitnessRecom
   matchScore: true,
 });
 
-// New insert schemas for wellness
-export const insertWellnessMetricSchema = createInsertSchema(wellnessMetrics).pick({
-  userId: true,
-  date: true,
-  metrics: true,
-  notes: true,
-});
 
-export const insertWellnessGoalSchema = createInsertSchema(wellnessGoals).pick({
-  userId: true,
-  title: true,
-  description: true,
-  targetDate: true,
-  status: true,
-  category: true,
-});
-
-export const insertWellnessProgressSchema = createInsertSchema(wellnessProgress).pick({
-  userId: true,
-  goalId: true,
-  date: true,
-  value: true,
-  notes: true,
-});
 
 // Add insert schemas for new tables
 export const insertDevoteeSchema = createInsertSchema(devotees).pick({
@@ -914,10 +860,7 @@ export type FitnessProgram = typeof fitnessPrograms.$inferSelect;
 export type FitnessPreference = typeof fitnessPreferences.$inferSelect;
 export type FitnessRecommendation = typeof fitnessRecommendations.$inferSelect;
 
-//Export new types
-export type WellnessMetric = typeof wellnessMetrics.$inferSelect;
-export type WellnessGoal = typeof wellnessGoals.$inferSelect;
-export type WellnessProgress = typeof wellnessProgress.$inferSelect;
+
 
 // Export types for the new tables
 export type Devotee = typeof devotees.$inferSelect;
@@ -960,9 +903,7 @@ export type InsertResponse = z.infer<typeof insertResponseSchema>;
 export type InsertFitnessProgram = z.infer<typeof insertFitnessProgramSchema>;
 export type InsertFitnessPreference = z.infer<typeof insertFitnessPreferenceSchema>;
 export type InsertFitnessRecommendation = z.infer<typeof insertFitnessRecommendationSchema>;
-export type InsertWellnessMetric = z.infer<typeof insertWellnessMetricSchema>;
-export type InsertWellnessGoal = z.infer<typeof insertWellnessGoalSchema>;
-export type InsertWellnessProgress = z.infer<typeof insertWellnessProgressSchema>;
+
 
 export type InsertDevotee = z.infer<typeof insertDevoteeSchema>;
 export type InsertSevaGroup = z.infer<typeof insertSevaGroupSchema>;

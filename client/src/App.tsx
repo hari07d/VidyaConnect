@@ -27,7 +27,7 @@ import { withAdminAuth } from "@/lib/adminAuth";
 import { JourneyProvider } from "@/components/JourneyTracker";
 import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
-import WellnessDashboardPage from "@/pages/WellnessDashboardPage";
+
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import OnlinePujaBookingPage from "@/pages/OnlinePujaBookingPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
@@ -48,7 +48,7 @@ import CalendarBlocksManager from "@/pages/admin/CalendarBlocksManager";
 import YoutubeLinksManager from "@/pages/admin/YoutubeLinksManager";
 import ReportsManager from "@/pages/admin/ReportsManager";
 import AdminUsersManager from "@/pages/admin/AdminUsersManager";
-import WellnessMetricsManager from "@/pages/admin/WellnessMetricsManager";
+
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import LiveStreamManager from "@/pages/admin/LiveStreamManager";
 import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
@@ -166,13 +166,7 @@ function Router() {
           </AdminLayout>
         </Route>
 
-        <Route path="/admin/wellness-metrics">
-          <AdminLayout>
-            <Switch>
-              <Route component={withAdminAuth(WellnessMetricsManager)} />
-            </Switch>
-          </AdminLayout>
-        </Route>
+
 
         <Route path="/admin/hero-images">
           <AdminLayout>
@@ -278,7 +272,7 @@ function Router() {
                 <Route path="/devotee/register" component={DevoteeRegistrationPage} />
                 <Route path="/preferences" component={UserPreferencesPage} />
                 <Route path="/fitness" component={FitnessPage} />
-                <Route path="/wellness" component={WellnessDashboardPage} />
+
                 <Route path="/online-services" component={OnlineServicesPage} />
                 <Route path="/online-puja" component={OnlinePujaBookingPage} />
                 <Route path="/seva-booking" component={SevaBookingPage} />

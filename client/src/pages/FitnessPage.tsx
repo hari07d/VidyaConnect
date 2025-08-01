@@ -8,7 +8,7 @@ export default function FitnessPage() {
   return (
     <div className="container py-8 space-y-8">
       <section>
-        <h1 className="text-4xl font-bold">Wellness Journey</h1>
+        <h1 className="text-4xl font-bold">Fitness Journey</h1>
         <p className="text-xl text-muted-foreground mt-2">
           Personalized fitness recommendations based on your preferences
         </p>

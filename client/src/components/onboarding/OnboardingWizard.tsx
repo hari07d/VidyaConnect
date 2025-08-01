@@ -391,7 +391,6 @@ function OnboardingDialog({
       sa: "दर्शनं आध्यात्मिकता च"
     }, icon: <Sparkles className="h-4 w-4 mr-2" /> },
     { id: "ayurveda", label: {
-      en: "Ayurveda & Wellness",
       hi: "आयुर्वेद और स्वास्थ्य",
       kn: "ಆಯುರ್ವೇದ ಮತ್ತು ಆರೋಗ್ಯ",
       ta: "ஆயுர்வேதம் & நலவாழ்வு",
