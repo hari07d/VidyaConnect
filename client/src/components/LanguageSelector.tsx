@@ -41,7 +41,6 @@ const languageData: Record<Language, {
     nativeName: "ಕನ್ನಡ", 
     region: "Karnataka, India",
     direction: 'ltr',
-    direction: 'ltr',
     ariaLabel: "Switch to Kannada language (ಕನ್ನಡ)",
     gradient: "from-green-500 to-emerald-600",
     accent: "text-green-600",
