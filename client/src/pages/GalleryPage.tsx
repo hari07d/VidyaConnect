@@ -23,16 +23,30 @@ interface GalleryItem {
   updatedAt: string;
 }
 
+interface HeroImage {
+  id: number;
+  title: string;
+  description?: string | null;
+  imageUrl: string;
+  altText?: string | null;
+  page: string;
+  position: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface VideoItem {
   id: number;
   title: string;
-  description?: string;
+  description?: string | null;
   videoUrl: string;
-  thumbnailUrl?: string;
-  duration?: string;
+  thumbnailUrl?: string | null;
+  duration?: string | null;
   category: string;
-  tags?: string[];
+  videoType: string;
   createdAt: string;
+  createdBy: number;
 }
 
 export default function GalleryPage() {
@@ -47,47 +61,16 @@ export default function GalleryPage() {
   });
 
   // Fetch hero images for gallery page
-  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<GalleryItem[]>({
+  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<HeroImage[]>({
     queryKey: ["/api/hero-images"],
     select: (data) => data?.filter(item => item.page === "gallery") || []
   });
 
-  // For now, create some sample video data since we're moving videos here
-  const videoItems: VideoItem[] = [
-    {
-      id: 1,
-      title: "Morning Aarti",
-      description: "Daily morning prayers and rituals",
-      videoUrl: "https://www.youtube.com/embed/sample1",
-      thumbnailUrl: "/attached_assets/SVT1_1.1.18.jpg",
-      duration: "15:30",
-      category: "rituals",
-      tags: ["aarti", "morning", "prayers"],
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: 2,
-      title: "Temple Festival",
-      description: "Annual temple celebration highlights",
-      videoUrl: "https://www.youtube.com/embed/sample2",
-      thumbnailUrl: "/attached_assets/SVT3_1.1.18.jpg",
-      duration: "25:45",
-      category: "festivals",
-      tags: ["festival", "celebration", "community"],
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: 3,
-      title: "Spiritual Discourse",
-      description: "Weekly teachings and wisdom sharing",
-      videoUrl: "https://www.youtube.com/embed/sample3",
-      thumbnailUrl: "/attached_assets/SVT4__23.12.17.jpg",
-      duration: "45:20",
-      category: "teachings",
-      tags: ["discourse", "wisdom", "spiritual"],
-      createdAt: new Date().toISOString()
-    }
-  ];
+  // Fetch videos from the API
+  const { data: videoItems = [], isLoading: isLoadingVideos } = useQuery<VideoItem[]>({
+    queryKey: ["/api/videos"],
+    select: (data) => data || []
+  });
 
   // Filter functions
   const filteredGalleryItems = galleryItems.filter(item => {
@@ -105,9 +88,9 @@ export default function GalleryPage() {
   });
 
   // Get unique categories
-  const photoCategories = [...new Set(galleryItems.map(item => item.category))];
-  const videoCategories = [...new Set(videoItems.map(item => item.category))];
-  const allCategories = [...new Set([...photoCategories, ...videoCategories])];
+  const photoCategories = Array.from(new Set(galleryItems.map(item => item.category)));
+  const videoCategories = Array.from(new Set(videoItems.map(item => item.category)));
+  const allCategories = Array.from(new Set([...photoCategories, ...videoCategories]));
 
   const GalleryGrid = ({ items, type }: { items: any[], type: "photos" | "videos" }) => (
     <div className={`grid gap-6 ${viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1"}`}>
