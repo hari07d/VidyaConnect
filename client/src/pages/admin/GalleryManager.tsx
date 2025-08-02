@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import type { GalleryItem, InsertGalleryItem, VideoItem, InsertVideoItem } from "@shared/schema";
 import { LotusSpinner } from "@/components/ui/spiritual-spinner";
+import VideoUploadWizard from "@/components/admin/VideoUploadWizard";
 
 export default function GalleryManager() {
   const { toast } = useToast();
@@ -63,6 +64,7 @@ export default function GalleryManager() {
   // Video upload state
   const [videoUploadMode, setVideoUploadMode] = useState<'file' | 'url'>('url');
   const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [isVideoWizardOpen, setIsVideoWizardOpen] = useState(false);
 
   // Animation variants
   const galleryContainerVariants = {
@@ -494,6 +496,11 @@ export default function GalleryManager() {
     }
   };
 
+  // Handle wizard video submission
+  const handleWizardVideoSubmit = (videoData: any) => {
+    createVideoMutation.mutate(videoData);
+  };
+
   // Filter gallery items
   const filteredItems = galleryItems.filter(item => {
     const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -543,7 +550,13 @@ export default function GalleryManager() {
             transition={{ delay: 0.2, duration: 0.5 }}
           >
             <Button
-              onClick={() => setIsCreateDialogOpen(true)}
+              onClick={() => {
+                if (activeTab === 'photos') {
+                  setIsCreateDialogOpen(true);
+                } else {
+                  setIsVideoWizardOpen(true);
+                }
+              }}
               className="flex items-center gap-2"
             >
               <PlusCircle className="h-4 w-4" />
@@ -1603,6 +1616,16 @@ export default function GalleryManager() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Video Upload Wizard */}
+        <VideoUploadWizard
+          isOpen={isVideoWizardOpen}
+          onClose={() => setIsVideoWizardOpen(false)}
+          onSubmit={handleWizardVideoSubmit}
+          isSubmitting={createVideoMutation.isPending}
+          categories={categories}
+          uploadMutation={uploadMutation}
+        />
       </div>
     </AdminLayout>
   );
