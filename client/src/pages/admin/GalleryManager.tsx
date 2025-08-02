@@ -36,7 +36,10 @@ import {
   Clock,
   ExternalLink,
   Link as LinkIcon,
-  FileVideo
+  FileVideo,
+  CheckSquare,
+  Square as SquareIcon,
+  X
 } from "lucide-react";
 import type { GalleryItem, InsertGalleryItem, VideoItem, InsertVideoItem } from "@shared/schema";
 import { LotusSpinner } from "@/components/ui/spiritual-spinner";
@@ -56,6 +59,11 @@ export default function GalleryManager() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  
+  // Multi-select state
+  const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string>("");
   const [showAspectRatioSelector, setShowAspectRatioSelector] = useState(false);
@@ -501,6 +509,62 @@ export default function GalleryManager() {
     createVideoMutation.mutate(videoData);
   };
 
+  // Bulk delete mutation for videos
+  const bulkDeleteVideoMutation = useMutation({
+    mutationFn: async (ids: number[]) => {
+      const deletePromises = ids.map(id => 
+        apiRequest("DELETE", `/api/admin/videos/${id}`)
+      );
+      const responses = await Promise.all(deletePromises);
+      
+      // Check if all deletions were successful
+      const failedDeletions = responses.filter(response => !response.ok);
+      if (failedDeletions.length > 0) {
+        throw new Error(`Failed to delete ${failedDeletions.length} video(s)`);
+      }
+      
+      return { deletedCount: ids.length };
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
+      setIsBulkDeleteDialogOpen(false);
+      setSelectedItems(new Set());
+      setIsMultiSelectMode(false);
+      toast({
+        title: "Success",
+        description: `${data.deletedCount} video(s) deleted successfully`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete videos",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Multi-select helper functions
+  const toggleItemSelection = (id: number) => {
+    const newSelected = new Set(selectedItems);
+    if (newSelected.has(id)) {
+      newSelected.delete(id);
+    } else {
+      newSelected.add(id);
+    }
+    setSelectedItems(newSelected);
+  };
+
+  const selectAllVisibleItems = () => {
+    const visibleIds = new Set(filteredVideoItems.map(item => item.id));
+    setSelectedItems(visibleIds);
+  };
+
+  const clearSelection = () => {
+    setSelectedItems(new Set());
+    setIsMultiSelectMode(false);
+  };
+
   // Filter gallery items
   const filteredItems = galleryItems.filter(item => {
     const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -548,7 +612,57 @@ export default function GalleryManager() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
+            className="flex items-center gap-3"
           >
+            {activeTab === 'videos' && (
+              <>
+                {isMultiSelectMode ? (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={clearSelection}
+                      className="flex items-center gap-2"
+                    >
+                      <X className="h-4 w-4" />
+                      Cancel
+                    </Button>
+                    {selectedItems.size > 0 && (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={selectAllVisibleItems}
+                          className="flex items-center gap-2"
+                        >
+                          <CheckSquare className="h-4 w-4" />
+                          Select All ({filteredVideoItems.length})
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => setIsBulkDeleteDialogOpen(true)}
+                          className="flex items-center gap-2"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete Selected ({selectedItems.size})
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsMultiSelectMode(true)}
+                    className="flex items-center gap-2"
+                  >
+                    <CheckSquare className="h-4 w-4" />
+                    Multi-Select
+                  </Button>
+                )}
+              </>
+            )}
             <Button
               onClick={() => {
                 if (activeTab === 'photos') {
@@ -848,8 +962,32 @@ export default function GalleryManager() {
                                   y: -8,
                                   transition: { type: "spring", stiffness: 300, damping: 20 }
                                 }}
-                                className="group relative bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100"
+                                className={`group relative bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border ${
+                                  selectedItems.has(video.id) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'
+                                }`}
                               >
+                                {/* Multi-select checkbox */}
+                                {isMultiSelectMode && (
+                                  <motion.div
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="absolute top-3 left-3 z-20"
+                                  >
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleItemSelection(video.id);
+                                      }}
+                                      className="w-6 h-6 rounded bg-white/90 border-2 border-gray-300 flex items-center justify-center hover:bg-white transition-colors"
+                                    >
+                                      {selectedItems.has(video.id) ? (
+                                        <CheckSquare className="w-4 h-4 text-blue-600" />
+                                      ) : (
+                                        <SquareIcon className="w-4 h-4 text-gray-400" />
+                                      )}
+                                    </button>
+                                  </motion.div>
+                                )}
                                 <div className="aspect-video bg-gray-100 relative overflow-hidden">
                                   {video.videoUrl ? (
                                     <video
@@ -939,9 +1077,32 @@ export default function GalleryManager() {
                                 animate="visible"
                                 exit="hidden"
                                 transition={{ delay: index * 0.03 }}
-                                className="group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100"
+                                className={`group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border ${
+                                  selectedItems.has(video.id) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'
+                                }`}
                               >
                                 <div className="p-4 flex items-center gap-4">
+                                  {/* Multi-select checkbox for list view */}
+                                  {isMultiSelectMode && (
+                                    <motion.div
+                                      initial={{ opacity: 0, scale: 0.8 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                    >
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          toggleItemSelection(video.id);
+                                        }}
+                                        className="w-6 h-6 rounded border-2 border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
+                                      >
+                                        {selectedItems.has(video.id) ? (
+                                          <CheckSquare className="w-4 h-4 text-blue-600" />
+                                        ) : (
+                                          <SquareIcon className="w-4 h-4 text-gray-400" />
+                                        )}
+                                      </button>
+                                    </motion.div>
+                                  )}
                                   <div className="w-24 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                                     {video.videoUrl ? (
                                       <video
@@ -1796,6 +1957,72 @@ export default function GalleryManager() {
                     className="bg-red-600 hover:bg-red-700"
                   >
                     {(activeTab === 'photos' ? deleteMutation.isPending : deleteVideoMutation.isPending) ? "Deleting..." : "Delete"}
+                  </Button>
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Bulk Delete Confirmation Dialog */}
+        <AnimatePresence>
+          {isBulkDeleteDialogOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  setIsBulkDeleteDialogOpen(false);
+                }
+              }}
+            >
+              <motion.div
+                variants={dialogVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="bg-white rounded-lg p-6 w-full max-w-md"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                    <Trash2 className="h-6 w-6 text-red-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">Delete Multiple Videos</h3>
+                    <p className="text-sm text-gray-500">This action cannot be undone</p>
+                  </div>
+                </div>
+                <motion.p 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                  className="text-gray-600 mb-6"
+                >
+                  Are you sure you want to delete <strong>{selectedItems.size} video(s)</strong>?
+                </motion.p>
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="flex gap-3 justify-end"
+                >
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsBulkDeleteDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={() => bulkDeleteVideoMutation.mutate(Array.from(selectedItems))}
+                    disabled={bulkDeleteVideoMutation.isPending}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    {bulkDeleteVideoMutation.isPending ? "Deleting..." : `Delete ${selectedItems.size} Videos`}
                   </Button>
                 </motion.div>
               </motion.div>
