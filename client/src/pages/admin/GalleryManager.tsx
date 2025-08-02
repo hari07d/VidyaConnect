@@ -51,7 +51,7 @@ export default function GalleryManager() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const [selectedItem, setSelectedItem] = useState<GalleryItem | VideoItem | null>(null);
   const [selectedVideoItem, setSelectedVideoItem] = useState<VideoItem | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchTerm, setSearchTerm] = useState("");
@@ -266,6 +266,34 @@ export default function GalleryManager() {
     },
   });
 
+  // Delete video item mutation
+  const deleteVideoMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/admin/videos/${id}`);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to delete video item");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
+      setIsDeleteDialogOpen(false);
+      setSelectedItem(null);
+      toast({
+        title: "Success",
+        description: "Video deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete video",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Create video item mutation
   const createVideoMutation = useMutation({
     mutationFn: async (values: InsertVideoItem) => {
@@ -289,34 +317,6 @@ export default function GalleryManager() {
       toast({
         title: "Error",
         description: error.message || "Failed to create video item",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Delete video item mutation
-  const deleteVideoMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const response = await apiRequest("DELETE", `/api/admin/videos/${id}`);
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to delete video item");
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
-      setIsDeleteDialogOpen(false);
-      setSelectedVideoItem(null);
-      toast({
-        title: "Success",
-        description: "Video item deleted successfully",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete video item",
         variant: "destructive",
       });
     },
@@ -831,7 +831,185 @@ export default function GalleryManager() {
                           : "space-y-4"
                         }
                       >
-                        {/* Video grid items will be here */}
+                        <AnimatePresence mode="popLayout">
+                          {filteredVideoItems.map((video, index) => {
+                            const categoryInfo = getCategoryInfo(video.category);
+
+                            return viewMode === 'grid' ? (
+                              <motion.div
+                                key={video.id}
+                                layout
+                                variants={galleryItemVariants}
+                                initial="hidden"
+                                animate="visible"
+                                exit="hidden"
+                                transition={{ delay: index * 0.05 }}
+                                whileHover={{ 
+                                  y: -8,
+                                  transition: { type: "spring", stiffness: 300, damping: 20 }
+                                }}
+                                className="group relative bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100"
+                              >
+                                <div className="aspect-video bg-gray-100 relative overflow-hidden">
+                                  {video.videoUrl ? (
+                                    <video
+                                      src={video.videoUrl}
+                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                      poster={video.thumbnailUrl || undefined}
+                                      muted
+                                      onMouseEnter={(e) => {
+                                        const videoEl = e.target as HTMLVideoElement;
+                                        videoEl.currentTime = 2;
+                                      }}
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                                      <Monitor className="w-12 h-12 text-gray-400" />
+                                    </div>
+                                  )}
+                                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                                    <motion.div
+                                      initial={{ scale: 0 }}
+                                      whileHover={{ scale: 1 }}
+                                      className="bg-white bg-opacity-90 rounded-full p-3 shadow-lg"
+                                    >
+                                      <Play className="w-6 h-6 text-gray-800" />
+                                    </motion.div>
+                                  </div>
+                                  <div className="absolute top-3 right-3 flex gap-2">
+                                    <motion.button
+                                      whileHover={{ scale: 1.1 }}
+                                      whileTap={{ scale: 0.9 }}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedItem(video);
+                                        setIsEditDialogOpen(true);
+                                      }}
+                                      className="bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full p-2 shadow-sm transition-all duration-200"
+                                    >
+                                      <Edit2 className="w-4 h-4 text-gray-600" />
+                                    </motion.button>
+                                    <motion.button
+                                      whileHover={{ scale: 1.1 }}
+                                      whileTap={{ scale: 0.9 }}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedItem(video);
+                                        setIsDeleteDialogOpen(true);
+                                      }}
+                                      className="bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full p-2 shadow-sm transition-all duration-200"
+                                    >
+                                      <Trash2 className="w-4 h-4 text-red-500" />
+                                    </motion.button>
+                                  </div>
+                                  <div className="absolute bottom-3 left-3">
+                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${categoryInfo.color}`}>
+                                      {categoryInfo.label}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="p-4">
+                                  <h3 className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors duration-200 line-clamp-2 mb-2">
+                                    {video.title}
+                                  </h3>
+                                  {video.description && (
+                                    <p className="text-sm text-gray-600 line-clamp-2 mb-3">
+                                      {video.description}
+                                    </p>
+                                  )}
+                                  <div className="flex items-center justify-between text-xs text-gray-500">
+                                    <span className="flex items-center gap-1">
+                                      <Calendar className="w-3 h-3" />
+                                      {video.createdAt ? new Date(video.createdAt).toLocaleDateString() : 'No date'}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                      <Monitor className="w-3 h-3" />
+                                      Video
+                                    </span>
+                                  </div>
+                                </div>
+                              </motion.div>
+                            ) : (
+                              // List view for videos
+                              <motion.div
+                                key={video.id}
+                                layout
+                                variants={galleryItemVariants}
+                                initial="hidden"
+                                animate="visible"
+                                exit="hidden"
+                                transition={{ delay: index * 0.03 }}
+                                className="group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100"
+                              >
+                                <div className="p-4 flex items-center gap-4">
+                                  <div className="w-24 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                                    {video.videoUrl ? (
+                                      <video
+                                        src={video.videoUrl}
+                                        className="w-full h-full object-cover"
+                                        poster={video.thumbnailUrl || undefined}
+                                        muted
+                                      />
+                                    ) : (
+                                      <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                                        <Monitor className="w-6 h-6 text-gray-400" />
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-start justify-between">
+                                      <div className="flex-1 min-w-0">
+                                        <h3 className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors duration-200 truncate">
+                                          {video.title}
+                                        </h3>
+                                        {video.description && (
+                                          <p className="text-sm text-gray-600 line-clamp-2 mt-1">
+                                            {video.description}
+                                          </p>
+                                        )}
+                                        <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                                          <span className="flex items-center gap-1">
+                                            <Calendar className="w-3 h-3" />
+                                            {video.createdAt ? new Date(video.createdAt).toLocaleDateString() : 'No date'}
+                                          </span>
+                                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${categoryInfo.color}`}>
+                                            {categoryInfo.label}
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center gap-2 ml-4">
+                                        <motion.button
+                                          whileHover={{ scale: 1.05 }}
+                                          whileTap={{ scale: 0.95 }}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedItem(video);
+                                            setIsEditDialogOpen(true);
+                                          }}
+                                          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all duration-200"
+                                        >
+                                          <Edit2 className="w-4 h-4" />
+                                        </motion.button>
+                                        <motion.button
+                                          whileHover={{ scale: 1.05 }}
+                                          whileTap={{ scale: 0.95 }}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedItem(video);
+                                            setIsDeleteDialogOpen(true);
+                                          }}
+                                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all duration-200"
+                                        >
+                                          <Trash2 className="w-4 h-4" />
+                                        </motion.button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </motion.div>
+                            );
+                          })}
+                        </AnimatePresence>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -1579,7 +1757,7 @@ export default function GalleryManager() {
                     <Trash2 className="h-6 w-6 text-red-600" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">Delete Gallery Item</h3>
+                    <h3 className="text-lg font-semibold text-gray-900">Delete {activeTab === 'photos' ? 'Photo' : 'Video'}</h3>
                     <p className="text-sm text-gray-500">This action cannot be undone</p>
                   </div>
                 </div>
@@ -1605,11 +1783,19 @@ export default function GalleryManager() {
                   </Button>
                   <Button
                     variant="destructive"
-                    onClick={() => selectedItem && deleteMutation.mutate(selectedItem.id)}
-                    disabled={deleteMutation.isPending}
+                    onClick={() => {
+                      if (selectedItem) {
+                        if (activeTab === 'photos') {
+                          deleteMutation.mutate(selectedItem.id);
+                        } else {
+                          deleteVideoMutation.mutate(selectedItem.id);
+                        }
+                      }
+                    }}
+                    disabled={activeTab === 'photos' ? deleteMutation.isPending : deleteVideoMutation.isPending}
                     className="bg-red-600 hover:bg-red-700"
                   >
-                    {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                    {(activeTab === 'photos' ? deleteMutation.isPending : deleteVideoMutation.isPending) ? "Deleting..." : "Delete"}
                   </Button>
                 </motion.div>
               </motion.div>
