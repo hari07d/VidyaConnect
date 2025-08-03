@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -56,6 +56,7 @@ import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
 import TranslationTestPage from "@/pages/TranslationTestPage";
 import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
 import GalleryPage from "@/pages/GalleryPage";
+import PageTransition from "@/components/PageTransition";
 
 import "./index.css";
 import "./styles/enhanced-effects.css";
@@ -65,6 +66,8 @@ import "./styles/enhanced-effects.css";
 const tempUserId = Math.random().toString(36).substring(7);
 
 function Router() {
+  const [location] = useLocation();
+  
   return (
     <div className="min-h-screen flex flex-col">
       <Switch>
@@ -263,52 +266,54 @@ function Router() {
           <>
             <SkipToContent />
             <Navbar />
-            <main id="main-content" className="flex-1" tabIndex={-1}>
-              <Switch>
-                <Route path="/" component={HomePage} />
-                <Route path="/temple" component={TemplePage} />
-                <Route path="/education" component={EducationPage} />
-                <Route path="/activities" component={SocialActivitiesPage} />
-                <Route path="/contact" component={ContactPage} />
-                <Route path="/devotee/register" component={DevoteeRegistrationPage} />
-                <Route path="/preferences" component={UserPreferencesPage} />
-                <Route path="/fitness" component={FitnessPage} />
+            <PageTransition location={location}>
+              <main id="main-content" className="flex-1" tabIndex={-1}>
+                <Switch>
+                  <Route path="/" component={HomePage} />
+                  <Route path="/temple" component={TemplePage} />
+                  <Route path="/education" component={EducationPage} />
+                  <Route path="/activities" component={SocialActivitiesPage} />
+                  <Route path="/contact" component={ContactPage} />
+                  <Route path="/devotee/register" component={DevoteeRegistrationPage} />
+                  <Route path="/preferences" component={UserPreferencesPage} />
+                  <Route path="/fitness" component={FitnessPage} />
 
-                <Route path="/online-services" component={OnlineServicesPage} />
-                <Route path="/online-puja" component={OnlinePujaBookingPage} />
-                <Route path="/seva-booking" component={SevaBookingPage} />
-                <Route path="/seva-booking/:id">
-                  {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
-                </Route>
-                <Route path="/donations" component={DonationPage} />
-                <Route path="/live-stream" component={LiveStreamPage} />
-                <Route path="/gallery" component={GalleryPage} />
-                <Route path="/devotee/dashboard" component={DevoteeDashboard} />
-                <Route path="/spiritual-activity" component={SpiritualActivityPage} />
-                {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
-                <Route path="/language">
-                  <script dangerouslySetInnerHTML={{
-                    __html: `window.location.href = '/';`
-                  }} />
-                </Route>
-                <Route path="/notifications">
-                  <script dangerouslySetInnerHTML={{
-                    __html: `window.location.href = '/';`
-                  }} />
-                </Route>
-                <Route path="/settings">
-                  <script dangerouslySetInnerHTML={{
-                    __html: `window.location.href = '/';`
-                  }} />
-                </Route>
-                <Route path="/language-settings">
-                  <script dangerouslySetInnerHTML={{
-                    __html: `window.location.href = '/';`
-                  }} />
-                </Route>
-                <Route component={NotFound} />
-              </Switch>
-            </main>
+                  <Route path="/online-services" component={OnlineServicesPage} />
+                  <Route path="/online-puja" component={OnlinePujaBookingPage} />
+                  <Route path="/seva-booking" component={SevaBookingPage} />
+                  <Route path="/seva-booking/:id">
+                    {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
+                  </Route>
+                  <Route path="/donations" component={DonationPage} />
+                  <Route path="/live-stream" component={LiveStreamPage} />
+                  <Route path="/gallery" component={GalleryPage} />
+                  <Route path="/devotee/dashboard" component={DevoteeDashboard} />
+                  <Route path="/spiritual-activity" component={SpiritualActivityPage} />
+                  {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
+                  <Route path="/language">
+                    <script dangerouslySetInnerHTML={{
+                      __html: `window.location.href = '/';`
+                    }} />
+                  </Route>
+                  <Route path="/notifications">
+                    <script dangerouslySetInnerHTML={{
+                      __html: `window.location.href = '/';`
+                    }} />
+                  </Route>
+                  <Route path="/settings">
+                    <script dangerouslySetInnerHTML={{
+                      __html: `window.location.href = '/';`
+                    }} />
+                  </Route>
+                  <Route path="/language-settings">
+                    <script dangerouslySetInnerHTML={{
+                      __html: `window.location.href = '/';`
+                    }} />
+                  </Route>
+                  <Route component={NotFound} />
+                </Switch>
+              </main>
+            </PageTransition>
             <Footer />
             <SurveyModal />
           </>
