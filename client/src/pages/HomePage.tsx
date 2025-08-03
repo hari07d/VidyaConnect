@@ -8,6 +8,7 @@ import TranslatedText from "@/components/TranslatedText";
 import { useLanguage } from "@/hooks/use-language";
 import { SevaIcon } from "@/components/icons/SevaIcon";
 import { DonationIcon } from "@/components/icons/DonationIcon";
+import { OnlineSevaIcon } from "@/components/icons/OnlineSevaIcon";
 import {
   CalendarDays,
   BookOpen,
@@ -137,7 +138,7 @@ export default function HomePage() {
   }
 
   const quickLinks: QuickLink[] = [
-    { icon: SevaIcon, labelKey: "quickLinksOnlineServices", defaultLabel: "Online Seva", href: "/services" },
+    { icon: OnlineSevaIcon, labelKey: "quickLinksOnlineServices", defaultLabel: "Online Seva", href: "/services" },
     { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
     { icon: DonationIcon, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
     { icon: DonationIcon, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/ehundi" },
