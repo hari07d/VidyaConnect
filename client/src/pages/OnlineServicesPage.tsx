@@ -21,7 +21,16 @@ import {
   Building, 
   Gift,
   Users,
-  LucideIcon
+  LucideIcon,
+  Flame,
+  Flower,
+  Sun,
+  Moon,
+  Crown,
+  Sparkles,
+  BookOpen,
+  Wheat,
+  Flower2
 } from "lucide-react";
 import type { SevaItem, HeroImage } from "@shared/schema";
 import HeroSection from "@/components/HeroSection";
@@ -147,10 +156,10 @@ export default function OnlineServicesPage() {
           </div>
 
           <TabsContent value="all" className="space-y-8">
-            {/* Seva Booking Section */}
+            {/* Seva Categories Section */}
             <section>
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-semibold text-orange-800">Seva Booking</h3>
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-xl font-semibold text-orange-800">Online Seva Categories</h3>
                 <Link href="/seva-booking">
                   <Button variant="link" className="text-orange-600 hover:text-orange-700">
                     View All Sevas
@@ -158,42 +167,123 @@ export default function OnlineServicesPage() {
                 </Link>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {isLoading ? (
-                  <p className="col-span-3 text-center py-8 text-muted-foreground">Loading seva items...</p>
-                ) : sevaItems.length > 0 ? (
-                  sevaItems.slice(0, 3).map((item) => (
-                    <Card key={item.id} className="hover:shadow-md transition-all duration-300 hover:border-orange-200">
-                      <CardHeader className="p-4 pb-2">
-                        <CardTitle className="text-lg font-medium text-orange-800">{item.name}</CardTitle>
-                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                          <Clock className="h-3 w-3" />
-                          <span>{item.sevaTime}</span>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-4 pt-1">
-                        <div className="flex justify-between items-center mb-2">
-                          <Badge variant="outline" className="bg-orange-50 border-orange-200 text-orange-700">
-                            {item.sevaType}
-                          </Badge>
-                          <span className="font-semibold">₹{item.amount}</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {item.instructions || "No special instructions."}
-                        </p>
-                      </CardContent>
-                      <CardFooter className="p-4 pt-0">
-                        <Link href={`/seva-booking/${item.id}`}>
-                          <Button className="w-full bg-orange-600 hover:bg-orange-700">
-                            Book Now
-                          </Button>
-                        </Link>
-                      </CardFooter>
-                    </Card>
-                  ))
-                ) : (
-                  <p className="col-span-3 text-center py-8 text-muted-foreground">No seva items available at the moment.</p>
-                )}
+              {/* Seva Categories Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
+                <ServiceCard
+                  title="Daily Puja Sevas"
+                  description="Participate in daily temple rituals like Mangala Aarti, Madhyana Aarti, and Sandhya Aarti"
+                  icon={Sun}
+                  href="/seva-booking?category=daily-puja"
+                  isPremium={false}
+                />
+                
+                <ServiceCard
+                  title="Special Occasion Sevas"
+                  description="Book sevas for festivals like Janmashtami, Ekadashi, and Guru Purnima celebrations"
+                  icon={Crown}
+                  href="/seva-booking?category=festival"
+                  isPremium={true}
+                />
+                
+                <ServiceCard
+                  title="Personal Prayer Sevas"
+                  description="Individual prayers for health, prosperity, education success, and family welfare"
+                  icon={Flower}
+                  href="/seva-booking?category=personal"
+                  isPremium={false}
+                />
+                
+                <ServiceCard
+                  title="Abhisheka Sevas"
+                  description="Sacred consecration ceremonies with milk, honey, and holy water offerings"
+                  icon={Flame}
+                  href="/seva-booking?category=abhisheka"
+                  isPremium={true}
+                />
+                
+                <ServiceCard
+                  title="Vedic Chanting Sevas"
+                  description="Sponsor sacred mantras, slokas, and Vedic hymn recitations by temple priests"
+                  icon={BookOpen}
+                  href="/seva-booking?category=chanting"
+                  isPremium={false}
+                />
+                
+                <ServiceCard
+                  title="Food Offering Sevas"
+                  description="Offer Naivedya, Prasadam, and Anna Daana to the deity and devotees"
+                  icon={Wheat}
+                  href="/seva-booking?category=naivedya"
+                  isPremium={false}
+                />
+                
+                <ServiceCard
+                  title="Flower Decoration Sevas"
+                  description="Sponsor beautiful flower garlands and decorations for the temple deity"
+                  icon={Flower2}
+                  href="/seva-booking?category=decoration"
+                  isPremium={false}
+                />
+                
+                <ServiceCard
+                  title="Midnight Special Sevas"
+                  description="Participate in special late-night prayers and meditation sessions"
+                  icon={Moon}
+                  href="/seva-booking?category=midnight"
+                  isPremium={true}
+                  isNew={true}
+                />
+              </div>
+
+              {/* Recent Available Sevas */}
+              <div className="bg-gradient-to-r from-orange-50 to-yellow-50 rounded-lg p-6 border border-orange-200">
+                <h4 className="text-lg font-semibold text-orange-800 mb-4 flex items-center gap-2">
+                  <Sparkles className="h-5 w-5" />
+                  Recent Available Sevas
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {isLoading ? (
+                    <p className="col-span-3 text-center py-8 text-muted-foreground">Loading seva items...</p>
+                  ) : sevaItems.length > 0 ? (
+                    sevaItems.slice(0, 3).map((item) => (
+                      <Card key={item.id} className="hover:shadow-md transition-all duration-300 hover:border-orange-200 bg-white">
+                        <CardHeader className="p-4 pb-2">
+                          <CardTitle className="text-lg font-medium text-orange-800">{item.name}</CardTitle>
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                            <Clock className="h-3 w-3" />
+                            <span>{item.sevaTime}</span>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="p-4 pt-1">
+                          <div className="flex justify-between items-center mb-2">
+                            <Badge variant="outline" className="bg-orange-50 border-orange-200 text-orange-700">
+                              {item.sevaType}
+                            </Badge>
+                            <span className="font-semibold">₹{item.amount}</span>
+                          </div>
+                          <p className="text-sm text-muted-foreground line-clamp-2">
+                            {item.instructions || "No special instructions."}
+                          </p>
+                        </CardContent>
+                        <CardFooter className="p-4 pt-0">
+                          <Link href={`/seva-booking/${item.id}`}>
+                            <Button className="w-full bg-orange-600 hover:bg-orange-700">
+                              Book Now
+                            </Button>
+                          </Link>
+                        </CardFooter>
+                      </Card>
+                    ))
+                  ) : (
+                    <div className="col-span-3 text-center py-8">
+                      <div className="bg-white rounded-lg p-6 shadow-sm border border-orange-100">
+                        <Church className="h-12 w-12 text-orange-300 mx-auto mb-3" />
+                        <p className="text-muted-foreground mb-2">No seva items available at the moment.</p>
+                        <p className="text-sm text-orange-600">Please check back later or contact the temple administration.</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -241,22 +331,74 @@ export default function OnlineServicesPage() {
           </TabsContent>
 
           <TabsContent value="devotional" className="space-y-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <ServiceCard
-                title="Online Puja Booking"
-                description="Book special pujas and rituals to be performed by temple priests on your behalf"
-                icon={Church}
-                href="/online-puja"
-                isPremium
-              />
-              <ServiceCard
-                title="Temple Schedule"
-                description="View upcoming festivals, events, and daily rituals at the temple"
-                icon={CalendarDays}
-                href="/schedule"
-              />
-
-            </div>
+            <section>
+              <h3 className="text-xl font-semibold text-orange-800 mb-6">Devotional Services & Sevas</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <ServiceCard
+                  title="Daily Puja Sevas"
+                  description="Participate in daily temple rituals like Mangala Aarti, Madhyana Aarti, and Sandhya Aarti"
+                  icon={Sun}
+                  href="/seva-booking?category=daily-puja"
+                  isPremium={false}
+                />
+                
+                <ServiceCard
+                  title="Abhisheka Sevas"
+                  description="Sacred consecration ceremonies with milk, honey, and holy water offerings"
+                  icon={Flame}
+                  href="/seva-booking?category=abhisheka"
+                  isPremium={true}
+                />
+                
+                <ServiceCard
+                  title="Personal Prayer Sevas"
+                  description="Individual prayers for health, prosperity, education success, and family welfare"
+                  icon={Flower}
+                  href="/seva-booking?category=personal"
+                  isPremium={false}
+                />
+                
+                <ServiceCard
+                  title="Vedic Chanting Sevas"
+                  description="Sponsor sacred mantras, slokas, and Vedic hymn recitations by temple priests"
+                  icon={BookOpen}
+                  href="/seva-booking?category=chanting"
+                  isPremium={false}
+                />
+                
+                <ServiceCard
+                  title="Special Occasion Sevas"
+                  description="Book sevas for festivals like Janmashtami, Ekadashi, and Guru Purnima celebrations"
+                  icon={Crown}
+                  href="/seva-booking?category=festival"
+                  isPremium={true}
+                />
+                
+                <ServiceCard
+                  title="Midnight Special Sevas"
+                  description="Participate in special late-night prayers and meditation sessions"
+                  icon={Moon}
+                  href="/seva-booking?category=midnight"
+                  isPremium={true}
+                  isNew={true}
+                />
+                
+                <ServiceCard
+                  title="Online Puja Booking"
+                  description="Book special pujas and rituals to be performed by temple priests on your behalf"
+                  icon={Church}
+                  href="/online-puja"
+                  isPremium
+                />
+                
+                <ServiceCard
+                  title="Temple Schedule"
+                  description="View upcoming festivals, events, and daily rituals at the temple"
+                  icon={CalendarDays}
+                  href="/schedule"
+                />
+              </div>
+            </section>
           </TabsContent>
 
           <TabsContent value="educational" className="space-y-8">
