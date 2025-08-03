@@ -27,7 +27,15 @@ import {
   Download,
   ExternalLink,
   Coins,
-  Building2
+  Building2,
+  Sun,
+  Moon,
+  Crown,
+  Flower,
+  Flame,
+  Wheat,
+  Flower2,
+  Church
 } from "lucide-react";
 import {
   Table,
@@ -139,11 +147,25 @@ export default function HomePage() {
   }
 
   const quickLinks: QuickLink[] = [
+    // Primary Temple Services
     { icon: OnlineSevaIcon, labelKey: "quickLinksOnlineServices", defaultLabel: "Online Seva", href: "/services" },
     { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
     { icon: DonationIcon, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
-    { icon: DonationIcon, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/ehundi" },
     { icon: KalyanaVedikaIcon, labelKey: "kalyanavedika", defaultLabel: "Kalyanavedika", href: "/kalyanavedika" },
+    
+    // Seva Categories
+    { icon: Sun, labelKey: "dailyPujaSevas", defaultLabel: "Daily Puja", href: "/seva-booking?category=daily-puja" },
+    { icon: Crown, labelKey: "specialOccasionSevas", defaultLabel: "Festival Sevas", href: "/seva-booking?category=festival" },
+    { icon: Flower, labelKey: "personalPrayerSevas", defaultLabel: "Personal Prayer", href: "/seva-booking?category=personal" },
+    { icon: Flame, labelKey: "abhishekaSevas", defaultLabel: "Abhisheka", href: "/seva-booking?category=abhisheka" },
+    { icon: BookOpen, labelKey: "vedicChantingSevas", defaultLabel: "Vedic Chanting", href: "/seva-booking?category=chanting" },
+    { icon: Wheat, labelKey: "foodOfferingSevas", defaultLabel: "Food Offering", href: "/seva-booking?category=naivedya" },
+    { icon: Flower2, labelKey: "flowerDecorationSevas", defaultLabel: "Decoration", href: "/seva-booking?category=decoration" },
+    { icon: Moon, labelKey: "midnightSpecialSevas", defaultLabel: "Midnight Seva", href: "/seva-booking?category=midnight" },
+    
+    // Administrative Services
+    { icon: Church, labelKey: "onlinePujaBooking", defaultLabel: "Puja Booking", href: "/online-puja" },
+    { icon: DonationIcon, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/ehundi" },
     { icon: Calendar, labelKey: "bookEvents", defaultLabel: "Book Events", href: "/events" },
     { icon: DollarSign, labelKey: "paymentHistory", defaultLabel: "Payment History", href: "/payments" },
     { icon: Download, labelKey: "downloads", defaultLabel: "Downloads", href: "/downloads" },
@@ -211,7 +233,7 @@ export default function HomePage() {
           <h2 className="text-2xl font-bold mb-8 text-orange-800 text-center">
             <TranslatedText textKey="quickLinks" defaultText="Quick Links" />
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             {quickLinks.map((link, index) => {
               const Icon = link.icon;
               return (
