@@ -21,7 +21,9 @@ import {
   Calendar,
   DollarSign,
   Download,
-  ExternalLink
+  ExternalLink,
+  Coins,
+  Building2
 } from "lucide-react";
 import {
   Table,
@@ -133,9 +135,11 @@ export default function HomePage() {
   }
 
   const quickLinks: QuickLink[] = [
-    { icon: FileText, labelKey: "onlineServices", defaultLabel: "Online Services", href: "/services" },
+    { icon: FileText, labelKey: "quickLinksOnlineServices", defaultLabel: "Online Seva", href: "/services" },
     { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
     { icon: Heart, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
+    { icon: Coins, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/ehundi" },
+    { icon: Building2, labelKey: "kalyanavedika", defaultLabel: "Kalyanavedika", href: "/kalyanavedika" },
     { icon: Calendar, labelKey: "bookEvents", defaultLabel: "Book Events", href: "/events" },
     { icon: DollarSign, labelKey: "paymentHistory", defaultLabel: "Payment History", href: "/payments" },
     { icon: Download, labelKey: "downloads", defaultLabel: "Downloads", href: "/downloads" },
@@ -203,7 +207,7 @@ export default function HomePage() {
           <h2 className="text-2xl font-bold mb-8 text-orange-800 text-center">
             <TranslatedText textKey="quickLinks" defaultText="Quick Links" />
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-5">
             {quickLinks.map((link, index) => {
               const Icon = link.icon;
               return (
