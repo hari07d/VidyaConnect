@@ -92,8 +92,10 @@ export default function GalleryPage() {
   const videoCategories = Array.from(new Set(videoItems.map(item => item.category)));
   const allCategories = Array.from(new Set([...photoCategories, ...videoCategories]));
 
-  const GalleryGrid = ({ items, type }: { items: any[], type: "photos" | "videos" }) => (
-    <div className={`grid gap-6 ${viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1"}`}>
+  const GalleryGrid = ({ items, type }: { items: any[], type: "photos" | "videos" }) => {
+    console.log(`GalleryGrid - type: ${type}, items count: ${items.length}`, items);
+    return (
+      <div className={`grid gap-6 ${viewMode === "grid" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "grid-cols-1"}`}>
       <AnimatePresence>
         {items.map((item, index) => (
           <motion.div
@@ -190,8 +192,9 @@ export default function GalleryPage() {
           </motion.div>
         ))}
       </AnimatePresence>
-    </div>
-  );
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-yellow-50">
@@ -321,7 +324,17 @@ export default function GalleryPage() {
           </TabsContent>
 
           <TabsContent value="videos" className="mt-0">
-            {filteredVideoItems.length > 0 ? (
+            {isLoadingVideos ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="animate-pulse">
+                    <div className="bg-gray-300 aspect-video rounded-lg mb-4"></div>
+                    <div className="h-4 bg-gray-300 rounded mb-2"></div>
+                    <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredVideoItems.length > 0 ? (
               <GalleryGrid items={filteredVideoItems} type="videos" />
             ) : (
               <div className="text-center py-12">
