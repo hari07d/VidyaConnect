@@ -186,22 +186,6 @@ export default function OnlineServicesPage() {
                 />
                 
                 <ServiceCard
-                  title="Personal Prayer Sevas"
-                  description="Individual prayers for health, prosperity, education success, and family welfare"
-                  icon={Flower}
-                  href="/seva-booking?category=personal"
-                  isPremium={false}
-                />
-                
-                <ServiceCard
-                  title="Abhisheka Sevas"
-                  description="Sacred consecration ceremonies with milk, honey, and holy water offerings"
-                  icon={Flame}
-                  href="/seva-booking?category=abhisheka"
-                  isPremium={true}
-                />
-                
-                <ServiceCard
                   title="Vedic Chanting Sevas"
                   description="Sponsor sacred mantras, slokas, and Vedic hymn recitations by temple priests"
                   icon={BookOpen}
@@ -215,23 +199,6 @@ export default function OnlineServicesPage() {
                   icon={Wheat}
                   href="/seva-booking?category=naivedya"
                   isPremium={false}
-                />
-                
-                <ServiceCard
-                  title="Flower Decoration Sevas"
-                  description="Sponsor beautiful flower garlands and decorations for the temple deity"
-                  icon={Flower2}
-                  href="/seva-booking?category=decoration"
-                  isPremium={false}
-                />
-                
-                <ServiceCard
-                  title="Midnight Special Sevas"
-                  description="Participate in special late-night prayers and meditation sessions"
-                  icon={Moon}
-                  href="/seva-booking?category=midnight"
-                  isPremium={true}
-                  isNew={true}
                 />
               </div>
 
@@ -343,22 +310,6 @@ export default function OnlineServicesPage() {
                 />
                 
                 <ServiceCard
-                  title="Abhisheka Sevas"
-                  description="Sacred consecration ceremonies with milk, honey, and holy water offerings"
-                  icon={Flame}
-                  href="/seva-booking?category=abhisheka"
-                  isPremium={true}
-                />
-                
-                <ServiceCard
-                  title="Personal Prayer Sevas"
-                  description="Individual prayers for health, prosperity, education success, and family welfare"
-                  icon={Flower}
-                  href="/seva-booking?category=personal"
-                  isPremium={false}
-                />
-                
-                <ServiceCard
                   title="Vedic Chanting Sevas"
                   description="Sponsor sacred mantras, slokas, and Vedic hymn recitations by temple priests"
                   icon={BookOpen}
@@ -372,15 +323,6 @@ export default function OnlineServicesPage() {
                   icon={Crown}
                   href="/seva-booking?category=festival"
                   isPremium={true}
-                />
-                
-                <ServiceCard
-                  title="Midnight Special Sevas"
-                  description="Participate in special late-night prayers and meditation sessions"
-                  icon={Moon}
-                  href="/seva-booking?category=midnight"
-                  isPremium={true}
-                  isNew={true}
                 />
                 
                 <ServiceCard

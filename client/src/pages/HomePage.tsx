@@ -156,12 +156,8 @@ export default function HomePage() {
     // Seva Categories
     { icon: Sun, labelKey: "dailyPujaSevas", defaultLabel: "Daily Puja", href: "/seva-booking?category=daily-puja" },
     { icon: Crown, labelKey: "specialOccasionSevas", defaultLabel: "Festival Sevas", href: "/seva-booking?category=festival" },
-    { icon: Flower, labelKey: "personalPrayerSevas", defaultLabel: "Personal Prayer", href: "/seva-booking?category=personal" },
-    { icon: Flame, labelKey: "abhishekaSevas", defaultLabel: "Abhisheka", href: "/seva-booking?category=abhisheka" },
     { icon: BookOpen, labelKey: "vedicChantingSevas", defaultLabel: "Vedic Chanting", href: "/seva-booking?category=chanting" },
     { icon: Wheat, labelKey: "foodOfferingSevas", defaultLabel: "Food Offering", href: "/seva-booking?category=naivedya" },
-    { icon: Flower2, labelKey: "flowerDecorationSevas", defaultLabel: "Decoration", href: "/seva-booking?category=decoration" },
-    { icon: Moon, labelKey: "midnightSpecialSevas", defaultLabel: "Midnight Seva", href: "/seva-booking?category=midnight" },
     
     // Administrative Services
     { icon: Church, labelKey: "onlinePujaBooking", defaultLabel: "Puja Booking", href: "/online-puja" },
