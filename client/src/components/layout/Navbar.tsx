@@ -230,7 +230,7 @@ export default function Navbar() {
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/gallery">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="gallery" defaultText="Gallery" />
+                      <TranslatedText textKey="Gallery" defaultText="Gallery" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
