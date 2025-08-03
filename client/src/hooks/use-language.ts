@@ -191,7 +191,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     // Navigation
     home: 'Home',
     aboutUs: 'About Us',
-    navOnlineServices: 'Online Services',
+    navOnlineServices: 'Online Seva',
     liveStream: 'Live Stream',
     temples: 'Temples',
     socialService: 'Social Service',
@@ -350,7 +350,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
 
     home: 'ಮುಖಪುಟ',
     aboutUs: 'ನಮ್ಮ ಬಗ್ಗೆ',
-    navOnlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆಗಳು',
+    navOnlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆ',
     temples: 'ದೇವಾಲಯಗಳು',
     socialService: 'ಸಾಮಾಜಿಕ ಸೇವೆ',
     sevaHistory: 'ಸೇವಾ ಇತಿಹಾಸ',
@@ -397,7 +397,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     
     // Quick Links Section
     quickLinks: 'ತ್ವರಿತ ಲಿಂಕ್‌ಗಳು',
-    quickLinksOnlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆಗಳು',
+    quickLinksOnlineServices: 'ಆನ್‌ಲೈನ್ ಸೇವೆ',
     templeInformation: 'ದೇವಾಲಯದ ಮಾಹಿತಿ',
     donations: 'ದಾನಗಳು',
     bookEvents: 'ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಬುಕ್ ಮಾಡಿ',
@@ -497,7 +497,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
 
     home: 'హోమ్',
     aboutUs: 'మా గురించి',
-    navOnlineServices: 'ఆన్‌లైన్ సేవలు',
+    navOnlineServices: 'ఆన్‌లైన్ సేవ',
     liveStream: 'లైవ్ స్ట్రీమ్',
     temples: 'దేవాలయాలు',
     socialService: 'సామాజిక సేవ',
@@ -538,7 +538,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     
     // Quick Links Section
     quickLinks: 'త్వరిత లింకులు',
-    quickLinksOnlineServices: 'ఆన్‌లైన్ సేవలు',
+    quickLinksOnlineServices: 'ఆన్‌లైన్ సేవ',
     templeInformation: 'దేవాలయ సమాచారం',
     donations: 'విరాళాలు',
     bookEvents: 'కార్యక్రమాలను బుక్ చేయండి',
@@ -608,7 +608,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
 
     home: 'முகப்பு',
     aboutUs: 'எங்களை பற்றி',
-    navOnlineServices: 'ஆன்லைன் சேவைகள்',
+    navOnlineServices: 'ஆன்லைன் சேவை',
     liveStream: 'நேரலை',
     temples: 'கோயில்கள்',
     socialService: 'சமூக சேவை',
@@ -649,7 +649,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     
     // Quick Links Section
     quickLinks: 'விரைவு இணைப்புகள்',
-    quickLinksOnlineServices: 'ஆன்லைன் சேவைகள்',
+    quickLinksOnlineServices: 'ஆன்லைன் சேவை',
     templeInformation: 'கோயில் தகவல்',
     donations: 'நன்கொடைகள்',
     bookEvents: 'நிகழ்வுகளை பதிவு செய்யவும்',
@@ -719,7 +719,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
 
     home: 'मुख्यपृष्ठ',
     aboutUs: 'हमारे बारे में',
-    navOnlineServices: 'ऑनलाइन सेवाएं',
+    navOnlineServices: 'ऑनलाइन सेवा',
     liveStream: 'लाइव स्ट्रीम',
     temples: 'मंदिर',
     socialService: 'समाज सेवा',
@@ -760,7 +760,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     
     // Quick Links Section
     quickLinks: 'त्वरित लिंक',
-    quickLinksOnlineServices: 'ऑनलाइन सेवाएं',
+    quickLinksOnlineServices: 'ऑनलाइन सेवा',
     templeInformation: 'मंदिर की जानकारी',
     donations: 'दान',
     bookEvents: 'कार्यक्रम बुक करें',
@@ -830,7 +830,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
 
     home: 'मुख्यपृष्ठम्',
     aboutUs: 'अस्माकं विषये',
-    navOnlineServices: 'अन्तर्जालीय-सेवाः',
+    navOnlineServices: 'अन्तर्जालीय-सेवा',
     liveStream: 'साक्षात्-प्रसारणम्',
     temples: 'देवालयाः',
     socialService: 'समाज-सेवा',
@@ -871,7 +871,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     
     // Quick Links Section
     quickLinks: 'शीघ्र-संयोजनानि',
-    quickLinksOnlineServices: 'अन्तर्जालीय-सेवाः',
+    quickLinksOnlineServices: 'अन्तर्जालीय-सेवा',
     templeInformation: 'देवालय-सूचना',
     donations: 'दानम्',
     bookEvents: 'कार्यक्रमान् आरक्षयतु',
