@@ -7,6 +7,7 @@ import HeroSection from "@/components/HeroSection";
 import TranslatedText from "@/components/TranslatedText";
 import { useLanguage } from "@/hooks/use-language";
 import { SevaIcon } from "@/components/icons/SevaIcon";
+import { DonationIcon } from "@/components/icons/DonationIcon";
 import {
   CalendarDays,
   BookOpen,
@@ -139,7 +140,7 @@ export default function HomePage() {
     { icon: SevaIcon, labelKey: "quickLinksOnlineServices", defaultLabel: "Online Seva", href: "/services" },
     { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
     { icon: Heart, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
-    { icon: Coins, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/ehundi" },
+    { icon: DonationIcon, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/ehundi" },
     { icon: Building2, labelKey: "kalyanavedika", defaultLabel: "Kalyanavedika", href: "/kalyanavedika" },
     { icon: Calendar, labelKey: "bookEvents", defaultLabel: "Book Events", href: "/events" },
     { icon: DollarSign, labelKey: "paymentHistory", defaultLabel: "Payment History", href: "/payments" },
