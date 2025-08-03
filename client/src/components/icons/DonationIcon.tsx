@@ -4,7 +4,7 @@ interface DonationIconProps {
   className?: string;
 }
 
-export const DonationIcon: React.FC<DonationIconProps> = ({ className = "h-6 w-6" }) => {
+export const DonationIcon: React.FC<DonationIconProps> = ({ className = "h-8 w-8" }) => {
   return (
     <svg
       className={className}

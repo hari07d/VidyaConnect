@@ -4,7 +4,7 @@ interface OnlineSevaIconProps {
   className?: string;
 }
 
-export const OnlineSevaIcon: React.FC<OnlineSevaIconProps> = ({ className = "h-6 w-6" }) => {
+export const OnlineSevaIcon: React.FC<OnlineSevaIconProps> = ({ className = "h-8 w-8" }) => {
   return (
     <svg
       className={className}

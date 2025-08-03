@@ -222,7 +222,7 @@ export default function HomePage() {
 
                     <CardContent className="p-4 text-center relative z-10 flex flex-col items-center">
                       <div className="bg-white rounded-full p-3 shadow-sm group-hover:shadow-md transition-all mb-3 group-hover:bg-orange-50">
-                        <Icon className="h-6 w-6 text-orange-600" />
+                        <Icon className="h-8 w-8 text-orange-600" />
                       </div>
                       <p className="text-sm font-medium text-orange-800 group-hover:text-orange-700">
                         <TranslatedText textKey={link.labelKey} defaultText={link.defaultLabel} />
