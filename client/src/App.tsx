@@ -279,6 +279,7 @@ function Router() {
                   <Route path="/fitness" component={FitnessPage} />
 
                   <Route path="/online-services" component={OnlineServicesPage} />
+                  <Route path="/services" component={OnlineServicesPage} />
                   <Route path="/online-puja" component={OnlinePujaBookingPage} />
                   <Route path="/seva-booking" component={SevaBookingPage} />
                   <Route path="/seva-booking/:id">
