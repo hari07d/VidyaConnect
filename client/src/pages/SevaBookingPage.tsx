@@ -48,8 +48,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
-import { CalendarIcon, Clock, Church, Search, Users, Filter } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { format, addDays, isSameDay, startOfWeek, endOfWeek, eachDayOfInterval } from "date-fns";
+import { CalendarIcon, Clock, Church, Search, Users, Filter, Calendar as CalendarLucide, CheckCircle } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 
 const bookingFormSchema = insertSevaBookingSchema.extend({
@@ -67,6 +68,42 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
   const { toast } = useToast();
   const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  
+  // Calendar and slot management state
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date | null>(null);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null);
+  const [currentWeek, setCurrentWeek] = useState(new Date());
+  
+  // Generate available time slots for seva bookings
+  const timeSlots = [
+    { time: "06:00 AM", label: "Morning Aarti", available: true },
+    { time: "07:00 AM", label: "Suprabhatam", available: true },
+    { time: "08:30 AM", label: "Morning Puja", available: true },
+    { time: "12:00 PM", label: "Madhyahna Aarti", available: true },
+    { time: "06:30 PM", label: "Evening Aarti", available: true },
+    { time: "07:30 PM", label: "Sandhya Vandana", available: true },
+    { time: "08:00 PM", label: "Night Puja", available: false },
+    { time: "09:00 PM", label: "Shayana Aarti", available: true },
+  ];
+  
+  // Get current week days
+  const getWeekDays = (startDate: Date) => {
+    const start = startOfWeek(startDate, { weekStartsOn: 0 }); // Sunday start
+    const end = endOfWeek(startDate, { weekStartsOn: 0 });
+    return eachDayOfInterval({ start, end });
+  };
+  
+  // Handle slot selection
+  const handleSlotSelection = (date: Date, timeSlot: string) => {
+    setSelectedCalendarDate(date);
+    setSelectedTimeSlot(timeSlot);
+    // Update form with selected date and time
+    form.setValue("sevaDate", date);
+    const selectedSlot = timeSlots.find(slot => slot.time === timeSlot);
+    if (selectedSlot) {
+      form.setValue("sevaTime", selectedSlot.label);
+    }
+  };
 
   // Fetch seva groups
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
@@ -308,8 +345,226 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main content - Seva items listing */}
+          {/* Main content - Seva items listing and calendar */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Seva Slot Calendar Section */}
+            <Card className="border-orange-100 bg-gradient-to-b from-white to-amber-50/30 overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-400 to-amber-500"></div>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-xl text-orange-800 flex items-center">
+                  <span className="bg-orange-100 p-1.5 rounded-full mr-2">
+                    <CalendarLucide className="h-5 w-5 text-orange-700" />
+                  </span>
+                  Seva Slot Calendar
+                </CardTitle>
+                <CardDescription>
+                  Select your preferred date and time slot for the seva
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Tabs defaultValue="calendar" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 bg-orange-50 border border-orange-100">
+                    <TabsTrigger value="calendar" className="data-[state=active]:bg-orange-500 data-[state=active]:text-white">
+                      <CalendarLucide className="h-4 w-4 mr-2" />
+                      Calendar View
+                    </TabsTrigger>
+                    <TabsTrigger value="weekly" className="data-[state=active]:bg-orange-500 data-[state=active]:text-white">
+                      <Clock className="h-4 w-4 mr-2" />
+                      Weekly Slots
+                    </TabsTrigger>
+                  </TabsList>
+                  
+                  <TabsContent value="calendar" className="mt-4">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      {/* Month Calendar */}
+                      <div className="space-y-4">
+                        <h3 className="font-medium text-orange-800 flex items-center">
+                          <CalendarLucide className="h-4 w-4 mr-2" />
+                          Select Date
+                        </h3>
+                        <div className="border border-orange-100 rounded-lg p-4 bg-white">
+                          <Calendar
+                            mode="single"
+                            selected={selectedCalendarDate}
+                            onSelect={(date) => {
+                              if (date) {
+                                setSelectedCalendarDate(date);
+                                form.setValue("sevaDate", date);
+                              }
+                            }}
+                            disabled={(date) => date < new Date()}
+                            className="rounded-md"
+                            classNames={{
+                              day_selected: "bg-orange-500 text-white hover:bg-orange-600",
+                              day_today: "bg-orange-100 text-orange-800",
+                            }}
+                          />
+                        </div>
+                      </div>
+                      
+                      {/* Time Slots for Selected Date */}
+                      <div className="space-y-4">
+                        <h3 className="font-medium text-orange-800 flex items-center">
+                          <Clock className="h-4 w-4 mr-2" />
+                          Available Time Slots
+                          {selectedCalendarDate && (
+                            <span className="ml-2 text-sm text-orange-600">
+                              for {format(selectedCalendarDate, "MMM dd")}
+                            </span>
+                          )}
+                        </h3>
+                        <div className="grid grid-cols-1 gap-2 max-h-80 overflow-y-auto">
+                          {timeSlots.map((slot) => (
+                            <Button
+                              key={slot.time}
+                              variant={selectedTimeSlot === slot.time ? "default" : "outline"}
+                              disabled={!slot.available || !selectedCalendarDate}
+                              className={`w-full justify-between p-3 h-auto ${
+                                selectedTimeSlot === slot.time
+                                  ? "bg-orange-500 hover:bg-orange-600 text-white"
+                                  : "border-orange-200 text-orange-700 hover:bg-orange-50"
+                              } ${!slot.available ? "opacity-50" : ""}`}
+                              onClick={() => {
+                                if (selectedCalendarDate && slot.available) {
+                                  handleSlotSelection(selectedCalendarDate, slot.time);
+                                }
+                              }}
+                            >
+                              <div className="flex flex-col items-start">
+                                <span className="font-medium">{slot.time}</span>
+                                <span className="text-xs opacity-80">{slot.label}</span>
+                              </div>
+                              {selectedTimeSlot === slot.time && (
+                                <CheckCircle className="h-4 w-4" />
+                              )}
+                              {!slot.available && (
+                                <span className="text-xs text-red-500">Booked</span>
+                              )}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </TabsContent>
+                  
+                  <TabsContent value="weekly" className="mt-4">
+                    <div className="space-y-4">
+                      {/* Week Navigation */}
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-medium text-orange-800 flex items-center">
+                          <CalendarLucide className="h-4 w-4 mr-2" />
+                          Week of {format(startOfWeek(currentWeek, { weekStartsOn: 0 }), "MMM dd, yyyy")}
+                        </h3>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCurrentWeek(addDays(currentWeek, -7))}
+                            className="border-orange-200 text-orange-700 hover:bg-orange-50"
+                          >
+                            ← Previous
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCurrentWeek(addDays(currentWeek, 7))}
+                            className="border-orange-200 text-orange-700 hover:bg-orange-50"
+                          >
+                            Next →
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      {/* Weekly Grid */}
+                      <div className="border border-orange-100 rounded-lg overflow-hidden bg-white">
+                        <div className="grid grid-cols-8 divide-x divide-orange-100">
+                          {/* Header */}
+                          <div className="p-3 bg-orange-50 text-center font-medium text-orange-800 text-sm">
+                            Time
+                          </div>
+                          {getWeekDays(currentWeek).map((day) => (
+                            <div key={day.toISOString()} className="p-3 bg-orange-50 text-center">
+                              <div className="font-medium text-orange-800 text-sm">
+                                {format(day, "EEE")}
+                              </div>
+                              <div className="text-xs text-orange-600">
+                                {format(day, "dd")}
+                              </div>
+                            </div>
+                          ))}
+                          
+                          {/* Time Slots Grid */}
+                          {timeSlots.map((slot) => (
+                            <div key={slot.time} className="contents">
+                              <div className="p-3 bg-orange-50/50 text-center text-sm text-orange-700 font-medium border-t border-orange-100">
+                                <div>{slot.time}</div>
+                                <div className="text-xs text-orange-600">{slot.label}</div>
+                              </div>
+                              {getWeekDays(currentWeek).map((day) => {
+                                const isPast = day < new Date();
+                                const isSelected = selectedCalendarDate && isSameDay(day, selectedCalendarDate) && selectedTimeSlot === slot.time;
+                                
+                                return (
+                                  <div
+                                    key={`${day.toISOString()}-${slot.time}`}
+                                    className="p-2 border-t border-orange-100 min-h-[60px] relative"
+                                  >
+                                    <Button
+                                      variant={isSelected ? "default" : "ghost"}
+                                      size="sm"
+                                      disabled={isPast || !slot.available}
+                                      className={`w-full h-full text-xs ${
+                                        isSelected
+                                          ? "bg-orange-500 hover:bg-orange-600 text-white"
+                                          : slot.available && !isPast
+                                          ? "border border-orange-200 text-orange-700 hover:bg-orange-50"
+                                          : "opacity-30"
+                                      }`}
+                                      onClick={() => {
+                                        if (slot.available && !isPast) {
+                                          handleSlotSelection(day, slot.time);
+                                        }
+                                      }}
+                                    >
+                                      {slot.available && !isPast ? (
+                                        isSelected ? (
+                                          <CheckCircle className="h-3 w-3" />
+                                        ) : (
+                                          "Available"
+                                        )
+                                      ) : isPast ? (
+                                        "Past"
+                                      ) : (
+                                        "Booked"
+                                      )}
+                                    </Button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {/* Selected Slot Display */}
+                      {selectedCalendarDate && selectedTimeSlot && (
+                        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="font-medium text-orange-800">Selected Slot</p>
+                              <p className="text-sm text-orange-600">
+                                {format(selectedCalendarDate, "EEEE, MMMM dd, yyyy")} at {selectedTimeSlot}
+                              </p>
+                            </div>
+                            <CheckCircle className="h-6 w-6 text-green-500" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-orange-50 p-4 rounded-lg shadow-sm border border-orange-100">
               <h2 className="text-2xl font-bold text-orange-800 flex items-center">
                 <span className="bg-orange-100 p-2 rounded-full mr-2">
