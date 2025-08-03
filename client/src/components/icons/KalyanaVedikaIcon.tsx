@@ -4,7 +4,7 @@ interface KalyanaVedikaIconProps {
   className?: string;
 }
 
-export const KalyanaVedikaIcon: React.FC<KalyanaVedikaIconProps> = ({ className = "h-10 w-10" }) => {
+export const KalyanaVedikaIcon: React.FC<KalyanaVedikaIconProps> = ({ className = "h-12 w-12" }) => {
   return (
     <svg
       className={className}
@@ -13,17 +13,17 @@ export const KalyanaVedikaIcon: React.FC<KalyanaVedikaIconProps> = ({ className 
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        {/* Gradients for modern look */}
+        {/* Enhanced gradients for better visibility */}
         <radialGradient id="flameGradientKalyana" cx="50%" cy="20%" r="80%">
           <stop offset="0%" stopColor="#DC2626" stopOpacity="1" />
-          <stop offset="50%" stopColor="#EF4444" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#F87171" stopOpacity="0.7" />
+          <stop offset="50%" stopColor="#EF4444" stopOpacity="1" />
+          <stop offset="100%" stopColor="#F87171" stopOpacity="0.9" />
         </radialGradient>
         
         <linearGradient id="platformGradientKalyana" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#7C3AED" stopOpacity="1" />
-          <stop offset="50%" stopColor="#8B5CF6" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#A78BFA" stopOpacity="0.8" />
+          <stop offset="0%" stopColor="#6D28D9" stopOpacity="1" />
+          <stop offset="50%" stopColor="#7C3AED" stopOpacity="1" />
+          <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.95" />
         </linearGradient>
         
         <radialGradient id="backgroundGlow" cx="50%" cy="50%" r="60%">
@@ -45,42 +45,50 @@ export const KalyanaVedikaIcon: React.FC<KalyanaVedikaIconProps> = ({ className 
         </filter>
       </defs>
       
-      {/* Background glow effect */}
-      <circle cx="60" cy="60" r="50" fill="url(#backgroundGlow)" opacity="0.6"/>
+      {/* Enhanced background glow effect */}
+      <circle cx="60" cy="60" r="50" fill="url(#backgroundGlow)" opacity="0.8"/>
+      <circle cx="60" cy="60" r="45" fill="white" opacity="0.1"/>
       
-      {/* Main platform base - bottom tier */}
+      {/* Enhanced platform base - bottom tier with stronger visibility */}
       <rect
-        x="25"
-        y="70"
-        width="70"
-        height="12"
-        rx="6"
+        x="22"
+        y="68"
+        width="76"
+        height="14"
+        rx="7"
         fill="url(#platformGradientKalyana)"
         filter="url(#dropShadowKalyana)"
+        stroke="white"
+        strokeWidth="0.5"
+        strokeOpacity="0.3"
       />
       
-      {/* Middle platform tier */}
+      {/* Enhanced middle platform tier */}
       <rect
-        x="30"
-        y="60"
-        width="60"
-        height="12"
-        rx="6"
+        x="28"
+        y="56"
+        width="64"
+        height="14"
+        rx="7"
         fill="url(#platformGradientKalyana)"
         filter="url(#dropShadowKalyana)"
-        opacity="0.95"
+        stroke="white"
+        strokeWidth="0.5"
+        strokeOpacity="0.4"
       />
       
-      {/* Top platform tier */}
+      {/* Enhanced top platform tier */}
       <rect
-        x="35"
-        y="50"
-        width="50"
-        height="12"
-        rx="6"
+        x="34"
+        y="44"
+        width="52"
+        height="14"
+        rx="7"
         fill="url(#platformGradientKalyana)"
         filter="url(#dropShadowKalyana)"
-        opacity="0.9"
+        stroke="white"
+        strokeWidth="0.5"
+        strokeOpacity="0.5"
       />
       
       {/* Platform decorative details */}
@@ -112,11 +120,14 @@ export const KalyanaVedikaIcon: React.FC<KalyanaVedikaIconProps> = ({ className 
         opacity="0.3"
       />
       
-      {/* Sacred flame - main flame */}
+      {/* Enhanced sacred flame - larger and more prominent */}
       <path
-        d="M60 25 C58 30, 55 35, 53 42 C52 48, 52 54, 55 58 C58 62, 62 65, 60 65 C58 65, 62 62, 65 58 C68 54, 68 48, 67 42 C65 35, 62 30, 60 25 Z"
+        d="M60 20 C58 26, 54 32, 52 40 C50 48, 50 56, 54 61 C58 66, 63 69, 60 69 C57 69, 62 66, 66 61 C70 56, 70 48, 68 40 C66 32, 62 26, 60 20 Z"
         fill="url(#flameGradientKalyana)"
         filter="url(#innerGlowKalyana)"
+        stroke="#DC2626"
+        strokeWidth="0.5"
+        strokeOpacity="0.3"
       />
       
       {/* Inner flame layers for depth */}
