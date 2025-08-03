@@ -69,7 +69,10 @@ export default function GalleryPage() {
   // Fetch videos from the API
   const { data: videoItems = [], isLoading: isLoadingVideos } = useQuery<VideoItem[]>({
     queryKey: ["/api/videos"],
-    select: (data) => data || []
+    select: (data) => {
+      console.log("Raw video data from API:", data);
+      return data || [];
+    }
   });
 
   // Filter functions
@@ -86,6 +89,8 @@ export default function GalleryPage() {
     const matchesCategory = selectedCategory === "all" || item.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
+
+
 
   // Get unique categories
   const photoCategories = Array.from(new Set(galleryItems.map(item => item.category)));
