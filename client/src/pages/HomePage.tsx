@@ -139,7 +139,7 @@ export default function HomePage() {
   const quickLinks: QuickLink[] = [
     { icon: SevaIcon, labelKey: "quickLinksOnlineServices", defaultLabel: "Online Seva", href: "/services" },
     { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
-    { icon: Heart, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
+    { icon: DonationIcon, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
     { icon: DonationIcon, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/ehundi" },
     { icon: Building2, labelKey: "kalyanavedika", defaultLabel: "Kalyanavedika", href: "/kalyanavedika" },
     { icon: Calendar, labelKey: "bookEvents", defaultLabel: "Book Events", href: "/events" },
