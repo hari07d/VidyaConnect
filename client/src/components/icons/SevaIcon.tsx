@@ -8,81 +8,130 @@ export const SevaIcon: React.FC<SevaIconProps> = ({ className = "h-6 w-6" }) => 
   return (
     <svg
       className={className}
-      viewBox="0 0 100 100"
+      viewBox="0 0 120 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Gradient definitions for better visual quality */}
       <defs>
-        <linearGradient id="flameGradient" x1="50%" y1="0%" x2="50%" y2="100%">
+        {/* Advanced gradients for modern look */}
+        <radialGradient id="flameGradient" cx="50%" cy="30%" r="70%">
           <stop offset="0%" stopColor="currentColor" stopOpacity="1" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0.7" />
-        </linearGradient>
+          <stop offset="40%" stopColor="currentColor" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0.4" />
+        </radialGradient>
+        
         <linearGradient id="handGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0.6" />
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="currentColor" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0.65" />
         </linearGradient>
+        
+        <radialGradient id="glowGradient" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+        </radialGradient>
+
+        {/* Advanced shadow filters */}
+        <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" floodOpacity="0.2"/>
+        </filter>
+        
+        <filter id="innerGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="1" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
       </defs>
       
-      {/* Left hand - more detailed and curved */}
+      {/* Background glow effect */}
+      <circle cx="60" cy="60" r="45" fill="url(#glowGradient)" opacity="0.6"/>
+      
+      {/* Left hand - anatomically correct and detailed */}
       <path
-        d="M15 68C15 62 18 58 22 58L32 58C35 58 38 60 40 63L42 66C43 68 42 70 40 71L38 72C36 73 34 72 33 70L32 68C31 66 29 65 27 65L22 65C19 65 17 67 17 70L17 78C17 81 19 83 22 83L27 83C29 83 31 82 32 80L33 78C34 76 36 75 38 76L40 77C42 78 43 80 42 82L40 85C38 88 35 90 32 90L22 90C18 90 15 87 15 83L15 68Z"
+        d="M20 75 C20 68, 24 62, 30 62 L42 62 C46 62, 50 65, 52 69 L54 73 C55 76, 54 78, 52 79 L50 80 C47 81, 45 80, 44 77 L43 75 C42 72, 39 70, 36 70 L30 70 C26 70, 24 73, 24 77 L24 87 C24 91, 26 93, 30 93 L36 93 C39 93, 42 92, 43 89 L44 86 C45 83, 47 82, 50 83 L52 84 C54 85, 55 88, 54 91 L52 95 C50 99, 46 102, 42 102 L30 102 C24 102, 20 98, 20 92 Z"
         fill="url(#handGradient)"
         stroke="currentColor"
-        strokeWidth="0.5"
-        strokeOpacity="0.3"
-      />
-      
-      {/* Right hand - more detailed and curved */}
-      <path
-        d="M85 68C85 62 82 58 78 58L68 58C65 58 62 60 60 63L58 66C57 68 58 70 60 71L62 72C64 73 66 72 67 70L68 68C69 66 71 65 73 65L78 65C81 65 83 67 83 70L83 78C83 81 81 83 78 83L73 83C71 83 69 82 68 80L67 78C66 76 64 75 62 76L60 77C58 78 57 80 58 82L60 85C62 88 65 90 68 90L78 90C82 90 85 87 85 83L85 68Z"
-        fill="url(#handGradient)"
-        stroke="currentColor"
-        strokeWidth="0.5"
-        strokeOpacity="0.3"
-      />
-      
-      {/* Main flame - higher quality with multiple layers */}
-      <path
-        d="M50 12C48 15 45 20 43 27C42 32 42 37 44 41C46 45 49 47 50 47C51 47 54 45 56 41C58 37 58 32 57 27C55 20 52 15 50 12Z"
-        fill="url(#flameGradient)"
-        stroke="currentColor"
-        strokeWidth="0.3"
+        strokeWidth="0.8"
         strokeOpacity="0.2"
+        filter="url(#dropShadow)"
       />
       
-      {/* Inner flame highlight */}
+      {/* Right hand - mirror of left hand */}
       <path
-        d="M50 18C49 21 47 25 46 29C45 32 45 35 46 37C47 39 49 40 50 40C51 40 53 39 54 37C55 35 55 32 54 29C53 25 51 21 50 18Z"
+        d="M100 75 C100 68, 96 62, 90 62 L78 62 C74 62, 70 65, 68 69 L66 73 C65 76, 66 78, 68 79 L70 80 C73 81, 75 80, 76 77 L77 75 C78 72, 81 70, 84 70 L90 70 C94 70, 96 73, 96 77 L96 87 C96 91, 94 93, 90 93 L84 93 C81 93, 78 92, 77 89 L76 86 C75 83, 73 82, 70 83 L68 84 C66 85, 65 88, 66 91 L68 95 C70 99, 74 102, 78 102 L90 102 C96 102, 100 98, 100 92 Z"
+        fill="url(#handGradient)"
+        stroke="currentColor"
+        strokeWidth="0.8"
+        strokeOpacity="0.2"
+        filter="url(#dropShadow)"
+      />
+      
+      {/* Sacred flame - multiple layers for depth */}
+      <path
+        d="M60 15 C57 20, 52 28, 50 38 C49 45, 49 52, 52 58 C55 64, 59 67, 60 67 C61 67, 65 64, 68 58 C71 52, 71 45, 70 38 C68 28, 63 20, 60 15 Z"
+        fill="url(#flameGradient)"
+        filter="url(#innerGlow)"
+      />
+      
+      {/* Flame outer layer */}
+      <path
+        d="M60 18 C58 22, 55 28, 54 35 C53 40, 53 45, 55 49 C57 53, 59 55, 60 55 C61 55, 63 53, 65 49 C67 45, 67 40, 66 35 C65 28, 62 22, 60 18 Z"
+        fill="currentColor"
+        opacity="0.6"
+      />
+      
+      {/* Flame inner core */}
+      <path
+        d="M60 25 C59 28, 57 32, 56 36 C56 39, 56 42, 57 44 C58 46, 59 47, 60 47 C61 47, 62 46, 63 44 C64 42, 64 39, 64 36 C63 32, 61 28, 60 25 Z"
         fill="currentColor"
         opacity="0.4"
       />
       
-      {/* Flame core */}
-      <ellipse
-        cx="50"
-        cy="35"
-        rx="2"
-        ry="4"
-        fill="white"
-        opacity="0.6"
+      {/* Bright flame center */}
+      <ellipse cx="60" cy="40" rx="2.5" ry="6" fill="white" opacity="0.8"/>
+      <ellipse cx="60" cy="38" rx="1" ry="3" fill="white" opacity="1"/>
+      
+      {/* Energy connecting hands to flame */}
+      <path
+        d="M42 80 C48 75, 52 70, 56 65 C57 64, 58 63, 60 63 C62 63, 63 64, 64 65 C68 70, 72 75, 78 80"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeOpacity="0.4"
+        fill="none"
+        strokeLinecap="round"
+        filter="url(#innerGlow)"
       />
       
-      {/* Connection between hands and flame - representing offering */}
+      {/* Sacred geometry - subtle lotus petals around flame */}
       <path
-        d="M35 70C38 65 42 60 46 55C47 54 48 53 50 53C52 53 53 54 54 55C58 60 62 65 65 70"
+        d="M50 55 C52 50, 55 48, 60 48 C65 48, 68 50, 70 55"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1"
         strokeOpacity="0.3"
         fill="none"
         strokeLinecap="round"
       />
+      <path
+        d="M52 58 C54 53, 57 51, 60 51 C63 51, 66 53, 68 58"
+        stroke="currentColor"
+        strokeWidth="0.8"
+        strokeOpacity="0.25"
+        fill="none"
+        strokeLinecap="round"
+      />
       
-      {/* Small decorative dots representing blessings/energy */}
-      <circle cx="40" cy="50" r="1" fill="currentColor" opacity="0.4" />
-      <circle cx="60" cy="50" r="1" fill="currentColor" opacity="0.4" />
-      <circle cx="46" cy="47" r="0.8" fill="currentColor" opacity="0.3" />
-      <circle cx="54" cy="47" r="0.8" fill="currentColor" opacity="0.3" />
+      {/* Spiritual energy dots - representing divine blessings */}
+      <circle cx="45" cy="60" r="1.5" fill="currentColor" opacity="0.5" filter="url(#innerGlow)"/>
+      <circle cx="75" cy="60" r="1.5" fill="currentColor" opacity="0.5" filter="url(#innerGlow)"/>
+      <circle cx="52" cy="55" r="1" fill="currentColor" opacity="0.4"/>
+      <circle cx="68" cy="55" r="1" fill="currentColor" opacity="0.4"/>
+      <circle cx="48" cy="65" r="0.8" fill="currentColor" opacity="0.3"/>
+      <circle cx="72" cy="65" r="0.8" fill="currentColor" opacity="0.3"/>
+      
+      {/* Subtle aura around entire icon */}
+      <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.1"/>
     </svg>
   );
 };
