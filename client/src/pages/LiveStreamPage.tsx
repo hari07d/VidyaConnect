@@ -69,8 +69,8 @@ const LiveStreamPage: React.FC = () => {
     const selectedChannel = liveStreamChannels?.find(channel => channel.id.toString() === activeStream) || 
                            liveStreamChannels?.[0];
 
-    // Use a working YouTube video URL as fallback
-    const fallbackUrl = "https://www.youtube.com/embed/3HxaNQJ5P54";
+    // Use the live stream URL as fallback
+    const fallbackUrl = "https://www.youtube.com/embed/CdRt-_NaLX4";
     const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || fallbackUrl;
 
     switch (activeStream) {

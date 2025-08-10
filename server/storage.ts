@@ -844,7 +844,7 @@ export class MemStorage implements IStorage {
       description: "Experience temple events and daily rituals in real-time",
       headerTitle: "Sri Poornaprajna Vidyapeetha Live",
       headerSubtitle: "Daily Pooja, Events & Special Rituals",
-      mainChannelUrl: "https://www.youtube.com/embed/3HxaNQJ5P54",
+      mainChannelUrl: "https://www.youtube.com/embed/CdRt-_NaLX4",
       isActive: true
     };
 
@@ -855,7 +855,7 @@ export class MemStorage implements IStorage {
       {
         settingsId: liveStreamSettings.id,
         name: "Main Temple Stream",
-        url: "https://www.youtube.com/embed/3HxaNQJ5P54",
+        url: "https://www.youtube.com/embed/CdRt-_NaLX4",
         description: "Main temple live stream with daily ceremonies",
         icon: "video",
         color: "#FF5722",
@@ -865,7 +865,7 @@ export class MemStorage implements IStorage {
       {
         settingsId: liveStreamSettings.id,
         name: "PPVP Bangalore",
-        url: "https://www.youtube.com/embed/3HxaNQJ5P54",
+        url: "https://www.youtube.com/embed/CdRt-_NaLX4",
         description: "Official PPVP Bangalore channel live stream",
         icon: "temple",
         color: "#2196F3",
@@ -875,7 +875,7 @@ export class MemStorage implements IStorage {
       {
         settingsId: liveStreamSettings.id,
         name: "VishweshaVani",
-        url: "https://www.youtube.com/embed/3HxaNQJ5P54",
+        url: "https://www.youtube.com/embed/CdRt-_NaLX4",
         description: "VishweshaVani spiritual programs and discourses",
         icon: "users",
         color: "#4CAF50",
