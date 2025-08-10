@@ -56,6 +56,7 @@ import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
 import TranslationTestPage from "@/pages/TranslationTestPage";
 import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
 import GalleryPage from "@/pages/GalleryPage";
+import MoodMusicPage from "@/pages/MoodMusicPage";
 import PageTransition from "@/components/PageTransition";
 
 import "./index.css";
@@ -288,6 +289,7 @@ function Router() {
                   <Route path="/donations" component={DonationPage} />
                   <Route path="/live-stream" component={LiveStreamPage} />
                   <Route path="/gallery" component={GalleryPage} />
+                  <Route path="/mood-music" component={MoodMusicPage} />
                   <Route path="/devotee/dashboard" component={DevoteeDashboard} />
                   <Route path="/spiritual-activity" component={SpiritualActivityPage} />
                   {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}

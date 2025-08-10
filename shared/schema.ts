@@ -501,6 +501,64 @@ export const liveStreamDeities = pgTable("live_stream_deities", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Spiritual Mood Music System Tables
+export const spiritualMoods = pgTable("spiritual_moods", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  color: varchar("color", { length: 7 }).notNull(),
+  icon: varchar("icon", { length: 50 }).notNull(),
+  purpose: text("purpose").notNull(),
+  benefits: jsonb("benefits").notNull(), // array of strings
+  isActive: boolean("is_active").default(true).notNull(),
+  order: integer("order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const moodMusic = pgTable("mood_music", {
+  id: varchar("id", { length: 100 }).primaryKey(),
+  moodId: varchar("mood_id", { length: 50 }).references(() => spiritualMoods.id).notNull(),
+  title: text("title").notNull(),
+  artist: text("artist").notNull(),
+  duration: varchar("duration", { length: 20 }).notNull(),
+  url: text("url").notNull(),
+  volume: decimal("volume", { precision: 3, scale: 2 }).default("0.50").notNull(),
+  description: text("description"),
+  culturalContext: jsonb("cultural_context").notNull(),
+  tags: jsonb("tags").notNull(), // array of strings
+  isActive: boolean("is_active").default(true).notNull(),
+  playCount: integer("play_count").default(0).notNull(),
+  lastPlayed: timestamp("last_played"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const userMusicPreferences = pgTable("user_music_preferences", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 100 }).notNull(),
+  preferredMoods: jsonb("preferred_moods").notNull(), // array of mood IDs
+  autoPlay: boolean("auto_play").default(false).notNull(),
+  defaultVolume: decimal("default_volume", { precision: 3, scale: 2 }).default("0.50").notNull(),
+  fadeTransitions: boolean("fade_transitions").default(true).notNull(),
+  crossfadeDuration: integer("crossfade_duration").default(3).notNull(), // seconds
+  skipIntro: boolean("skip_intro").default(false).notNull(),
+  rememberedPositions: jsonb("remembered_positions"), // trackId -> position in seconds
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const musicPlayHistory = pgTable("music_play_history", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 100 }),
+  trackId: varchar("track_id", { length: 100 }).references(() => moodMusic.id).notNull(),
+  moodId: varchar("mood_id", { length: 50 }).references(() => spiritualMoods.id).notNull(),
+  playedAt: timestamp("played_at").defaultNow(),
+  duration: integer("duration"), // seconds played
+  completed: boolean("completed").default(false).notNull(),
+  source: varchar("source", { length: 50 }).default("user").notNull(), // user, auto, recommendation
+});
+
 // Update existing schemas with new fields
 export const insertScheduleSchema = createInsertSchema(templeSchedules).pick({
   title: true,
@@ -863,6 +921,53 @@ export const insertLiveStreamDeitySchema = createInsertSchema(liveStreamDeities)
   isActive: true,
 });
 
+// Mood Music schemas
+export const insertSpiritualMoodSchema = createInsertSchema(spiritualMoods).pick({
+  id: true,
+  name: true,
+  description: true,
+  color: true,
+  icon: true,
+  purpose: true,
+  benefits: true,
+  isActive: true,
+  order: true,
+});
+
+export const insertMoodMusicSchema = createInsertSchema(moodMusic).pick({
+  id: true,
+  moodId: true,
+  title: true,
+  artist: true,
+  duration: true,
+  url: true,
+  volume: true,
+  description: true,
+  culturalContext: true,
+  tags: true,
+  isActive: true,
+});
+
+export const insertUserMusicPreferencesSchema = createInsertSchema(userMusicPreferences).pick({
+  userId: true,
+  preferredMoods: true,
+  autoPlay: true,
+  defaultVolume: true,
+  fadeTransitions: true,
+  crossfadeDuration: true,
+  skipIntro: true,
+  rememberedPositions: true,
+});
+
+export const insertMusicPlayHistorySchema = createInsertSchema(musicPlayHistory).pick({
+  userId: true,
+  trackId: true,
+  moodId: true,
+  duration: true,
+  completed: true,
+  source: true,
+});
+
 // Export types
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type Schedule = typeof templeSchedules.$inferSelect;
@@ -903,6 +1008,12 @@ export type LiveStreamSettings = typeof liveStreamSettings.$inferSelect;
 export type LiveStreamChannel = typeof liveStreamChannels.$inferSelect;
 export type LiveStreamSchedule = typeof liveStreamSchedules.$inferSelect;
 export type LiveStreamDeity = typeof liveStreamDeities.$inferSelect;
+
+// Mood Music Types
+export type SpiritualMoodDb = typeof spiritualMoods.$inferSelect;
+export type MoodMusicDb = typeof moodMusic.$inferSelect;
+export type UserMusicPreferencesDb = typeof userMusicPreferences.$inferSelect;
+export type MusicPlayHistoryDb = typeof musicPlayHistory.$inferSelect;
 
 // Spiritual activity tracking types
 export type SpiritualActivityType = typeof spiritualActivityTypes.$inferSelect;
@@ -946,6 +1057,12 @@ export type InsertLiveStreamSettings = z.infer<typeof insertLiveStreamSettingsSc
 export type InsertLiveStreamChannel = z.infer<typeof insertLiveStreamChannelSchema>;
 export type InsertLiveStreamSchedule = z.infer<typeof insertLiveStreamScheduleSchema>;
 export type InsertLiveStreamDeity = z.infer<typeof insertLiveStreamDeitySchema>;
+
+// Mood Music insert types
+export type InsertSpiritualMood = z.infer<typeof insertSpiritualMoodSchema>;
+export type InsertMoodMusic = z.infer<typeof insertMoodMusicSchema>;
+export type InsertUserMusicPreferences = z.infer<typeof insertUserMusicPreferencesSchema>;
+export type InsertMusicPlayHistory = z.infer<typeof insertMusicPlayHistorySchema>;
 
 // Spiritual activity tracking insert types
 export type InsertSpiritualActivityType = z.infer<typeof insertSpiritualActivityTypeSchema>;
