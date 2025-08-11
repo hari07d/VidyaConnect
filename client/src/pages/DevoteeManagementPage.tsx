@@ -341,7 +341,7 @@ export default function DevoteeManagementPage() {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-white shadow-sm">
+          <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <Activity className="h-4 w-4" />
               <TranslatedText textKey="dashboard" defaultText="Dashboard" />
@@ -353,10 +353,6 @@ export default function DevoteeManagementPage() {
             <TabsTrigger value="profile" className="flex items-center gap-2">
               <User className="h-4 w-4" />
               <TranslatedText textKey="profile" defaultText="Profile" />
-            </TabsTrigger>
-            <TabsTrigger value="manage" className="flex items-center gap-2">
-              <Settings className="h-4 w-4" />
-              <TranslatedText textKey="manage" defaultText="Manage" />
             </TabsTrigger>
           </TabsList>
 
@@ -521,80 +517,68 @@ export default function DevoteeManagementPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {selectedDevotee ? (
-                  <DevoteeRegistrationForm
-                    form={form}
-                    onSubmit={onSubmit}
-                    isSubmitting={isSubmitting}
-                    familyMembers={familyMembers}
-                    familyMemberName={familyMemberName}
-                    setFamilyMemberName={setFamilyMemberName}
-                    familyMemberRelation={familyMemberRelation}
-                    setFamilyMemberRelation={setFamilyMemberRelation}
-                    familyMemberAge={familyMemberAge}
-                    setFamilyMemberAge={setFamilyMemberAge}
-                    addFamilyMember={addFamilyMember}
-                    removeFamilyMember={removeFamilyMember}
-                    isEditing={true}
-                  />
-                ) : (
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground mb-4">
-                      <TranslatedText textKey="selectDevoteeToEdit" defaultText="Select a devotee from the Manage tab to edit their profile" />
-                    </p>
-                    <Button onClick={() => setActiveTab("manage")}>
-                      <TranslatedText textKey="selectDevotee" defaultText="Select Devotee" />
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Manage Tab */}
-          <TabsContent value="manage" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Settings className="h-5 w-5" />
-                  <TranslatedText textKey="manageDevotees" defaultText="Manage Devotees" />
-                </CardTitle>
-                <CardDescription>
-                  <TranslatedText textKey="selectAndManageDevotees" defaultText="Select and manage devotee profiles" />
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
                 {devoteesLoading ? (
                   <div className="flex justify-center py-8">
                     <OmSpinner size="lg" />
                   </div>
                 ) : devotees && Array.isArray(devotees) && devotees.length > 0 ? (
-                  <div className="grid gap-4">
-                    {devotees.map((devotee: any) => (
-                      <Card key={devotee.id} className={cn(
-                        "cursor-pointer transition-all hover:shadow-md",
-                        selectedDevoteeId === devotee.id ? "ring-2 ring-primary" : ""
-                      )} onClick={() => {
-                        setSelectedDevoteeId(devotee.id);
-                        setActiveTab("profile");
-                      }}>
-                        <CardContent className="p-4">
-                          <div className="flex items-center gap-4">
-                            <Avatar>
-                              <AvatarFallback>{devotee.name?.[0] || 'D'}</AvatarFallback>
-                            </Avatar>
-                            <div className="flex-grow">
-                              <h4 className="font-medium">{devotee.name}</h4>
-                              <p className="text-sm text-muted-foreground">{devotee.email}</p>
-                              <p className="text-xs text-muted-foreground">{devotee.devoteeGroup}</p>
-                            </div>
-                            <Button variant="ghost" size="sm">
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
+                  <div className="space-y-6">
+                    {/* Devotee Selection */}
+                    <div>
+                      <h3 className="text-lg font-medium mb-4">
+                        <TranslatedText textKey="selectDevoteeToEdit" defaultText="Select Devotee to Edit" />
+                      </h3>
+                      <div className="grid gap-4 mb-6">
+                        {devotees.map((devotee: any) => (
+                          <Card key={devotee.id} className={cn(
+                            "cursor-pointer transition-all hover:shadow-md",
+                            selectedDevoteeId === devotee.id ? "ring-2 ring-primary bg-primary/5" : ""
+                          )} onClick={() => {
+                            setSelectedDevoteeId(devotee.id);
+                          }}>
+                            <CardContent className="p-4">
+                              <div className="flex items-center gap-4">
+                                <Avatar>
+                                  <AvatarFallback>{devotee.name?.[0] || 'D'}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-grow">
+                                  <h4 className="font-medium">{devotee.name}</h4>
+                                  <p className="text-sm text-muted-foreground">{devotee.email}</p>
+                                  <p className="text-xs text-muted-foreground">{devotee.devoteeGroup}</p>
+                                </div>
+                                <Button variant="ghost" size="sm">
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Edit Form */}
+                    {selectedDevotee && (
+                      <div>
+                        <h3 className="text-lg font-medium mb-4">
+                          <TranslatedText textKey="editProfile" defaultText="Edit Profile" /> - {selectedDevotee.name}
+                        </h3>
+                        <DevoteeRegistrationForm
+                          form={form}
+                          onSubmit={onSubmit}
+                          isSubmitting={isSubmitting}
+                          familyMembers={familyMembers}
+                          familyMemberName={familyMemberName}
+                          setFamilyMemberName={setFamilyMemberName}
+                          familyMemberRelation={familyMemberRelation}
+                          setFamilyMemberRelation={setFamilyMemberRelation}
+                          familyMemberAge={familyMemberAge}
+                          setFamilyMemberAge={setFamilyMemberAge}
+                          addFamilyMember={addFamilyMember}
+                          removeFamilyMember={removeFamilyMember}
+                          isEditing={true}
+                        />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-8">
@@ -610,6 +594,8 @@ export default function DevoteeManagementPage() {
               </CardContent>
             </Card>
           </TabsContent>
+
+
         </Tabs>
       </div>
     </div>
