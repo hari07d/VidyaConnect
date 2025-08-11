@@ -39,6 +39,24 @@ import {
 } from "@shared/schema";
 import { withAdminAuth } from "@/lib/adminAuth";
 
+// Helper function to convert YouTube watch URL to embed URL
+const convertToEmbedUrl = (url: string): string => {
+  if (!url) return url;
+  
+  // Check if it's already an embed URL
+  if (url.includes('/embed/')) return url;
+  
+  // Convert YouTube watch URL to embed URL
+  const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/;
+  const match = url.match(youtubeRegex);
+  
+  if (match && match[1]) {
+    return `https://www.youtube.com/embed/${match[1]}`;
+  }
+  
+  return url;
+};
+
 // Settings form data type
 type LiveStreamSettingsFormData = {
   title: string;
@@ -230,7 +248,12 @@ function LiveStreamManager() {
   // Settings mutations
   const createSettingsMutation = useMutation({
     mutationFn: async (data: InsertLiveStreamSettings) => {
-      const res = await apiRequest("POST", "/api/admin/livestream/settings", data);
+      // Convert mainChannelUrl to embed format
+      const processedData = {
+        ...data,
+        mainChannelUrl: convertToEmbedUrl(data.mainChannelUrl)
+      };
+      const res = await apiRequest("POST", "/api/admin/livestream/settings", processedData);
       return await res.json();
     },
     onSuccess: () => {
@@ -253,7 +276,12 @@ function LiveStreamManager() {
 
   const updateSettingsMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: Partial<InsertLiveStreamSettings> }) => {
-      const res = await apiRequest("PUT", `/api/admin/livestream/settings/${id}`, data);
+      // Convert mainChannelUrl to embed format if provided
+      const processedData = {
+        ...data,
+        ...(data.mainChannelUrl && { mainChannelUrl: convertToEmbedUrl(data.mainChannelUrl) })
+      };
+      const res = await apiRequest("PUT", `/api/admin/livestream/settings/${id}`, processedData);
       return await res.json();
     },
     onSuccess: () => {
@@ -299,7 +327,12 @@ function LiveStreamManager() {
   // Channel mutations
   const createChannelMutation = useMutation({
     mutationFn: async (data: InsertLiveStreamChannel) => {
-      const res = await apiRequest("POST", "/api/admin/livestream/channels", data);
+      // Convert url to embed format
+      const processedData = {
+        ...data,
+        url: convertToEmbedUrl(data.url)
+      };
+      const res = await apiRequest("POST", "/api/admin/livestream/channels", processedData);
       return await res.json();
     },
     onSuccess: () => {
@@ -322,7 +355,12 @@ function LiveStreamManager() {
 
   const updateChannelMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: Partial<InsertLiveStreamChannel> }) => {
-      const res = await apiRequest("PUT", `/api/admin/livestream/channels/${id}`, data);
+      // Convert url to embed format if provided
+      const processedData = {
+        ...data,
+        ...(data.url && { url: convertToEmbedUrl(data.url) })
+      };
+      const res = await apiRequest("PUT", `/api/admin/livestream/channels/${id}`, processedData);
       return await res.json();
     },
     onSuccess: () => {
