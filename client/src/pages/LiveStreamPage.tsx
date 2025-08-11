@@ -69,9 +69,15 @@ const LiveStreamPage: React.FC = () => {
     const selectedChannel = liveStreamChannels?.find(channel => channel.id.toString() === activeStream) || 
                            liveStreamChannels?.[0];
 
-    // Use the live stream URL as fallback
+    // Check if we have a specific live stream URL or use a working live stream
     const fallbackUrl = "https://www.youtube.com/embed/CdRt-_NaLX4";
-    const streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || fallbackUrl;
+    let streamUrl = selectedChannel?.url || liveStreamSettings?.mainChannelUrl || fallbackUrl;
+    
+    // If the URL contains placeholder text, use a working live stream instead
+    if (streamUrl.includes('UCyour_channel_id')) {
+      // Use a working live stream as example - users should replace with their actual channel
+      streamUrl = "https://www.youtube.com/embed/CdRt-_NaLX4";
+    }
 
     switch (activeStream) {
       case 'radio':
@@ -107,7 +113,15 @@ const LiveStreamPage: React.FC = () => {
                 console.error('Live stream failed to load:', e);
               }}
             ></iframe>
-            {/* Fallback message overlay - only show when there's an error */}
+            {/* Stream info overlay */}
+            <div className="absolute top-4 right-4 bg-black/60 text-white px-3 py-2 rounded-lg text-sm backdrop-blur-sm">
+              <div className="flex items-center space-x-2">
+                <Circle className="w-3 h-3 text-red-500 fill-current animate-pulse" />
+                <span><TranslatedText textKey="live" defaultText="LIVE" /></span>
+              </div>
+            </div>
+            
+            {/* Help overlay that appears on hover */}
             <div className="absolute inset-0 bg-gradient-to-br from-amber-900/20 to-orange-900/20 flex items-center justify-center pointer-events-none opacity-0 hover:opacity-100 transition-opacity">
               <div className="text-center text-white bg-black/70 p-6 rounded-lg backdrop-blur-sm">
                 <Video className="w-12 h-12 mx-auto mb-4 opacity-75" />
