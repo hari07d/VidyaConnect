@@ -65,7 +65,8 @@ const devoteeSchema = z.object({
   familyMembers: z.array(z.object({
     name: z.string(),
     relation: z.string(),
-    age: z.number().optional()
+    rashi: z.string().optional(),
+    nakshatra: z.string().optional()
   })).default([]),
   specialNotes: z.string().optional()
 });
@@ -164,10 +165,11 @@ export default function DevoteeManagementPage() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
-  const [familyMembers, setFamilyMembers] = useState<{name: string, relation: string, age?: number}[]>([]);
+  const [familyMembers, setFamilyMembers] = useState<{name: string, relation: string, rashi?: string, nakshatra?: string}[]>([]);
   const [familyMemberName, setFamilyMemberName] = useState("");
   const [familyMemberRelation, setFamilyMemberRelation] = useState("");
-  const [familyMemberAge, setFamilyMemberAge] = useState<string>("");
+  const [familyMemberRashi, setFamilyMemberRashi] = useState<string>("");
+  const [familyMemberNakshatra, setFamilyMemberNakshatra] = useState<string>("");
   const [selectedDevoteeId, setSelectedDevoteeId] = useState<number | null>(null);
   const [dashboardDate, setDashboardDate] = useState<Date | undefined>(new Date());
   
@@ -276,11 +278,11 @@ export default function DevoteeManagementPage() {
 
   const addFamilyMember = () => {
     if (familyMemberName && familyMemberRelation) {
-      const ageValue = familyMemberAge ? parseInt(familyMemberAge) : undefined;
       const newMember = {
         name: familyMemberName,
         relation: familyMemberRelation,
-        age: ageValue
+        rashi: familyMemberRashi || undefined,
+        nakshatra: familyMemberNakshatra || undefined
       };
       
       setFamilyMembers([...familyMembers, newMember]);
@@ -292,7 +294,8 @@ export default function DevoteeManagementPage() {
       // Reset the input fields
       setFamilyMemberName("");
       setFamilyMemberRelation("");
-      setFamilyMemberAge("");
+      setFamilyMemberRashi("");
+      setFamilyMemberNakshatra("");
     }
   };
 
@@ -493,8 +496,10 @@ export default function DevoteeManagementPage() {
                     setFamilyMemberName={setFamilyMemberName}
                     familyMemberRelation={familyMemberRelation}
                     setFamilyMemberRelation={setFamilyMemberRelation}
-                    familyMemberAge={familyMemberAge}
-                    setFamilyMemberAge={setFamilyMemberAge}
+                    familyMemberRashi={familyMemberRashi}
+                    setFamilyMemberRashi={setFamilyMemberRashi}
+                    familyMemberNakshatra={familyMemberNakshatra}
+                    setFamilyMemberNakshatra={setFamilyMemberNakshatra}
                     addFamilyMember={addFamilyMember}
                     removeFamilyMember={removeFamilyMember}
                     isEditing={false}
@@ -571,8 +576,10 @@ export default function DevoteeManagementPage() {
                           setFamilyMemberName={setFamilyMemberName}
                           familyMemberRelation={familyMemberRelation}
                           setFamilyMemberRelation={setFamilyMemberRelation}
-                          familyMemberAge={familyMemberAge}
-                          setFamilyMemberAge={setFamilyMemberAge}
+                          familyMemberRashi={familyMemberRashi}
+                          setFamilyMemberRashi={setFamilyMemberRashi}
+                          familyMemberNakshatra={familyMemberNakshatra}
+                          setFamilyMemberNakshatra={setFamilyMemberNakshatra}
                           addFamilyMember={addFamilyMember}
                           removeFamilyMember={removeFamilyMember}
                           isEditing={true}
@@ -612,8 +619,10 @@ interface DevoteeRegistrationFormProps {
   setFamilyMemberName: (name: string) => void;
   familyMemberRelation: string;
   setFamilyMemberRelation: (relation: string) => void;
-  familyMemberAge: string;
-  setFamilyMemberAge: (age: string) => void;
+  familyMemberRashi: string;
+  setFamilyMemberRashi: (rashi: string) => void;
+  familyMemberNakshatra: string;
+  setFamilyMemberNakshatra: (nakshatra: string) => void;
   addFamilyMember: () => void;
   removeFamilyMember: (index: number) => void;
   isEditing: boolean;
@@ -628,8 +637,10 @@ function DevoteeRegistrationForm({
   setFamilyMemberName,
   familyMemberRelation,
   setFamilyMemberRelation,
-  familyMemberAge,
-  setFamilyMemberAge,
+  familyMemberRashi,
+  setFamilyMemberRashi,
+  familyMemberNakshatra,
+  setFamilyMemberNakshatra,
   addFamilyMember,
   removeFamilyMember,
   isEditing
@@ -1063,7 +1074,7 @@ function DevoteeRegistrationForm({
               </h3>
               
               {/* Add Family Member Form */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 p-4 bg-gray-50 rounded-lg">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4 p-4 bg-gray-50 rounded-lg">
                 <Input
                   placeholder="Member name"
                   value={familyMemberName}
@@ -1075,10 +1086,14 @@ function DevoteeRegistrationForm({
                   onChange={(e) => setFamilyMemberRelation(e.target.value)}
                 />
                 <Input
-                  placeholder="Age (optional)"
-                  type="number"
-                  value={familyMemberAge}
-                  onChange={(e) => setFamilyMemberAge(e.target.value)}
+                  placeholder="Rashi (optional)"
+                  value={familyMemberRashi}
+                  onChange={(e) => setFamilyMemberRashi(e.target.value)}
+                />
+                <Input
+                  placeholder="Nakshatra (optional)"
+                  value={familyMemberNakshatra}
+                  onChange={(e) => setFamilyMemberNakshatra(e.target.value)}
                 />
                 <Button type="button" onClick={addFamilyMember} className="w-full">
                   <Plus className="h-4 w-4 mr-2" />
@@ -1097,7 +1112,8 @@ function DevoteeRegistrationForm({
                       <div>
                         <span className="font-medium">{member.name}</span>
                         <span className="text-muted-foreground ml-2">({member.relation})</span>
-                        {member.age && <span className="text-muted-foreground ml-2">- {member.age} years</span>}
+                        {member.rashi && <span className="text-muted-foreground ml-2">- Rashi: {member.rashi}</span>}
+                        {member.nakshatra && <span className="text-muted-foreground ml-2">- Nakshatra: {member.nakshatra}</span>}
                       </div>
                       <Button
                         type="button"
