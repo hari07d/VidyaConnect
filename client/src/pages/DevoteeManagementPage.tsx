@@ -1085,16 +1085,59 @@ function DevoteeRegistrationForm({
                   value={familyMemberRelation}
                   onChange={(e) => setFamilyMemberRelation(e.target.value)}
                 />
-                <Input
-                  placeholder="Rashi (optional)"
-                  value={familyMemberRashi}
-                  onChange={(e) => setFamilyMemberRashi(e.target.value)}
-                />
-                <Input
-                  placeholder="Nakshatra (optional)"
-                  value={familyMemberNakshatra}
-                  onChange={(e) => setFamilyMemberNakshatra(e.target.value)}
-                />
+                <Select value={familyMemberRashi} onValueChange={setFamilyMemberRashi}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Rashi (optional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="mesha">Mesha (Aries)</SelectItem>
+                    <SelectItem value="vrishabha">Vrishabha (Taurus)</SelectItem>
+                    <SelectItem value="mithuna">Mithuna (Gemini)</SelectItem>
+                    <SelectItem value="karkata">Karkata (Cancer)</SelectItem>
+                    <SelectItem value="simha">Simha (Leo)</SelectItem>
+                    <SelectItem value="kanya">Kanya (Virgo)</SelectItem>
+                    <SelectItem value="tula">Tula (Libra)</SelectItem>
+                    <SelectItem value="vrishchika">Vrishchika (Scorpio)</SelectItem>
+                    <SelectItem value="dhanus">Dhanus (Sagittarius)</SelectItem>
+                    <SelectItem value="makara">Makara (Capricorn)</SelectItem>
+                    <SelectItem value="kumbha">Kumbha (Aquarius)</SelectItem>
+                    <SelectItem value="meena">Meena (Pisces)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={familyMemberNakshatra} onValueChange={setFamilyMemberNakshatra}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Nakshatra (optional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ashwini">Ashwini</SelectItem>
+                    <SelectItem value="bharani">Bharani</SelectItem>
+                    <SelectItem value="krittika">Krittika</SelectItem>
+                    <SelectItem value="rohini">Rohini</SelectItem>
+                    <SelectItem value="mrigashirsha">Mrigashirsha</SelectItem>
+                    <SelectItem value="ardra">Ardra</SelectItem>
+                    <SelectItem value="punarvasu">Punarvasu</SelectItem>
+                    <SelectItem value="pushya">Pushya</SelectItem>
+                    <SelectItem value="ashlesha">Ashlesha</SelectItem>
+                    <SelectItem value="magha">Magha</SelectItem>
+                    <SelectItem value="purva_phalguni">Purva Phalguni</SelectItem>
+                    <SelectItem value="uttara_phalguni">Uttara Phalguni</SelectItem>
+                    <SelectItem value="hasta">Hasta</SelectItem>
+                    <SelectItem value="chitra">Chitra</SelectItem>
+                    <SelectItem value="swati">Swati</SelectItem>
+                    <SelectItem value="vishakha">Vishakha</SelectItem>
+                    <SelectItem value="anuradha">Anuradha</SelectItem>
+                    <SelectItem value="jyeshtha">Jyeshtha</SelectItem>
+                    <SelectItem value="mula">Mula</SelectItem>
+                    <SelectItem value="purva_ashadha">Purva Ashadha</SelectItem>
+                    <SelectItem value="uttara_ashadha">Uttara Ashadha</SelectItem>
+                    <SelectItem value="shravana">Shravana</SelectItem>
+                    <SelectItem value="dhanishta">Dhanishta</SelectItem>
+                    <SelectItem value="shatabhisha">Shatabhisha</SelectItem>
+                    <SelectItem value="purva_bhadrapada">Purva Bhadrapada</SelectItem>
+                    <SelectItem value="uttara_bhadrapada">Uttara Bhadrapada</SelectItem>
+                    <SelectItem value="revati">Revati</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button type="button" onClick={addFamilyMember} className="w-full">
                   <Plus className="h-4 w-4 mr-2" />
                   <TranslatedText textKey="add" defaultText="Add" />
