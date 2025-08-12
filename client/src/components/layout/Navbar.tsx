@@ -265,29 +265,7 @@ export default function Navbar() {
                     </Button>
                   </Link>
                 </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/devotee/register">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500/60 text-white hover:bg-orange-600 transition-all duration-300 shadow-sm"
-                    >
-                      <TranslatedText textKey="registerAsDevotee" defaultText="Register as Devotee" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/devotee/dashboard">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500/40 text-white hover:bg-orange-600 transition-all duration-300 shadow-sm flex items-center gap-1.5"
-                    >
-                      <User className="h-4 w-4" />
-                      <TranslatedText textKey="devoteeDashboard" defaultText="Devotee Dashboard" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
+
 
                 {/* Translation Test button hidden as requested */}
               </NavigationMenuList>
