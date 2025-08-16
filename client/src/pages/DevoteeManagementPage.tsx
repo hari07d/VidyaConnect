@@ -26,7 +26,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, User, Edit, Plus, Settings } from "lucide-react";
+import { CalendarIcon, User, Edit, Plus, Settings, Gift, Play } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { InsertDevotee } from "@shared/schema";
@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils";
 import { OmSpinner } from "@/components/ui/spiritual-spinner";
 import { apiRequest } from "@/lib/queryClient";
 import { BadgeCollection } from "@/components/badge/BadgeCollection";
+import { Link } from "wouter";
 
 // Form validation schema with extended fields
 const devoteeSchema = z.object({

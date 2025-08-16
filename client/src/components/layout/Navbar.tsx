@@ -16,7 +16,9 @@ import {
   User, 
   LogOut, 
   ChevronDown,
-  Gift
+  Gift,
+  Plus,
+  Settings
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
@@ -247,17 +249,42 @@ export default function Navbar() {
                     </Button>
                   </Link>
                 </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/devotee/management">
+                <NavigationMenuItem className="w-full md:w-auto group relative">
+                  <div className="relative">
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500 text-white hover:bg-orange-600 transition-all duration-300 shadow-sm flex items-center gap-1.5"
+                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500 text-white hover:bg-orange-600 transition-all duration-300 shadow-sm flex items-center gap-1.5 group-hover:bg-orange-600"
                     >
                       <User className="h-4 w-4" />
-                      <TranslatedText textKey="devoteeManagement" defaultText="Devotee Management" />
+                      <TranslatedText textKey="devoteeManagement" defaultText="Devotee Services" />
+                      <ChevronDown className="h-3 w-3 ml-1" />
                     </Button>
-                  </Link>
+                    
+                    {/* Dropdown Menu */}
+                    <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-gray-200 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                      <div className="py-1">
+                        <Link href="/devotee/register">
+                          <div className="px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-700 cursor-pointer transition-colors duration-150 flex items-center gap-2">
+                            <Plus className="h-4 w-4" />
+                            <TranslatedText textKey="devoteeRegistration" defaultText="New Registration" />
+                          </div>
+                        </Link>
+                        <Link href="/devotee/dashboard">
+                          <div className="px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-700 cursor-pointer transition-colors duration-150 flex items-center gap-2">
+                            <User className="h-4 w-4" />
+                            <TranslatedText textKey="devoteeDashboard" defaultText="My Dashboard" />
+                          </div>
+                        </Link>
+                        <Link href="/devotee/management">
+                          <div className="px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-700 cursor-pointer transition-colors duration-150 flex items-center gap-2">
+                            <Settings className="h-4 w-4" />
+                            <TranslatedText textKey="devoteeManagement" defaultText="Manage Profile" />
+                          </div>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
                 </NavigationMenuItem>
 
 
