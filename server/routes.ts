@@ -1025,6 +1025,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/devotees/:devoteeId/bookings", async (req, res) => {
+    try {
+      const devoteeId = parseInt(req.params.devoteeId);
+      if (isNaN(devoteeId)) {
+        return res.status(400).json({ message: "Invalid devotee ID" });
+      }
+
+      const bookings = await storage.getDevoteeBookings(devoteeId);
+      res.json(bookings);
+    } catch (error) {
+      console.error("Error fetching devotee bookings:", error);
+      res.status(500).json({ message: "Failed to fetch devotee bookings" });
+    }
+  });
+
   app.post("/api/seva-bookings", async (req, res) => {
     try {
       console.log("Seva booking request received:", req.body);
