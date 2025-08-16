@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, devotees, gallery, videos } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, devotees, gallery, videos } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -3483,12 +3483,49 @@ export class DatabaseStorage implements IStorage {
   async getFitnessRecommendations(): Promise<any[]> { return []; }
   async generateFitnessRecommendations(): Promise<any[]> { return []; }
   
-  async createSevaBooking(): Promise<any> { throw new Error("Not implemented"); }
-  async getSevaBookingById(): Promise<any | null> { return null; }
-  async getAllSevaBookings(): Promise<any[]> { return []; }
-  async getDevoteeBookings(): Promise<any[]> { return []; }
-  async updateSevaBooking(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteSevaBooking(): Promise<void> { }
+  async createSevaBooking(booking: InsertSevaBooking): Promise<SevaBooking> {
+    const [newBooking] = await db.insert(sevaBookings).values({
+      devoteeId: booking.devoteeId,
+      sevaItemId: booking.sevaItemId,
+      bookingDate: booking.bookingDate,
+      sevaDate: booking.sevaDate,
+      sevaTime: booking.sevaTime,
+      amount: booking.amount,
+      paymentType: booking.paymentType,
+      transactionId: booking.transactionId,
+      status: booking.status || 'pending',
+    }).returning();
+    return newBooking;
+  }
+  
+  async getSevaBookingById(id: number): Promise<SevaBooking | null> {
+    const [booking] = await db.select().from(sevaBookings).where(eq(sevaBookings.id, id));
+    return booking || null;
+  }
+  
+  async getAllSevaBookings(): Promise<SevaBooking[]> {
+    return await db.select().from(sevaBookings).orderBy(desc(sevaBookings.createdAt));
+  }
+  
+  async getDevoteeBookings(devoteeId: number): Promise<SevaBooking[]> {
+    return await db.select().from(sevaBookings).where(eq(sevaBookings.devoteeId, devoteeId)).orderBy(desc(sevaBookings.createdAt));
+  }
+  
+  async updateSevaBooking(id: number, booking: Partial<InsertSevaBooking>): Promise<SevaBooking> {
+    const [updated] = await db.update(sevaBookings)
+      .set({
+        ...booking,
+        updatedAt: new Date(),
+      })
+      .where(eq(sevaBookings.id, id))
+      .returning();
+    if (!updated) throw new Error("Seva booking not found");
+    return updated;
+  }
+  
+  async deleteSevaBooking(id: number): Promise<void> {
+    await db.delete(sevaBookings).where(eq(sevaBookings.id, id));
+  }
   
   async createDonation(): Promise<any> { throw new Error("Not implemented"); }
   async getDonationById(): Promise<any | null> { return null; }
