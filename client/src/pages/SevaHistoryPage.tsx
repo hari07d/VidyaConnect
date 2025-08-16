@@ -41,9 +41,6 @@ interface Devotee {
 export default function SevaHistoryPage() {
   const { toast } = useToast();
 
-
-
-
   // Get all seva bookings
   const { data: sevaBookings, isLoading: loadingBookings, refetch } = useQuery({
     queryKey: ['/api/seva-bookings'],

@@ -259,38 +259,75 @@ export default function OnlineServicesPage() {
               <h3 className="text-xl font-semibold text-orange-800 mb-4">All Temple Services</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <ServiceCard
-                  title="Online Puja Booking"
-                  description="Book special pujas and rituals to be performed by temple priests on your behalf"
+                  title="Online Seva"
+                  description="Book and participate in various temple sevas online"
+                  icon={Flower}
+                  href="/seva-booking"
+                />
+
+                <ServiceCard
+                  title="Daily Pooja Seva"
+                  description="Participate in daily temple rituals like Mangala Aarti, Madhyana Aarti, and Sandhya Aarti"
+                  icon={Sun}
+                  href="/seva-booking?category=daily-puja"
+                />
+
+                <ServiceCard
+                  title="Special Occasion Sevas"
+                  description="Book sevas for festivals like Janmashtami, Ekadashi, and Guru Purnima celebrations"
+                  icon={Crown}
+                  href="/seva-booking?category=festival"
+                  isPremium={true}
+                />
+
+                <ServiceCard
+                  title="Donations"
+                  description="Make secure online donations to support temple activities and development"
+                  icon={Gift}
+                  href="/donations"
+                />
+
+                <ServiceCard
+                  title="e-Hundi"
+                  description="Digital temple donation box for easy and secure contributions"
+                  icon={Heart}
+                  href="/donations?type=hundi"
+                />
+
+                <ServiceCard
+                  title="Vedic Chanting Sevas"
+                  description="Sponsor sacred mantras, slokas, and Vedic hymn recitations by temple priests"
+                  icon={BookOpen}
+                  href="/seva-booking?category=chanting"
+                />
+
+                <ServiceCard
+                  title="Food Offering Sevas"
+                  description="Offer Naivedya, Prasadam, and Anna Daana to the deity and devotees"
+                  icon={Wheat}
+                  href="/seva-booking?category=naivedya"
+                />
+
+                <ServiceCard
+                  title="Temple Information"
+                  description="Learn about temple history, traditions, and spiritual significance"
+                  icon={Building}
+                  href="/temple"
+                />
+
+                <ServiceCard
+                  title="Kalyana Vedika"
+                  description="Book temple halls and spaces for special occasions and ceremonies"
                   icon={Church}
                   href="/online-puja"
                   isPremium
                 />
 
                 <ServiceCard
-                  title="Devotee Registration"
-                  description="Register as a devotee to receive updates and special invitations to temple events"
-                  icon={Users}
-                  href="/devotee/register"
-                />
-                <ServiceCard
-                  title="Online Donations"
-                  description="Support temple activities and renovations through secure online donations"
-                  icon={Heart}
-                  href="/donations"
-                />
-
-
-                <ServiceCard
-                  title="Digital Library"
-                  description="Access sacred texts, religious literature, and recorded discourses"
+                  title="Downloads"
+                  description="Access spiritual texts, prayer books, and temple resources"
                   icon={FileText}
-                  href="/library"
-                />
-                <ServiceCard
-                  title="Hall Booking"
-                  description="Reserve temple halls for ceremonies, celebrations, and community events"
-                  icon={Building}
-                  href="/hall-booking"
+                  href="/downloads"
                 />
 
               </div>
