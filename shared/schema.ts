@@ -448,6 +448,46 @@ export const devoteeLevels = pgTable("devotee_levels", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Badge System for Spiritual Milestones
+export const badgeTypes = pgTable("badge_types", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // "spiritual", "devotion", "learning", "service", "achievement"
+  icon: text("icon").notNull(), // Lucide icon name or custom SVG
+  color: text("color").notNull(), // Color scheme for the badge
+  rarity: text("rarity").notNull().default("common"), // "common", "rare", "epic", "legendary"
+  animationType: text("animation_type").notNull().default("glow"), // "glow", "pulse", "float", "sparkle"
+  conditions: jsonb("conditions").notNull(), // JSON defining how to earn this badge
+  pointsValue: integer("points_value").notNull().default(0),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const devoteeBadges = pgTable("devotee_badges", {
+  id: serial("id").primaryKey(),
+  devoteeId: serial("devotee_id").references(() => devotees.id),
+  badgeTypeId: serial("badge_type_id").references(() => badgeTypes.id),
+  earnedDate: timestamp("earned_date").defaultNow(),
+  progress: integer("progress").default(0), // For badges that require progression
+  maxProgress: integer("max_progress").default(100),
+  isVisible: boolean("is_visible").default(true).notNull(),
+  specialNotes: text("special_notes"), // For special achievements
+  relatedActivityId: integer("related_activity_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const badgeProgress = pgTable("badge_progress", {
+  id: serial("id").primaryKey(),
+  devoteeId: serial("devotee_id").references(() => devotees.id),
+  badgeTypeId: serial("badge_type_id").references(() => badgeTypes.id),
+  currentProgress: integer("current_progress").default(0),
+  targetProgress: integer("target_progress").notNull(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  milestoneReached: jsonb("milestone_reached").default([]), // Array of milestone percentages reached
+});
+
 // LiveStream Management
 export const liveStreamSettings = pgTable("live_stream_settings", {
   id: serial("id").primaryKey(),
@@ -814,6 +854,38 @@ export const insertDevoteeLevelSchema = createInsertSchema(devoteeLevels).pick({
   pointsRequired: true,
   benefits: true,
   iconClass: true,
+});
+
+// Badge system insert schemas
+export const insertBadgeTypeSchema = createInsertSchema(badgeTypes).pick({
+  name: true,
+  description: true,
+  category: true,
+  icon: true,
+  color: true,
+  rarity: true,
+  animationType: true,
+  conditions: true,
+  pointsValue: true,
+  isActive: true,
+});
+
+export const insertDevoteeBadgeSchema = createInsertSchema(devoteeBadges).pick({
+  devoteeId: true,
+  badgeTypeId: true,
+  progress: true,
+  maxProgress: true,
+  isVisible: true,
+  specialNotes: true,
+  relatedActivityId: true,
+});
+
+export const insertBadgeProgressSchema = createInsertSchema(badgeProgress).pick({
+  devoteeId: true,
+  badgeTypeId: true,
+  currentProgress: true,
+  targetProgress: true,
+  milestoneReached: true,
 });
 
 export const insertGallerySchema = createInsertSchema(gallery).pick({

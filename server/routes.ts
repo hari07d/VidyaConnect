@@ -36,7 +36,10 @@ import {
   insertDevoteeAchievementSchema,
   insertDevoteeLevelSchema,
   insertGallerySchema,
-  insertVideoSchema
+  insertVideoSchema,
+  insertBadgeTypeSchema,
+  insertDevoteeBadgeSchema,
+  insertBadgeProgressSchema
 } from "@shared/schema";
 import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
@@ -3588,6 +3591,155 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Failed to fetch crop suggestions",
         error: error instanceof Error ? error.message : String(error)
       });
+    }
+  });
+
+  // ==============================
+  // BADGE SYSTEM ROUTES
+  // ==============================
+
+  // Badge Types Management (Admin)
+  app.get("/api/admin/badge-types", authenticateAdmin, async (req, res) => {
+    try {
+      const badgeTypes = await storage.getAllBadgeTypes();
+      res.json(badgeTypes);
+    } catch (error) {
+      console.error("Error fetching badge types:", error);
+      res.status(500).json({ message: "Failed to fetch badge types" });
+    }
+  });
+
+  app.post("/api/admin/badge-types", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertBadgeTypeSchema.parse(req.body);
+      const badgeType = await storage.createBadgeType(data);
+      res.status(201).json(badgeType);
+    } catch (error) {
+      console.error("Error creating badge type:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create badge type" });
+      }
+    }
+  });
+
+  app.put("/api/admin/badge-types/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const data = insertBadgeTypeSchema.partial().parse(req.body);
+      const badgeType = await storage.updateBadgeType(id, data);
+      res.json(badgeType);
+    } catch (error) {
+      console.error("Error updating badge type:", error);
+      res.status(500).json({ message: "Failed to update badge type" });
+    }
+  });
+
+  app.delete("/api/admin/badge-types/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      await storage.deleteBadgeType(id);
+      res.json({ message: "Badge type deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting badge type:", error);
+      res.status(500).json({ message: "Failed to delete badge type" });
+    }
+  });
+
+  // Devotee Badge Management
+  app.get("/api/devotees/:devoteeId/badges", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.devoteeId);
+      const badges = await storage.getDevoteeBadges(devoteeId);
+      res.json(badges);
+    } catch (error) {
+      console.error("Error fetching devotee badges:", error);
+      res.status(500).json({ message: "Failed to fetch devotee badges" });
+    }
+  });
+
+  app.post("/api/admin/devotees/:devoteeId/badges", authenticateAdmin, async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.devoteeId);
+      const data = insertDevoteeBadgeSchema.parse({
+        ...req.body,
+        devoteeId
+      });
+      const badge = await storage.awardBadgeToDevotee(data);
+      res.status(201).json(badge);
+    } catch (error) {
+      console.error("Error awarding badge:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to award badge" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/devotee-badges/:badgeId", authenticateAdmin, async (req, res) => {
+    try {
+      const badgeId = Number(req.params.badgeId);
+      await storage.removeDevoteeBadge(badgeId);
+      res.json({ message: "Badge removed successfully" });
+    } catch (error) {
+      console.error("Error removing badge:", error);
+      res.status(500).json({ message: "Failed to remove badge" });
+    }
+  });
+
+  // Badge Progress Management
+  app.get("/api/devotees/:devoteeId/badge-progress", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.devoteeId);
+      const badgeTypeId = req.query.badgeTypeId ? Number(req.query.badgeTypeId) : undefined;
+      const progress = await storage.getBadgeProgress(devoteeId, badgeTypeId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching badge progress:", error);
+      res.status(500).json({ message: "Failed to fetch badge progress" });
+    }
+  });
+
+  app.put("/api/devotees/:devoteeId/badge-progress/:badgeTypeId", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.devoteeId);
+      const badgeTypeId = Number(req.params.badgeTypeId);
+      const { progress } = req.body;
+      
+      if (typeof progress !== 'number') {
+        return res.status(400).json({ message: "Progress must be a number" });
+      }
+      
+      const updatedProgress = await storage.updateBadgeProgress(devoteeId, badgeTypeId, progress);
+      res.json(updatedProgress);
+    } catch (error) {
+      console.error("Error updating badge progress:", error);
+      res.status(500).json({ message: "Failed to update badge progress" });
+    }
+  });
+
+  // Badge Earning and Calculations
+  app.get("/api/devotees/:devoteeId/eligible-badges", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.devoteeId);
+      const eligibleBadges = await storage.calculateEligibleBadges(devoteeId);
+      res.json(eligibleBadges);
+    } catch (error) {
+      console.error("Error calculating eligible badges:", error);
+      res.status(500).json({ message: "Failed to calculate eligible badges" });
+    }
+  });
+
+  app.post("/api/devotees/:devoteeId/process-badges", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.devoteeId);
+      const earnedBadges = await storage.processBadgeEarning(devoteeId);
+      res.json(earnedBadges);
+    } catch (error) {
+      console.error("Error processing badge earning:", error);
+      res.status(500).json({ message: "Failed to process badge earning" });
     }
   });
 

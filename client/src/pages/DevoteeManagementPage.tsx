@@ -35,6 +35,7 @@ import TranslatedText from "@/components/TranslatedText";
 import { cn } from "@/lib/utils";
 import { OmSpinner } from "@/components/ui/spiritual-spinner";
 import { apiRequest } from "@/lib/queryClient";
+import { BadgeCollection } from "@/components/badge/BadgeCollection";
 
 // Form validation schema with extended fields
 const devoteeSchema = z.object({
@@ -838,35 +839,56 @@ export default function DevoteeManagementPage() {
                   </div>
                 </div>
 
-                {/* Edit Form - Only show when devotee is selected */}
+                {/* Devotee Details and Badge System - Only show when devotee is selected */}
                 {selectedDevoteeId && (
-                  <div>
-                    <h3 className="text-lg font-medium mb-4">
-                      <TranslatedText textKey="editDevoteeInformation" defaultText="Edit Devotee Information" />
-                    </h3>
-                    {devoteeLoading ? (
-                      <div className="flex justify-center py-8">
-                        <OmSpinner size="lg" />
-                      </div>
-                    ) : (
-                      <DevoteeRegistrationForm
-                        form={form}
-                        onSubmit={onSubmit}
-                        isSubmitting={isSubmitting}
-                        familyMembers={familyMembers}
-                        familyMemberName={familyMemberName}
-                        setFamilyMemberName={setFamilyMemberName}
-                        familyMemberRelation={familyMemberRelation}
-                        setFamilyMemberRelation={setFamilyMemberRelation}
-                        familyMemberRashi={familyMemberRashi}
-                        setFamilyMemberRashi={setFamilyMemberRashi}
-                        familyMemberNakshatra={familyMemberNakshatra}
-                        setFamilyMemberNakshatra={setFamilyMemberNakshatra}
-                        addFamilyMember={addFamilyMember}
-                        removeFamilyMember={removeFamilyMember}
-                        isEditing={true}
-                      />
-                    )}
+                  <div className="space-y-6">
+                    {/* Spiritual Achievements Badge System */}
+                    <div>
+                      <h3 className="text-lg font-medium mb-4">
+                        <TranslatedText textKey="spiritualAchievements" defaultText="Spiritual Achievements" />
+                      </h3>
+                      {devoteeLoading ? (
+                        <div className="flex justify-center py-8">
+                          <OmSpinner size="lg" />
+                        </div>
+                      ) : (
+                        <BadgeCollection 
+                          devoteeId={selectedDevoteeId} 
+                          showAdminControls={true}
+                          className="mb-6"
+                        />
+                      )}
+                    </div>
+
+                    {/* Edit Form */}
+                    <div>
+                      <h3 className="text-lg font-medium mb-4">
+                        <TranslatedText textKey="editDevoteeInformation" defaultText="Edit Devotee Information" />
+                      </h3>
+                      {devoteeLoading ? (
+                        <div className="flex justify-center py-8">
+                          <OmSpinner size="lg" />
+                        </div>
+                      ) : (
+                        <DevoteeRegistrationForm
+                          form={form}
+                          onSubmit={onSubmit}
+                          isSubmitting={isSubmitting}
+                          familyMembers={familyMembers}
+                          familyMemberName={familyMemberName}
+                          setFamilyMemberName={setFamilyMemberName}
+                          familyMemberRelation={familyMemberRelation}
+                          setFamilyMemberRelation={setFamilyMemberRelation}
+                          familyMemberRashi={familyMemberRashi}
+                          setFamilyMemberRashi={setFamilyMemberRashi}
+                          familyMemberNakshatra={familyMemberNakshatra}
+                          setFamilyMemberNakshatra={setFamilyMemberNakshatra}
+                          addFamilyMember={addFamilyMember}
+                          removeFamilyMember={removeFamilyMember}
+                          isEditing={true}
+                        />
+                      )}
+                    </div>
                   </div>
                 )}
               </div>

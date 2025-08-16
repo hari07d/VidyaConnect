@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, devotees, gallery, videos } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, devotees, gallery, videos, badgeTypes, devoteeBadges, badgeProgress } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -84,6 +84,13 @@ import {
   type InsertSpiritualMilestone,
   type InsertDevoteeAchievement,
   type InsertDevoteeLevel,
+  // Badge system types
+  type BadgeType,
+  type DevoteeBadge,
+  type BadgeProgress,
+  type InsertBadgeType,
+  type InsertDevoteeBadge,
+  type InsertBadgeProgress,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -364,6 +371,25 @@ export interface IStorage {
   getLiveStreamDeitiesBySettings(settingsId: number): Promise<LiveStreamDeity[]>;
   updateLiveStreamDeity(id: number, deity: Partial<InsertLiveStreamDeity>): Promise<LiveStreamDeity>;
   deleteLiveStreamDeity(id: number): Promise<void>;
+
+  // Badge System Management
+  getAllBadgeTypes(): Promise<BadgeType[]>;
+  createBadgeType(badgeType: InsertBadgeType): Promise<BadgeType>;
+  updateBadgeType(id: number, badgeType: Partial<InsertBadgeType>): Promise<BadgeType>;
+  deleteBadgeType(id: number): Promise<void>;
+  getBadgeTypeById(id: number): Promise<BadgeType | null>;
+  
+  // Devotee Badge Management
+  getDevoteeBadges(devoteeId: number): Promise<DevoteeBadge[]>;
+  awardBadgeToDevotee(devoteeBadge: InsertDevoteeBadge): Promise<DevoteeBadge>;
+  updateDevoteeBadge(id: number, data: Partial<InsertDevoteeBadge>): Promise<DevoteeBadge>;
+  removeDevoteeBadge(id: number): Promise<void>;
+  
+  // Badge Progress Management
+  getBadgeProgress(devoteeId: number, badgeTypeId?: number): Promise<BadgeProgress[]>;
+  updateBadgeProgress(devoteeId: number, badgeTypeId: number, progress: number): Promise<BadgeProgress>;
+  calculateEligibleBadges(devoteeId: number): Promise<BadgeType[]>;
+  processBadgeEarning(devoteeId: number): Promise<DevoteeBadge[]>;
 
   // ==============================
   // EMERGENCY METHODS
@@ -3890,6 +3916,160 @@ export class DatabaseStorage implements IStorage {
     return await this.memStorage.deleteLiveStreamDeity(id);
   }
   
+  // Badge System Management - Database Implementation
+  async getAllBadgeTypes(): Promise<BadgeType[]> {
+    return await db.select().from(badgeTypes).where(eq(badgeTypes.isActive, true));
+  }
+
+  async createBadgeType(badgeType: InsertBadgeType): Promise<BadgeType> {
+    const [newBadgeType] = await db
+      .insert(badgeTypes)
+      .values(badgeType)
+      .returning();
+    return newBadgeType;
+  }
+
+  async updateBadgeType(id: number, badgeType: Partial<InsertBadgeType>): Promise<BadgeType> {
+    const [updated] = await db
+      .update(badgeTypes)
+      .set({ ...badgeType, updatedAt: new Date() })
+      .where(eq(badgeTypes.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteBadgeType(id: number): Promise<void> {
+    await db.delete(badgeTypes).where(eq(badgeTypes.id, id));
+  }
+
+  async getBadgeTypeById(id: number): Promise<BadgeType | null> {
+    const [badgeType] = await db
+      .select()
+      .from(badgeTypes)
+      .where(eq(badgeTypes.id, id));
+    return badgeType || null;
+  }
+
+  // Devotee Badge Management - Database Implementation
+  async getDevoteeBadges(devoteeId: number): Promise<DevoteeBadge[]> {
+    return await db
+      .select()
+      .from(devoteeBadges)
+      .where(and(eq(devoteeBadges.devoteeId, devoteeId), eq(devoteeBadges.isVisible, true)))
+      .orderBy(desc(devoteeBadges.earnedDate));
+  }
+
+  async awardBadgeToDevotee(devoteeBadge: InsertDevoteeBadge): Promise<DevoteeBadge> {
+    const [newBadge] = await db
+      .insert(devoteeBadges)
+      .values(devoteeBadge)
+      .returning();
+    return newBadge;
+  }
+
+  async updateDevoteeBadge(id: number, data: Partial<InsertDevoteeBadge>): Promise<DevoteeBadge> {
+    const [updated] = await db
+      .update(devoteeBadges)
+      .set(data)
+      .where(eq(devoteeBadges.id, id))
+      .returning();
+    return updated;
+  }
+
+  async removeDevoteeBadge(id: number): Promise<void> {
+    await db.delete(devoteeBadges).where(eq(devoteeBadges.id, id));
+  }
+
+  // Badge Progress Management - Database Implementation
+  async getBadgeProgress(devoteeId: number, badgeTypeId?: number): Promise<BadgeProgress[]> {
+    const conditions = [eq(badgeProgress.devoteeId, devoteeId)];
+    if (badgeTypeId) {
+      conditions.push(eq(badgeProgress.badgeTypeId, badgeTypeId));
+    }
+    
+    return await db
+      .select()
+      .from(badgeProgress)
+      .where(and(...conditions));
+  }
+
+  async updateBadgeProgress(devoteeId: number, badgeTypeId: number, progress: number): Promise<BadgeProgress> {
+    // Try to update existing progress first
+    const existing = await db
+      .select()
+      .from(badgeProgress)
+      .where(and(eq(badgeProgress.devoteeId, devoteeId), eq(badgeProgress.badgeTypeId, badgeTypeId)));
+
+    if (existing.length > 0) {
+      const [updated] = await db
+        .update(badgeProgress)
+        .set({ 
+          currentProgress: progress, 
+          lastUpdated: new Date(),
+          milestoneReached: existing[0].milestoneReached 
+        })
+        .where(and(eq(badgeProgress.devoteeId, devoteeId), eq(badgeProgress.badgeTypeId, badgeTypeId)))
+        .returning();
+      return updated;
+    } else {
+      // Create new progress record
+      const badgeType = await this.getBadgeTypeById(badgeTypeId);
+      const [newProgress] = await db
+        .insert(badgeProgress)
+        .values({
+          devoteeId,
+          badgeTypeId,
+          currentProgress: progress,
+          targetProgress: 100,
+          milestoneReached: []
+        })
+        .returning();
+      return newProgress;
+    }
+  }
+
+  async calculateEligibleBadges(devoteeId: number): Promise<BadgeType[]> {
+    // Get all active badge types
+    const allBadgeTypes = await this.getAllBadgeTypes();
+    
+    // Get devotee's current badges
+    const currentBadges = await this.getDevoteeBadges(devoteeId);
+    const earnedBadgeTypeIds = currentBadges.map(badge => badge.badgeTypeId);
+    
+    // Filter out already earned badges
+    return allBadgeTypes.filter(badgeType => !earnedBadgeTypeIds.includes(badgeType.id));
+  }
+
+  async processBadgeEarning(devoteeId: number): Promise<DevoteeBadge[]> {
+    const eligibleBadges = await this.calculateEligibleBadges(devoteeId);
+    const earnedBadges: DevoteeBadge[] = [];
+    
+    for (const badgeType of eligibleBadges) {
+      // Check if badge conditions are met (simplified logic)
+      const shouldEarn = await this.checkBadgeConditions(devoteeId, badgeType);
+      
+      if (shouldEarn) {
+        const newBadge = await this.awardBadgeToDevotee({
+          devoteeId,
+          badgeTypeId: badgeType.id,
+          progress: 100,
+          maxProgress: 100,
+          isVisible: true
+        });
+        earnedBadges.push(newBadge);
+      }
+    }
+    
+    return earnedBadges;
+  }
+
+  private async checkBadgeConditions(devoteeId: number, badgeType: BadgeType): Promise<boolean> {
+    // This is a simplified implementation
+    // In a real system, you would check the specific conditions defined in badgeType.conditions
+    // For now, return false to prevent automatic badge earning
+    return false;
+  }
+
   async getEmergencyNotifications(): Promise<any[]> { return []; }
   async resetDefaultAdminPassword(): Promise<any | null> { return null; }
 }
