@@ -40,26 +40,15 @@ interface Devotee {
 
 export default function SevaHistoryPage() {
   const { toast } = useToast();
-  const [selectedDevotee, setSelectedDevotee] = useState<number | null>(null);
 
-  // Get all devotees for selection
-  const { data: devotees, isLoading: loadingDevotees } = useQuery({
-    queryKey: ['/api/devotees'],
-    queryFn: async () => {
-      const response = await fetch('/api/devotees');
-      if (!response.ok) throw new Error('Failed to fetch devotees');
-      return response.json() as Devotee[];
-    }
-  });
 
-  // Get seva bookings for selected devotee or all bookings
+
+
+  // Get all seva bookings
   const { data: sevaBookings, isLoading: loadingBookings, refetch } = useQuery({
-    queryKey: ['/api/seva-bookings', selectedDevotee],
+    queryKey: ['/api/seva-bookings'],
     queryFn: async () => {
-      const url = selectedDevotee 
-        ? `/api/devotees/${selectedDevotee}/bookings`
-        : '/api/seva-bookings';
-      const response = await fetch(url);
+      const response = await fetch('/api/seva-bookings');
       if (!response.ok) throw new Error('Failed to fetch seva bookings');
       return response.json() as SevaBooking[];
     },
@@ -81,10 +70,7 @@ export default function SevaHistoryPage() {
     return item?.name || `Seva Item ${sevaItemId}`;
   };
 
-  const getDevoteeName = (devoteeId: number) => {
-    const devotee = devotees?.find(d => d.id === devoteeId);
-    return devotee?.name || `Devotee ${devoteeId}`;
-  };
+
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
@@ -104,7 +90,7 @@ export default function SevaHistoryPage() {
     });
   };
 
-  if (loadingDevotees || loadingBookings) {
+  if (loadingBookings) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="animate-pulse">
@@ -131,36 +117,7 @@ export default function SevaHistoryPage() {
           </p>
         </div>
 
-        {/* Devotee Selection */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5" />
-              <TranslatedText textKey="selectDevotee" defaultText="Select Devotee" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant={selectedDevotee === null ? "default" : "outline"}
-                onClick={() => setSelectedDevotee(null)}
-                size="sm"
-              >
-                <TranslatedText textKey="allBookings" defaultText="All Bookings" />
-              </Button>
-              {devotees?.map(devotee => (
-                <Button
-                  key={devotee.id}
-                  variant={selectedDevotee === devotee.id ? "default" : "outline"}
-                  onClick={() => setSelectedDevotee(devotee.id)}
-                  size="sm"
-                >
-                  {devotee.name}
-                </Button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+
 
         {/* Seva Bookings List */}
         {sevaBookings && sevaBookings.length > 0 ? (
@@ -185,13 +142,7 @@ export default function SevaHistoryPage() {
                 <CardContent className="pt-6">
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-sm">
-                        <User className="h-4 w-4 text-orange-600" />
-                        <span className="font-medium">
-                          <TranslatedText textKey="devotee" defaultText="Devotee" />:
-                        </span>
-                        <span>{getDevoteeName(booking.devoteeId)}</span>
-                      </div>
+
                       <div className="flex items-center gap-2 text-sm">
                         <Calendar className="h-4 w-4 text-orange-600" />
                         <span className="font-medium">
