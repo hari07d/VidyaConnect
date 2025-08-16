@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes, devotees, devoteeAchievements, devoteeLevels } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -76,6 +76,14 @@ import {
   type SpiritualActivity,
   type SpiritualActivityLog,
   type SpiritualMilestone,
+
+  // Devotee types
+  type Devotee,
+  type DevoteeAchievement,
+  type DevoteeLevel,
+  type InsertDevotee,
+  type InsertDevoteeAchievement,
+  type InsertDevoteeLevel,
 
 } from "@shared/schema";
 
@@ -309,8 +317,28 @@ export interface IStorage {
 
   deleteSpiritualMilestone(id: number): Promise<void>;
 
-  // Devotee Achievements
+  // Devotee Management
+  createDevotee(devotee: InsertDevotee): Promise<Devotee>;
+  getDevoteeById(id: number): Promise<Devotee | null>;
+  getAllDevotees(): Promise<Devotee[]>;
+  updateDevotee(id: number, devotee: Partial<InsertDevotee>): Promise<Devotee>;
+  deleteDevotee(id: number): Promise<void>;
+  getDevoteesByGroup(group: string): Promise<Devotee[]>;
+  searchDevotees(query: string): Promise<Devotee[]>;
 
+  // Devotee Achievements
+  createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement>;
+  getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null>;
+  getDevoteeAchievementsByDevoteeId(devoteeId: number): Promise<DevoteeAchievement[]>;
+  updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement>;
+  deleteDevoteeAchievement(id: number): Promise<void>;
+
+  // Devotee Levels
+  createDevoteeLevel(level: InsertDevoteeLevel): Promise<DevoteeLevel>;
+  getDevoteeLevelById(id: number): Promise<DevoteeLevel | null>;
+  getAllDevoteeLevels(): Promise<DevoteeLevel[]>;
+  updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel>;
+  deleteDevoteeLevel(id: number): Promise<void>;
 
   // LiveStream Management
   // Settings
@@ -3565,9 +3593,130 @@ export class DatabaseStorage implements IStorage {
     return badgeType || null;
   }
 
+  // ================================
+  // DEVOTEE MANAGEMENT IMPLEMENTATION
+  // ================================
 
+  async createDevotee(devotee: InsertDevotee): Promise<Devotee> {
+    const [newDevotee] = await db
+      .insert(devotees)
+      .values(devotee)
+      .returning();
+    return newDevotee;
+  }
 
+  async getDevoteeById(id: number): Promise<Devotee | null> {
+    const [devotee] = await db
+      .select()
+      .from(devotees)
+      .where(eq(devotees.id, id));
+    return devotee || null;
+  }
 
+  async getAllDevotees(): Promise<Devotee[]> {
+    return await db.select().from(devotees).orderBy(asc(devotees.name));
+  }
+
+  async updateDevotee(id: number, devotee: Partial<InsertDevotee>): Promise<Devotee> {
+    const [updated] = await db
+      .update(devotees)
+      .set({ ...devotee, updatedAt: new Date() })
+      .where(eq(devotees.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteDevotee(id: number): Promise<void> {
+    await db.delete(devotees).where(eq(devotees.id, id));
+  }
+
+  async getDevoteesByGroup(group: string): Promise<Devotee[]> {
+    return await db
+      .select()
+      .from(devotees)
+      .where(eq(devotees.devoteeGroup, group))
+      .orderBy(asc(devotees.name));
+  }
+
+  async searchDevotees(query: string): Promise<Devotee[]> {
+    return await db
+      .select()
+      .from(devotees)
+      .where(sql`${devotees.name} ILIKE ${'%' + query + '%'} OR ${devotees.mobileNumber} ILIKE ${'%' + query + '%'}`)
+      .orderBy(asc(devotees.name));
+  }
+
+  // Devotee Achievements
+  async createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement> {
+    const [newAchievement] = await db
+      .insert(devoteeAchievements)
+      .values(achievement)
+      .returning();
+    return newAchievement;
+  }
+
+  async getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null> {
+    const [achievement] = await db
+      .select()
+      .from(devoteeAchievements)
+      .where(eq(devoteeAchievements.id, id));
+    return achievement || null;
+  }
+
+  async getDevoteeAchievementsByDevoteeId(devoteeId: number): Promise<DevoteeAchievement[]> {
+    return await db
+      .select()
+      .from(devoteeAchievements)
+      .where(eq(devoteeAchievements.devoteeId, devoteeId))
+      .orderBy(desc(devoteeAchievements.achievedAt));
+  }
+
+  async updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement> {
+    const [updated] = await db
+      .update(devoteeAchievements)
+      .set(achievement)
+      .where(eq(devoteeAchievements.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteDevoteeAchievement(id: number): Promise<void> {
+    await db.delete(devoteeAchievements).where(eq(devoteeAchievements.id, id));
+  }
+
+  // Devotee Levels
+  async createDevoteeLevel(level: InsertDevoteeLevel): Promise<DevoteeLevel> {
+    const [newLevel] = await db
+      .insert(devoteeLevels)
+      .values(level)
+      .returning();
+    return newLevel;
+  }
+
+  async getDevoteeLevelById(id: number): Promise<DevoteeLevel | null> {
+    const [level] = await db
+      .select()
+      .from(devoteeLevels)
+      .where(eq(devoteeLevels.id, id));
+    return level || null;
+  }
+
+  async getAllDevoteeLevels(): Promise<DevoteeLevel[]> {
+    return await db.select().from(devoteeLevels).orderBy(asc(devoteeLevels.levelNumber));
+  }
+
+  async updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel> {
+    const [updated] = await db
+      .update(devoteeLevels)
+      .set(level)
+      .where(eq(devoteeLevels.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteDevoteeLevel(id: number): Promise<void> {
+    await db.delete(devoteeLevels).where(eq(devoteeLevels.id, id));
+  }
 
   async getEmergencyNotifications(): Promise<any[]> { return []; }
   async resetDefaultAdminPassword(): Promise<any | null> { return null; }

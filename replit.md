@@ -4,7 +4,7 @@
 
 This is a full-stack temple management system designed to serve a multi-lingual temple community. It provides features for seva bookings, donations, live streaming, and comprehensive administrative controls. The project aims to integrate various aspects of temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency.
 
-**IMPORTANT**: All devotee management functionality has been completely removed from the system as per user requirements. The system now focuses on general temple operations without devotee-specific features.
+**IMPORTANT**: Complete devotee management functionality has been fully restored to the system. This includes devotee registration, profiles, achievements, levels, spiritual journey tracking, and comprehensive administrative controls.
 
 ## User Preferences
 
@@ -47,3 +47,37 @@ Preferred communication style: Simple, everyday language.
 - **File Storage**: Local file system storage in `/attached_assets` for images, with optimization, format validation, and secure serving. This includes a Hero Image Management system with admin dashboard controls and cache prevention.
 - **Live Streaming**: **YouTube API** for live stream embedding and audio streaming for temple radio, incorporating seasonal sound systems.
 - **Gallery**: User-facing gallery feature with photo and video sections, search functionality, category filtering, and smooth animations. Videos are integrated within the gallery instead of separate tabs.
+
+## Devotee Management System
+
+**Status**: ✅ Fully Restored (January 2025)
+
+The devotee management system provides comprehensive functionality for managing temple community members and their spiritual journeys:
+
+### Core Features
+- **Devotee Registration**: Complete registration form with personal, address, and spiritual information
+- **Devotee Profiles**: Detailed profiles including rashi, nakshatra, gotra, and preferences
+- **Spiritual Journey Tracking**: Activity logging, achievements, levels, and progress monitoring
+- **Admin Management**: Full CRUD operations for devotee management through admin panel
+
+### Database Schema
+- `devotees` table: Complete devotee information and metadata
+- `devoteeAchievements` table: Spiritual achievements and milestones
+- `devoteeLevels` table: Spiritual progression levels
+- `devoteeBadges` table: Recognition system for accomplishments
+
+### API Endpoints
+- `GET/POST/PUT/DELETE /api/devotees` - Core CRUD operations
+- `GET /api/devotees/search/:query` - Search functionality
+- `GET /api/devotees/group/:group` - Group-based filtering
+- Spiritual achievement and level management endpoints
+
+### Frontend Components
+- `DevoteeRegistrationPage`: User registration interface
+- `DevoteeDashboard`: Personal devotee dashboard with journey tracking
+- `DevoteesManager`: Admin interface for devotee management
+
+### Integration Points
+- Connected with seva booking system for devotee-specific services
+- Integrated with donation tracking for devotee contribution history
+- Links to spiritual activity system for progress monitoring

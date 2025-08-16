@@ -447,6 +447,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(message);
   });
 
+  // ================================
+  // DEVOTEE MANAGEMENT ROUTES
+  // ================================
+  
+  // Get all devotees
+  app.get("/api/devotees", async (_req, res) => {
+    try {
+      const devotees = await storage.getAllDevotees();
+      res.json(devotees);
+    } catch (error) {
+      console.error("Error fetching devotees:", error);
+      res.status(500).json({ message: "Failed to fetch devotees" });
+    }
+  });
+
+  // Get single devotee
+  app.get("/api/devotees/:id", async (req, res) => {
+    try {
+      const devotee = await storage.getDevoteeById(parseInt(req.params.id, 10));
+      if (!devotee) {
+        return res.status(404).json({ message: "Devotee not found" });
+      }
+      res.json(devotee);
+    } catch (error) {
+      console.error("Error fetching devotee:", error);
+      res.status(500).json({ message: "Failed to fetch devotee" });
+    }
+  });
+
+  // Create devotee
+  app.post("/api/devotees", async (req, res) => {
+    try {
+      const data = insertDevoteeSchema.parse(req.body);
+      const devotee = await storage.createDevotee(data);
+      res.status(201).json(devotee);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating devotee:", error);
+        res.status(500).json({ message: "Failed to create devotee" });
+      }
+    }
+  });
+
+  // Update devotee
+  app.put("/api/devotees/:id", async (req, res) => {
+    try {
+      const data = insertDevoteeSchema.partial().parse(req.body);
+      const devotee = await storage.updateDevotee(parseInt(req.params.id, 10), data);
+      res.json(devotee);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating devotee:", error);
+        res.status(500).json({ message: "Failed to update devotee" });
+      }
+    }
+  });
+
+  // Delete devotee
+  app.delete("/api/devotees/:id", async (req, res) => {
+    try {
+      await storage.deleteDevotee(parseInt(req.params.id, 10));
+      res.json({ message: "Devotee deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting devotee:", error);
+      res.status(500).json({ message: "Failed to delete devotee" });
+    }
+  });
+
+  // Search devotees
+  app.get("/api/devotees/search/:query", async (req, res) => {
+    try {
+      const devotees = await storage.searchDevotees(req.params.query);
+      res.json(devotees);
+    } catch (error) {
+      console.error("Error searching devotees:", error);
+      res.status(500).json({ message: "Failed to search devotees" });
+    }
+  });
+
+  // Get devotees by group
+  app.get("/api/devotees/group/:group", async (req, res) => {
+    try {
+      const devotees = await storage.getDevoteesByGroup(req.params.group);
+      res.json(devotees);
+    } catch (error) {
+      console.error("Error fetching devotees by group:", error);
+      res.status(500).json({ message: "Failed to fetch devotees by group" });
+    }
+  });
+
   // Content Suggestions
   app.post("/api/admin/suggestions", async (req, res) => {
     try {

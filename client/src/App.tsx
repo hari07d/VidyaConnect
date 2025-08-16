@@ -294,6 +294,8 @@ function Router() {
                   <Route path="/gallery" component={GalleryPage} />
                   <Route path="/mood-music" component={MoodMusicPage} />
                   <Route path="/spiritual-activity" component={SpiritualActivityPage} />
+                  <Route path="/devotee-registration" component={DevoteeRegistrationPage} />
+                  <Route path="/devotee-dashboard" component={DevoteeDashboard} />
                   {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
                   <Route path="/language">
                     <script dangerouslySetInnerHTML={{
