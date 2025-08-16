@@ -3,6 +3,17 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 
+// Graceful shutdown handling
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully');
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  console.log('SIGINT received, shutting down gracefully');
+  process.exit(0);
+});
+
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -70,10 +81,29 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  const port = 5000;
-  server.listen(port, "0.0.0.0", () => {
-    log(`Server running at http://0.0.0.0:${port}`);
-  });
+  const port = process.env.PORT || 5000;
+  
+  const startServer = (attemptPort: number, retries = 5): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      const serverInstance = server.listen(attemptPort, "0.0.0.0", () => {
+        log(`Server running at http://0.0.0.0:${attemptPort}`);
+        resolve();
+      });
+      
+      serverInstance.on('error', (err: any) => {
+        if (err.code === 'EADDRINUSE' && retries > 0) {
+          console.log(`Port ${attemptPort} is in use, trying port ${attemptPort + 1}...`);
+          setTimeout(() => {
+            startServer(attemptPort + 1, retries - 1).then(resolve).catch(reject);
+          }, 1000);
+        } else {
+          reject(err);
+        }
+      });
+    });
+  };
+  
+  await startServer(Number(port));
 })().catch((err) => {
   console.error("Server startup error:", err);
   process.exit(1);
