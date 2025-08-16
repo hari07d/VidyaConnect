@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, devotees, gallery, videos, badgeTypes, devoteeBadges, badgeProgress } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -14,7 +14,7 @@ import {
   type UserOnboarding,
   type JourneyTracking,
   type PersonalizedContent,
-  type Devotee,
+
   type SevaGroup,
   type SevaItem,
   type SevaBooking,
@@ -55,7 +55,7 @@ import {
   type InsertFitnessPreference,
   type InsertFitnessRecommendation,
 
-  type InsertDevotee,
+
   type InsertSevaGroup,
   type InsertSevaItem,
   type InsertSevaBooking,
@@ -76,21 +76,7 @@ import {
   type SpiritualActivity,
   type SpiritualActivityLog,
   type SpiritualMilestone,
-  type DevoteeAchievement,
-  type DevoteeLevel,
-  type InsertSpiritualActivityType,
-  type InsertSpiritualActivity,
-  type InsertSpiritualActivityLog,
-  type InsertSpiritualMilestone,
-  type InsertDevoteeAchievement,
-  type InsertDevoteeLevel,
-  // Badge system types
-  type BadgeType,
-  type DevoteeBadge,
-  type BadgeProgress,
-  type InsertBadgeType,
-  type InsertDevoteeBadge,
-  type InsertBadgeProgress,
+
 } from "@shared/schema";
 
 export interface IStorage {
@@ -172,12 +158,7 @@ export interface IStorage {
   getFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
   generateFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
 
-  // Devotee Management
-  createDevotee(devotee: InsertDevotee): Promise<Devotee>;
-  getDevoteeById(id: number): Promise<Devotee | null>;
-  getAllDevotees(): Promise<Devotee[]>;
-  updateDevotee(id: number, devotee: InsertDevotee): Promise<Devotee>;
-  deleteDevotee(id: number): Promise<void>;
+
 
   // Seva Group Management
   createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup>;
@@ -198,7 +179,7 @@ export interface IStorage {
   createSevaBooking(booking: InsertSevaBooking): Promise<SevaBooking>;
   getSevaBookingById(id: number): Promise<SevaBooking | null>;
   getAllSevaBookings(): Promise<SevaBooking[]>;
-  getDevoteeBookings(devoteeId: number): Promise<SevaBooking[]>;
+
   updateSevaBooking(id: number, booking: InsertSevaBooking): Promise<SevaBooking>;
   deleteSevaBooking(id: number): Promise<void>;
 
@@ -206,7 +187,7 @@ export interface IStorage {
   createDonation(donation: InsertDonation): Promise<Donation>;
   getDonationById(id: number): Promise<Donation | null>;
   getAllDonations(): Promise<Donation[]>;
-  getDevoteeDonations(devoteeId: number): Promise<Donation[]>;
+
 
   // Project Management
   createProject(project: InsertProject, adminId: number): Promise<Project>;
@@ -311,7 +292,7 @@ export interface IStorage {
   // Spiritual Activities
   createSpiritualActivity(activity: InsertSpiritualActivity): Promise<SpiritualActivity>;
   getSpiritualActivityById(id: number): Promise<SpiritualActivity | null>;
-  getDevoteeSpiritualActivities(devoteeId: number): Promise<SpiritualActivity[]>;
+
   updateSpiritualActivity(id: number, activity: Partial<InsertSpiritualActivity>): Promise<SpiritualActivity>;
   deleteSpiritualActivity(id: number): Promise<void>;
 
@@ -319,29 +300,17 @@ export interface IStorage {
   createSpiritualActivityLog(log: InsertSpiritualActivityLog): Promise<SpiritualActivityLog>;
   getSpiritualActivityLogById(id: number): Promise<SpiritualActivityLog | null>;
   getSpiritualActivityLogs(activityId: number): Promise<SpiritualActivityLog[]>;
-  getDevoteeSpiritualActivityLogs(devoteeId: number): Promise<SpiritualActivityLog[]>;
+
   deleteSpiritualActivityLog(id: number): Promise<void>;
 
   // Spiritual Milestones
   createSpiritualMilestone(milestone: InsertSpiritualMilestone): Promise<SpiritualMilestone>;
   getSpiritualMilestoneById(id: number): Promise<SpiritualMilestone | null>;
-  getDevoteeSpiritualMilestones(devoteeId: number): Promise<SpiritualMilestone[]>;
+
   deleteSpiritualMilestone(id: number): Promise<void>;
 
   // Devotee Achievements
-  createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement>;
-  getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null>;
-  getDevoteeAchievements(devoteeId: number): Promise<DevoteeAchievement[]>;
-  updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement>;
-  deleteDevoteeAchievement(id: number): Promise<void>;
 
-  // Devotee Levels
-  createDevoteeLevel(level: InsertDevoteeLevel, adminId: number): Promise<DevoteeLevel>;
-  getDevoteeLevelById(id: number): Promise<DevoteeLevel | null>;
-  getAllDevoteeLevels(): Promise<DevoteeLevel[]>;
-  getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null>;
-  updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel>;
-  deleteDevoteeLevel(id: number): Promise<void>;
 
   // LiveStream Management
   // Settings
@@ -379,17 +348,7 @@ export interface IStorage {
   deleteBadgeType(id: number): Promise<void>;
   getBadgeTypeById(id: number): Promise<BadgeType | null>;
   
-  // Devotee Badge Management
-  getDevoteeBadges(devoteeId: number): Promise<DevoteeBadge[]>;
-  awardBadgeToDevotee(devoteeBadge: InsertDevoteeBadge): Promise<DevoteeBadge>;
-  updateDevoteeBadge(id: number, data: Partial<InsertDevoteeBadge>): Promise<DevoteeBadge>;
-  removeDevoteeBadge(id: number): Promise<void>;
-  
-  // Badge Progress Management
-  getBadgeProgress(devoteeId: number, badgeTypeId?: number): Promise<BadgeProgress[]>;
-  updateBadgeProgress(devoteeId: number, badgeTypeId: number, progress: number): Promise<BadgeProgress>;
-  calculateEligibleBadges(devoteeId: number): Promise<BadgeType[]>;
-  processBadgeEarning(devoteeId: number): Promise<DevoteeBadge[]>;
+
 
   // ==============================
   // EMERGENCY METHODS
@@ -415,7 +374,7 @@ export class MemStorage implements IStorage {
   public fitnessPreferences: Map<string, FitnessPreference>;
   public fitnessRecommendations: Map<string, FitnessRecommendation[]>;
 
-  public devotees: Map<number, Devotee>;
+
   public sevaGroups: Map<number, SevaGroup>;
   public sevaItems: Map<number, SevaItem>;
   public sevaBookings: Map<number, SevaBooking>;
@@ -434,8 +393,7 @@ export class MemStorage implements IStorage {
   public spiritualActivities: Map<number, SpiritualActivity>;
   public spiritualActivityLogs: Map<number, SpiritualActivityLog>;
   public spiritualMilestones: Map<number, SpiritualMilestone>;
-  public devoteeAchievements: Map<number, DevoteeAchievement>;
-  public devoteeLevels: Map<number, DevoteeLevel>;
+
 
   // LiveStream management maps
   public liveStreamSettings: Map<number, LiveStreamSettings>;
@@ -460,7 +418,7 @@ export class MemStorage implements IStorage {
     fitnessPreference: number;
     fitnessRecommendation: number;
 
-    devotee: number;
+
     sevaGroup: number;
     sevaItem: number;
     sevaBooking: number;
@@ -496,7 +454,7 @@ export class MemStorage implements IStorage {
     this.fitnessPreferences = new Map();
     this.fitnessRecommendations = new Map();
 
-    this.devotees = new Map();
+
     this.sevaGroups = new Map();
     this.sevaItems = new Map();
     this.sevaBookings = new Map();
@@ -512,11 +470,7 @@ export class MemStorage implements IStorage {
 
     // Initialize Spiritual Activity tracking maps
     this.spiritualActivityTypes = new Map();
-    this.spiritualActivities = new Map();
-    this.spiritualActivityLogs = new Map();
-    this.spiritualMilestones = new Map();
-    this.devoteeAchievements = new Map();
-    this.devoteeLevels = new Map();
+
 
     // Initialize LiveStream maps
     this.liveStreamSettings = new Map();
@@ -539,7 +493,7 @@ export class MemStorage implements IStorage {
       fitnessPreference: 1,
       fitnessRecommendation: 1,
 
-      devotee: 1,
+
       sevaGroup: 1,
       sevaItem: 1,
       sevaBooking: 1,
@@ -554,11 +508,7 @@ export class MemStorage implements IStorage {
       staffUser: 1,
       // Spiritual Activity tracking IDs
       spiritualActivityType: 1,
-      spiritualActivity: 1,
-      spiritualActivityLog: 1,
-      spiritualMilestone: 1,
-      devoteeAchievement: 1,
-      devoteeLevel: 1,
+
 
       // LiveStream IDs
       liveStreamSettings: 1,
@@ -776,93 +726,7 @@ export class MemStorage implements IStorage {
       await this.createSevaItem(item, 1);
     }
 
-    // Sample devotees for admin dashboard and seva bookings
-    const sampleDevotees: InsertDevotee[] = [
-      {
-        name: "Ravi Kumar",
-        devoteeGroup: "Regular",
-        mobileNumber: "9876543210",
-        rashi: "Mesha",
-        nakshatra: "Ashwini",
-        gotra: "Bharadwaja"
-      },
-      {
-        name: "Priya Sharma",
-        devoteeGroup: "VIP", 
-        mobileNumber: "9876543211",
-        rashi: "Vrishabha",
-        nakshatra: "Rohini",
-        gotra: "Kashyapa"
-      },
-      {
-        name: "Ananda Krishnan",
-        devoteeGroup: "Regular",
-        mobileNumber: "9876543212",
-        rashi: "Mithuna",
-        nakshatra: "Mrigashira",
-        gotra: "Atri"
-      },
-      {
-        name: "Lakshmi Devi",
-        devoteeGroup: "Senior",
-        mobileNumber: "9876543213",
-        rashi: "Karkataka",
-        nakshatra: "Pushya",
-        gotra: "Vasishta"
-      },
-      {
-        name: "Srinivas Rao",
-        devoteeGroup: "Patron",
-        mobileNumber: "9876543214",
-        rashi: "Simha",
-        nakshatra: "Magha",
-        gotra: "Angirasa"
-      },
-      {
-        name: "Meera Patel",
-        devoteeGroup: "Regular",
-        mobileNumber: "9876543215",
-        rashi: "Kanya",
-        nakshatra: "Uttara Phalguni",
-        gotra: "Jamadagni"
-      },
-      {
-        name: "Vishnu Murthy",
-        devoteeGroup: "VIP",
-        mobileNumber: "9876543216",
-        rashi: "Tula",
-        nakshatra: "Chitra",
-        gotra: "Gautama"
-      },
-      {
-        name: "Radha Krishnan",
-        devoteeGroup: "Patron",
-        mobileNumber: "9876543217",
-        rashi: "Vrischika",
-        nakshatra: "Anuradha",
-        gotra: "Bharadwaja"
-      },
-      {
-        name: "Suresh Babu",
-        devoteeGroup: "Senior",
-        mobileNumber: "9876543218",
-        rashi: "Dhanus",
-        nakshatra: "Mula",
-        gotra: "Kashyapa"
-      },
-      {
-        name: "Ganga Devi",
-        devoteeGroup: "Regular",
-        mobileNumber: "9876543219",
-        rashi: "Makara",
-        nakshatra: "Uttara Ashadha",
-        gotra: "Vasishta"
-      }
-    ];
 
-    for (const devotee of sampleDevotees) {
-      await this.createDevotee(devotee);
-    }
 
     // Initialize LiveStream sample data
     const sampleLiveStreamSettings: InsertLiveStreamSettings = {
@@ -1025,53 +889,7 @@ export class MemStorage implements IStorage {
       await this.createSpiritualActivityType(activityType, 1);
     }
 
-    // Sample Devotee Levels
-    const sampleDevoteeLevels: InsertDevoteeLevel[] = [
-      {
-        level: 1,
-        title: "Beginner",
-        description: "Starting the spiritual journey",
-        pointsRequired: 0,
-        benefits: "Access to basic spiritual guidance and community events",
-        iconClass: "seedling"
-      },
-      {
-        level: 2,
-        title: "Practitioner",
-        description: "Regular practice of spiritual disciplines",
-        pointsRequired: 1000,
-        benefits: "Additional access to intermediate level scripture classes",
-        iconClass: "leaf"
-      },
-      {
-        level: 3,
-        title: "Dedicated",
-        description: "Dedicated to spiritual growth and regular practice",
-        pointsRequired: 5000,
-        benefits: "Access to advanced level classes and special events",
-        iconClass: "tree"
-      },
-      {
-        level: 4,
-        title: "Advanced",
-        description: "Deep understanding and practice of spiritual principles",
-        pointsRequired: 15000,
-        benefits: "Mentorship opportunities and special retreats",
-        iconClass: "star"
-      },
-      {
-        level: 5,
-        title: "Master",
-        description: "Mastery of spiritual disciplines and teaching ability",
-        pointsRequired: 50000,
-        benefits: "Leadership roles and teaching opportunities",
-        iconClass: "sun"
-      }
-    ];
 
-    for (const level of sampleDevoteeLevels) {
-      await this.createDevoteeLevel(level, 1);
-    }
   }
 
   // Admin user management
@@ -1552,44 +1370,7 @@ export class MemStorage implements IStorage {
     return recommendations;
   }
 
-  // Devotee Management
-  async createDevotee(devotee: InsertDevotee): Promise<Devotee> {
-    const id = this.currentIds.devotee++;
-    const now = new Date();
-    const newDevotee: Devotee = {
-      ...devotee,
-      id,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.devotees.set(id, newDevotee);
-    return newDevotee;
-  }
 
-  async getDevoteeById(id: number): Promise<Devotee | null> {
-    return this.devotees.get(id) || null;
-  }
-
-  async getAllDevotees(): Promise<Devotee[]> {
-    return Array.from(this.devotees.values());
-  }
-
-  async updateDevotee(id: number, devotee: InsertDevotee): Promise<Devotee> {
-    const existing = this.devotees.get(id);
-    if (!existing) throw new Error("Devotee not found");
-    const updated: Devotee = {
-      ...existing,
-      ...devotee,
-      updatedAt: new Date(),
-    };
-    this.devotees.set(id, updated);
-    return updated;
-  }
-
-  async deleteDevotee(id: number): Promise<void> {
-    if (!this.devotees.has(id)) throw new Error("Devotee not found");
-    this.devotees.delete(id);
-  }
 
   // Seva Group Management
   async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
@@ -1722,9 +1503,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.sevaBookings.values());
   }
 
-  async getDevoteeBookings(devoteeId: number): Promise<SevaBooking[]> {
-    return Array.from(this.sevaBookings.values()).filter(booking => booking.devoteeId === devoteeId);
-  }
+
 
   async updateSevaBooking(id: number, booking: InsertSevaBooking): Promise<SevaBooking> {
     const existing = this.sevaBookings.get(id);
@@ -1769,9 +1548,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.donations.values());
   }
 
-  async getDevoteeDonations(devoteeId: number): Promise<Donation[]> {
-    return Array.from(this.donations.values()).filter(donation => donation.devoteeId === devoteeId);
-  }
+
 
   async updateDonation(id: number, donation: Partial<InsertDonation>): Promise<Donation> {
     const existing = this.donations.get(id);
@@ -2967,7 +2744,7 @@ export class MemStorage implements IStorage {
     const now = new Date();
     const newActivity: SpiritualActivity = {
       id,
-      devoteeId: activity.devoteeId,
+      userId: activity.userId,
       activityTypeId: activity.activityTypeId,
       title: activity.title,
       description: activity.description,
@@ -2994,10 +2771,7 @@ export class MemStorage implements IStorage {
     return this.spiritualActivities.get(id) || null;
   }
 
-  async getDevoteeSpiritualActivities(devoteeId: number): Promise<SpiritualActivity[]> {
-    return Array.from(this.spiritualActivities.values())
-      .filter(activity => activity.devoteeId === devoteeId);
-  }
+
 
   async updateSpiritualActivity(id: number, activity: Partial<InsertSpiritualActivity>): Promise<SpiritualActivity> {
     const existing = this.spiritualActivities.get(id);
@@ -3023,7 +2797,7 @@ export class MemStorage implements IStorage {
     const newLog: SpiritualActivityLog = {
       id,
       activityId: log.activityId,
-      devoteeId: log.devoteeId,
+      userId: log.userId,
       date: log.date,
       value: log.value,
       notes: log.notes || null,
@@ -3061,11 +2835,7 @@ export class MemStorage implements IStorage {
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }
 
-  async getDevoteeSpiritualActivityLogs(devoteeId: number): Promise<SpiritualActivityLog[]> {
-    return Array.from(this.spiritualActivityLogs.values())
-      .filter(log => log.devoteeId === devoteeId)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }
+
 
   async deleteSpiritualActivityLog(id: number): Promise<void> {
     const log = this.spiritualActivityLogs.get(id);
@@ -3095,7 +2865,7 @@ export class MemStorage implements IStorage {
     const now = new Date();
     const newMilestone: SpiritualMilestone = {
       id,
-      devoteeId: milestone.devoteeId,
+      userId: milestone.userId,
       title: milestone.title,
       description: milestone.description,
       category: milestone.category,
@@ -3114,122 +2884,16 @@ export class MemStorage implements IStorage {
     return this.spiritualMilestones.get(id) || null;
   }
 
-  async getDevoteeSpiritualMilestones(devoteeId: number): Promise<SpiritualMilestone[]> {
-    return Array.from(this.spiritualMilestones.values())
-      .filter(milestone => milestone.devoteeId === devoteeId)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }
+
 
   async deleteSpiritualMilestone(id: number): Promise<void> {
     if (!this.spiritualMilestones.has(id)) throw new Error("Spiritual milestone not found");
     this.spiritualMilestones.delete(id);
   }
 
-  // Devotee Achievements
-  async createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement> {
-    const id = this.currentIds.devoteeAchievement++;
-    const now = new Date();
-    const newAchievement: DevoteeAchievement = {
-      id,
-      devoteeId: achievement.devoteeId,
-      title: achievement.title,
-      description: achievement.description,
-      category: achievement.category,
-      pointsAwarded: achievement.pointsAwarded,
-      awardedDate: achievement.awardedDate,
-      badge: achievement.badge || "star",
-      level: achievement.level || "bronze",
-      isPublic: achievement.isPublic !== undefined ? achievement.isPublic : true,
-      createdAt: now,
-      updatedAt: now
-    };
-    this.devoteeAchievements.set(id, newAchievement);
-    return newAchievement;
-  }
 
-  async getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null> {
-    return this.devoteeAchievements.get(id) || null;
-  }
 
-  async getDevoteeAchievements(devoteeId: number): Promise<DevoteeAchievement[]> {
-    return Array.from(this.devoteeAchievements.values())
-      .filter(achievement => achievement.devoteeId === devoteeId)
-      .sort((a, b) => new Date(b.awardedDate).getTime() - new Date(a.awardedDate).getTime());
-  }
 
-  async updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement> {
-    const existing = this.devoteeAchievements.get(id);
-    if (!existing) throw new Error("Devotee achievement not found");
-    const updated: DevoteeAchievement = {
-      ...existing,
-      ...achievement,
-      updatedAt: new Date()
-    };
-    this.devoteeAchievements.set(id, updated);
-    return updated;
-  }
-
-  async deleteDevoteeAchievement(id: number): Promise<void> {
-    if (!this.devoteeAchievements.has(id)) throw new Error("Devotee achievement not found");
-    this.devoteeAchievements.delete(id);
-  }
-
-  // Devotee Levels
-  async createDevoteeLevel(level: InsertDevoteeLevel, adminId: number): Promise<DevoteeLevel> {
-    const id = this.currentIds.devoteeLevel++;
-    const now = new Date();
-    const newLevel: DevoteeLevel = {
-      id,
-      level: level.level,
-      title: level.title,
-      description: level.description,
-      pointsRequired: level.pointsRequired,
-      benefits: level.benefits || null,
-      iconClass: level.iconClass || "star",
-      createdAt: now,
-      updatedAt: now,
-      createdBy: adminId
-    };
-    this.devoteeLevels.set(id, newLevel);
-    return newLevel;
-  }
-
-  async getDevoteeLevelById(id: number): Promise<DevoteeLevel | null> {
-    return this.devoteeLevels.get(id) || null;
-  }
-
-  async getAllDevoteeLevels(): Promise<DevoteeLevel[]> {
-    return Array.from(this.devoteeLevels.values())
-      .sort((a, b) => a.pointsRequired - b.pointsRequired);
-  }
-
-  async getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null> {
-    const levels = await this.getAllDevoteeLevels();
-    // Find the highest level that the devotee qualifies for
-    for (let i = levels.length - 1; i >= 0; i--) {
-      if (points >= levels[i].pointsRequired) {
-        return levels[i];
-      }
-    }
-    return null;
-  }
-
-  async updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel> {
-    const existing = this.devoteeLevels.get(id);
-    if (!existing) throw new Error("Devotee level not found");
-    const updated: DevoteeLevel = {
-      ...existing,
-      ...level,
-      updatedAt: new Date()
-    };
-    this.devoteeLevels.set(id, updated);
-    return updated;
-  }
-
-  async deleteDevoteeLevel(id: number): Promise<void> {
-    if (!this.devoteeLevels.has(id)) throw new Error("Devotee level not found");
-    this.devoteeLevels.delete(id);
-  }
 }
 
 // Simplified Database Storage Implementation (permanent storage)
@@ -3301,42 +2965,7 @@ export class DatabaseStorage implements IStorage {
     await db.delete(adminUsers).where(eq(adminUsers.id, id));
   }
 
-  // Devotee Management - Database Implementation
-  async createDevotee(devotee: InsertDevotee): Promise<Devotee> {
-    const [newDevotee] = await db
-      .insert(devotees)
-      .values(devotee)
-      .returning();
-    return newDevotee;
-  }
 
-  async getDevoteeById(id: number): Promise<Devotee | null> {
-    const [devotee] = await db
-      .select()
-      .from(devotees)
-      .where(eq(devotees.id, id));
-    return devotee || null;
-  }
-
-  async getAllDevotees(): Promise<Devotee[]> {
-    return await db.select().from(devotees).orderBy(desc(devotees.createdAt));
-  }
-
-  async updateDevotee(id: number, devotee: InsertDevotee): Promise<Devotee> {
-    const [updatedDevotee] = await db
-      .update(devotees)
-      .set({
-        ...devotee,
-        updatedAt: new Date(),
-      })
-      .where(eq(devotees.id, id))
-      .returning();
-    return updatedDevotee;
-  }
-
-  async deleteDevotee(id: number): Promise<void> {
-    await db.delete(devotees).where(eq(devotees.id, id));
-  }
 
   // Seva Group Management - Database Implementation
   async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
@@ -3511,7 +3140,7 @@ export class DatabaseStorage implements IStorage {
   
   async createSevaBooking(booking: InsertSevaBooking): Promise<SevaBooking> {
     const [newBooking] = await db.insert(sevaBookings).values({
-      devoteeId: booking.devoteeId,
+      userId: booking.userId,
       sevaItemId: booking.sevaItemId,
       bookingDate: booking.bookingDate,
       sevaDate: booking.sevaDate,
@@ -3533,9 +3162,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(sevaBookings).orderBy(desc(sevaBookings.createdAt));
   }
   
-  async getDevoteeBookings(devoteeId: number): Promise<SevaBooking[]> {
-    return await db.select().from(sevaBookings).where(eq(sevaBookings.devoteeId, devoteeId)).orderBy(desc(sevaBookings.createdAt));
-  }
+
   
   async updateSevaBooking(id: number, booking: Partial<InsertSevaBooking>): Promise<SevaBooking> {
     const [updated] = await db.update(sevaBookings)
@@ -3556,7 +3183,7 @@ export class DatabaseStorage implements IStorage {
   async createDonation(): Promise<any> { throw new Error("Not implemented"); }
   async getDonationById(): Promise<any | null> { return null; }
   async getAllDonations(): Promise<any[]> { return []; }
-  async getDevoteeDonations(): Promise<any[]> { return []; }
+
   
   async createProject(): Promise<any> { throw new Error("Not implemented"); }
   async getProjectById(): Promise<any | null> { return null; }
@@ -3805,7 +3432,7 @@ export class DatabaseStorage implements IStorage {
   
   async createSpiritualActivity(): Promise<any> { throw new Error("Not implemented"); }
   async getSpiritualActivityById(): Promise<any | null> { return null; }
-  async getDevoteeSpiritualActivities(): Promise<any[]> { return []; }
+
   async updateSpiritualActivity(): Promise<any> { throw new Error("Not implemented"); }
   async deleteSpiritualActivity(): Promise<void> { }
   
@@ -3819,19 +3446,7 @@ export class DatabaseStorage implements IStorage {
   async getAllSpiritualMilestones(): Promise<any[]> { return []; }
   async updateSpiritualMilestone(): Promise<any> { throw new Error("Not implemented"); }
   async deleteSpiritualMilestone(): Promise<void> { }
-  
-  async createDevoteeAchievement(): Promise<any> { throw new Error("Not implemented"); }
-  async getDevoteeAchievementById(): Promise<any | null> { return null; }
-  async getDevoteeAchievements(): Promise<any[]> { return []; }
-  async updateDevoteeAchievement(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteDevoteeAchievement(): Promise<void> { }
-  
-  async createDevoteeLevel(): Promise<any> { throw new Error("Not implemented"); }
-  async getDevoteeLevelById(): Promise<any | null> { return null; }
-  async getAllDevoteeLevels(): Promise<any[]> { return []; }
-  async getDevoteeLevelByPoints(): Promise<any | null> { return null; }
-  async updateDevoteeLevel(): Promise<any> { throw new Error("Not implemented"); }
-  async deleteDevoteeLevel(): Promise<void> { }
+
   
   // LiveStream Management - Fall back to MemStorage implementation
   private memStorage = new MemStorage();
@@ -3950,125 +3565,9 @@ export class DatabaseStorage implements IStorage {
     return badgeType || null;
   }
 
-  // Devotee Badge Management - Database Implementation
-  async getDevoteeBadges(devoteeId: number): Promise<DevoteeBadge[]> {
-    return await db
-      .select()
-      .from(devoteeBadges)
-      .where(and(eq(devoteeBadges.devoteeId, devoteeId), eq(devoteeBadges.isVisible, true)))
-      .orderBy(desc(devoteeBadges.earnedDate));
-  }
 
-  async awardBadgeToDevotee(devoteeBadge: InsertDevoteeBadge): Promise<DevoteeBadge> {
-    const [newBadge] = await db
-      .insert(devoteeBadges)
-      .values(devoteeBadge)
-      .returning();
-    return newBadge;
-  }
 
-  async updateDevoteeBadge(id: number, data: Partial<InsertDevoteeBadge>): Promise<DevoteeBadge> {
-    const [updated] = await db
-      .update(devoteeBadges)
-      .set(data)
-      .where(eq(devoteeBadges.id, id))
-      .returning();
-    return updated;
-  }
 
-  async removeDevoteeBadge(id: number): Promise<void> {
-    await db.delete(devoteeBadges).where(eq(devoteeBadges.id, id));
-  }
-
-  // Badge Progress Management - Database Implementation
-  async getBadgeProgress(devoteeId: number, badgeTypeId?: number): Promise<BadgeProgress[]> {
-    const conditions = [eq(badgeProgress.devoteeId, devoteeId)];
-    if (badgeTypeId) {
-      conditions.push(eq(badgeProgress.badgeTypeId, badgeTypeId));
-    }
-    
-    return await db
-      .select()
-      .from(badgeProgress)
-      .where(and(...conditions));
-  }
-
-  async updateBadgeProgress(devoteeId: number, badgeTypeId: number, progress: number): Promise<BadgeProgress> {
-    // Try to update existing progress first
-    const existing = await db
-      .select()
-      .from(badgeProgress)
-      .where(and(eq(badgeProgress.devoteeId, devoteeId), eq(badgeProgress.badgeTypeId, badgeTypeId)));
-
-    if (existing.length > 0) {
-      const [updated] = await db
-        .update(badgeProgress)
-        .set({ 
-          currentProgress: progress, 
-          lastUpdated: new Date(),
-          milestoneReached: existing[0].milestoneReached 
-        })
-        .where(and(eq(badgeProgress.devoteeId, devoteeId), eq(badgeProgress.badgeTypeId, badgeTypeId)))
-        .returning();
-      return updated;
-    } else {
-      // Create new progress record
-      const badgeType = await this.getBadgeTypeById(badgeTypeId);
-      const [newProgress] = await db
-        .insert(badgeProgress)
-        .values({
-          devoteeId,
-          badgeTypeId,
-          currentProgress: progress,
-          targetProgress: 100,
-          milestoneReached: []
-        })
-        .returning();
-      return newProgress;
-    }
-  }
-
-  async calculateEligibleBadges(devoteeId: number): Promise<BadgeType[]> {
-    // Get all active badge types
-    const allBadgeTypes = await this.getAllBadgeTypes();
-    
-    // Get devotee's current badges
-    const currentBadges = await this.getDevoteeBadges(devoteeId);
-    const earnedBadgeTypeIds = currentBadges.map(badge => badge.badgeTypeId);
-    
-    // Filter out already earned badges
-    return allBadgeTypes.filter(badgeType => !earnedBadgeTypeIds.includes(badgeType.id));
-  }
-
-  async processBadgeEarning(devoteeId: number): Promise<DevoteeBadge[]> {
-    const eligibleBadges = await this.calculateEligibleBadges(devoteeId);
-    const earnedBadges: DevoteeBadge[] = [];
-    
-    for (const badgeType of eligibleBadges) {
-      // Check if badge conditions are met (simplified logic)
-      const shouldEarn = await this.checkBadgeConditions(devoteeId, badgeType);
-      
-      if (shouldEarn) {
-        const newBadge = await this.awardBadgeToDevotee({
-          devoteeId,
-          badgeTypeId: badgeType.id,
-          progress: 100,
-          maxProgress: 100,
-          isVisible: true
-        });
-        earnedBadges.push(newBadge);
-      }
-    }
-    
-    return earnedBadges;
-  }
-
-  private async checkBadgeConditions(devoteeId: number, badgeType: BadgeType): Promise<boolean> {
-    // This is a simplified implementation
-    // In a real system, you would check the specific conditions defined in badgeType.conditions
-    // For now, return false to prevent automatic badge earning
-    return false;
-  }
 
   async getEmergencyNotifications(): Promise<any[]> { return []; }
   async resetDefaultAdminPassword(): Promise<any | null> { return null; }

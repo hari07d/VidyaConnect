@@ -2,7 +2,9 @@
 
 ## Overview
 
-This is a full-stack temple management system designed to serve a multi-lingual temple community. It provides features for devotee management, spiritual activity tracking, seva bookings, donations, live streaming, and comprehensive administrative controls. The project aims to integrate various aspects of temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency.
+This is a full-stack temple management system designed to serve a multi-lingual temple community. It provides features for seva bookings, donations, live streaming, and comprehensive administrative controls. The project aims to integrate various aspects of temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency.
+
+**IMPORTANT**: All devotee management functionality has been completely removed from the system as per user requirements. The system now focuses on general temple operations without devotee-specific features.
 
 ## User Preferences
 

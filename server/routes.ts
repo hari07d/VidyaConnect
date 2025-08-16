@@ -751,65 +751,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Devotee Management Routes
-  app.get("/api/devotees", async (_req, res) => {
-    try {
-      const devotees = await storage.getAllDevotees();
-      res.json(devotees);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch devotees" });
-    }
-  });
 
-  app.post("/api/devotees", async (req, res) => {
-    try {
-      console.log("Received devotee registration request:", req.body);
-
-      // Validate the request body
-      const validatedData = insertDevoteeSchema.safeParse(req.body);
-
-      if (!validatedData.success) {
-        console.log("Validation failed:", validatedData.error);
-        return res.status(400).json({ 
-          message: "Invalid data", 
-          errors: validatedData.error.errors 
-        });
-      }
-
-      const devotee = await storage.createDevotee(validatedData.data);
-      console.log("Successfully created devotee:", devotee);
-      res.status(201).json(devotee);
-    } catch (error) {
-      console.error("Error creating devotee:", error);
-      res.status(500).json({ 
-        message: "Failed to register devotee",
-        error: error instanceof Error ? error.message : "Unknown error"
-      });
-    }
-  });
-
-  app.patch("/api/devotees/:id", async (req, res) => {
-    try {
-      const data = insertDevoteeSchema.parse(req.body);
-      const devotee = await storage.updateDevotee(Number(req.params.id), data);
-      res.json(devotee);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        res.status(500).json({ message: "Failed to update devotee" });
-      }
-    }
-  });
-
-  app.delete("/api/devotees/:id", async (req, res) => {
-    try {
-      await storage.deleteDevotee(Number(req.params.id));
-      res.json({ message: "Devotee deleted successfully" });
-    } catch (error) {
-      res.status(500).json({ message: "Failed to delete devotee" });
-    }
-  });
 
 
   // Add Seva Group Management Routes
@@ -1028,31 +970,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/devotees/:devoteeId/bookings", async (req, res) => {
-    try {
-      const devoteeId = parseInt(req.params.devoteeId);
-      if (isNaN(devoteeId)) {
-        return res.status(400).json({ message: "Invalid devotee ID" });
-      }
 
-      const bookings = await storage.getDevoteeBookings(devoteeId);
-      res.json(bookings);
-    } catch (error) {
-      console.error("Error fetching devotee bookings:", error);
-      res.status(500).json({ message: "Failed to fetch devotee bookings" });
-    }
-  });
 
   app.post("/api/seva-bookings", async (req, res) => {
     try {
       console.log("Seva booking request received:", req.body);
       
       // Validate required fields manually first
-      const { devoteeId, sevaItemId, sevaDate, sevaTime, amount } = req.body;
-      
-      if (!devoteeId) {
-        return res.status(400).json({ message: "Devotee ID is required" });
-      }
+      const { sevaItemId, sevaDate, sevaTime, amount } = req.body;
       
       if (!sevaItemId) {
         return res.status(400).json({ message: "Seva item ID is required" });
@@ -1068,12 +993,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!amount) {
         return res.status(400).json({ message: "Amount is required" });
-      }
-
-      // Validate that devotee exists
-      const devotee = await storage.getDevoteeById(Number(devoteeId));
-      if (!devotee) {
-        return res.status(400).json({ message: "Selected devotee not found" });
       }
 
       // Validate that seva item exists
@@ -1525,7 +1444,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ message: "Stripe is not configured" });
       }
 
-      const { amount, devoteeId, purpose, category, taxBenefits, projectId } = req.body;
+      const { amount, purpose, category, taxBenefits, projectId } = req.body;
 
       // Amount must be in the smallest currency unit (e.g., cents for USD)
       const amountInCents = Math.round(parseFloat(amount) * 100);
@@ -1538,7 +1457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           enabled: true,
         },
         metadata: {
-          devoteeId: devoteeId?.toString() || "",
+
           purpose: purpose || "",
           category: category || "general",
           taxBenefits: taxBenefits ? "true" : "false",
@@ -1548,7 +1467,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create a preliminary donation record with pending status
       const donation = await storage.createDonation({
-        devoteeId,
+
         amount: amount.toString(),
         purpose,
         paymentType: "stripe",
@@ -2490,40 +2409,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Send notification to specific devotee - EMERGENCY VERSION WITHOUT AUTH
-  app.post("/api/admin/notifications/:id/send-to/:devoteeId", async (req, res) => {
-    try {
-      console.log("EMERGENCY TARGETED SEND: Starting direct notification send");
 
-      const notificationId = Number(req.params.id);
-      const devoteeId = Number(req.params.devoteeId);
-
-      console.log(`EMERGENCY TARGETED SEND: Sending notification ${notificationId} to devotee ${devoteeId}`);
-
-      // Get notification directly from storage
-      const notification = storage.notifications.get(notificationId);
-
-      if (!notification) {
-        console.log(`EMERGENCY TARGETED SEND: Notification ID ${notificationId} not found`);
-        return res.status(404).json({ message: "Notification not found" });
-      }
-
-      // Get devotee directly from storage
-      const devotee = storage.devotees.get(devoteeId);
-
-      if (!devotee) {
-        console.log(`EMERGENCY TARGETED SEND: Devotee ID ${devoteeId} not found`);
-        return res.status(404).json({ message: "Devotee not found" });
-      }
-
-      console.log(`EMERGENCY TARGETED SEND: Successfully sent notification to devotee`);
-
-      res.json({ message: "Notification sent successfully to devotee" });
-    } catch (error) {
-      console.error("Error in EMERGENCY TARGETED SEND:", error);
-      res.status(500).json({ message: "Failed to send notification to devotee" });
-    }
-  });
 
   // Event Notification Endpoints
   // Create event and notify
@@ -3134,16 +3020,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Spiritual Activities
-  app.get("/api/spiritual/activities/devotee/:devoteeId", async (req, res) => {
-    try {
-      const activities = await storage.getDevoteeSpiritualActivities(parseInt(req.params.devoteeId, 10));
-      res.json(activities);
-    } catch (error) {
-      console.error("Error fetching devotee spiritual activities:", error);
-      res.status(500).json({ message: "Failed to fetch devotee spiritual activities" });
-    }
-  });
+
 
   app.get("/api/spiritual/activities/:id", async (req, res) => {
     try {
@@ -3209,15 +3086,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/spiritual/logs/devotee/:devoteeId", async (req, res) => {
-    try {
-      const logs = await storage.getDevoteeSpiritualActivityLogs(parseInt(req.params.devoteeId, 10));
-      res.json(logs);
-    } catch (error) {
-      console.error("Error fetching devotee spiritual activity logs:", error);
-      res.status(500).json({ message: "Failed to fetch devotee spiritual activity logs" });
-    }
-  });
+
 
   app.post("/api/spiritual/logs", async (req, res) => {
     try {
@@ -3245,15 +3114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Spiritual Milestones
-  app.get("/api/spiritual/milestones/devotee/:devoteeId", async (req, res) => {
-    try {
-      const milestones = await storage.getDevoteeSpiritualMilestones(parseInt(req.params.devoteeId, 10));
-      res.json(milestones);
-    } catch (error) {
-      console.error("Error fetching devotee spiritual milestones:", error);
-      res.status(500).json({ message: "Failed to fetch devotee spiritual milestones" });
-    }
-  });
+
 
   app.get("/api/spiritual/milestones/:id", async (req, res) => {
     try {
@@ -3294,15 +3155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Devotee Achievements
-  app.get("/api/spiritual/achievements/devotee/:devoteeId", async (req, res) => {
-    try {
-      const achievements = await storage.getDevoteeAchievements(parseInt(req.params.devoteeId, 10));
-      res.json(achievements);
-    } catch (error) {
-      console.error("Error fetching devotee achievements:", error);
-      res.status(500).json({ message: "Failed to fetch devotee achievements" });
-    }
-  });
+
 
   app.get("/api/spiritual/achievements/:id", async (req, res) => {
     try {
@@ -3647,101 +3500,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Devotee Badge Management
-  app.get("/api/devotees/:devoteeId/badges", async (req, res) => {
-    try {
-      const devoteeId = Number(req.params.devoteeId);
-      const badges = await storage.getDevoteeBadges(devoteeId);
-      res.json(badges);
-    } catch (error) {
-      console.error("Error fetching devotee badges:", error);
-      res.status(500).json({ message: "Failed to fetch devotee badges" });
-    }
-  });
 
-  app.post("/api/admin/devotees/:devoteeId/badges", authenticateAdmin, async (req, res) => {
-    try {
-      const devoteeId = Number(req.params.devoteeId);
-      const data = insertDevoteeBadgeSchema.parse({
-        ...req.body,
-        devoteeId
-      });
-      const badge = await storage.awardBadgeToDevotee(data);
-      res.status(201).json(badge);
-    } catch (error) {
-      console.error("Error awarding badge:", error);
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid data", errors: error.errors });
-      } else {
-        res.status(500).json({ message: "Failed to award badge" });
-      }
-    }
-  });
-
-  app.delete("/api/admin/devotee-badges/:badgeId", authenticateAdmin, async (req, res) => {
-    try {
-      const badgeId = Number(req.params.badgeId);
-      await storage.removeDevoteeBadge(badgeId);
-      res.json({ message: "Badge removed successfully" });
-    } catch (error) {
-      console.error("Error removing badge:", error);
-      res.status(500).json({ message: "Failed to remove badge" });
-    }
-  });
-
-  // Badge Progress Management
-  app.get("/api/devotees/:devoteeId/badge-progress", async (req, res) => {
-    try {
-      const devoteeId = Number(req.params.devoteeId);
-      const badgeTypeId = req.query.badgeTypeId ? Number(req.query.badgeTypeId) : undefined;
-      const progress = await storage.getBadgeProgress(devoteeId, badgeTypeId);
-      res.json(progress);
-    } catch (error) {
-      console.error("Error fetching badge progress:", error);
-      res.status(500).json({ message: "Failed to fetch badge progress" });
-    }
-  });
-
-  app.put("/api/devotees/:devoteeId/badge-progress/:badgeTypeId", async (req, res) => {
-    try {
-      const devoteeId = Number(req.params.devoteeId);
-      const badgeTypeId = Number(req.params.badgeTypeId);
-      const { progress } = req.body;
-      
-      if (typeof progress !== 'number') {
-        return res.status(400).json({ message: "Progress must be a number" });
-      }
-      
-      const updatedProgress = await storage.updateBadgeProgress(devoteeId, badgeTypeId, progress);
-      res.json(updatedProgress);
-    } catch (error) {
-      console.error("Error updating badge progress:", error);
-      res.status(500).json({ message: "Failed to update badge progress" });
-    }
-  });
-
-  // Badge Earning and Calculations
-  app.get("/api/devotees/:devoteeId/eligible-badges", async (req, res) => {
-    try {
-      const devoteeId = Number(req.params.devoteeId);
-      const eligibleBadges = await storage.calculateEligibleBadges(devoteeId);
-      res.json(eligibleBadges);
-    } catch (error) {
-      console.error("Error calculating eligible badges:", error);
-      res.status(500).json({ message: "Failed to calculate eligible badges" });
-    }
-  });
-
-  app.post("/api/devotees/:devoteeId/process-badges", async (req, res) => {
-    try {
-      const devoteeId = Number(req.params.devoteeId);
-      const earnedBadges = await storage.processBadgeEarning(devoteeId);
-      res.json(earnedBadges);
-    } catch (error) {
-      console.error("Error processing badge earning:", error);
-      res.status(500).json({ message: "Failed to process badge earning" });
-    }
-  });
 
   const httpServer = createServer(app);
   return httpServer;

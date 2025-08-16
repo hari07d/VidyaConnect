@@ -277,9 +277,7 @@ function Router() {
                   <Route path="/education" component={EducationPage} />
                   <Route path="/activities" component={SocialActivitiesPage} />
                   <Route path="/contact" component={ContactPage} />
-                  <Route path="/devotee/register" component={DevoteeRegistrationPage} />
-                  <Route path="/devotee/management" component={DevoteeManagementPage} />
-                  <Route path="/devotee/dashboard" component={DevoteeDashboard} />
+
                   <Route path="/preferences" component={UserPreferencesPage} />
                   <Route path="/fitness" component={FitnessPage} />
 
