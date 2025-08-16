@@ -254,9 +254,9 @@ export default function OnlineServicesPage() {
               </div>
             </section>
 
-            {/* Other Temple Services */}
+            {/* Quick Links */}
             <section>
-              <h3 className="text-xl font-semibold text-orange-800 mb-4">All Temple Services</h3>
+              <h3 className="text-xl font-semibold text-orange-800 mb-4">Quick Links</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <ServiceCard
                   title="Online Seva"
