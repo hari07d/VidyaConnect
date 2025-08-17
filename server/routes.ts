@@ -3594,6 +3594,309 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // =====================================================
+  // DEVOTEE-RELATED API ENDPOINTS FOR SEVA INTEGRATION
+  // =====================================================
+
+  // Search devotees by query (name, mobile, address)
+  app.get("/api/devotees/search/:query", async (req, res) => {
+    try {
+      const query = req.params.query.toLowerCase();
+      const devotees = await storage.getAllDevotees();
+      
+      const filtered = devotees.filter(devotee => 
+        devotee.name.toLowerCase().includes(query) ||
+        (devotee.mobileNumber && devotee.mobileNumber.includes(query)) ||
+        (devotee.address && devotee.address.toLowerCase().includes(query)) ||
+        (devotee.gotra && devotee.gotra.toLowerCase().includes(query)) ||
+        (devotee.rashi && devotee.rashi.toLowerCase().includes(query))
+      );
+      
+      res.json(filtered);
+    } catch (error) {
+      console.error("Error searching devotees:", error);
+      res.status(500).json({ message: "Failed to search devotees" });
+    }
+  });
+
+  // Filter devotees by group
+  app.get("/api/devotees/group/:group", async (req, res) => {
+    try {
+      const group = req.params.group;
+      const devotees = await storage.getAllDevotees();
+      
+      const filtered = devotees.filter(devotee => 
+        devotee.devoteeGroup === group
+      );
+      
+      res.json(filtered);
+    } catch (error) {
+      console.error("Error filtering devotees by group:", error);
+      res.status(500).json({ message: "Failed to filter devotees by group" });
+    }
+  });
+
+  // Get devotee booking history
+  app.get("/api/devotees/:id/bookings", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.id);
+      const bookings = await storage.getAllSevaBookings();
+      
+      const devoteeBookings = bookings.filter(booking => 
+        booking.devoteeId === devoteeId
+      );
+      
+      // Sort by booking date, most recent first
+      devoteeBookings.sort((a, b) => 
+        new Date(b.bookingDate).getTime() - new Date(a.bookingDate).getTime()
+      );
+      
+      res.json(devoteeBookings);
+    } catch (error) {
+      console.error("Error fetching devotee bookings:", error);
+      res.status(500).json({ message: "Failed to fetch devotee bookings" });
+    }
+  });
+
+  // Get seva bookings filtered by devotee ID
+  app.get("/api/seva-bookings/devotee/:devoteeId", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.devoteeId);
+      const bookings = await storage.getAllSevaBookings();
+      
+      const filtered = bookings.filter(booking => 
+        booking.devoteeId === devoteeId
+      );
+      
+      res.json(filtered);
+    } catch (error) {
+      console.error("Error fetching bookings for devotee:", error);
+      res.status(500).json({ message: "Failed to fetch bookings for devotee" });
+    }
+  });
+
+  // Get devotee statistics
+  app.get("/api/devotees/stats", async (req, res) => {
+    try {
+      const devotees = await storage.getAllDevotees();
+      const bookings = await storage.getAllSevaBookings();
+      
+      // Calculate basic stats
+      const totalDevotees = devotees.length;
+      const activeDevotees = new Set(bookings.map(b => b.devoteeId)).size;
+      const totalBookings = bookings.length;
+      const completedBookings = bookings.filter(b => b.status === "completed");
+      const totalRevenue = completedBookings.reduce((sum, booking) => 
+        sum + Number(booking.amount || 0), 0
+      );
+      
+      // Group statistics
+      const groupStats = devotees.reduce((acc, devotee) => {
+        const group = devotee.devoteeGroup || "Unknown";
+        acc[group] = (acc[group] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // Rashi statistics
+      const rashiStats = devotees.reduce((acc, devotee) => {
+        const rashi = devotee.rashi || "Unknown";
+        acc[rashi] = (acc[rashi] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // Recent registrations (last 30 days)
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      const recentDevotees = devotees.filter(devotee => {
+        const createdDate = new Date(devotee.createdAt || devotee.registrationDate);
+        return createdDate >= thirtyDaysAgo;
+      }).length;
+      
+      res.json({
+        summary: {
+          totalDevotees,
+          activeDevotees,
+          totalBookings,
+          totalRevenue,
+          recentDevotees,
+          activenessRate: totalDevotees > 0 ? (activeDevotees / totalDevotees) * 100 : 0
+        },
+        groupStats,
+        rashiStats
+      });
+    } catch (error) {
+      console.error("Error fetching devotee statistics:", error);
+      res.status(500).json({ message: "Failed to fetch devotee statistics" });
+    }
+  });
+
+  // Get top active devotees by booking count
+  app.get("/api/devotees/top-active", async (req, res) => {
+    try {
+      const limit = Number(req.query.limit) || 10;
+      const devotees = await storage.getAllDevotees();
+      const bookings = await storage.getAllSevaBookings();
+      
+      // Count bookings per devotee
+      const bookingCounts = bookings.reduce((acc, booking) => {
+        acc[booking.devoteeId] = (acc[booking.devoteeId] || 0) + 1;
+        return acc;
+      }, {} as Record<number, number>);
+      
+      // Get top devotees with their booking counts
+      const topDevotees = Object.entries(bookingCounts)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, limit)
+        .map(([devoteeId, count]) => {
+          const devotee = devotees.find(d => d.id === Number(devoteeId));
+          return {
+            devotee,
+            bookingCount: count,
+            totalContribution: bookings
+              .filter(b => b.devoteeId === Number(devoteeId) && b.status === "completed")
+              .reduce((sum, b) => sum + Number(b.amount || 0), 0)
+          };
+        })
+        .filter(item => item.devotee);
+      
+      res.json(topDevotees);
+    } catch (error) {
+      console.error("Error fetching top active devotees:", error);
+      res.status(500).json({ message: "Failed to fetch top active devotees" });
+    }
+  });
+
+  // Quick devotee registration for seva booking
+  app.post("/api/devotees/quick-register", async (req, res) => {
+    try {
+      const { name, mobileNumber } = req.body;
+      
+      if (!name) {
+        return res.status(400).json({ message: "Name is required" });
+      }
+      
+      // Create a basic devotee record
+      const devoteeData = {
+        name,
+        mobileNumber: mobileNumber || "",
+        devoteeGroup: "new",
+        rashi: "Unknown",
+        nakshatra: "Unknown",
+        gotra: "Unknown"
+      };
+      
+      const devotee = await storage.createDevotee(devoteeData, 1); // Admin ID 1
+      res.status(201).json(devotee);
+    } catch (error) {
+      console.error("Error creating quick devotee registration:", error);
+      res.status(500).json({ message: "Failed to create devotee registration" });
+    }
+  });
+
+  // Advanced devotee search with filters
+  app.post("/api/devotees/advanced-search", async (req, res) => {
+    try {
+      const { 
+        query, 
+        devoteeGroup, 
+        rashi, 
+        hasBookings, 
+        bookingDateRange,
+        sortBy = "name",
+        sortOrder = "asc"
+      } = req.body;
+      
+      let devotees = await storage.getAllDevotees();
+      const bookings = await storage.getAllSevaBookings();
+      
+      // Apply filters
+      if (query) {
+        const searchQuery = query.toLowerCase();
+        devotees = devotees.filter(devotee => 
+          devotee.name.toLowerCase().includes(searchQuery) ||
+          (devotee.mobileNumber && devotee.mobileNumber.includes(searchQuery)) ||
+          (devotee.address && devotee.address.toLowerCase().includes(searchQuery))
+        );
+      }
+      
+      if (devoteeGroup && devoteeGroup !== "all") {
+        devotees = devotees.filter(devotee => devotee.devoteeGroup === devoteeGroup);
+      }
+      
+      if (rashi && rashi !== "all") {
+        devotees = devotees.filter(devotee => devotee.rashi === rashi);
+      }
+      
+      if (hasBookings !== undefined) {
+        const devoteesWithBookings = new Set(bookings.map(b => b.devoteeId));
+        devotees = devotees.filter(devotee => 
+          hasBookings ? devoteesWithBookings.has(devotee.id) : !devoteesWithBookings.has(devotee.id)
+        );
+      }
+      
+      // Sort results
+      devotees.sort((a, b) => {
+        let aValue: any = a[sortBy as keyof typeof a];
+        let bValue: any = b[sortBy as keyof typeof b];
+        
+        if (typeof aValue === "string") aValue = aValue.toLowerCase();
+        if (typeof bValue === "string") bValue = bValue.toLowerCase();
+        
+        if (sortOrder === "desc") {
+          return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
+        }
+        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+      });
+      
+      res.json(devotees);
+    } catch (error) {
+      console.error("Error in advanced devotee search:", error);
+      res.status(500).json({ message: "Failed to perform advanced search" });
+    }
+  });
+
+  // Get devotee contribution summary
+  app.get("/api/devotees/:id/contributions", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.id);
+      const bookings = await storage.getAllSevaBookings();
+      const donations = await storage.getAllDonations();
+      
+      // Filter by devotee
+      const devoteeBookings = bookings.filter(b => b.devoteeId === devoteeId);
+      const devoteeDonations = donations.filter(d => d.devoteeId === devoteeId);
+      
+      // Calculate totals
+      const totalSevaContribution = devoteeBookings
+        .filter(b => b.status === "completed")
+        .reduce((sum, b) => sum + Number(b.amount || 0), 0);
+        
+      const totalDonations = devoteeDonations
+        .filter(d => d.status === "completed")
+        .reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      
+      const totalContribution = totalSevaContribution + totalDonations;
+      
+      res.json({
+        devoteeId,
+        totalSevaBookings: devoteeBookings.length,
+        completedSevaBookings: devoteeBookings.filter(b => b.status === "completed").length,
+        totalSevaContribution,
+        totalDonations: devoteeDonations.length,
+        totalDonationAmount: totalDonations,
+        totalContribution,
+        recentActivity: {
+          lastBooking: devoteeBookings.length > 0 ? 
+            devoteeBookings.sort((a, b) => new Date(b.bookingDate).getTime() - new Date(a.bookingDate).getTime())[0] : null,
+          lastDonation: devoteeDonations.length > 0 ? 
+            devoteeDonations.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0] : null
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching devotee contributions:", error);
+      res.status(500).json({ message: "Failed to fetch devotee contributions" });
+    }
+  });
+
 
 
   const httpServer = createServer(app);
