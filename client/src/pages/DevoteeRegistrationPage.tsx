@@ -371,31 +371,7 @@ export default function DevoteeRegistrationPage() {
                       )}
                     />
 
-                    <FormField
-                      control={form.control}
-                      name="preferredLanguage"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Preferred Language</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select language" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="en">English</SelectItem>
-                              <SelectItem value="hi">Hindi</SelectItem>
-                              <SelectItem value="kn">Kannada</SelectItem>
-                              <SelectItem value="te">Telugu</SelectItem>
-                              <SelectItem value="ta">Tamil</SelectItem>
-                              <SelectItem value="sa">Sanskrit</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+
 
                     <FormField
                       control={form.control}

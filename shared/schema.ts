@@ -722,7 +722,6 @@ export const insertDevoteeSchema = createInsertSchema(devotees).pick({
   rashi: true,
   nakshatra: true,
   gotra: true,
-  preferredLanguage: true,
   profilePicture: true,
   familyMembers: true,
   specialNotes: true,
