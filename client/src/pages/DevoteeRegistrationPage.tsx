@@ -42,6 +42,7 @@ interface FamilyMember {
   relation: string;
   rashi?: string;
   nakshatra?: string;
+  gotra?: string;
 }
 
 export default function DevoteeRegistrationPage() {
@@ -51,7 +52,8 @@ export default function DevoteeRegistrationPage() {
     name: "",
     relation: "",
     rashi: "",
-    nakshatra: ""
+    nakshatra: "",
+    gotra: ""
   });
   const { toast } = useToast();
 
@@ -119,7 +121,8 @@ export default function DevoteeRegistrationPage() {
         name: "",
         relation: "",
         rashi: "",
-        nakshatra: ""
+        nakshatra: "",
+        gotra: ""
       });
       toast({
         title: "Family Member Added",
@@ -147,6 +150,13 @@ export default function DevoteeRegistrationPage() {
     "Grandfather", "Grandmother", "Uncle", "Aunt", "Nephew", "Niece",
     "Father-in-law", "Mother-in-law", "Son-in-law", "Daughter-in-law",
     "Brother-in-law", "Sister-in-law", "Other"
+  ];
+
+  const gotras = [
+    "Angirasa", "Atri", "Bharadwaja", "Bhrigu", "Jamadagni", "Kashyapa", "Vashishta",
+    "Agastya", "Gautama", "Vishwamitra", "Parashar", "Kaushika", "Kaundinya", "Sandilya",
+    "Mudgala", "Harita", "Dhananjaya", "Shaunaka", "Upamanyu", "Vatsa", "Kanva",
+    "Garga", "Maitreya", "Katyayana", "Daksha", "Pulastya", "Pulaha", "Kratu"
   ];
 
   const devoteeGroups = [
@@ -552,6 +562,11 @@ export default function DevoteeRegistrationPage() {
                                   <span className="font-medium text-gray-700">Nakshatra:</span> {member.nakshatra}
                                 </div>
                               )}
+                              {member.gotra && (
+                                <div>
+                                  <span className="font-medium text-gray-700">Gotra:</span> {member.gotra}
+                                </div>
+                              )}
                             </div>
                             <Button
                               type="button"
@@ -650,6 +665,29 @@ export default function DevoteeRegistrationPage() {
                             {nakshatras.map((nakshatra) => (
                               <SelectItem key={nakshatra} value={nakshatra}>
                                 {nakshatra}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Gotra
+                        </label>
+                        <Select
+                          value={currentFamilyMember.gotra}
+                          onValueChange={(value) => setCurrentFamilyMember({
+                            ...currentFamilyMember,
+                            gotra: value
+                          })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select gotra" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {gotras.map((gotra) => (
+                              <SelectItem key={gotra} value={gotra}>
+                                {gotra}
                               </SelectItem>
                             ))}
                           </SelectContent>
