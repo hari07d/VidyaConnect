@@ -56,6 +56,7 @@ The devotee management system provides comprehensive functionality for managing 
 
 ### Core Features
 - **Devotee Registration**: Complete registration form with personal, address, and spiritual information
+- **Family Members Management**: Enhanced functionality to add multiple family members with names, relationships, and spiritual details (rashi, nakshatra)
 - **Devotee Profiles**: Detailed profiles including rashi, nakshatra, gotra, and preferences
 - **Spiritual Journey Tracking**: Activity logging, achievements, levels, and progress monitoring
 - **Admin Management**: Full CRUD operations for devotee management through admin panel

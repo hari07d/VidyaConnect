@@ -40,10 +40,8 @@ type DevoteeFormData = z.infer<typeof insertDevoteeSchema>;
 interface FamilyMember {
   name: string;
   relation: string;
-  dateOfBirth?: string;
   rashi?: string;
   nakshatra?: string;
-  gender?: string;
 }
 
 export default function DevoteeRegistrationPage() {
@@ -52,10 +50,8 @@ export default function DevoteeRegistrationPage() {
   const [currentFamilyMember, setCurrentFamilyMember] = useState<FamilyMember>({
     name: "",
     relation: "",
-    dateOfBirth: "",
     rashi: "",
-    nakshatra: "",
-    gender: ""
+    nakshatra: ""
   });
   const { toast } = useToast();
 
@@ -122,10 +118,8 @@ export default function DevoteeRegistrationPage() {
       setCurrentFamilyMember({
         name: "",
         relation: "",
-        dateOfBirth: "",
         rashi: "",
-        nakshatra: "",
-        gender: ""
+        nakshatra: ""
       });
       toast({
         title: "Family Member Added",
@@ -541,26 +535,20 @@ export default function DevoteeRegistrationPage() {
                       <div className="space-y-3">
                         {familyMembers.map((member, index) => (
                           <div key={index} className="flex items-center justify-between p-4 bg-orange-50 border border-orange-200 rounded-lg">
-                            <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-2 text-sm">
+                            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
                               <div>
                                 <span className="font-medium text-gray-700">Name:</span> {member.name}
                               </div>
                               <div>
                                 <span className="font-medium text-gray-700">Relation:</span> {member.relation}
                               </div>
-                              <div>
-                                <span className="font-medium text-gray-700">Gender:</span> {member.gender || "Not specified"}
-                              </div>
-                              <div>
-                                <span className="font-medium text-gray-700">DOB:</span> {member.dateOfBirth || "Not specified"}
-                              </div>
                               {member.rashi && (
-                                <div className="md:col-span-2">
+                                <div>
                                   <span className="font-medium text-gray-700">Rashi:</span> {member.rashi}
                                 </div>
                               )}
                               {member.nakshatra && (
-                                <div className="md:col-span-2">
+                                <div>
                                   <span className="font-medium text-gray-700">Nakshatra:</span> {member.nakshatra}
                                 </div>
                               )}
@@ -620,40 +608,7 @@ export default function DevoteeRegistrationPage() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Gender
-                        </label>
-                        <Select
-                          value={currentFamilyMember.gender}
-                          onValueChange={(value) => setCurrentFamilyMember({
-                            ...currentFamilyMember,
-                            gender: value
-                          })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select gender" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="male">Male</SelectItem>
-                            <SelectItem value="female">Female</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Date of Birth
-                        </label>
-                        <Input
-                          type="date"
-                          value={currentFamilyMember.dateOfBirth}
-                          onChange={(e) => setCurrentFamilyMember({
-                            ...currentFamilyMember,
-                            dateOfBirth: e.target.value
-                          })}
-                        />
-                      </div>
+
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
                           Rashi
