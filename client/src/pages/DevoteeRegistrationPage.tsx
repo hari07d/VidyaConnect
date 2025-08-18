@@ -48,6 +48,7 @@ interface FamilyMember {
 export default function DevoteeRegistrationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
+  const [showFamilyForm, setShowFamilyForm] = useState(false);
   const [currentFamilyMember, setCurrentFamilyMember] = useState<FamilyMember>({
     name: "",
     relation: "",
@@ -124,6 +125,7 @@ export default function DevoteeRegistrationPage() {
         nakshatra: "",
         gotra: ""
       });
+      setShowFamilyForm(false);
       toast({
         title: "Family Member Added",
         description: "Family member has been added successfully!",
@@ -533,10 +535,21 @@ export default function DevoteeRegistrationPage() {
 
                 {/* Family Members Section */}
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <UserCheck className="h-5 w-5" />
-                    Family Members
-                  </h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                      <UserCheck className="h-5 w-5" />
+                      Family Members
+                    </h3>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowFamilyForm(!showFamilyForm)}
+                      className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white border-none"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      {showFamilyForm ? 'Hide Form' : 'Add Family Member'}
+                    </Button>
+                  </div>
                   
                   {/* Current Family Members List */}
                   {familyMembers.length > 0 && (
@@ -584,6 +597,7 @@ export default function DevoteeRegistrationPage() {
                   )}
 
                   {/* Add New Family Member Form */}
+                  {showFamilyForm && (
                   <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
                     <h4 className="text-sm font-medium text-gray-700 mb-4">Add New Family Member</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -705,6 +719,7 @@ export default function DevoteeRegistrationPage() {
                       </Button>
                     </div>
                   </div>
+                  )}
                 </div>
 
                 <Separator />
