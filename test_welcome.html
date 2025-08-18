@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome Screen Test</title>
+</head>
+<body>
+    <script>
+        // Clear the welcome screen flag to trigger it for testing
+        localStorage.removeItem('welcome-screen-shown');
+        console.log('Welcome screen flag cleared - refreshing page');
+        window.location.reload();
+    </script>
+</body>
+</html>
