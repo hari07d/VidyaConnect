@@ -85,6 +85,11 @@ import {
   type InsertDevoteeAchievement,
   type InsertDevoteeLevel,
 
+  // Missing spiritual activity types
+  type InsertSpiritualActivityType,
+  type InsertSpiritualActivityLog,
+  type InsertSpiritualMilestone,
+
 } from "@shared/schema";
 
 export interface IStorage {
@@ -429,6 +434,13 @@ export class MemStorage implements IStorage {
   public liveStreamSchedules: Map<number, LiveStreamSchedule>;
   public liveStreamDeities: Map<number, LiveStreamDeity>;
 
+  // Missing devotee and video maps
+  public devotees: Map<number, Devotee>;
+  public devoteeAchievements: Map<number, DevoteeAchievement>;
+  public devoteeLevels: Map<number, DevoteeLevel>;
+  public videos: Map<number, VideoItem>;
+  public badgeTypes: Map<number, any>;
+
   // EMERGENCY: Made this public for ID generation in emergency endpoints
   public currentIds: {
     admin: number;
@@ -463,6 +475,11 @@ export class MemStorage implements IStorage {
     liveStreamChannel: number;
     liveStreamSchedule: number;
     liveStreamDeity: number;
+    devotee: number;
+    devoteeAchievement: number;
+    devoteeLevel: number;
+    video: number;
+    badgeType: number;
   };
 
   constructor() {
@@ -498,7 +515,16 @@ export class MemStorage implements IStorage {
 
     // Initialize Spiritual Activity tracking maps
     this.spiritualActivityTypes = new Map();
+    this.spiritualActivities = new Map();
+    this.spiritualActivityLogs = new Map();
+    this.spiritualMilestones = new Map();
 
+    // Initialize devotee and video maps
+    this.devotees = new Map();
+    this.devoteeAchievements = new Map();
+    this.devoteeLevels = new Map();
+    this.videos = new Map();
+    this.badgeTypes = new Map();
 
     // Initialize LiveStream maps
     this.liveStreamSettings = new Map();
@@ -542,7 +568,14 @@ export class MemStorage implements IStorage {
       liveStreamSettings: 1,
       liveStreamChannel: 1,
       liveStreamSchedule: 1,
-      liveStreamDeity: 1
+      liveStreamDeity: 1,
+      
+      // Missing IDs
+      devotee: 1,
+      devoteeAchievement: 1,
+      devoteeLevel: 1,
+      video: 1,
+      badgeType: 1
     };
 
     // Initialize with sample data
@@ -2919,9 +2952,189 @@ export class MemStorage implements IStorage {
     this.spiritualMilestones.delete(id);
   }
 
+  // ===============================
+  // MISSING DEVOTEE METHODS - STUBS
+  // ===============================
+  async getAllDevotees(): Promise<Devotee[]> {
+    return Array.from(this.devotees.values());
+  }
 
+  async getDevoteeById(id: number): Promise<Devotee | null> {
+    return this.devotees.get(id) || null;
+  }
 
+  async createDevotee(devotee: InsertDevotee): Promise<Devotee> {
+    const id = this.currentIds.devotee++;
+    const now = new Date();
+    const newDevotee: Devotee = {
+      id,
+      ...devotee,
+      createdAt: now,
+      updatedAt: now
+    } as Devotee;
+    this.devotees.set(id, newDevotee);
+    return newDevotee;
+  }
 
+  async updateDevotee(id: number, devotee: Partial<InsertDevotee>): Promise<Devotee> {
+    const existing = this.devotees.get(id);
+    if (!existing) throw new Error("Devotee not found");
+    const updated = { ...existing, ...devotee, updatedAt: new Date() };
+    this.devotees.set(id, updated);
+    return updated;
+  }
+
+  async deleteDevotee(id: number): Promise<void> {
+    this.devotees.delete(id);
+  }
+
+  async searchDevotees(query: string): Promise<Devotee[]> {
+    return Array.from(this.devotees.values()).filter(d => 
+      d.name.toLowerCase().includes(query.toLowerCase())
+    );
+  }
+
+  async getDevoteesByGroup(group: string): Promise<Devotee[]> {
+    return Array.from(this.devotees.values()).filter(d => 
+      d.spiritualLevel === group
+    );
+  }
+
+  // ===============================
+  // MISSING VIDEO METHODS - STUBS  
+  // ===============================
+  async getAllVideoItems(): Promise<VideoItem[]> {
+    return Array.from(this.videos.values());
+  }
+
+  async getVideoItemById(id: number): Promise<VideoItem | null> {
+    return this.videos.get(id) || null;
+  }
+
+  async createVideoItem(video: InsertVideoItem, adminId: number): Promise<VideoItem> {
+    const id = this.currentIds.video++;
+    const now = new Date();
+    const newVideo: VideoItem = {
+      id,
+      ...video,
+      createdAt: now,
+      createdBy: adminId
+    } as VideoItem;
+    this.videos.set(id, newVideo);
+    return newVideo;
+  }
+
+  async updateVideoItem(id: number, video: Partial<InsertVideoItem>): Promise<VideoItem> {
+    const existing = this.videos.get(id);
+    if (!existing) throw new Error("Video not found");
+    const updated = { ...existing, ...video };
+    this.videos.set(id, updated);
+    return updated;
+  }
+
+  async deleteVideoItem(id: number): Promise<void> {
+    this.videos.delete(id);
+  }
+
+  // ===============================
+  // MISSING DEVOTEE ACHIEVEMENT METHODS - STUBS
+  // ===============================
+  async getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null> {
+    return this.devoteeAchievements.get(id) || null;
+  }
+
+  async createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement> {
+    const id = this.currentIds.devoteeAchievement++;
+    const now = new Date();
+    const newAchievement: DevoteeAchievement = {
+      id,
+      ...achievement,
+      createdAt: now,
+      updatedAt: now
+    } as DevoteeAchievement;
+    this.devoteeAchievements.set(id, newAchievement);
+    return newAchievement;
+  }
+
+  async updateDevoteeAchievement(id: number, achievement: Partial<InsertDevoteeAchievement>): Promise<DevoteeAchievement> {
+    const existing = this.devoteeAchievements.get(id);
+    if (!existing) throw new Error("Achievement not found");
+    const updated = { ...existing, ...achievement };
+    this.devoteeAchievements.set(id, updated);
+    return updated;
+  }
+
+  async deleteDevoteeAchievement(id: number): Promise<void> {
+    this.devoteeAchievements.delete(id);
+  }
+
+  // ===============================
+  // MISSING DEVOTEE LEVEL METHODS - STUBS
+  // ===============================
+  async getAllDevoteeLevels(): Promise<DevoteeLevel[]> {
+    return Array.from(this.devoteeLevels.values());
+  }
+
+  async getDevoteeLevelById(id: number): Promise<DevoteeLevel | null> {
+    return this.devoteeLevels.get(id) || null;
+  }
+
+  async getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null> {
+    return Array.from(this.devoteeLevels.values()).find(level => 
+      points >= level.minPoints && points <= level.maxPoints
+    ) || null;
+  }
+
+  async createDevoteeLevel(level: InsertDevoteeLevel): Promise<DevoteeLevel> {
+    const id = this.currentIds.devoteeLevel++;
+    const now = new Date();
+    const newLevel: DevoteeLevel = {
+      id,
+      ...level,
+      createdAt: now,
+      updatedAt: now
+    } as DevoteeLevel;
+    this.devoteeLevels.set(id, newLevel);
+    return newLevel;
+  }
+
+  async updateDevoteeLevel(id: number, level: Partial<InsertDevoteeLevel>): Promise<DevoteeLevel> {
+    const existing = this.devoteeLevels.get(id);
+    if (!existing) throw new Error("Level not found");
+    const updated = { ...existing, ...level };
+    this.devoteeLevels.set(id, updated);
+    return updated;
+  }
+
+  async deleteDevoteeLevel(id: number): Promise<void> {
+    this.devoteeLevels.delete(id);
+  }
+
+  // ===============================
+  // MISSING BADGE METHODS - STUBS
+  // ===============================
+  async getAllBadgeTypes(): Promise<any[]> {
+    return Array.from(this.badgeTypes.values());
+  }
+
+  async createBadgeType(badgeType: any): Promise<any> {
+    const id = this.currentIds.badgeType++;
+    const newBadge = { id, ...badgeType };
+    this.badgeTypes.set(id, newBadge);
+    return newBadge;
+  }
+
+  async updateBadgeType(id: number, badgeType: Partial<any>): Promise<any> {
+    const existing = this.badgeTypes.get(id);
+    if (!existing) throw new Error("Badge type not found");
+    const updated = { ...existing, ...badgeType };
+    this.badgeTypes.set(id, updated);
+    return updated;
+  }
+
+  async deleteBadgeType(id: number): Promise<void> {
+    this.badgeTypes.delete(id);
+  }
 }
 
 // Simplified Database Storage Implementation (permanent storage)
@@ -3746,7 +3959,7 @@ async function initializeBasicAdminIfNeeded() {
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new MemStorage();
 
 // Database initialization runs once only when needed
 initializeBasicAdminIfNeeded();

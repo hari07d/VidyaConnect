@@ -2115,7 +2115,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
           liveStreamSettings: 1, liveStreamChannel: 1, 
           liveStreamSchedule: 1, liveStreamDeity: 1, 
-          spiritualActivityType: 1, spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
+          spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
           devoteeAchievement: 1, devoteeLevel: 1
         };
       }
@@ -2184,7 +2184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           event: 1, notification: 1, calendarBlock: 1, heroImage: 1, youtubeLink: 1, 
           liveStreamSettings: 1, liveStreamChannel: 1, 
           liveStreamSchedule: 1, liveStreamDeity: 1, 
-          spiritualActivityType: 1, spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
+          spiritualActivity: 1, spiritualActivityLog: 1, spiritualMilestone: 1, 
           devoteeAchievement: 1, devoteeLevel: 1
         };
       }
