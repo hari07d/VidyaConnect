@@ -1,4 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
+import { useState, useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -60,6 +61,7 @@ import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
 import GalleryPage from "@/pages/GalleryPage";
 import MoodMusicPage from "@/pages/MoodMusicPage";
 import PageTransition from "@/components/PageTransition";
+import WelcomeScreen from "@/components/WelcomeScreen";
 
 import "./index.css";
 import "./styles/enhanced-effects.css";
@@ -331,11 +333,30 @@ function Router() {
 }
 
 function App() {
+  const [showWelcome, setShowWelcome] = useState(false);
+
+  useEffect(() => {
+    // Check if this is the user's first visit
+    const hasVisited = localStorage.getItem('hasVisitedBefore');
+    if (!hasVisited) {
+      setShowWelcome(true);
+    }
+    // For testing purposes, always show welcome screen initially
+    // Remove this line after testing
+    setShowWelcome(true);
+  }, []);
+
+  const handleCloseWelcome = () => {
+    localStorage.setItem('hasVisitedBefore', 'true');
+    setShowWelcome(false);
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <JourneyProvider userId={tempUserId}>
         <AccessibilityProvider>
           <PrivacyProvider>
+            <WelcomeScreen show={showWelcome} onClose={handleCloseWelcome} />
             <Router />
             <Toaster />
           </PrivacyProvider>
