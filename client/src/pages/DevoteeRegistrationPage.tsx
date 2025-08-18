@@ -60,6 +60,8 @@ export default function DevoteeRegistrationPage() {
       preferredLanguage: "en",
       specialNotes: "",
       familyMembers: [],
+      dateOfBirth: "",
+      gender: "",
     },
   });
 

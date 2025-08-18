@@ -202,6 +202,18 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/devotee-registration">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full md:w-auto h-8 px-3 text-sm font-medium bg-gradient-to-r from-orange-500 to-red-500 text-white hover:from-orange-600 hover:to-red-600 transition-all duration-300 shadow-md border border-orange-300 flex items-center gap-1.5"
+                    >
+                      <User className="h-4 w-4" />
+                      <TranslatedText textKey="devoteeRegistration" defaultText="Join Us" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/live-stream">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="liveStream" />

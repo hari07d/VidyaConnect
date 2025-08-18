@@ -506,6 +506,85 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Join Our Community Section */}
+      <section className="py-16 bg-gradient-to-br from-saffron-50 to-orange-100">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="mb-8">
+              <h2 className="text-4xl font-bold text-orange-800 mb-4">
+                <TranslatedText textKey="joinOurSpiritualCommunity" defaultText="Join Our Spiritual Community" />
+              </h2>
+              <p className="text-xl text-orange-700 mb-6">
+                <TranslatedText textKey="devoteeCommunityDescription" defaultText="Become part of our spiritual family and embark on a journey of devotion, service, and spiritual growth" />
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <Card className="border-orange-200 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300">
+                <CardContent className="p-6 text-center">
+                  <Users className="h-12 w-12 text-orange-600 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-orange-800 mb-2">
+                    <TranslatedText textKey="spiritualCommunity" defaultText="Spiritual Community" />
+                  </h3>
+                  <p className="text-sm text-orange-600">
+                    <TranslatedText textKey="connectWithDevotees" defaultText="Connect with like-minded devotees and spiritual seekers" />
+                  </p>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-orange-200 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300">
+                <CardContent className="p-6 text-center">
+                  <Heart className="h-12 w-12 text-orange-600 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-orange-800 mb-2">
+                    <TranslatedText textKey="personalizedSevas" defaultText="Personalized Sevas" />
+                  </h3>
+                  <p className="text-sm text-orange-600">
+                    <TranslatedText textKey="customSevaExperience" defaultText="Enjoy customized seva experiences based on your spiritual preferences" />
+                  </p>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-orange-200 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300">
+                <CardContent className="p-6 text-center">
+                  <BookOpen className="h-12 w-12 text-orange-600 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-orange-800 mb-2">
+                    <TranslatedText textKey="spiritualGrowth" defaultText="Spiritual Growth" />
+                  </h3>
+                  <p className="text-sm text-orange-600">
+                    <TranslatedText textKey="trackSpiritualJourney" defaultText="Track your spiritual journey and achievements" />
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <Button 
+                size="lg" 
+                className="bg-gradient-to-r from-orange-500 to-red-500 text-white hover:from-orange-600 hover:to-red-600 transition-all duration-300 shadow-lg text-lg px-8 py-3"
+                asChild
+              >
+                <Link href="/devotee-registration">
+                  <Users className="h-5 w-5 mr-2" />
+                  <TranslatedText textKey="joinNow" defaultText="Register as Devotee" />
+                </Link>
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="border-orange-500 text-orange-700 hover:bg-orange-50 transition-all duration-300 text-lg px-8 py-3"
+                asChild
+              >
+                <Link href="/seva-booking">
+                  <SevaIcon className="h-5 w-5 mr-2" />
+                  <TranslatedText textKey="bookSeva" defaultText="Book Seva" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Important Information & Contact */}
       <section className="py-8 px-4 bg-[#FFF8E7]">
         <div className="container max-w-[1400px] mx-auto">
