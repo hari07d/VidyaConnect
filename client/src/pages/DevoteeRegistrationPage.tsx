@@ -33,12 +33,30 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-import { UserPlus, Phone, Mail, MapPin, Users, Calendar } from "lucide-react";
+import { UserPlus, Phone, Mail, MapPin, Users, Calendar, Plus, Trash2, UserCheck } from "lucide-react";
 
 type DevoteeFormData = z.infer<typeof insertDevoteeSchema>;
 
+interface FamilyMember {
+  name: string;
+  relation: string;
+  dateOfBirth?: string;
+  rashi?: string;
+  nakshatra?: string;
+  gender?: string;
+}
+
 export default function DevoteeRegistrationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
+  const [currentFamilyMember, setCurrentFamilyMember] = useState<FamilyMember>({
+    name: "",
+    relation: "",
+    dateOfBirth: "",
+    rashi: "",
+    nakshatra: "",
+    gender: ""
+  });
   const { toast } = useToast();
 
   const form = useForm<DevoteeFormData>({
@@ -90,8 +108,52 @@ export default function DevoteeRegistrationPage() {
 
   const onSubmit = async (data: DevoteeFormData) => {
     setIsSubmitting(true);
-    createMutation.mutate(data);
+    // Include family members in the form data
+    const finalData = {
+      ...data,
+      familyMembers: familyMembers
+    };
+    createMutation.mutate(finalData);
   };
+
+  const addFamilyMember = () => {
+    if (currentFamilyMember.name && currentFamilyMember.relation) {
+      setFamilyMembers([...familyMembers, currentFamilyMember]);
+      setCurrentFamilyMember({
+        name: "",
+        relation: "",
+        dateOfBirth: "",
+        rashi: "",
+        nakshatra: "",
+        gender: ""
+      });
+      toast({
+        title: "Family Member Added",
+        description: "Family member has been added successfully!",
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please fill in name and relation for the family member.",
+      });
+    }
+  };
+
+  const removeFamilyMember = (index: number) => {
+    setFamilyMembers(familyMembers.filter((_, i) => i !== index));
+    toast({
+      title: "Family Member Removed",
+      description: "Family member has been removed successfully!",
+    });
+  };
+
+  const relationOptions = [
+    "Spouse", "Father", "Mother", "Son", "Daughter", "Brother", "Sister",
+    "Grandfather", "Grandmother", "Uncle", "Aunt", "Nephew", "Niece",
+    "Father-in-law", "Mother-in-law", "Son-in-law", "Daughter-in-law",
+    "Brother-in-law", "Sister-in-law", "Other"
+  ];
 
   const devoteeGroups = [
     "Regular Devotee",
@@ -346,9 +408,56 @@ export default function DevoteeRegistrationPage() {
                     Spiritual & Community Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="devoteeGroup"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Devotee Group *</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select devotee group" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {devoteeGroups.map((group) => (
+                                <SelectItem key={group} value={group}>
+                                  {group}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-
-
+                    <FormField
+                      control={form.control}
+                      name="preferredLanguage"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Preferred Language</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select language" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="en">English</SelectItem>
+                              <SelectItem value="hi">Hindi</SelectItem>
+                              <SelectItem value="kn">Kannada</SelectItem>
+                              <SelectItem value="te">Telugu</SelectItem>
+                              <SelectItem value="ta">Tamil</SelectItem>
+                              <SelectItem value="sa">Sanskrit</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
                     <FormField
                       control={form.control}
@@ -413,6 +522,195 @@ export default function DevoteeRegistrationPage() {
                         </FormItem>
                       )}
                     />
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Family Members Section */}
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <UserCheck className="h-5 w-5" />
+                    Family Members
+                  </h3>
+                  
+                  {/* Current Family Members List */}
+                  {familyMembers.length > 0 && (
+                    <div className="mb-6">
+                      <h4 className="text-sm font-medium text-gray-700 mb-3">Added Family Members</h4>
+                      <div className="space-y-3">
+                        {familyMembers.map((member, index) => (
+                          <div key={index} className="flex items-center justify-between p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                            <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-2 text-sm">
+                              <div>
+                                <span className="font-medium text-gray-700">Name:</span> {member.name}
+                              </div>
+                              <div>
+                                <span className="font-medium text-gray-700">Relation:</span> {member.relation}
+                              </div>
+                              <div>
+                                <span className="font-medium text-gray-700">Gender:</span> {member.gender || "Not specified"}
+                              </div>
+                              <div>
+                                <span className="font-medium text-gray-700">DOB:</span> {member.dateOfBirth || "Not specified"}
+                              </div>
+                              {member.rashi && (
+                                <div className="md:col-span-2">
+                                  <span className="font-medium text-gray-700">Rashi:</span> {member.rashi}
+                                </div>
+                              )}
+                              {member.nakshatra && (
+                                <div className="md:col-span-2">
+                                  <span className="font-medium text-gray-700">Nakshatra:</span> {member.nakshatra}
+                                </div>
+                              )}
+                            </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => removeFamilyMember(index)}
+                              className="ml-4 text-red-600 border-red-300 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Add New Family Member Form */}
+                  <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h4 className="text-sm font-medium text-gray-700 mb-4">Add New Family Member</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Name *
+                        </label>
+                        <Input
+                          placeholder="Enter family member name"
+                          value={currentFamilyMember.name}
+                          onChange={(e) => setCurrentFamilyMember({
+                            ...currentFamilyMember,
+                            name: e.target.value
+                          })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Relation *
+                        </label>
+                        <Select
+                          value={currentFamilyMember.relation}
+                          onValueChange={(value) => setCurrentFamilyMember({
+                            ...currentFamilyMember,
+                            relation: value
+                          })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select relation" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {relationOptions.map((relation) => (
+                              <SelectItem key={relation} value={relation}>
+                                {relation}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Gender
+                        </label>
+                        <Select
+                          value={currentFamilyMember.gender}
+                          onValueChange={(value) => setCurrentFamilyMember({
+                            ...currentFamilyMember,
+                            gender: value
+                          })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select gender" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="male">Male</SelectItem>
+                            <SelectItem value="female">Female</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Date of Birth
+                        </label>
+                        <Input
+                          type="date"
+                          value={currentFamilyMember.dateOfBirth}
+                          onChange={(e) => setCurrentFamilyMember({
+                            ...currentFamilyMember,
+                            dateOfBirth: e.target.value
+                          })}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Rashi
+                        </label>
+                        <Select
+                          value={currentFamilyMember.rashi}
+                          onValueChange={(value) => setCurrentFamilyMember({
+                            ...currentFamilyMember,
+                            rashi: value
+                          })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select rashi" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {rashis.map((rashi) => (
+                              <SelectItem key={rashi} value={rashi}>
+                                {rashi}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Nakshatra
+                        </label>
+                        <Select
+                          value={currentFamilyMember.nakshatra}
+                          onValueChange={(value) => setCurrentFamilyMember({
+                            ...currentFamilyMember,
+                            nakshatra: value
+                          })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select nakshatra" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {nakshatras.map((nakshatra) => (
+                              <SelectItem key={nakshatra} value={nakshatra}>
+                                {nakshatra}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="flex justify-end">
+                      <Button
+                        type="button"
+                        onClick={addFamilyMember}
+                        className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Family Member
+                      </Button>
+                    </div>
                   </div>
                 </div>
 
