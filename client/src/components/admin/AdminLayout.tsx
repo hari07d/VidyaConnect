@@ -28,6 +28,7 @@ import {
   AlertCircle,
   BookOpen,
   Loader2,
+  Sparkles,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -117,6 +118,12 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       icon: Video,
       label: "LiveStream",
       tourId: "livestream",
+    },
+    {
+      href: "/admin/welcome-screen",
+      icon: Sparkles,
+      label: "Welcome Screen",
+      tourId: "welcome-screen",
     },
 
     { href: "/admin/reports", icon: FileText, label: "Reports", tourId: "reports" },

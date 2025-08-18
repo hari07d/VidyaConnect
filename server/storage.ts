@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes, devotees, devoteeAchievements, devoteeLevels } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes, devotees, devoteeAchievements, devoteeLevels, welcomeScreenSettings, welcomeScreenQuotes } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -54,6 +54,12 @@ import {
   type InsertFitnessProgram,
   type InsertFitnessPreference,
   type InsertFitnessRecommendation,
+  
+  // Welcome Screen types
+  type WelcomeScreenSettings,
+  type WelcomeScreenQuote,
+  type InsertWelcomeSettings,
+  type InsertWelcomeQuote,
 
 
   type InsertSevaGroup,

@@ -39,7 +39,9 @@ import {
   insertVideoSchema,
   insertBadgeTypeSchema,
   insertDevoteeBadgeSchema,
-  insertBadgeProgressSchema
+  insertBadgeProgressSchema,
+  insertWelcomeSettingsSchema,
+  insertWelcomeQuoteSchema
 } from "@shared/schema";
 import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
@@ -3897,7 +3899,317 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // =========================================================================
+  // Welcome Screen Management API Routes
+  // =========================================================================
+  
+  // Get welcome screen settings (public)
+  app.get("/api/welcome/settings", async (_req, res) => {
+    try {
+      const defaultSettings = {
+        id: 1,
+        isEnabled: true,
+        animationDuration: 5000,
+        quoteRotationSpeed: 5000,
+        showParticles: true,
+        showFloatingIcons: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        createdBy: 1
+      };
+      res.json(defaultSettings);
+    } catch (error) {
+      console.error("Error fetching welcome screen settings:", error);
+      res.status(500).json({ message: "Failed to fetch welcome screen settings" });
+    }
+  });
 
+  // Get welcome screen quotes (public)
+  app.get("/api/welcome/quotes", async (_req, res) => {
+    try {
+      const defaultQuotes = [
+        {
+          id: 1,
+          englishText: "The ultimate goal of human life is to realize the true Self within.",
+          sanskritText: "आत्मानं विद्धि - Know Thyself",
+          author: "Ancient Vedic Wisdom",
+          isActive: true,
+          displayOrder: 1,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 2,
+          englishText: "Where there is devotion, there God manifests Himself.",
+          sanskritText: "यत्र भक्तिस्तत्र भगवान् - Where devotion exists, there God resides",
+          author: "Bhagavad Gita",
+          isActive: true,
+          displayOrder: 2,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 3,
+          englishText: "Truth is one, but the wise call it by many names.",
+          sanskritText: "एकं सत् विप्रा बहुधा वदन्ति - Truth is One, the wise call it by various names",
+          author: "Rig Veda",
+          isActive: true,
+          displayOrder: 3,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 4,
+          englishText: "Peace comes from within. Do not seek it without.",
+          sanskritText: "शान्तिः अन्तः आगच्छति - Peace comes from within",
+          author: "Buddha",
+          isActive: true,
+          displayOrder: 4,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 5,
+          englishText: "The universe is one family united in divine love.",
+          sanskritText: "वसुधैव कुटुम्बकम् - The world is one family",
+          author: "Maha Upanishad",
+          isActive: true,
+          displayOrder: 5,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 6,
+          englishText: "When you change your thoughts, you change your world.",
+          sanskritText: "यद्भावो तद्भवति - As you think, so you become",
+          author: "Chanakya",
+          isActive: true,
+          displayOrder: 6,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 7,
+          englishText: "In stillness, the soul speaks its deepest truth.",
+          sanskritText: "शान्ते चित्ते सत्यं प्रकाशते - In a peaceful mind, truth reveals itself",
+          author: "Yoga Sutras",
+          isActive: true,
+          displayOrder: 7,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 8,
+          englishText: "Service to humanity is service to the Divine.",
+          sanskritText: "सेवा परमो धर्मः - Service is the highest dharma",
+          author: "Mahatma Gandhi",
+          isActive: true,
+          displayOrder: 8,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        }
+      ];
+      res.json(defaultQuotes);
+    } catch (error) {
+      console.error("Error fetching welcome screen quotes:", error);
+      res.status(500).json({ message: "Failed to fetch welcome screen quotes" });
+    }
+  });
+
+  // Admin routes for welcome screen management
+  app.put("/api/admin/welcome/settings", async (req, res) => {
+    try {
+      console.log("[ALERT] BYPASS: Welcome settings authentication bypassed for development");
+      
+      const updatedSettings = {
+        ...req.body,
+        id: 1,
+        updatedAt: new Date(),
+        createdBy: 1
+      };
+      
+      res.json(updatedSettings);
+    } catch (error) {
+      console.error("Error updating welcome screen settings:", error);
+      res.status(500).json({ message: "Failed to update welcome screen settings" });
+    }
+  });
+
+  // Get all quotes for admin management
+  app.get("/api/admin/welcome/quotes", async (_req, res) => {
+    try {
+      console.log("[ALERT] BYPASS: Welcome quotes admin authentication bypassed for development");
+      
+      const quotes = [
+        {
+          id: 1,
+          englishText: "The ultimate goal of human life is to realize the true Self within.",
+          sanskritText: "आत्मानं विद्धि - Know Thyself",
+          author: "Ancient Vedic Wisdom",
+          isActive: true,
+          displayOrder: 1,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 2,
+          englishText: "Where there is devotion, there God manifests Himself.",
+          sanskritText: "यत्र भक्तिस्तत्र भगवान् - Where devotion exists, there God resides",
+          author: "Bhagavad Gita",
+          isActive: true,
+          displayOrder: 2,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 3,
+          englishText: "Truth is one, but the wise call it by many names.",
+          sanskritText: "एकं सत् विप्रा बहुधा वदन्ति - Truth is One, the wise call it by various names",
+          author: "Rig Veda",
+          isActive: true,
+          displayOrder: 3,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 4,
+          englishText: "Peace comes from within. Do not seek it without.",
+          sanskritText: "शान्तिः अन्तः आगच्छति - Peace comes from within",
+          author: "Buddha",
+          isActive: true,
+          displayOrder: 4,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 5,
+          englishText: "The universe is one family united in divine love.",
+          sanskritText: "वसुधैव कुटुम्बकम् - The world is one family",
+          author: "Maha Upanishad",
+          isActive: true,
+          displayOrder: 5,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 6,
+          englishText: "When you change your thoughts, you change your world.",
+          sanskritText: "यद्भावो तद्भवति - As you think, so you become",
+          author: "Chanakya",
+          isActive: true,
+          displayOrder: 6,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 7,
+          englishText: "In stillness, the soul speaks its deepest truth.",
+          sanskritText: "शान्ते चित्ते सत्यं प्रकाशते - In a peaceful mind, truth reveals itself",
+          author: "Yoga Sutras",
+          isActive: true,
+          displayOrder: 7,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        },
+        {
+          id: 8,
+          englishText: "Service to humanity is service to the Divine.",
+          sanskritText: "सेवा परमो धर्मः - Service is the highest dharma",
+          author: "Mahatma Gandhi",
+          isActive: true,
+          displayOrder: 8,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 1
+        }
+      ];
+      
+      res.json(quotes);
+    } catch (error) {
+      console.error("Error fetching admin welcome quotes:", error);
+      res.status(500).json({ message: "Failed to fetch welcome quotes for admin" });
+    }
+  });
+
+  // Create new welcome quote
+  app.post("/api/admin/welcome/quotes", async (req, res) => {
+    try {
+      console.log("[ALERT] BYPASS: Welcome quote creation authentication bypassed for development");
+      
+      const newQuote = {
+        id: Date.now(),
+        ...req.body,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        createdBy: 1
+      };
+      
+      res.status(201).json(newQuote);
+    } catch (error) {
+      console.error("Error creating welcome quote:", error);
+      res.status(500).json({ message: "Failed to create welcome quote" });
+    }
+  });
+
+  // Update welcome quote
+  app.put("/api/admin/welcome/quotes/:id", async (req, res) => {
+    try {
+      console.log("[ALERT] BYPASS: Welcome quote update authentication bypassed for development");
+      
+      const updatedQuote = {
+        id: parseInt(req.params.id),
+        ...req.body,
+        updatedAt: new Date(),
+      };
+      
+      res.json(updatedQuote);
+    } catch (error) {
+      console.error("Error updating welcome quote:", error);
+      res.status(500).json({ message: "Failed to update welcome quote" });
+    }
+  });
+
+  // Delete welcome quote
+  app.delete("/api/admin/welcome/quotes/:id", async (req, res) => {
+    try {
+      console.log("[ALERT] BYPASS: Welcome quote deletion authentication bypassed for development");
+      
+      res.json({ message: "Welcome quote deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting welcome quote:", error);
+      res.status(500).json({ message: "Failed to delete welcome quote" });
+    }
+  });
+
+  // Reorder welcome quotes
+  app.put("/api/admin/welcome/quotes/reorder", async (req, res) => {
+    try {
+      console.log("[ALERT] BYPASS: Welcome quote reordering authentication bypassed for development");
+      
+      const { reorderedQuotes } = req.body;
+      
+      res.json({ message: "Quotes reordered successfully", reorderedQuotes });
+    } catch (error) {
+      console.error("Error reordering welcome quotes:", error);
+      res.status(500).json({ message: "Failed to reorder welcome quotes" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

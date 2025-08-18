@@ -2,56 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Flower, Sun, Heart, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-// Translation hook will be integrated later
+import { useQuery } from '@tanstack/react-query';
 
-interface SpiritualQuote {
-  text: string;
+interface WelcomeQuote {
+  id: number;
+  englishText: string;
+  sanskritText: string;
   author: string;
-  sanskrit?: string;
+  isActive: boolean;
+  displayOrder: number;
 }
 
-const spiritualQuotes: SpiritualQuote[] = [
-  {
-    text: "The mind is everything. What you think you become.",
-    author: "Buddha",
-    sanskrit: "यद् भावति तद् भवति"
-  },
-  {
-    text: "You are the eternal soul, beyond body and mind.",
-    author: "Bhagavad Gita",
-    sanskrit: "अविनाशि तु तद्विद्धि येन सर्वमिदं ततम्"
-  },
-  {
-    text: "Peace comes from within. Do not seek it without.",
-    author: "Buddha",
-    sanskrit: "शान्तिः अन्तर्गता सत्य"
-  },
-  {
-    text: "The world is one family.",
-    author: "Upanishads",
-    sanskrit: "वसुधैव कुटुम्बकम्"
-  },
-  {
-    text: "Truth is one, sages call it by many names.",
-    author: "Rig Veda",
-    sanskrit: "एकं सद् विप्रा बहुधा वदन्ति"
-  },
-  {
-    text: "Where there is dharma, there is victory.",
-    author: "Mahabharata",
-    sanskrit: "यतो धर्मस्ततो जयः"
-  },
-  {
-    text: "Knowledge is light, ignorance is darkness.",
-    author: "Sanskrit Proverb",
-    sanskrit: "विद्या ददाति विनयं"
-  },
-  {
-    text: "The divine resides in every heart.",
-    author: "Bhagavad Gita",
-    sanskrit: "ईश्वरः सर्वभूतानां हृद्देशेऽर्जुन तिष्ठति"
-  }
-];
+interface WelcomeSettings {
+  id: number;
+  isEnabled: boolean;
+  animationDuration: number;
+  quoteRotationSpeed: number;
+  showParticles: boolean;
+  showFloatingIcons: boolean;
+}
 
 const floatingIcons = [
   { Icon: Flower, delay: 0 },
@@ -69,23 +38,50 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
   const [currentQuoteIndex, setCurrentQuoteIndex] = useState(0);
   const [showQuote, setShowQuote] = useState(true);
 
-  useEffect(() => {
-    if (!show) return;
+  // Fetch welcome screen settings
+  const { data: settings } = useQuery<WelcomeSettings>({
+    queryKey: ["/api/welcome/settings"],
+    enabled: show,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
+  // Fetch welcome screen quotes
+  const { data: quotes = [] } = useQuery<WelcomeQuote[]>({
+    queryKey: ["/api/welcome/quotes"],
+    enabled: show,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Filter only active quotes and sort by display order
+  const activeQuotes = quotes
+    .filter(quote => quote.isActive)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  useEffect(() => {
+    if (!show || activeQuotes.length === 0) return;
+
+    const rotationSpeed = settings?.quoteRotationSpeed || 5000;
+    
     const quoteInterval = setInterval(() => {
       setShowQuote(false);
       setTimeout(() => {
-        setCurrentQuoteIndex((prev) => (prev + 1) % spiritualQuotes.length);
+        setCurrentQuoteIndex((prev) => (prev + 1) % activeQuotes.length);
         setShowQuote(true);
       }, 600);
-    }, 5000);
+    }, rotationSpeed);
 
     return () => clearInterval(quoteInterval);
-  }, [show]);
+  }, [show, activeQuotes.length, settings?.quoteRotationSpeed]);
 
-  const currentQuote = spiritualQuotes[currentQuoteIndex];
+  const currentQuote = activeQuotes[currentQuoteIndex];
 
-  if (!show) return null;
+  // Don't show welcome screen if not requested or if disabled by admin
+  if (!show || (settings && !settings.isEnabled)) return null;
+
+  // Don't render anything if quotes are still loading or empty
+  if (!activeQuotes.length || !currentQuote) {
+    return null;
+  }
 
   return (
     <motion.div
@@ -104,8 +100,8 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
         />
       </div>
 
-      {/* Enhanced Floating Icons with Particles */}
-      {floatingIcons.map(({ Icon, delay }, index) => (
+      {/* Enhanced Floating Icons with Particles - Only show if enabled */}
+      {(settings?.showFloatingIcons !== false) && floatingIcons.map(({ Icon, delay }, index) => (
         <motion.div
           key={index}
           initial={{ 
@@ -323,7 +319,7 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
                   transition={{ duration: 0.8, ease: "easeInOut" }}
                   className="text-center max-w-4xl relative z-10 p-8 backdrop-blur-sm bg-white/10 rounded-2xl border border-orange-200/30"
                 >
-                  {currentQuote.sanskrit && (
+                  {currentQuote && currentQuote.sanskritText && (
                     <motion.div
                       className="mb-6"
                       initial={{ opacity: 0, scale: 0.95 }}
@@ -341,7 +337,7 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
                         }}
                         transition={{ duration: 3, repeat: Infinity }}
                       >
-                        "{currentQuote.sanskrit}"
+                        "{currentQuote?.sanskritText}"
                       </motion.p>
                       <motion.div
                         className="w-16 h-0.5 bg-gradient-to-r from-orange-400 to-amber-400 mx-auto rounded-full"
@@ -358,7 +354,7 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5, duration: 0.6 }}
                   >
-                    "{currentQuote.text}"
+                    "{currentQuote?.englishText}"
                   </motion.p>
                   
                   <motion.div
@@ -378,7 +374,7 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
                       animate={{ opacity: [0.7, 1, 0.7] }}
                       transition={{ duration: 2, repeat: Infinity }}
                     >
-                      {currentQuote.author}
+                      {currentQuote?.author}
                     </motion.p>
                     <motion.div
                       className="w-8 h-0.5 bg-orange-400 ml-3"
@@ -400,7 +396,7 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
           animate={{ opacity: 1 }}
           transition={{ delay: 2.5, duration: 0.8 }}
         >
-          {spiritualQuotes.map((_, index) => (
+          {activeQuotes.map((_, index) => (
             <motion.div
               key={index}
               className={`w-2 h-2 rounded-full ${

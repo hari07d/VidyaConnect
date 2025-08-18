@@ -54,6 +54,7 @@ import AdminUsersManager from "@/pages/admin/AdminUsersManager";
 
 import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import LiveStreamManager from "@/pages/admin/LiveStreamManager";
+import WelcomeScreenManager from "@/pages/admin/WelcomeScreenManager";
 import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
 
 import TranslationTestPage from "@/pages/TranslationTestPage";
@@ -189,6 +190,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(LiveStreamManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/welcome-screen">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(WelcomeScreenManager)} />
             </Switch>
           </AdminLayout>
         </Route>

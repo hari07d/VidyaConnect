@@ -71,6 +71,53 @@ export const contactMessages = pgTable("contact_messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Welcome Screen Management
+export const welcomeScreenSettings = pgTable("welcome_screen_settings", {
+  id: serial("id").primaryKey(),
+  isEnabled: boolean("is_enabled").default(true).notNull(),
+  animationDuration: integer("animation_duration").default(5000).notNull(), // milliseconds
+  quoteRotationSpeed: integer("quote_rotation_speed").default(5000).notNull(), // milliseconds
+  showParticles: boolean("show_particles").default(true).notNull(),
+  showFloatingIcons: boolean("show_floating_icons").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+export const welcomeScreenQuotes = pgTable("welcome_screen_quotes", {
+  id: serial("id").primaryKey(),
+  englishText: text("english_text").notNull(),
+  sanskritText: text("sanskrit_text").notNull(),
+  author: text("author").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  displayOrder: integer("display_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
+// Schema for welcome screen settings
+export const insertWelcomeSettingsSchema = createInsertSchema(welcomeScreenSettings).pick({
+  isEnabled: true,
+  animationDuration: true,
+  quoteRotationSpeed: true,
+  showParticles: true,
+  showFloatingIcons: true,
+});
+
+export const insertWelcomeQuoteSchema = createInsertSchema(welcomeScreenQuotes).pick({
+  englishText: true,
+  sanskritText: true,
+  author: true,
+  isActive: true,
+  displayOrder: true,
+});
+
+export type WelcomeScreenSettings = typeof welcomeScreenSettings.$inferSelect;
+export type WelcomeScreenQuote = typeof welcomeScreenQuotes.$inferSelect;
+export type InsertWelcomeSettings = z.infer<typeof insertWelcomeSettingsSchema>;
+export type InsertWelcomeQuote = z.infer<typeof insertWelcomeQuoteSchema>;
+
 // New tables for user journey mapping
 export const userPreferences = pgTable("user_preferences", {
   id: serial("id").primaryKey(),
