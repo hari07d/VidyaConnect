@@ -104,18 +104,18 @@ export default function DevoteeRegistrationPage() {
   ];
 
   const rashis = [
-    "Aries (Mesha)",
-    "Taurus (Vrishabha)",
-    "Gemini (Mithuna)",
-    "Cancer (Karka)",
-    "Leo (Simha)",
-    "Virgo (Kanya)",
-    "Libra (Tula)",
-    "Scorpio (Vrishchika)",
-    "Sagittarius (Dhanu)",
-    "Capricorn (Makara)",
-    "Aquarius (Kumbha)",
-    "Pisces (Meena)"
+    "Mesha",
+    "Vrishabha", 
+    "Mithuna",
+    "Karka",
+    "Simha",
+    "Kanya",
+    "Tula",
+    "Vrishchika",
+    "Dhanu",
+    "Makara",
+    "Kumbha",
+    "Meena"
   ];
 
   const nakshatras = [
