@@ -250,6 +250,19 @@ export default function Navbar() {
                 </NavigationMenuItem>
 
                 <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/devotee-dashboard">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full md:w-auto h-8 px-3 text-sm font-medium bg-blue-500 text-white hover:bg-blue-600 transition-all duration-300 shadow-md border border-blue-300 flex items-center gap-1.5"
+                    >
+                      <User className="h-4 w-4" />
+                      <TranslatedText textKey="devoteeManagement" defaultText="Devotee Management" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+
+                <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/donations">
                     <Button 
                       variant="default" 
