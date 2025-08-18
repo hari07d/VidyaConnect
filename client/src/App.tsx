@@ -341,9 +341,6 @@ function App() {
     if (!hasVisited) {
       setShowWelcome(true);
     }
-    // For testing purposes, always show welcome screen initially
-    // Remove this line after testing
-    setShowWelcome(true);
   }, []);
 
   const handleCloseWelcome = () => {

@@ -14,21 +14,21 @@ const spiritualQuotes: SpiritualQuote[] = [
   {
     text: "The mind is everything. What you think you become.",
     author: "Buddha",
-    sanskrit: "मन एव मनुष्यानां कारणं बन्धमोक्षयोः"
+    sanskrit: "यद् भावति तद् भवति"
   },
   {
-    text: "You are not the body, you are not the mind, you are the eternal soul.",
+    text: "You are the eternal soul, beyond body and mind.",
     author: "Bhagavad Gita",
-    sanskrit: "न त्वेवाहं जातु नासं न त्वं नेमे जनाधिपाः"
+    sanskrit: "अविनाशि तु तद्विद्धि येन सर्वमिदं ततम्"
   },
   {
     text: "Peace comes from within. Do not seek it without.",
     author: "Buddha",
-    sanskrit: "शान्तिः अन्तः आगच्छति"
+    sanskrit: "शान्तिः अन्तर्गता सत्य"
   },
   {
-    text: "The highest religion is to rise to universal brotherhood.",
-    author: "Swami Vivekananda",
+    text: "The world is one family.",
+    author: "Upanishads",
     sanskrit: "वसुधैव कुटुम्बकम्"
   },
   {
@@ -37,9 +37,19 @@ const spiritualQuotes: SpiritualQuote[] = [
     sanskrit: "एकं सद् विप्रा बहुधा वदन्ति"
   },
   {
-    text: "Be the change you wish to see in the world.",
-    author: "Mahatma Gandhi",
-    sanskrit: "स्वयं परिवर्तनस्य आदर्शो भव"
+    text: "Where there is dharma, there is victory.",
+    author: "Mahabharata",
+    sanskrit: "यतो धर्मस्ततो जयः"
+  },
+  {
+    text: "Knowledge is light, ignorance is darkness.",
+    author: "Sanskrit Proverb",
+    sanskrit: "विद्या ददाति विनयं"
+  },
+  {
+    text: "The divine resides in every heart.",
+    author: "Bhagavad Gita",
+    sanskrit: "ईश्वरः सर्वभूतानां हृद्देशेऽर्जुन तिष्ठति"
   }
 ];
 
@@ -67,8 +77,8 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
       setTimeout(() => {
         setCurrentQuoteIndex((prev) => (prev + 1) % spiritualQuotes.length);
         setShowQuote(true);
-      }, 500);
-    }, 4000);
+      }, 600);
+    }, 5000);
 
     return () => clearInterval(quoteInterval);
   }, [show]);
@@ -94,144 +104,293 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
         />
       </div>
 
-      {/* Floating Icons */}
+      {/* Enhanced Floating Icons with Particles */}
       {floatingIcons.map(({ Icon, delay }, index) => (
         <motion.div
           key={index}
           initial={{ 
             opacity: 0, 
             scale: 0,
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight 
+            x: 200 + (index * 200),
+            y: 200 + (index * 150)
           }}
           animate={{ 
-            opacity: 0.2, 
-            scale: 1,
+            opacity: [0.1, 0.4, 0.1], 
+            scale: [0.8, 1.2, 0.8],
             x: [
-              Math.random() * window.innerWidth * 0.8,
-              Math.random() * window.innerWidth * 0.8,
-              Math.random() * window.innerWidth * 0.8
+              200 + (index * 200),
+              300 + (index * 150),
+              100 + (index * 180),
+              200 + (index * 200)
             ],
             y: [
-              Math.random() * window.innerHeight * 0.8,
-              Math.random() * window.innerHeight * 0.8,
-              Math.random() * window.innerHeight * 0.8
-            ]
+              200 + (index * 150),
+              100 + (index * 120),
+              300 + (index * 100),
+              200 + (index * 150)
+            ],
+            rotate: [0, 180, 360]
           }}
           transition={{ 
-            delay: delay * 0.5,
-            duration: 15,
+            delay: delay * 0.8,
+            duration: 20,
             repeat: Infinity,
-            repeatType: "reverse",
-            ease: "linear"
+            ease: "easeInOut"
           }}
           className="absolute pointer-events-none"
         >
-          <Icon size={32} className="text-orange-400" />
+          <div className="relative">
+            <Icon size={28} className="text-orange-400 drop-shadow-lg" />
+            <motion.div
+              className="absolute inset-0 rounded-full bg-orange-200"
+              animate={{
+                scale: [1, 1.5, 1],
+                opacity: [0.3, 0, 0.3]
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                delay: delay * 0.5
+              }}
+            />
+          </div>
         </motion.div>
+      ))}
+      
+      {/* Additional Particle Effects */}
+      {[...Array(12)].map((_, i) => (
+        <motion.div
+          key={`particle-${i}`}
+          className="absolute w-1 h-1 bg-orange-300 rounded-full"
+          initial={{ 
+            x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 800),
+            y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 600),
+            opacity: 0 
+          }}
+          animate={{
+            x: [
+              Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 800),
+              Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 800)
+            ],
+            y: [
+              Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 600),
+              Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 600)
+            ],
+            opacity: [0, 0.6, 0],
+            scale: [0, 1, 0]
+          }}
+          transition={{
+            duration: 8,
+            delay: i * 0.5,
+            repeat: Infinity,
+            ease: "linear"
+          }}
+        />
       ))}
 
       {/* Main Content */}
       <div className="relative z-10 max-w-4xl mx-auto px-8 text-center">
-        {/* Welcome Title */}
+        {/* Enhanced Welcome Title */}
         <motion.div
-          initial={{ y: -50, opacity: 0 }}
+          initial={{ y: -80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5, duration: 1, ease: "easeOut" }}
+          transition={{ delay: 0.3, duration: 1.2, ease: "easeOut" }}
           className="mb-12"
         >
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center mb-8">
             <motion.div
               animate={{ 
                 rotate: 360,
-                scale: [1, 1.1, 1]
+                scale: [1, 1.15, 1],
+                boxShadow: [
+                  "0 0 20px rgba(251, 146, 60, 0.3)",
+                  "0 0 40px rgba(251, 146, 60, 0.6)",
+                  "0 0 20px rgba(251, 146, 60, 0.3)"
+                ]
               }}
               transition={{ 
-                rotate: { duration: 20, repeat: Infinity, ease: "linear" },
-                scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
+                rotate: { duration: 25, repeat: Infinity, ease: "linear" },
+                scale: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                boxShadow: { duration: 2, repeat: Infinity, ease: "easeInOut" }
               }}
-              className="bg-gradient-to-br from-orange-400 to-amber-400 p-6 rounded-full shadow-2xl"
+              className="bg-gradient-to-br from-orange-400 via-amber-400 to-yellow-400 p-8 rounded-full shadow-2xl relative"
             >
-              <Flower size={48} className="text-white" />
+              <Flower size={56} className="text-white drop-shadow-lg" />
+              {/* Pulsing ring */}
+              <motion.div
+                className="absolute inset-0 border-4 border-white rounded-full"
+                animate={{
+                  scale: [1, 1.2, 1],
+                  opacity: [0.8, 0.3, 0.8]
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              />
             </motion.div>
           </div>
           
           <motion.h1 
-            className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent mb-4"
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.8, duration: 0.5 }}
+            className="text-6xl md:text-7xl font-bold bg-gradient-to-r from-orange-600 via-amber-600 to-yellow-600 bg-clip-text text-transparent mb-6"
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ 
+              scale: 1, 
+              opacity: 1,
+              textShadow: [
+                "0 0 10px rgba(251, 146, 60, 0.3)",
+                "0 0 20px rgba(251, 146, 60, 0.5)",
+                "0 0 10px rgba(251, 146, 60, 0.3)"
+              ]
+            }}
+            transition={{ 
+              delay: 0.6, 
+              duration: 1,
+              textShadow: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+            }}
           >
-            Welcome
+            स्वागतम्
           </motion.h1>
           
-          <motion.p 
-            className="text-xl md:text-2xl text-orange-700 font-medium"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2, duration: 0.8 }}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1, duration: 0.8 }}
+            className="text-center"
           >
-            श्री पेजावर अधोक्षज मठः
-          </motion.p>
-          
-          <motion.p 
-            className="text-lg text-gray-600 mt-2"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.5, duration: 0.8 }}
-          >
-            Poornaprajna Vidyapeetha
-          </motion.p>
+            <motion.p 
+              className="text-2xl md:text-3xl text-orange-800 font-medium mb-2"
+              animate={{ 
+                opacity: [0.8, 1, 0.8]
+              }}
+              transition={{ 
+                duration: 4, 
+                repeat: Infinity, 
+                ease: "easeInOut" 
+              }}
+            >
+              श्री पेजावर अधोक्षज मठः
+            </motion.p>
+            
+            <motion.p 
+              className="text-lg md:text-xl text-gray-700 font-light"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.3, duration: 0.8 }}
+            >
+              Poornaprajna Vidyapeetha
+            </motion.p>
+            
+            <motion.div
+              className="w-24 h-1 bg-gradient-to-r from-orange-400 to-amber-400 mx-auto mt-4 rounded-full"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ delay: 1.6, duration: 0.8, ease: "easeOut" }}
+            />
+          </motion.div>
         </motion.div>
 
-        {/* Quote Section */}
+        {/* Enhanced Quote Section */}
         <motion.div
-          initial={{ y: 50, opacity: 0 }}
+          initial={{ y: 60, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 1.8, duration: 1, ease: "easeOut" }}
-          className="mb-12 min-h-[200px] flex items-center justify-center"
+          transition={{ delay: 2, duration: 1.2, ease: "easeOut" }}
+          className="mb-12 min-h-[280px] flex items-center justify-center"
         >
-          <AnimatePresence mode="wait">
-            {showQuote && (
-              <motion.div
-                key={currentQuoteIndex}
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 1.05 }}
-                transition={{ duration: 0.6, ease: "easeInOut" }}
-                className="text-center max-w-3xl"
-              >
-                {currentQuote.sanskrit && (
+          <div className="relative">
+            {/* Quote background decoration */}
+            <motion.div
+              className="absolute inset-0 bg-gradient-to-r from-orange-100/50 via-amber-50/50 to-yellow-100/50 rounded-3xl blur-xl"
+              animate={{
+                scale: [1, 1.05, 1],
+                opacity: [0.3, 0.5, 0.3]
+              }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            />
+            
+            <AnimatePresence mode="wait">
+              {showQuote && (
+                <motion.div
+                  key={currentQuoteIndex}
+                  initial={{ opacity: 0, y: 30, scale: 0.9, rotateX: 45 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+                  exit={{ opacity: 0, y: -30, scale: 1.1, rotateX: -45 }}
+                  transition={{ duration: 0.8, ease: "easeInOut" }}
+                  className="text-center max-w-4xl relative z-10 p-8 backdrop-blur-sm bg-white/10 rounded-2xl border border-orange-200/30"
+                >
+                  {currentQuote.sanskrit && (
+                    <motion.div
+                      className="mb-6"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.2, duration: 0.6 }}
+                    >
+                      <motion.p 
+                        className="text-3xl md:text-4xl font-sanskrit text-orange-900 leading-relaxed mb-2"
+                        animate={{
+                          textShadow: [
+                            "0 0 10px rgba(194, 65, 12, 0.2)",
+                            "0 0 20px rgba(194, 65, 12, 0.3)",
+                            "0 0 10px rgba(194, 65, 12, 0.2)"
+                          ]
+                        }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                      >
+                        "{currentQuote.sanskrit}"
+                      </motion.p>
+                      <motion.div
+                        className="w-16 h-0.5 bg-gradient-to-r from-orange-400 to-amber-400 mx-auto rounded-full"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ delay: 0.5, duration: 0.8 }}
+                      />
+                    </motion.div>
+                  )}
+                  
                   <motion.p 
-                    className="text-2xl md:text-3xl font-sanskrit text-orange-800 mb-4 leading-relaxed"
+                    className="text-xl md:text-2xl text-gray-800 mb-8 leading-relaxed italic font-medium"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5, duration: 0.6 }}
+                  >
+                    "{currentQuote.text}"
+                  </motion.p>
+                  
+                  <motion.div
+                    className="flex items-center justify-center"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ delay: 0.3 }}
+                    transition={{ delay: 0.8, duration: 0.6 }}
                   >
-                    "{currentQuote.sanskrit}"
-                  </motion.p>
-                )}
-                
-                <motion.p 
-                  className="text-xl md:text-2xl text-gray-700 mb-6 leading-relaxed italic"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.6 }}
-                >
-                  "{currentQuote.text}"
-                </motion.p>
-                
-                <motion.p 
-                  className="text-lg text-orange-600 font-medium"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.9 }}
-                >
-                  — {currentQuote.author}
-                </motion.p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                    <motion.div
+                      className="w-8 h-0.5 bg-orange-400 mr-3"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ delay: 1, duration: 0.5 }}
+                    />
+                    <motion.p 
+                      className="text-lg text-orange-700 font-semibold"
+                      animate={{ opacity: [0.7, 1, 0.7] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    >
+                      {currentQuote.author}
+                    </motion.p>
+                    <motion.div
+                      className="w-8 h-0.5 bg-orange-400 ml-3"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ delay: 1, duration: 0.5 }}
+                    />
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
 
         {/* Progress Indicators */}
@@ -255,23 +414,52 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
           ))}
         </motion.div>
 
-        {/* Enter Button */}
+        {/* Enhanced Enter Button */}
         <motion.div
-          initial={{ y: 50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 2.8, duration: 1, ease: "easeOut" }}
+          initial={{ y: 60, opacity: 0, scale: 0.8 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={{ delay: 3.2, duration: 1.2, ease: "easeOut" }}
+          className="relative"
         >
+          {/* Button glow effect */}
+          <motion.div
+            className="absolute inset-0 bg-gradient-to-r from-orange-400 to-amber-400 rounded-full blur-xl"
+            animate={{
+              scale: [1, 1.2, 1],
+              opacity: [0.3, 0.6, 0.3]
+            }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          />
+          
           <Button
             onClick={onClose}
             size="lg"
-            className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white px-12 py-4 text-lg font-semibold rounded-full shadow-2xl transform hover:scale-105 transition-all duration-300"
+            className="relative bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 hover:from-orange-600 hover:via-amber-600 hover:to-yellow-600 text-white px-16 py-6 text-xl font-bold rounded-full shadow-2xl border-2 border-white/20 backdrop-blur-sm transform hover:scale-110 transition-all duration-500"
           >
-            <motion.span
-              animate={{ opacity: [0.7, 1, 0.7] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            <motion.div
+              className="flex items-center space-x-3"
+              animate={{ 
+                textShadow: [
+                  "0 0 5px rgba(255,255,255,0.5)",
+                  "0 0 15px rgba(255,255,255,0.8)",
+                  "0 0 5px rgba(255,255,255,0.5)"
+                ]
+              }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
             >
-              Enter Sacred Space
-            </motion.span>
+              <Flower className="w-6 h-6" />
+              <span>Enter Sacred Space</span>
+              <motion.div
+                animate={{ rotate: [0, 360] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+              >
+                <Star className="w-5 h-5" />
+              </motion.div>
+            </motion.div>
           </Button>
         </motion.div>
 

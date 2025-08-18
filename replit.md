@@ -81,3 +81,37 @@ The devotee management system provides comprehensive functionality for managing 
 - Connected with seva booking system for devotee-specific services
 - Integrated with donation tracking for devotee contribution history
 - Links to spiritual activity system for progress monitoring
+
+## Enhanced Welcome Screen System
+
+**Status**: ✅ Completed (January 2025)
+
+A sophisticated animated welcome screen that greets first-time visitors with spiritual content and smooth animations:
+
+### Core Features
+- **Animated Spiritual Quotes**: Rotating collection of 8+ Sanskrit/English spiritual quotes with smooth transitions
+- **Dynamic Visual Effects**: Floating spiritual icons (Flower, Sun, Heart, Star) with particle effects
+- **Progressive Animation Sequence**: Carefully timed entrance animations for all elements
+- **First-Visit Detection**: localStorage-based system to show welcome screen only for new visitors
+- **Enhanced Typography**: Gradient text effects with Sanskrit welcome message
+- **Interactive Entry**: "Enter Sacred Space" button with glow effects and rotating icons
+
+### Technical Implementation
+- **Framer Motion**: Advanced animation library for smooth transitions and effects
+- **Performance Optimized**: Efficient particle system and optimized animation loops
+- **Responsive Design**: Adapts beautifully to mobile, tablet, and desktop screens
+- **Accessibility Friendly**: Reduced motion support and proper contrast ratios
+- **LocalStorage Integration**: Persistent first-visit tracking without server dependency
+
+### Visual Design Elements
+- **Color Scheme**: Orange/amber/yellow gradient theme matching temple aesthetics
+- **Sanskrit Typography**: Proper Devanagari script rendering for authentic spiritual text
+- **Glassmorphism Effects**: Backdrop blur and transparency for modern visual appeal
+- **Particle System**: 12+ floating particles with organic movement patterns
+- **Icon Animation**: Rotating, scaling, and path-following animations for spiritual symbols
+
+### User Experience
+- **5-second Quote Rotation**: Optimal timing for reading and comprehension
+- **Smooth Transitions**: 0.8-second fade transitions between quotes
+- **Progressive Revelation**: Elements appear in sequence over 3+ seconds
+- **Intuitive Interaction**: Single-click entry with clear call-to-action
