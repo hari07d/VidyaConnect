@@ -355,7 +355,7 @@ export default function DevoteeRegistrationPage() {
                       name="rashi"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Rashi (Zodiac Sign) *</FormLabel>
+                          <FormLabel>Rashi *</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
