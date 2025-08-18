@@ -78,8 +78,8 @@ function Router() {
   const [location] = useLocation();
   
   return (
-    <MobileOptimizedLayout>
-      <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col">
+      <MobileOptimizedLayout>
         <Switch>
         {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
@@ -341,8 +341,8 @@ function Router() {
           </>
         </Route>
       </Switch>
-      </div>
-    </MobileOptimizedLayout>
+      </MobileOptimizedLayout>
+    </div>
   );
 }
 

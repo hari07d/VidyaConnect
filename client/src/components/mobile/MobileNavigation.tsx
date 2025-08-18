@@ -57,7 +57,7 @@ export default function MobileNavigation() {
   return (
     <>
       {/* Mobile Header */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-lg md:hidden">
+      <div className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-lg">
         <div className="flex items-center justify-between px-4 py-3">
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -93,7 +93,7 @@ export default function MobileNavigation() {
       {/* Mobile Side Menu */}
       <div className={`fixed top-0 left-0 h-full w-80 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out z-40 ${
         isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-      } md:hidden`}>
+      }`}>
         <div className="bg-gradient-to-r from-orange-500 to-amber-600 text-white p-6">
           <h2 className="text-xl font-bold">Navigation</h2>
           <p className="text-sm opacity-90 mt-1">Swipe left/right to navigate</p>
@@ -152,15 +152,16 @@ export default function MobileNavigation() {
       </div>
 
       {/* Overlay */}
-      {isMobileMenuOpen && (
+      {isMobileMenuOpen && isMobile && (
         <div 
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          className="fixed inset-0 bg-black/50 z-30"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
-      {/* Bottom Navigation Dots */}
-      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-30 md:hidden">
+      {/* Bottom Navigation Dots - only show on mobile */}
+      {isMobile && (
+        <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-30">
         <div className="flex items-center gap-2 bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg">
           {navigationItems.map((_, index) => (
             <div
@@ -173,10 +174,11 @@ export default function MobileNavigation() {
             />
           ))}
         </div>
-      </div>
+        </div>
+      )}
 
-      {/* Mobile-specific spacing for content */}
-      <div className="h-16 md:hidden"></div>
+      {/* Mobile-specific spacing for content - only affects mobile screens */}
+      {isMobile && <div className="h-16"></div>}
     </>
   );
 }

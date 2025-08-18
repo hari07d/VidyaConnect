@@ -116,3 +116,35 @@ A sophisticated animated welcome screen that greets first-time visitors with spi
 - **Smooth Transitions**: 0.8-second fade transitions between quotes
 - **Progressive Revelation**: Elements appear in sequence over 3+ seconds
 - **Intuitive Interaction**: Single-click entry with clear call-to-action
+
+## Mobile Gesture-Based Navigation System
+
+**Status**: ✅ Completed (January 2025)
+
+A comprehensive mobile navigation system that provides intuitive gesture-based controls and mobile-optimized interface:
+
+### Core Features
+- **Swipe Gesture Navigation**: Left/right swipe gestures to navigate between app sections (Home, Devotees, Sevas, Donations, Events, Live Stream, Gallery, Admin)
+- **Mobile-Only Interface**: Navigation components only appear on mobile devices (< 768px width)
+- **Touch-Friendly Design**: Optimized touch targets (44px minimum), improved form inputs, and visual feedback
+- **Mobile Header**: Fixed header with hamburger menu, current section indicator, and route progress
+- **Side Navigation Menu**: Slide-out menu with visual indicators for active sections
+- **Bottom Navigation Dots**: Progress indicators showing current section position
+
+### Technical Implementation
+- **useGestureNavigation Hook**: Custom React hook for gesture detection and navigation
+- **Mobile Detection**: Responsive design that activates only on mobile devices
+- **Touch Event Handling**: Advanced touch event management with velocity and threshold detection
+- **Visual Feedback**: Touch animations, gesture indicators, and smooth transitions
+- **Performance Optimized**: Efficient event handling and conditional rendering
+
+### Navigation Routes
+- Supports 8 main app sections with circular navigation
+- Swipe right: Previous section | Swipe left: Next section
+- Configurable swipe thresholds and velocity detection
+- First-time user gesture tutorial with demo overlay
+
+### Mobile-Specific Optimizations
+- **CSS Optimizations**: Mobile-specific styles for touch targets, form inputs, and scrolling
+- **Accessibility**: High contrast mode, reduced motion support, and screen reader optimization
+- **Performance**: Efficient touch event handling and smooth animations
