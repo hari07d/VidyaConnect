@@ -63,9 +63,12 @@ import GalleryPage from "@/pages/GalleryPage";
 import MoodMusicPage from "@/pages/MoodMusicPage";
 import PageTransition from "@/components/PageTransition";
 import WelcomeScreen from "@/components/WelcomeScreen";
+import MobileOptimizedLayout from "@/components/mobile/MobileOptimizedLayout";
+import MobileGestureDemo from "@/components/mobile/MobileGestureDemo";
 
 import "./index.css";
 import "./styles/enhanced-effects.css";
+import "./styles/mobile-optimized.css";
 
 
 // Generate a temporary user ID for demo purposes
@@ -75,8 +78,9 @@ function Router() {
   const [location] = useLocation();
   
   return (
-    <div className="min-h-screen flex flex-col">
-      <Switch>
+    <MobileOptimizedLayout>
+      <div className="min-h-screen flex flex-col">
+        <Switch>
         {/* Admin Routes */}
         <Route path="/admin/login" component={AdminLoginPage} />
 
@@ -337,7 +341,8 @@ function Router() {
           </>
         </Route>
       </Switch>
-    </div>
+      </div>
+    </MobileOptimizedLayout>
   );
 }
 
@@ -363,6 +368,7 @@ function App() {
         <AccessibilityProvider>
           <PrivacyProvider>
             <WelcomeScreen show={showWelcome} onClose={handleCloseWelcome} />
+            <MobileGestureDemo />
             <Router />
             <Toaster />
           </PrivacyProvider>
