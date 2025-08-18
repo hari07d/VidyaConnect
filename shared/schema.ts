@@ -716,7 +716,6 @@ export const insertDevoteeSchema = createInsertSchema(devotees).pick({
   state: true,
   country: true,
   pincode: true,
-  devoteeGroup: true,
   mobileNumber: true,
   whatsappNumber: true,
   rashi: true,
