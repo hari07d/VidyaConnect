@@ -9,7 +9,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useToast } from "@/hooks/use-toast";
 import { useUserAuth, type UserRegistration } from "@/hooks/useUserAuth";
 import { useLocation } from "wouter";
-import { Eye, EyeOff, User, Mail, Phone, Lock } from "lucide-react";
+import { Eye, EyeOff, User, Mail, Phone, Lock, LogIn, UserPlus } from "lucide-react";
 
 const registrationSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -76,17 +76,20 @@ export default function UserRegistrationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-orange-800">Create Account</CardTitle>
-          <CardDescription className="text-orange-600">
-            Register to book sevas and temple services
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-lg shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+        <CardHeader className="space-y-3 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white rounded-t-lg">
+          <CardTitle className="text-3xl font-bold text-center flex items-center justify-center gap-3">
+            <User className="h-8 w-8" />
+            Join Our Temple Community
+          </CardTitle>
+          <CardDescription className="text-orange-100 text-center text-lg">
+            Create your account to book sevas and participate in temple activities
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-8">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
                 name="name"
@@ -219,24 +222,44 @@ export default function UserRegistrationPage() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+                className="w-full h-12 bg-gradient-to-r from-orange-600 via-amber-600 to-yellow-600 hover:from-orange-700 hover:via-amber-700 hover:to-yellow-700 text-white font-semibold text-lg shadow-lg transition-all duration-300 transform hover:scale-105"
               >
-                {isLoading ? "Creating Account..." : "Create Account"}
+                {isLoading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    Creating Your Account...
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <UserPlus className="h-5 w-5" />
+                    Join Temple Community
+                  </div>
+                )}
               </Button>
             </form>
           </Form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-orange-600">
-              Already have an account?{" "}
+          <div className="mt-8 text-center">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-orange-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-white px-4 text-orange-600">Already have an account?</span>
+              </div>
+            </div>
+            <div className="mt-4">
               <Button
-                variant="link"
-                className="text-orange-800 p-0 h-auto font-semibold"
+                variant="ghost"
+                className="text-orange-700 hover:text-orange-800 hover:bg-orange-50 font-semibold"
                 onClick={() => setLocation("/users/login")}
               >
-                Sign in here
+                <div className="flex items-center gap-2">
+                  <LogIn className="h-4 w-4" />
+                  Sign In Instead
+                </div>
               </Button>
-            </p>
+            </div>
           </div>
         </CardContent>
       </Card>

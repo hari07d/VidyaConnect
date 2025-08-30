@@ -18,7 +18,9 @@ import {
   ChevronDown,
   Gift,
   Plus,
-  Settings
+  Settings,
+  LogIn,
+  UserPlus
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
@@ -27,6 +29,7 @@ import LanguageSelector from "@/components/LanguageSelector";
 import DialogNotificationCenter from "@/components/notifications/DialogNotificationCenter";
 import CombinedSettings from "@/components/CombinedSettings";
 import { NavigationBlocker } from "@/components/utils/NavigationBlocker";
+import { useUserAuth } from "@/hooks/useUserAuth";
 
 export default function Navbar() {
   const timeTheme = useTimeTheme();
@@ -34,6 +37,7 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { currentLanguage } = useLanguage();
   const { t } = useTranslation();
+  const { user, isAuthenticated, logout } = useUserAuth();
 
   // Debug translations
   useEffect(() => {
@@ -322,14 +326,46 @@ export default function Navbar() {
 
               <div className="hidden md:block h-4 w-px bg-border/50" />
 
-              <Button 
-                variant="ghost" 
-                size="sm"
-                className="text-gray-800 hover:text-gray-900 hover:bg-primary/5 transition-all duration-300 flex gap-1.5 items-center"
-              >
-                <LogOut className="h-4 w-4 text-gray-800" />
-                <span className="hidden md:inline ml-1 text-gray-800"><TranslatedText textKey="logout" /></span>
-              </Button>
+              {/* User Authentication Section */}
+              {isAuthenticated ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-700 hidden md:inline">
+                    Welcome, {user?.name}
+                  </span>
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => logout()}
+                    className="text-gray-800 hover:text-gray-900 hover:bg-primary/5 transition-all duration-300 flex gap-1.5 items-center"
+                  >
+                    <LogOut className="h-4 w-4 text-gray-800" />
+                    <span className="hidden md:inline ml-1 text-gray-800"><TranslatedText textKey="logout" /></span>
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Link href="/users/login">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      className="text-gray-800 hover:text-gray-900 hover:bg-green-50 hover:border-green-200 transition-all duration-300 flex gap-1.5 items-center border border-transparent"
+                    >
+                      <LogIn className="h-4 w-4 text-green-600" />
+                      <span className="hidden md:inline ml-1 text-green-600">Sign In</span>
+                    </Button>
+                  </Link>
+                  <Link href="/users/register">
+                    <Button 
+                      variant="default" 
+                      size="sm"
+                      className="bg-orange-500 hover:bg-orange-600 text-white transition-all duration-300 flex gap-1.5 items-center shadow-md"
+                    >
+                      <UserPlus className="h-4 w-4" />
+                      <span className="hidden md:inline ml-1">Register</span>
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
           </nav>
         </div>

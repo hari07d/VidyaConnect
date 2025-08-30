@@ -414,6 +414,35 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
       </div>
 
       <div className="container py-12 max-w-7xl mx-auto relative z-10">
+        {/* Welcome Message for Authenticated User */}
+        {user && (
+          <div className="mb-8">
+            <Card className="border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 shadow-lg">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-green-100 rounded-full">
+                      <Users className="h-6 w-6 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-semibold text-green-800">
+                        Welcome back, {user.name}!
+                      </h3>
+                      <p className="text-green-600">
+                        Ready to book your seva? Choose from our available temple services below.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="hidden md:flex items-center gap-2 text-green-600">
+                    <CheckCircle className="h-5 w-5" />
+                    <span className="text-sm font-medium">Authenticated</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+        
         {/* Intro message */}
         <div className="mb-8 text-center max-w-3xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-bold text-orange-800 mb-4">Sacred Seva Offerings</h2>

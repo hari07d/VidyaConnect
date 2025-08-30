@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { useUserAuth, type UserLogin } from "@/hooks/useUserAuth";
 import { useLocation } from "wouter";
-import { Eye, EyeOff, Mail, Lock } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, LogIn, UserPlus } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -64,17 +64,20 @@ export default function UserLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-orange-800">Welcome Back</CardTitle>
-          <CardDescription className="text-orange-600">
-            Sign in to your account to book sevas
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-lg shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+        <CardHeader className="space-y-3 bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 text-white rounded-t-lg">
+          <CardTitle className="text-3xl font-bold text-center flex items-center justify-center gap-3">
+            <LogIn className="h-8 w-8" />
+            Welcome Back
+          </CardTitle>
+          <CardDescription className="text-green-100 text-center text-lg">
+            Sign in to access your seva bookings and temple activities
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-8">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
                 name="email"
@@ -131,26 +134,45 @@ export default function UserLoginPage() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+                className="w-full h-12 bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 hover:from-green-700 hover:via-emerald-700 hover:to-teal-700 text-white font-semibold text-lg shadow-lg transition-all duration-300 transform hover:scale-105"
               >
-                {isLoading ? "Signing In..." : "Sign In"}
+                {isLoading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    Signing You In...
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <LogIn className="h-5 w-5" />
+                    Sign In to Temple
+                  </div>
+                )}
               </Button>
             </form>
           </Form>
 
-          <div className="mt-6 text-center space-y-2">
-            <p className="text-sm text-orange-600">
-              Don't have an account?{" "}
+          <div className="mt-8 text-center">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-green-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-white px-4 text-green-600">New to our temple?</span>
+              </div>
+            </div>
+            <div className="mt-4">
               <Button
-                variant="link"
-                className="text-orange-800 p-0 h-auto font-semibold"
+                variant="ghost"
+                className="text-green-700 hover:text-green-800 hover:bg-green-50 font-semibold"
                 onClick={() => setLocation("/users/register")}
               >
-                Create one here
+                <div className="flex items-center gap-2">
+                  <UserPlus className="h-4 w-4" />
+                  Join Our Community
+                </div>
               </Button>
-            </p>
-            
-            <p className="text-xs text-orange-500">
+            </div>
+            <p className="text-xs text-green-500 mt-4">
               Need help? Contact the temple administration
             </p>
           </div>
