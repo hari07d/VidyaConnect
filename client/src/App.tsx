@@ -11,9 +11,8 @@ import TemplePage from "@/pages/TemplePage";
 import EducationPage from "@/pages/EducationPage";
 import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
 import ContactPage from "@/pages/ContactPage";
-import DevoteeRegistrationPage from "@/pages/DevoteeRegistrationPage";
+import DevoteesPage from "@/pages/DevoteesPage";
 import DevoteeDashboard from "@/pages/DevoteeDashboard";
-import DevoteeManagementPage from "@/pages/DevoteeManagementPage";
 import SpiritualActivityPage from "@/pages/SpiritualActivityPage";
 import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
@@ -309,7 +308,7 @@ function Router() {
                   <Route path="/gallery" component={GalleryPage} />
                   <Route path="/mood-music" component={MoodMusicPage} />
                   <Route path="/spiritual-activity" component={SpiritualActivityPage} />
-                  <Route path="/devotee-registration" component={DevoteeRegistrationPage} />
+                  <Route path="/devotees" component={DevoteesPage} />
                   <Route path="/devotee-dashboard" component={DevoteeDashboard} />
                   {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
                   <Route path="/language">
