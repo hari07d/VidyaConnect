@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes, devotees, devoteeAchievements, devoteeLevels, welcomeScreenSettings, welcomeScreenQuotes } from "@shared/schema";
+import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes, devoteeBadges, badgeProgress, devotees, devoteeAchievements, devoteeLevels, welcomeScreenSettings, welcomeScreenQuotes } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -93,8 +93,17 @@ import {
 
   // Missing spiritual activity types
   type InsertSpiritualActivityType,
+  type InsertSpiritualActivity,
   type InsertSpiritualActivityLog,
   type InsertSpiritualMilestone,
+
+  // Badge types
+  type BadgeType,
+  type DevoteeBadge,
+  type BadgeProgress,
+  type InsertBadgeType,
+  type InsertDevoteeBadge,
+  type InsertBadgeProgress,
 
 } from "@shared/schema";
 

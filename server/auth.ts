@@ -125,6 +125,25 @@ export function setupAuth(app: Express) {
     });
   });
 
+  // Authentication status endpoint for frontend
+  app.get("/api/auth/status", (req, res) => {
+    console.log("Auth status check:", req.isAuthenticated());
+    if (req.isAuthenticated() && req.user) {
+      res.json({
+        isAuthenticated: true,
+        userInfo: {
+          id: (req.user as any).id,
+          username: (req.user as any).username
+        }
+      });
+    } else {
+      res.json({
+        isAuthenticated: false,
+        userInfo: null
+      });
+    }
+  });
+
   // NOTE: Admin user management routes are handled in routes.ts
 
   app.get("/api/admin/staff", requireAuth, async (req, res) => {
