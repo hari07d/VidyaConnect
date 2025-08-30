@@ -47,10 +47,7 @@ export function useUserAuth() {
 
   const register = async (userData: UserRegistration): Promise<User> => {
     try {
-      const response = await apiRequest('/api/users/register', {
-        method: 'POST',
-        body: JSON.stringify(userData),
-      });
+      const response = await apiRequest('POST', '/api/users/register', userData);
       
       const newUser = await response.json();
       setUser(newUser);
@@ -64,10 +61,7 @@ export function useUserAuth() {
 
   const login = async (credentials: UserLogin): Promise<User> => {
     try {
-      const response = await apiRequest('/api/users/login', {
-        method: 'POST',
-        body: JSON.stringify(credentials),
-      });
+      const response = await apiRequest('POST', '/api/users/login', credentials);
       
       const loggedInUser = await response.json();
       setUser(loggedInUser);
@@ -87,7 +81,7 @@ export function useUserAuth() {
 
   const getUserProfile = async (userId: number): Promise<User> => {
     try {
-      const response = await apiRequest(`/api/users/profile/${userId}`);
+      const response = await apiRequest('GET', `/api/users/profile/${userId}`);
       return await response.json();
     } catch (error) {
       throw error;
