@@ -1141,6 +1141,7 @@ export type SpiritualActivityLog = typeof spiritualActivityLogs.$inferSelect;
 export type SpiritualMilestone = typeof spiritualMilestones.$inferSelect;
 export type DevoteeAchievement = typeof devoteeAchievements.$inferSelect;
 export type DevoteeLevel = typeof devoteeLevels.$inferSelect;
+export type BadgeType = typeof badgeTypes.$inferSelect;
 
 
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
@@ -1190,6 +1191,7 @@ export type InsertSpiritualActivityLog = z.infer<typeof insertSpiritualActivityL
 export type InsertSpiritualMilestone = z.infer<typeof insertSpiritualMilestoneSchema>;
 export type InsertDevoteeAchievement = z.infer<typeof insertDevoteeAchievementSchema>;
 export type InsertDevoteeLevel = z.infer<typeof insertDevoteeLevelSchema>;
+export type InsertBadgeType = z.infer<typeof insertBadgeTypeSchema>;
 
 // Hero Images table
 export const heroImages = pgTable("hero_images", {

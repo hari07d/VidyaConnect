@@ -567,8 +567,9 @@ export class MemStorage implements IStorage {
       heroImage: 1,
       staffUser: 1,
       // Spiritual Activity tracking IDs
-      spiritualActivityType: 1,
-
+      spiritualActivity: 1,
+      spiritualActivityLog: 1,
+      spiritualMilestone: 1,
 
       // LiveStream IDs
       liveStreamSettings: 1,
@@ -1280,6 +1281,7 @@ export class MemStorage implements IStorage {
     const newSurvey: FeedbackSurvey = {
       ...survey,
       id,
+      isActive: survey.isActive ?? true,
       createdAt: now,
       updatedAt: now,
       createdBy: adminId,
@@ -1305,6 +1307,9 @@ export class MemStorage implements IStorage {
     const newQuestion: SurveyQuestion = {
       ...question,
       id,
+      options: question.options ?? null,
+      required: question.required ?? true,
+      surveyId: question.surveyId ?? 0,
     };
 
     const surveyQuestions = this.questions.get(question.surveyId) || [];
@@ -1320,6 +1325,8 @@ export class MemStorage implements IStorage {
     const newResponse: SurveyResponse = {
       ...response,
       id,
+      surveyId: response.surveyId ?? 0,
+      questionId: response.questionId ?? 0,
       createdAt: now,
     };
 
@@ -1555,6 +1562,10 @@ export class MemStorage implements IStorage {
     const newBooking: SevaBooking = {
       ...booking,
       id,
+      status: booking.status || 'pending',
+      devoteeId: booking.devoteeId ?? 0,
+      sevaItemId: booking.sevaItemId ?? 0,
+      transactionId: booking.transactionId ?? null,
       createdAt: now,
       updatedAt: now,
     };
