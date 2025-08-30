@@ -29,6 +29,42 @@ export interface AdminUserInterface {
   createdAt: string;
 }
 
+// User Authentication for Seva App (separate from admin)
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  password: varchar("password", { length: 255 }).notNull(),
+  name: text("name").notNull(),
+  mobileNumber: varchar("mobile_number", { length: 15 }),
+  isEmailVerified: boolean("is_email_verified").default(false),
+  isActive: boolean("is_active").default(true),
+  lastLogin: timestamp("last_login"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// User schemas for seva app
+export const insertUserSchema = createInsertSchema(users).pick({
+  email: true,
+  password: true,
+  name: true,
+  mobileNumber: true,
+}).extend({
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  mobileNumber: z.string().optional(),
+});
+
+export const userLoginSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UserLogin = z.infer<typeof userLoginSchema>;
+
 // Existing tables with additional timestamps and admin tracking
 export const templeSchedules = pgTable("temple_schedules", {
   id: serial("id").primaryKey(),

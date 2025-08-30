@@ -52,6 +52,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format, addDays, isSameDay, startOfWeek, endOfWeek, eachDayOfInterval } from "date-fns";
 import { CalendarIcon, Clock, Church, Search, Users, Filter, Calendar as CalendarLucide, CheckCircle } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
+import { useUserAuth } from "@/hooks/useUserAuth";
+import { useLocation } from "wouter";
 
 const bookingFormSchema = insertSevaBookingSchema.extend({
   sevaDate: z.date(),
@@ -66,8 +68,24 @@ interface SevaBookingPageProps {
 
 export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
   const { toast } = useToast();
+  const { user, isLoading, isAuthenticated } = useUserAuth();
+  const [, setLocation] = useLocation();
   const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Check authentication and redirect if necessary
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to book sevas. Redirecting to login page...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        setLocation("/users/login");
+      }, 2000);
+    }
+  }, [isLoading, isAuthenticated, toast, setLocation]);
   
   // Calendar and slot management state
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<Date | null>(null);
@@ -324,6 +342,61 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
       });
     }
   };
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-amber-50 to-amber-100 flex items-center justify-center">
+        <Card className="w-full max-w-md shadow-xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold text-orange-800">Loading...</CardTitle>
+            <CardDescription className="text-orange-600">
+              Checking authentication status
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto"></div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Show authentication required message if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-amber-50 to-amber-100 flex items-center justify-center">
+        <Card className="w-full max-w-md shadow-xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold text-orange-800">Authentication Required</CardTitle>
+            <CardDescription className="text-orange-600">
+              Please log in to book sevas and temple services
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-center text-orange-700">
+              You need to create an account or sign in to book sevas. This helps us manage your bookings and keep you updated about your services.
+            </p>
+            <div className="flex flex-col space-y-2">
+              <Button 
+                onClick={() => setLocation("/users/login")}
+                className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+              >
+                Sign In
+              </Button>
+              <Button 
+                onClick={() => setLocation("/users/register")}
+                variant="outline"
+                className="w-full border-orange-300 text-orange-800 hover:bg-orange-50"
+              >
+                Create Account
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50 to-amber-100">

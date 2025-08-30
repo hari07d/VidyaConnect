@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes, devoteeBadges, badgeProgress, devotees, devoteeAchievements, devoteeLevels, welcomeScreenSettings, welcomeScreenQuotes } from "@shared/schema";
+import { heroImages, adminUsers, users, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes, devoteeBadges, badgeProgress, devotees, devoteeAchievements, devoteeLevels, welcomeScreenSettings, welcomeScreenQuotes } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -61,6 +61,10 @@ import {
   type InsertWelcomeSettings,
   type InsertWelcomeQuote,
 
+  // User Authentication types for Seva App
+  type User,
+  type InsertUser,
+  type UserLogin,
 
   type InsertSevaGroup,
   type InsertSevaItem,
@@ -115,6 +119,16 @@ export interface IStorage {
   verifyAdmin(username: string, password: string): Promise<AdminUser | null>;
   getAllAdminUsers(): Promise<AdminUser[]>;
   deleteAdminUser(id: number): Promise<void>;
+
+  // User Authentication for Seva App (separate from admin)
+  createUser(user: InsertUser): Promise<User>;
+  getUserByEmail(email: string): Promise<User | null>;
+  getUserById(id: number): Promise<User | null>;
+  verifyUser(email: string, password: string): Promise<User | null>;
+  updateUserLastLogin(id: number): Promise<void>;
+  getAllUsers(): Promise<User[]>;
+  updateUser(id: number, updates: Partial<User>): Promise<User>;
+  deleteUser(id: number): Promise<void>;
 
   // Staff Management
   createStaffUser(staff: {
@@ -407,6 +421,7 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   // EMERGENCY: Made these public for direct access in emergency endpoints
   public admins: Map<number, AdminUser>;
+  public users: Map<number, User>; // User authentication for seva app
   public schedules: Map<number, Schedule>;
   public programs: Map<number, Program>;
   public activities: Map<number, Activity>;
@@ -459,6 +474,7 @@ export class MemStorage implements IStorage {
   // EMERGENCY: Made this public for ID generation in emergency endpoints
   public currentIds: {
     admin: number;
+    user: number; // User authentication for seva app
     schedule: number;
     program: number;
     activity: number;
@@ -499,6 +515,7 @@ export class MemStorage implements IStorage {
 
   constructor() {
     this.admins = new Map();
+    this.users = new Map(); // User authentication for seva app
     this.schedules = new Map();
     this.programs = new Map();
     this.activities = new Map();
@@ -548,6 +565,7 @@ export class MemStorage implements IStorage {
     this.liveStreamDeities = new Map();
     this.currentIds = {
       admin: 1,
+      user: 1, // User authentication for seva app
       schedule: 1,
       program: 1,
       activity: 1,
@@ -1056,6 +1074,100 @@ export class MemStorage implements IStorage {
       console.error("Error resetting admin password:", error);
       return null;
     }
+  }
+
+  // User Authentication for Seva App (separate from admin)
+  async createUser(user: InsertUser): Promise<User> {
+    const id = this.currentIds.user++;
+    const now = new Date();
+    const newUser: User = {
+      id,
+      email: user.email,
+      password: user.password, // Expect password to be already hashed
+      name: user.name,
+      mobileNumber: user.mobileNumber || null,
+      isEmailVerified: false,
+      isActive: true,
+      lastLogin: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.users.set(id, newUser);
+    return newUser;
+  }
+
+  async getUserByEmail(email: string): Promise<User | null> {
+    const user = Array.from(this.users.values()).find(
+      (user) => user.email === email
+    );
+    return user || null;
+  }
+
+  async getUserById(id: number): Promise<User | null> {
+    return this.users.get(id) || null;
+  }
+
+  async verifyUser(email: string, password: string): Promise<User | null> {
+    try {
+      console.log("Verifying user credentials for:", email);
+      const user = await this.getUserByEmail(email);
+
+      if (!user) {
+        console.log("User not found:", email);
+        return null;
+      }
+
+      if (!user.isActive) {
+        console.log("User account is inactive:", email);
+        return null;
+      }
+
+      console.log("User found, checking password...");
+      const isValid = await bcrypt.compare(password, user.password);
+      console.log("Password comparison result:", isValid);
+
+      if (!isValid) {
+        console.log("Password verification failed");
+        return null;
+      }
+
+      console.log("User verification successful");
+      return user;
+    } catch (error) {
+      console.error("Error verifying user:", error);
+      return null;
+    }
+  }
+
+  async updateUserLastLogin(id: number): Promise<void> {
+    const user = this.users.get(id);
+    if (user) {
+      user.lastLogin = new Date();
+      user.updatedAt = new Date();
+      this.users.set(id, user);
+    }
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return Array.from(this.users.values());
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User> {
+    const existing = this.users.get(id);
+    if (!existing) throw new Error("User not found");
+    
+    const updated: User = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    this.users.set(id, updated);
+    return updated;
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    if (!this.users.has(id)) throw new Error("User not found");
+    this.users.delete(id);
   }
 
   // Content management

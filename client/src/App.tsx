@@ -64,6 +64,8 @@ import PageTransition from "@/components/PageTransition";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import MobileOptimizedLayout from "@/components/mobile/MobileOptimizedLayout";
 import MobileGestureDemo from "@/components/mobile/MobileGestureDemo";
+import UserRegistrationPage from "@/pages/UserRegistrationPage";
+import UserLoginPage from "@/pages/UserLoginPage";
 
 import "./index.css";
 import "./styles/enhanced-effects.css";
@@ -277,6 +279,10 @@ function Router() {
 
         {/* Add Onboarding Route */}
         <Route path="/onboarding" component={OnboardingPage} />
+
+        {/* User Authentication Routes - These are outside the main layout */}
+        <Route path="/users/register" component={UserRegistrationPage} />
+        <Route path="/users/login" component={UserLoginPage} />
 
         {/* Public Routes */}
         <Route>

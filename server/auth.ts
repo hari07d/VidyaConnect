@@ -179,4 +179,78 @@ export function setupAuth(app: Express) {
       res.status(500).json({ message: "Failed to delete staff user" });
     }
   });
+
+  // User Authentication for Seva App (separate from admin)
+  app.post("/api/users/register", async (req, res) => {
+    try {
+      const { email, password, name, mobileNumber } = req.body;
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists with this email" });
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Create user
+      const user = await storage.createUser({
+        email,
+        password: hashedPassword,
+        name,
+        mobileNumber,
+      });
+
+      // Remove password from response
+      const { password: _, ...userResponse } = user;
+      console.log("User registered successfully:", email);
+      res.status(201).json(userResponse);
+    } catch (error) {
+      console.error("User registration error:", error);
+      res.status(500).json({ message: "Failed to register user" });
+    }
+  });
+
+  app.post("/api/users/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      console.log("User login attempt:", email);
+
+      const user = await storage.verifyUser(email, password);
+      if (!user) {
+        console.log("User login failed:", email);
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Update last login
+      await storage.updateUserLastLogin(user.id);
+
+      // Remove password from response
+      const { password: _, ...userResponse } = user;
+      console.log("User login successful:", email);
+      res.json(userResponse);
+    } catch (error) {
+      console.error("User login error:", error);
+      res.status(500).json({ message: "Failed to login user" });
+    }
+  });
+
+  app.get("/api/users/profile/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const user = await storage.getUserById(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Remove password from response
+      const { password: _, ...userResponse } = user;
+      res.json(userResponse);
+    } catch (error) {
+      console.error("Get user profile error:", error);
+      res.status(500).json({ message: "Failed to get user profile" });
+    }
+  });
 }
