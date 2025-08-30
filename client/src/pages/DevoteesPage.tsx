@@ -261,142 +261,16 @@ export default function DevoteesPage() {
           <p className="text-gray-600">View all devotees and register new members</p>
         </div>
 
-        {/* Devotee List Card */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>All Devotees</CardTitle>
-                <CardDescription>Manage and view all registered devotees</CardDescription>
-              </div>
-              <Button
-                onClick={() => setShowRegistrationForm(!showRegistrationForm)}
-                className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
-              >
-                <UserPlus className="h-4 w-4 mr-2" />
-                {showRegistrationForm ? 'Hide Registration Form' : 'Register New Devotee'}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {/* Search Bar */}
-            <div className="flex items-center gap-4 mb-6">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input
-                  placeholder="Search devotees by name, email, or phone..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              <Button variant="outline" className="shrink-0">
-                <Filter className="h-4 w-4 mr-2" />
-                Filter
-              </Button>
-            </div>
-
-            {/* Devotees Table */}
-            {devoteesLoading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600 mx-auto"></div>
-                <p className="mt-2 text-gray-600">Loading devotees...</p>
-              </div>
-            ) : (
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Contact</TableHead>
-                      <TableHead>Group</TableHead>
-                      <TableHead>Location</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredDevotees.map((devotee) => (
-                      <TableRow key={devotee.id}>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{devotee.name}</div>
-                            {devotee.rashi && (
-                              <div className="text-sm text-gray-500">
-                                {devotee.rashi} - {devotee.nakshatra}
-                              </div>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            {devotee.email && (
-                              <div className="flex items-center gap-1 text-sm">
-                                <Mail className="h-3 w-3" />
-                                {devotee.email}
-                              </div>
-                            )}
-                            {devotee.mobileNumber && (
-                              <div className="flex items-center gap-1 text-sm">
-                                <Phone className="h-3 w-3" />
-                                {devotee.mobileNumber}
-                              </div>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded-full text-xs">
-                            {devotee.devoteeGroup}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1 text-sm">
-                            <MapPin className="h-3 w-3" />
-                            {devotee.city}, {devotee.state}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setSelectedDevotee(devotee)}
-                            >
-                              <Edit className="h-3 w-3" />
-                            </Button>
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent>
-                                <AlertDialogHeader>
-                                  <AlertDialogTitle>Delete Devotee</AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    Are you sure you want to delete {devotee.name}? This action cannot be undone.
-                                  </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                  <AlertDialogAction
-                                    onClick={() => deleteMutation.mutate(devotee.id)}
-                                    className="bg-red-600 hover:bg-red-700"
-                                  >
-                                    Delete
-                                  </AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                            </AlertDialog>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        {/* Registration Form Toggle Button */}
+        <div className="flex justify-end mb-6">
+          <Button
+            onClick={() => setShowRegistrationForm(!showRegistrationForm)}
+            className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
+          >
+            <UserPlus className="h-4 w-4 mr-2" />
+            {showRegistrationForm ? 'Hide Registration Form' : 'Register New Devotee'}
+          </Button>
+        </div>
 
         {/* Registration Form Card - Shows when toggle is activated */}
         {showRegistrationForm && (
