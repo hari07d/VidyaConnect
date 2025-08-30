@@ -75,7 +75,7 @@ import {
   Search,
   Filter
 } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 type DevoteeFormData = z.infer<typeof insertDevoteeSchema>;
 
@@ -88,7 +88,7 @@ interface FamilyMember {
 }
 
 export default function DevoteesPage() {
-  const [activeTab, setActiveTab] = useState("list");
+  const [showRegistrationForm, setShowRegistrationForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
   const [showFamilyForm, setShowFamilyForm] = useState(false);
@@ -150,7 +150,7 @@ export default function DevoteesPage() {
       });
       form.reset();
       setFamilyMembers([]);
-      setActiveTab("list");
+      setShowRegistrationForm(false);
     },
     onError: (error: any) => {
       toast({
@@ -286,20 +286,8 @@ export default function DevoteesPage() {
           <p className="text-gray-600">Register new devotees and manage existing devotee records</p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="list" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Devotee List
-            </TabsTrigger>
-            <TabsTrigger value="register" className="flex items-center gap-2">
-              <UserPlus className="h-4 w-4" />
-              Register New
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Devotee List Tab */}
-          <TabsContent value="list" className="space-y-6">
+        <div className="space-y-6">
+          {/* Devotee List Section */}
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -308,11 +296,11 @@ export default function DevoteesPage() {
                     <CardDescription>Manage and view all registered devotees</CardDescription>
                   </div>
                   <Button
-                    onClick={() => setActiveTab("register")}
+                    onClick={() => setShowRegistrationForm(!showRegistrationForm)}
                     className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
                   >
                     <UserPlus className="h-4 w-4 mr-2" />
-                    Add New Devotee
+                    {showRegistrationForm ? 'Hide Registration Form' : 'Add New Devotee'}
                   </Button>
                 </div>
               </CardHeader>
@@ -435,10 +423,9 @@ export default function DevoteesPage() {
                 )}
               </CardContent>
             </Card>
-          </TabsContent>
 
-          {/* Registration Tab */}
-          <TabsContent value="register" className="space-y-6">
+          {/* Registration Form Section */}
+          {showRegistrationForm && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -505,7 +492,7 @@ export default function DevoteesPage() {
                             <FormItem>
                               <FormLabel>Date of Birth</FormLabel>
                               <FormControl>
-                                <Input type="date" {...field} />
+                                <Input type="date" {...field} value={field.value || ""} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -518,7 +505,7 @@ export default function DevoteesPage() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Gender</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={field.onChange} defaultValue={field.value || ""}>
                                 <FormControl>
                                   <SelectTrigger>
                                     <SelectValue placeholder="Select gender" />
@@ -553,7 +540,7 @@ export default function DevoteesPage() {
                             <FormItem>
                               <FormLabel>Email Address</FormLabel>
                               <FormControl>
-                                <Input type="email" placeholder="Enter email address" {...field} />
+                                <Input type="email" placeholder="Enter email address" {...field} value={field.value || ""} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -581,7 +568,7 @@ export default function DevoteesPage() {
                             <FormItem>
                               <FormLabel>WhatsApp Number</FormLabel>
                               <FormControl>
-                                <Input placeholder="Enter WhatsApp number" {...field} />
+                                <Input placeholder="Enter WhatsApp number" {...field} value={field.value || ""} />
                               </FormControl>
                               <FormDescription>
                                 If different from mobile number
@@ -613,6 +600,7 @@ export default function DevoteesPage() {
                                   placeholder="Enter complete address"
                                   className="min-h-[80px]"
                                   {...field}
+                                  value={field.value || ""}
                                 />
                               </FormControl>
                               <FormMessage />
@@ -628,7 +616,7 @@ export default function DevoteesPage() {
                               <FormItem>
                                 <FormLabel>City</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Enter city" {...field} />
+                                  <Input placeholder="Enter city" {...field} value={field.value || ""} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -642,7 +630,7 @@ export default function DevoteesPage() {
                               <FormItem>
                                 <FormLabel>State</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Enter state" {...field} />
+                                  <Input placeholder="Enter state" {...field} value={field.value || ""} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -656,7 +644,7 @@ export default function DevoteesPage() {
                               <FormItem>
                                 <FormLabel>Country</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Enter country" {...field} />
+                                  <Input placeholder="Enter country" {...field} value={field.value || ""} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -670,7 +658,7 @@ export default function DevoteesPage() {
                               <FormItem>
                                 <FormLabel>PIN Code</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Enter PIN code" {...field} />
+                                  <Input placeholder="Enter PIN code" {...field} value={field.value || ""} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -964,7 +952,7 @@ export default function DevoteesPage() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Preferred Language</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={field.onChange} defaultValue={field.value || ""}>
                                 <FormControl>
                                   <SelectTrigger>
                                     <SelectValue placeholder="Select preferred language" />
@@ -995,6 +983,7 @@ export default function DevoteesPage() {
                                   placeholder="Any special requirements or notes"
                                   className="min-h-[80px]"
                                   {...field}
+                                  value={field.value || ""}
                                 />
                               </FormControl>
                               <FormDescription>
@@ -1011,7 +1000,7 @@ export default function DevoteesPage() {
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => setActiveTab("list")}
+                        onClick={() => setShowRegistrationForm(false)}
                         className="flex-1"
                       >
                         Cancel
@@ -1038,8 +1027,8 @@ export default function DevoteesPage() {
                 </Form>
               </CardContent>
             </Card>
-          </TabsContent>
-        </Tabs>
+          )}
+        </div>
       </div>
     </div>
   );
