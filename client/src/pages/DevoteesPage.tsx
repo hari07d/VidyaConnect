@@ -79,7 +79,7 @@ interface FamilyMember {
 }
 
 export default function DevoteesPage() {
-  const [showRegistrationForm, setShowRegistrationForm] = useState(false);
+  const [showRegistrationForm, setShowRegistrationForm] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
   const [showFamilyForm, setShowFamilyForm] = useState(false);
