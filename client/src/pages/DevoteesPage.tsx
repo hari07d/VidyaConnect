@@ -603,6 +603,29 @@ export default function DevoteesPage() {
 
                   <Separator />
 
+                  {/* Registration Submit Button */}
+                  <div className="flex justify-center">
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full max-w-md bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white py-3 text-lg font-semibold"
+                    >
+                      {isSubmitting ? (
+                        <div className="flex items-center gap-2">
+                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                          Registering Devotee...
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <UserPlus className="h-5 w-5" />
+                          Register Devotee
+                        </div>
+                      )}
+                    </Button>
+                  </div>
+
+                  <Separator />
+
                   {/* Family Members Section */}
                   <div>
                     <div className="flex items-center justify-between mb-4">
