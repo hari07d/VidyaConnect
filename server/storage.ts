@@ -3407,7 +3407,153 @@ export class DatabaseStorage implements IStorage {
     await db.delete(adminUsers).where(eq(adminUsers.id, id));
   }
 
+  // User Authentication for Seva App (separate from admin) - Database Implementation
+  async createUser(user: InsertUser): Promise<User> {
+    const hashedPassword = await bcrypt.hash(user.password, 10);
+    const [newUser] = await db
+      .insert(users)
+      .values({
+        ...user,
+        password: hashedPassword,
+      })
+      .returning();
+    return newUser;
+  }
 
+  async getUserByEmail(email: string): Promise<User | null> {
+    console.log("DatabaseStorage: Searching for user with email:", email);
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+    console.log("DatabaseStorage: Found user:", user ? { id: user.id, email: user.email, name: user.name } : null);
+    return user || null;
+  }
+
+  async getUserById(id: number): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id));
+    return user || null;
+  }
+
+  async verifyUser(email: string, password: string): Promise<User | null> {
+    console.log("DatabaseStorage: Verifying user with email:", email);
+    const user = await this.getUserByEmail(email);
+    if (!user) {
+      console.log("DatabaseStorage: User not found:", email);
+      return null;
+    }
+
+    if (!user.isActive) {
+      console.log("DatabaseStorage: User account is inactive:", email);
+      return null;
+    }
+
+    console.log("DatabaseStorage: User found, checking password...");
+    const isValid = await bcrypt.compare(password, user.password);
+    console.log("DatabaseStorage: Password comparison result:", isValid);
+
+    if (!isValid) {
+      console.log("DatabaseStorage: Password verification failed");
+      return null;
+    }
+
+    console.log("DatabaseStorage: User verification successful");
+    return user;
+  }
+
+  async updateUserLastLogin(userId: number): Promise<void> {
+    console.log("DatabaseStorage: Updating last login for user:", userId);
+    await db
+      .update(users)
+      .set({
+        lastLogin: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+    console.log("DatabaseStorage: Last login updated for user:", userId);
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User> {
+    const [updated] = await db
+      .update(users)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id))
+      .returning();
+    if (!updated) throw new Error("User not found");
+    return updated;
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    await db.delete(users).where(eq(users.id, id));
+  }
+
+  // Password Reset Methods - Database Implementation
+  async setUserResetToken(userId: number, token: string, expiry: Date): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        resetToken: token,
+        resetTokenExpiry: expiry,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async getUserByResetToken(token: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(and(
+        eq(users.resetToken, token),
+        sql`${users.resetTokenExpiry} > NOW()`
+      ));
+    return user || null;
+  }
+
+  async updateUserPassword(userId: number, hashedPassword: string): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        password: hashedPassword,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async clearUserResetToken(userId: number): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        resetToken: null,
+        resetTokenExpiry: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async resetDefaultAdminPassword(): Promise<AdminUser | null> {
+    const admin = await this.getAdminByUsername("admin");
+    if (!admin) return null;
+
+    const newPasswordHash = await bcrypt.hash("password", 10);
+    await db
+      .update(adminUsers)
+      .set({ password: newPasswordHash })
+      .where(eq(adminUsers.username, "admin"));
+
+    console.log("Default admin password reset to: password");
+    return admin;
+  }
 
   // Seva Group Management - Database Implementation
   async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
