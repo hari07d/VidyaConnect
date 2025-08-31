@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, User, Mail, Phone, MapPin, Calendar, Users } from "lucide-react";
+import { X, User, Mail, Phone, MapPin, Calendar, Users, TrendingUp } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -8,8 +8,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Devotee } from "@shared/schema";
 import { DevoteeBookingHistory } from "./DevoteeBookingHistory";
+import { DevoteeProgressTracker } from "./spiritual/devotee-progress-tracker";
 
 interface DevoteeProfileProps {
   devotee: Devotee;
@@ -17,11 +19,11 @@ interface DevoteeProfileProps {
 }
 
 export default function DevoteeProfile({ devotee, onClose }: DevoteeProfileProps) {
-  const [showHistory, setShowHistory] = useState(false);
+  const [activeTab, setActiveTab] = useState("profile");
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <DialogTitle className="flex items-center gap-3">
@@ -34,7 +36,14 @@ export default function DevoteeProfile({ devotee, onClose }: DevoteeProfileProps
           </div>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="profile">Profile</TabsTrigger>
+            <TabsTrigger value="spiritual">Spiritual Journey</TabsTrigger>
+            <TabsTrigger value="history">History</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="profile" className="space-y-6 mt-6">
           {/* Basic Information */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
@@ -132,7 +141,7 @@ export default function DevoteeProfile({ devotee, onClose }: DevoteeProfileProps
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-3">Family Members</h3>
               <div className="space-y-2">
-                {devotee.familyMembers.map((member: any, index: number) => (
+                {(devotee.familyMembers as any[]).map((member: any, index: number) => (
                   <div key={index} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
                     <div className="flex-1">
                       <span className="font-medium">{member.name}</span>
@@ -164,23 +173,16 @@ export default function DevoteeProfile({ devotee, onClose }: DevoteeProfileProps
             </div>
           )}
 
-          {/* Action Buttons */}
-          <div className="flex gap-4 pt-4 border-t">
-            <Button
-              onClick={() => setShowHistory(!showHistory)}
-              className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
-            >
-              {showHistory ? 'Hide' : 'View'} Seva & Donation History
-            </Button>
-          </div>
+          </TabsContent>
 
-          {/* Seva & Donation History */}
-          {showHistory && (
-            <div className="border-t pt-6">
-              <DevoteeBookingHistory devoteeId={devotee.id} />
-            </div>
-          )}
-        </div>
+          <TabsContent value="spiritual" className="space-y-6 mt-6">
+            <DevoteeProgressTracker devotee={devotee} showAnimations={true} />
+          </TabsContent>
+
+          <TabsContent value="history" className="space-y-6 mt-6">
+            <DevoteeBookingHistory devoteeId={devotee.id} />
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );
