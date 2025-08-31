@@ -4143,7 +4143,7 @@ async function initializeBasicAdminIfNeeded() {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
 
 // Database initialization runs once only when needed
 initializeBasicAdminIfNeeded();
