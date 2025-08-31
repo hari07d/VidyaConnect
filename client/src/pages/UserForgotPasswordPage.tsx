@@ -32,14 +32,17 @@ export default function UserForgotPasswordPage() {
     },
   });
 
+  const [resetResponse, setResetResponse] = useState<any>(null);
+
   const onSubmit = async (data: ForgotPasswordFormData) => {
     setIsLoading(true);
     try {
-      await forgotPassword(data.email);
+      const response = await forgotPassword(data.email);
+      setResetResponse(response);
       setIsSubmitted(true);
       toast({
-        title: "Reset instructions sent!",
-        description: "Please check your email for password reset instructions.",
+        title: "Reset instructions prepared!",
+        description: response.developmentNote || "Please check your email for password reset instructions.",
         variant: "default",
       });
     } catch (error: any) {
@@ -69,15 +72,41 @@ export default function UserForgotPasswordPage() {
           </CardHeader>
           <CardContent className="p-8 text-center space-y-6">
             <div className="text-gray-600">
-              <p className="mb-4">
-                We've sent password reset instructions to your email address.
-              </p>
-              <p className="mb-6">
-                Please check your inbox and follow the instructions to reset your password.
-              </p>
-              <p className="text-sm text-gray-500">
-                Didn't receive the email? Check your spam folder or try again.
-              </p>
+              {resetResponse?.resetLink ? (
+                <>
+                  <p className="mb-4 text-amber-600 font-semibold">
+                    🚧 Development Mode
+                  </p>
+                  <p className="mb-4">
+                    Since email is not configured, use the link below to reset your password:
+                  </p>
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+                    <a 
+                      href={resetResponse.resetLink}
+                      className="text-blue-600 hover:text-blue-800 underline break-all text-sm"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {resetResponse.resetLink}
+                    </a>
+                  </div>
+                  <p className="text-sm text-gray-500">
+                    In production, this link would be sent to your email address.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="mb-4">
+                    We've sent password reset instructions to your email address.
+                  </p>
+                  <p className="mb-6">
+                    Please check your inbox and follow the instructions to reset your password.
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Didn't receive the email? Check your spam folder or try again.
+                  </p>
+                </>
+              )}
             </div>
             
             <div className="space-y-3">

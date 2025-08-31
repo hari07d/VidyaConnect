@@ -115,8 +115,11 @@ export function useUserAuth() {
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.message || "Failed to process password reset request");
+        throw new Error(error.message || "Failed to request password reset");
       }
+
+      const data = await response.json();
+      return data;
     } catch (error) {
       throw error;
     }

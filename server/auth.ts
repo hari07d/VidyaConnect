@@ -290,15 +290,24 @@ export function setupAuth(app: Express) {
       const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
       const resetExpiry = new Date(Date.now() + 3600000); // 1 hour from now
 
-      // Store reset token (you'll need to add these fields to your user storage)
+      // Store reset token
       await storage.setUserResetToken(user.id, resetToken, resetExpiry);
 
       console.log(`Password reset requested for ${email}. Reset token: ${resetToken}`);
       
-      // In production, send email with reset link
-      console.log(`Reset link would be: /users/reset-password?token=${resetToken}`);
-
-      res.json({ message: "If an account with this email exists, you will receive password reset instructions." });
+      // For development: Show the reset link in the response
+      // In production, you would send this via email instead
+      const resetLink = `${req.protocol}://${req.get('host')}/users/reset-password?token=${resetToken}`;
+      console.log(`🔗 Password Reset Link: ${resetLink}`);
+      
+      // For development purposes, return the reset link in the response
+      // Remove this in production and send via email instead
+      res.json({ 
+        message: "Password reset instructions have been prepared.",
+        // Development only - remove in production
+        resetLink: resetLink,
+        developmentNote: "In development mode - use the link above to reset your password. In production, this would be sent via email."
+      });
     } catch (error) {
       console.error("Password reset request error:", error);
       res.status(500).json({ message: "Failed to process password reset request" });
