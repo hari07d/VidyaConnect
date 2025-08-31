@@ -25,16 +25,23 @@ export function DevoteeBookingHistory({
 
   // Fetch devotee's booking history
   const { data: bookings = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/seva-bookings", "devotee", devoteeId],
+    queryKey: ["/api/seva-bookings/devotee", devoteeId],
+    queryFn: async () => {
+      const response = await fetch(`/api/seva-bookings/devotee/${devoteeId}`);
+      if (!response.ok) throw new Error('Failed to fetch seva bookings');
+      return response.json();
+    }
   });
 
   // Fetch devotee's donation history
-  const { data: allDonations = [], isLoading: donationsLoading } = useQuery<any[]>({
-    queryKey: ["/api/donations"],
+  const { data: donations = [], isLoading: donationsLoading } = useQuery<any[]>({
+    queryKey: ["/api/donations/devotee", devoteeId],
+    queryFn: async () => {
+      const response = await fetch(`/api/donations/devotee/${devoteeId}`);
+      if (!response.ok) throw new Error('Failed to fetch donations');
+      return response.json();
+    }
   });
-
-  // Filter donations for this devotee
-  const donations = allDonations.filter(d => d.devoteeId === devoteeId);
 
   // Fetch seva items for reference
   const { data: sevaItems = [] } = useQuery<any[]>({

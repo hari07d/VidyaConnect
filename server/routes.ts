@@ -1399,6 +1399,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get donations by devotee
+  app.get("/api/donations/devotee/:devoteeId", async (req, res) => {
+    try {
+      const devoteeId = Number(req.params.devoteeId);
+      const donations = await storage.getAllDonations();
+      const devoteDonations = donations.filter(d => d.devoteeId === devoteeId);
+      res.json(devoteDonations);
+    } catch (error) {
+      console.error("Failed to fetch devotee donations:", error);
+      res.status(500).json({ message: "Failed to fetch devotee donations" });
+    }
+  });
+
   // Projects API
   app.get("/api/projects", async (_req, res) => {
     try {
