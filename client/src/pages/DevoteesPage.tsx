@@ -67,6 +67,7 @@ import {
   Search,
   Filter
 } from "lucide-react";
+import DevoteeProfile from "@/components/DevoteeProfile";
 
 type DevoteeFormData = z.infer<typeof insertDevoteeSchema>;
 
@@ -896,6 +897,119 @@ export default function DevoteesPage() {
               </Form>
             </CardContent>
           </Card>
+        )}
+
+        {/* Devotees List Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-6 w-6 text-orange-600" />
+              All Devotees ({filteredDevotees.length})
+            </CardTitle>
+            <CardDescription>
+              Click on any devotee to view their profile and seva & donation history
+            </CardDescription>
+            
+            {/* Search Bar */}
+            <div className="flex items-center gap-4 mt-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder="Search devotees by name, email, or phone..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+          </CardHeader>
+          
+          <CardContent>
+            {devoteesLoading ? (
+              <div className="flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+                <span className="ml-3 text-gray-600">Loading devotees...</span>
+              </div>
+            ) : filteredDevotees.length === 0 ? (
+              <div className="text-center py-8">
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  {searchTerm ? 'No devotees found' : 'No devotees registered yet'}
+                </h3>
+                <p className="text-gray-600 mb-4">
+                  {searchTerm ? 'Try adjusting your search terms' : 'Start by registering the first devotee'}
+                </p>
+                {!searchTerm && (
+                  <Button
+                    onClick={() => setShowRegistrationForm(true)}
+                    className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
+                  >
+                    <UserPlus className="h-4 w-4 mr-2" />
+                    Register First Devotee
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredDevotees.map((devotee) => (
+                  <Card 
+                    key={devotee.id} 
+                    className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-l-4 border-l-orange-500"
+                    onClick={() => setSelectedDevotee(devotee)}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-lg text-gray-900 mb-1">
+                            {devotee.name}
+                          </h3>
+                          <div className="space-y-1 text-sm text-gray-600">
+                            {devotee.email && (
+                              <div className="flex items-center gap-2">
+                                <Mail className="h-3 w-3" />
+                                <span className="truncate">{devotee.email}</span>
+                              </div>
+                            )}
+                            {devotee.mobileNumber && (
+                              <div className="flex items-center gap-2">
+                                <Phone className="h-3 w-3" />
+                                <span>{devotee.mobileNumber}</span>
+                              </div>
+                            )}
+                            {devotee.city && (
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-3 w-3" />
+                                <span>{devotee.city}</span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="mt-3 flex items-center gap-2">
+                            <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">
+                              {devotee.devoteeGroup || 'General'}
+                            </span>
+                            {devotee.preferredLanguage && (
+                              <span className="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">
+                                {devotee.preferredLanguage.toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <UserCheck className="h-5 w-5 text-green-600 ml-2" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Individual Devotee Profile Modal/Dialog */}
+        {selectedDevotee && (
+          <DevoteeProfile 
+            devotee={selectedDevotee} 
+            onClose={() => setSelectedDevotee(null)}
+          />
         )}
       </div>
     </div>
