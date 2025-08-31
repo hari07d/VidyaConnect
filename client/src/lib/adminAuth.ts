@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 import { apiRequest } from "./queryClient";
 import React, { type ComponentType } from "react";
 import { useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, type RouteComponentProps } from "wouter";
 
 interface AdminAuthState {
   isAuthenticated: boolean;
@@ -79,8 +79,8 @@ export const useAdminAuth = create<AdminAuthState>()(
 // Higher-order component for admin route protection with automatic session recovery
 export function withAdminAuth<P extends object>(
   Component: ComponentType<P>
-): ComponentType<P & { params?: Record<string, string> }> {
-  return function ProtectedRoute(props: P & { params?: Record<string, string> }) {
+): ComponentType<RouteComponentProps> {
+  return function ProtectedRoute(props: RouteComponentProps) {
     const { isAuthenticated, checkAuthStatus } = useAdminAuth();
     const [, setLocation] = useLocation();
     const [checking, setChecking] = React.useState(true);
@@ -130,6 +130,6 @@ export function withAdminAuth<P extends object>(
       return null;
     }
 
-    return React.createElement(Component, props);
+    return React.createElement(Component, props as any);
   };
 }

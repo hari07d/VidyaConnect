@@ -312,9 +312,9 @@ function Router() {
                   <Route path="/online-services" component={OnlineServicesPage} />
                   <Route path="/services" component={OnlineServicesPage} />
                   <Route path="/online-puja" component={OnlinePujaBookingPage} />
-                  <Route path="/seva-booking" component={SevaBookingPage} />
+                  <Route path="/seva-booking" component={() => <SevaBookingPage />} />
                   <Route path="/seva-booking/:id">
-                    {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
+                    {(params: { id?: string }) => <SevaBookingPage sevaItemId={params.id ? Number(params.id) : undefined} />}
                   </Route>
                   <Route path="/donations" component={DonationPage} />
                   <Route path="/live-stream" component={LiveStreamPage} />
