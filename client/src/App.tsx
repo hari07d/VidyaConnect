@@ -12,7 +12,6 @@ import EducationPage from "@/pages/EducationPage";
 import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
 import ContactPage from "@/pages/ContactPage";
 import DevoteesPage from "@/pages/DevoteesPage";
-import DevoteeDashboard from "@/pages/DevoteeDashboard";
 import SpiritualActivityPage from "@/pages/SpiritualActivityPage";
 import AdminLoginPage from "@/pages/admin/LoginPage";
 import AdminDashboard from "@/pages/admin/Dashboard";
@@ -321,7 +320,6 @@ function Router() {
                   <Route path="/mood-music" component={MoodMusicPage} />
                   <Route path="/spiritual-activity" component={SpiritualActivityPage} />
                   <Route path="/devotees" component={DevoteesPage} />
-                  <Route path="/devotee-dashboard" component={DevoteeDashboard} />
                   {/* Routes below are handled by dialog components - we redirect to home if they're accessed directly */}
                   <Route path="/language">
                     <script dangerouslySetInnerHTML={{
