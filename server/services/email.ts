@@ -8,13 +8,13 @@ import { MailService } from '@sendgrid/mail';
 class EmailService {
   private mailService: MailService;
   private initialized: boolean = false;
-  
+
   constructor() {
     this.mailService = new MailService();
     // Don't initialize in constructor to avoid errors on startup
     // This will be lazily initialized when needed
   }
-  
+
   /**
    * Initialize the mail service with API key
    */
@@ -23,20 +23,20 @@ class EmailService {
     if (this.initialized) {
       return true;
     }
-    
+
     try {
       const apiKey = process.env.SENDGRID_API_KEY;
-      
+
       if (!apiKey) {
         console.log("SENDGRID_API_KEY not found in environment variables. Email notifications will be logged but not sent.");
         return false;
       }
-      
+
       if (!apiKey.startsWith('SG.')) {
         console.log("SENDGRID_API_KEY doesn't have the expected format (should start with 'SG.'). Email notifications will be logged but not sent.");
         return false;
       }
-      
+
       this.mailService.setApiKey(apiKey);
       this.initialized = true;
       console.log("SendGrid mail service initialized successfully");
@@ -46,7 +46,7 @@ class EmailService {
       return false;
     }
   }
-  
+
   /**
    * Send an email using SendGrid
    */
@@ -70,7 +70,7 @@ class EmailService {
           return false;
         }
       }
-      
+
       // Attempt to send the email
       await this.mailService.send({
         to: params.to,
@@ -79,7 +79,7 @@ class EmailService {
         text: params.text || '',
         html: params.html || '',
       });
-      
+
       console.log(`Email sent successfully to ${params.to}`);
       return true;
     } catch (error) {
@@ -87,7 +87,7 @@ class EmailService {
       return false;
     }
   }
-  
+
   /**
    * Send a temple notification email
    */
@@ -106,7 +106,7 @@ class EmailService {
           return false;
         }
       }
-      
+
       await this.mailService.send({
         to,
         from: "notifications@poornaprajnavidyapeetha.org",
@@ -114,7 +114,7 @@ class EmailService {
         templateId,
         dynamicTemplateData: templateData,
       });
-      
+
       console.log(`Template email sent successfully to ${to}`);
       return true;
     } catch (error) {

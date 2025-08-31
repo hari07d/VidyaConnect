@@ -286,28 +286,43 @@ export function setupAuth(app: Express) {
         return res.json({ message: "If an account with this email exists, you will receive password reset instructions." });
       }
 
-      // Generate a simple reset token (in production, use crypto.randomBytes)
-      const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      // Generate a secure reset token
+      const crypto = require('crypto');
+      const resetToken = crypto.randomBytes(32).toString('hex');
       const resetExpiry = new Date(Date.now() + 3600000); // 1 hour from now
 
       // Store reset token
       await storage.setUserResetToken(user.id, resetToken, resetExpiry);
 
-      console.log(`Password reset requested for ${email}. Reset token: ${resetToken}`);
-      
-      // For development: Show the reset link in the response
-      // In production, you would send this via email instead
       const resetLink = `${req.protocol}://${req.get('host')}/users/reset-password?token=${resetToken}`;
-      console.log(`🔗 Password Reset Link: ${resetLink}`);
       
-      // For development purposes, return the reset link in the response
-      // Remove this in production and send via email instead
-      res.json({ 
-        message: "Password reset instructions have been prepared.",
-        // Development only - remove in production
-        resetLink: resetLink,
-        developmentNote: "In development mode - use the link above to reset your password. In production, this would be sent via email."
-      });
+      // Try to send email
+      try {
+        const { sendEmail, generatePasswordResetEmail } = require('./services/email');
+        const { html, text } = generatePasswordResetEmail(resetLink, email);
+        
+        await sendEmail({
+          to: email,
+          subject: '🕉️ Temple Management - Password Reset Request',
+          html,
+          text
+        });
+
+        console.log(`Password reset email sent to ${email}`);
+        res.json({ 
+          message: "Password reset instructions have been sent to your email address. Please check your inbox."
+        });
+      } catch (emailError) {
+        console.error("Failed to send email:", emailError);
+        
+        // Fallback to development mode if email fails
+        console.log(`🔗 Fallback Password Reset Link: ${resetLink}`);
+        res.json({ 
+          message: "Password reset instructions have been prepared.",
+          resetLink: resetLink,
+          developmentNote: "Email service unavailable - use the link above to reset your password."
+        });
+      }
     } catch (error) {
       console.error("Password reset request error:", error);
       res.status(500).json({ message: "Failed to process password reset request" });
