@@ -199,6 +199,14 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/my-profile">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
+                      <User className="h-4 w-4 inline text-gray-800 mr-1"/>
+                      <TranslatedText textKey="myProfile" defaultText="My Profile" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/online-services">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="onlineServices" />
