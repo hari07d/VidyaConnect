@@ -298,9 +298,10 @@ export default function DevoteesManager() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>ID</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Phone</TableHead>
+                  <TableHead>Mobile Number</TableHead>
                   <TableHead>Group</TableHead>
                   <TableHead>City</TableHead>
                   <TableHead>Rashi</TableHead>
@@ -310,7 +311,8 @@ export default function DevoteesManager() {
               <TableBody>
                 {devotees.map((devotee) => (
                   <TableRow key={devotee.id}>
-                    <TableCell className="font-medium">{devotee.name}</TableCell>
+                    <TableCell className="font-medium">{devotee.id}</TableCell>
+                    <TableCell>{devotee.name}</TableCell>
                     <TableCell>{devotee.email || "-"}</TableCell>
                     <TableCell>{devotee.mobileNumber || "-"}</TableCell>
                     <TableCell>{devotee.devoteeGroup || "-"}</TableCell>
