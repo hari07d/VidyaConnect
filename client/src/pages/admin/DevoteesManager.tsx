@@ -283,6 +283,82 @@ export default function DevoteesManager() {
         </Dialog>
       </div>
 
+      {/* Devotees Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>All Devotees ({devotees.length})</CardTitle>
+          <CardDescription>Manage all registered devotees</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {devotees.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-muted-foreground">No devotees found</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>Group</TableHead>
+                  <TableHead>City</TableHead>
+                  <TableHead>Rashi</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {devotees.map((devotee) => (
+                  <TableRow key={devotee.id}>
+                    <TableCell className="font-medium">{devotee.name}</TableCell>
+                    <TableCell>{devotee.email || "-"}</TableCell>
+                    <TableCell>{devotee.mobileNumber || "-"}</TableCell>
+                    <TableCell>{devotee.devoteeGroup || "-"}</TableCell>
+                    <TableCell>{devotee.city || "-"}</TableCell>
+                    <TableCell>{devotee.rashi || "-"}</TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedDevotee(devotee)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="outline" size="sm">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete
+                                the devotee "{devotee.name}" from the system.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => deleteMutation.mutate(devotee.id)}
+                                className="bg-red-600 hover:bg-red-700"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
