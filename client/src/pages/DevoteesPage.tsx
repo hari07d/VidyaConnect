@@ -62,7 +62,8 @@ import {
   Calendar, 
   Plus, 
   Trash2, 
-  Edit
+  Edit,
+  UserCheck
 } from "lucide-react";
 
 type DevoteeFormData = z.infer<typeof insertDevoteeSchema>;
