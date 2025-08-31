@@ -42,7 +42,7 @@ export default function UserLoginPage() {
       };
 
       await login(credentials);
-      
+
       toast({
         title: "Login successful!",
         description: "Welcome back! You can now book sevas.",
@@ -160,21 +160,30 @@ export default function UserLoginPage() {
                 <span className="bg-white px-4 text-green-600">New to our temple?</span>
               </div>
             </div>
-            <div className="mt-4">
-              <Button
-                variant="ghost"
-                className="text-green-700 hover:text-green-800 hover:bg-green-50 font-semibold"
-                onClick={() => setLocation("/users/register")}
-              >
-                <div className="flex items-center gap-2">
-                  <UserPlus className="h-4 w-4" />
-                  Join Our Community
+            <div className="mt-4 space-y-2">
+                <Button
+                  variant="ghost"
+                  className="text-green-700 hover:text-green-800 hover:bg-green-50 font-semibold"
+                  onClick={() => setLocation("/users/register")}
+                >
+                  <div className="flex items-center gap-2">
+                    <UserPlus className="h-4 w-4" />
+                    Join Our Community
+                  </div>
+                </Button>
+                <div className="text-center">
+                  <Button
+                    variant="link"
+                    className="text-green-600 hover:text-green-700 text-sm"
+                    onClick={() => setLocation("/users/forgot-password")}
+                  >
+                    Forgot your password?
+                  </Button>
                 </div>
-              </Button>
-            </div>
-            <p className="text-xs text-green-500 mt-4">
-              Need help? Contact the temple administration
-            </p>
+              </div>
+              <p className="text-xs text-green-500 mt-4">
+                Need help? Contact the temple administration
+              </p>
           </div>
         </CardContent>
       </Card>

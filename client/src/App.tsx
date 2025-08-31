@@ -66,6 +66,10 @@ import MobileOptimizedLayout from "@/components/mobile/MobileOptimizedLayout";
 import MobileGestureDemo from "@/components/mobile/MobileGestureDemo";
 import UserRegistrationPage from "@/pages/UserRegistrationPage";
 import UserLoginPage from "@/pages/UserLoginPage";
+// Import the new pages
+import UserForgotPasswordPage from "@/pages/UserForgotPasswordPage";
+import UserResetPasswordPage from "@/pages/UserResetPasswordPage";
+
 
 import "./index.css";
 import "./styles/enhanced-effects.css";
@@ -77,7 +81,7 @@ const tempUserId = Math.random().toString(36).substring(7);
 
 function Router() {
   const [location] = useLocation();
-  
+
   return (
     <div className="min-h-screen flex flex-col">
       <MobileOptimizedLayout>
@@ -283,6 +287,8 @@ function Router() {
         {/* User Authentication Routes - These are outside the main layout */}
         <Route path="/users/register" component={UserRegistrationPage} />
         <Route path="/users/login" component={UserLoginPage} />
+        <Route path="/users/forgot-password" component={UserForgotPasswordPage} />
+        <Route path="/users/reset-password" component={UserResetPasswordPage} />
 
         {/* Public Routes */}
         <Route>

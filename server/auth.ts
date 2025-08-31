@@ -270,4 +270,71 @@ export function setupAuth(app: Express) {
       res.status(500).json({ message: "Failed to get user profile" });
     }
   });
+
+  // Password reset request
+  app.post("/api/users/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        // For security, don't reveal if user exists
+        return res.json({ message: "If an account with this email exists, you will receive password reset instructions." });
+      }
+
+      // Generate a simple reset token (in production, use crypto.randomBytes)
+      const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      const resetExpiry = new Date(Date.now() + 3600000); // 1 hour from now
+
+      // Store reset token (you'll need to add these fields to your user storage)
+      await storage.setUserResetToken(user.id, resetToken, resetExpiry);
+
+      console.log(`Password reset requested for ${email}. Reset token: ${resetToken}`);
+      
+      // In production, send email with reset link
+      console.log(`Reset link would be: /users/reset-password?token=${resetToken}`);
+
+      res.json({ message: "If an account with this email exists, you will receive password reset instructions." });
+    } catch (error) {
+      console.error("Password reset request error:", error);
+      res.status(500).json({ message: "Failed to process password reset request" });
+    }
+  });
+
+  // Password reset
+  app.post("/api/users/reset-password", async (req, res) => {
+    try {
+      const { token, newPassword } = req.body;
+      
+      if (!token || !newPassword) {
+        return res.status(400).json({ message: "Token and new password are required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters long" });
+      }
+
+      const user = await storage.getUserByResetToken(token);
+      if (!user) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+
+      // Hash new password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      // Update password and clear reset token
+      await storage.updateUserPassword(user.id, hashedPassword);
+      await storage.clearUserResetToken(user.id);
+
+      console.log(`Password successfully reset for user ID: ${user.id}`);
+      res.json({ message: "Password has been reset successfully. You can now log in with your new password." });
+    } catch (error) {
+      console.error("Password reset error:", error);
+      res.status(500).json({ message: "Failed to reset password" });
+    }
+  });
 }

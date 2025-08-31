@@ -42,7 +42,7 @@ import {
   type FitnessProgram,
   // LiveStream types
   type LiveStreamSettings,
-  type LiveStreamChannel, 
+  type LiveStreamChannel,
   type LiveStreamSchedule,
   type LiveStreamDeity,
   type InsertLiveStreamSettings,
@@ -129,6 +129,13 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, updates: Partial<User>): Promise<User>;
   deleteUser(id: number): Promise<void>;
+
+  // Password Reset Methods
+  setUserResetToken(userId: number, token: string, expiry: Date): Promise<void>;
+  getUserByResetToken(token: string): Promise<any | null>;
+  updateUserPassword(userId: number, hashedPassword: string): Promise<void>;
+  clearUserResetToken(userId: number): Promise<void>;
+
 
   // Staff Management
   createStaffUser(staff: {
@@ -448,7 +455,7 @@ export class MemStorage implements IStorage {
   public notifications: Map<number, Notification>;
   public calendarBlocks: Map<number, CalendarBlock>;
   public youtubeLinks: Map<number, YoutubeLink>;
-  public heroImages: Map<number, HeroImage>; 
+  public heroImages: Map<number, HeroImage>;
   public staffUsers: Map<number, any>;
 
   // Spiritual Activity tracking maps
@@ -1145,6 +1152,48 @@ export class MemStorage implements IStorage {
     }
   }
 
+  // Password Reset Methods
+  async setUserResetToken(userId: number, token: string, expiry: Date): Promise<void> {
+    const user = this.users.get(userId);
+    if (user) {
+      (user as any).resetToken = token;
+      (user as any).resetTokenExpiry = expiry.toISOString();
+      this.users.set(userId, user);
+    }
+  }
+
+  async getUserByResetToken(token: string): Promise<any | null> {
+    const now = new Date();
+    for (const user of this.users.values()) {
+      const userWithToken = user as any;
+      if (userWithToken.resetToken === token) {
+        const expiry = new Date(userWithToken.resetTokenExpiry);
+        if (expiry > now) {
+          return user;
+        }
+      }
+    }
+    return null;
+  }
+
+  async updateUserPassword(userId: number, hashedPassword: string): Promise<void> {
+    const user = this.users.get(userId);
+    if (user) {
+      user.password = hashedPassword;
+      this.users.set(userId, user);
+    }
+  }
+
+  async clearUserResetToken(userId: number): Promise<void> {
+    const user = this.users.get(userId);
+    if (user) {
+      delete (user as any).resetToken;
+      delete (user as any).resetTokenExpiry;
+      this.users.set(userId, user);
+    }
+  }
+
+
   async getAllUsers(): Promise<User[]> {
     return Array.from(this.users.values());
   }
@@ -1763,12 +1812,12 @@ export class MemStorage implements IStorage {
     this.donations.delete(id);
   }
 
-  async updateDonationStripeInfo(id: number, stripeInfo: { 
-    stripePaymentIntentId?: string, 
-    stripeCustomerId?: string, 
-    stripeSubscriptionId?: string, 
+  async updateDonationStripeInfo(id: number, stripeInfo: {
+    stripePaymentIntentId?: string,
+    stripeCustomerId?: string,
+    stripeSubscriptionId?: string,
     status?: string,
-    receiptUrl?: string 
+    receiptUrl?: string
   }): Promise<Donation> {
     const existing = this.donations.get(id);
     if (!existing) throw new Error("Donation not found");
@@ -1967,17 +2016,17 @@ export class MemStorage implements IStorage {
     const allNotifications = Array.from(this.notifications.values());
 
     console.log("All notifications in storage:", allNotifications);
-    console.log("Total notification count:", allNotifications< 0);
+    console.log("Total notification count:", allNotifications.length);
     console.log("Current date for comparison:", now);
 
     // More verbose debugging during filtering
     const activeNotifications = allNotifications.filter(notification => {
       // Convert any string dates to Date objects for proper comparison
-      const validFromDate = notification.validFrom instanceof Date 
-        ? notification.validFrom 
+      const validFromDate = notification.validFrom instanceof Date
+        ? notification.validFrom
         : new Date(notification.validFrom);
 
-      const validUntilDate = notification.validUntil 
+      const validUntilDate = notification.validUntil
         ? (notification.validUntil instanceof Date ? notification.validUntil : new Date(notification.validUntil))
         : null;
 
@@ -1999,7 +2048,8 @@ export class MemStorage implements IStorage {
     return activeNotifications;
   }
 
-  async updateNotification(id: number, notification: InsertNotification): Promise<Notification> {    const existing = this.notifications.get(id);
+  async updateNotification(id: number, notification: InsertNotification): Promise<Notification> {
+    const existing = this.notifications.get(id);
     if (!existing) throw new Error("Notification not found");
     const updated: Notification = {
       ...existing,
@@ -3007,8 +3057,8 @@ export class MemStorage implements IStorage {
     const activity = await this.getSpiritualActivityById(log.activityId);
     if (activity) {
       const newValue = activity.currentValue + log.value;
-      const percentage = activity.targetValue > 0 
-        ? Math.min(100, Math.round((newValue / activity.targetValue) * 100)) 
+      const percentage = activity.targetValue > 0
+        ? Math.min(100, Math.round((newValue / activity.targetValue) * 100))
         : 0;
 
       await this.updateSpiritualActivity(activity.id, {
@@ -3041,8 +3091,8 @@ export class MemStorage implements IStorage {
     const activity = await this.getSpiritualActivityById(log.activityId);
     if (activity) {
       const newValue = Math.max(0, activity.currentValue - log.value);
-      const percentage = activity.targetValue > 0 
-        ? Math.min(100, Math.round((newValue / activity.targetValue) * 100)) 
+      const percentage = activity.targetValue > 0
+        ? Math.min(100, Math.round((newValue / activity.targetValue) * 100))
         : 0;
 
       await this.updateSpiritualActivity(activity.id, {
@@ -3123,20 +3173,20 @@ export class MemStorage implements IStorage {
     this.devotees.delete(id);
   }
 
-  async searchDevotees(query: string): Promise<Devotee[]> {
-    return Array.from(this.devotees.values()).filter(d => 
-      d.name.toLowerCase().includes(query.toLowerCase())
-    );
-  }
-
   async getDevoteesByGroup(group: string): Promise<Devotee[]> {
-    return Array.from(this.devotees.values()).filter(d => 
+    return Array.from(this.devotees.values()).filter(d =>
       d.spiritualLevel === group
     );
   }
 
+  async searchDevotees(query: string): Promise<Devotee[]> {
+    return Array.from(this.devotees.values()).filter(d =>
+      d.name.toLowerCase().includes(query.toLowerCase())
+    );
+  }
+
   // ===============================
-  // MISSING VIDEO METHODS - STUBS  
+  // MISSING VIDEO METHODS - STUBS
   // ===============================
   async getAllVideoItems(): Promise<VideoItem[]> {
     return Array.from(this.videos.values());
@@ -3215,7 +3265,7 @@ export class MemStorage implements IStorage {
   }
 
   async getDevoteeLevelByPoints(points: number): Promise<DevoteeLevel | null> {
-    return Array.from(this.devoteeLevels.values()).find(level => 
+    return Array.from(this.devoteeLevels.values()).find(level =>
       points >= level.minPoints && points <= level.maxPoints
     ) || null;
   }
@@ -4066,7 +4116,6 @@ export class DatabaseStorage implements IStorage {
     await db.delete(devoteeLevels).where(eq(devoteeLevels.id, id));
   }
 
-  async getEmergencyNotifications(): Promise<any[]> { return []; }
   async resetDefaultAdminPassword(): Promise<any | null> { return null; }
 }
 

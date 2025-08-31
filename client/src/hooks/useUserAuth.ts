@@ -105,6 +105,40 @@ export function useUserAuth() {
     }
   };
 
+  const forgotPassword = async (email: string): Promise<void> => {
+    try {
+      const response = await fetch("/api/users/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to process password reset request");
+      }
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const resetPassword = async (token: string, newPassword: string): Promise<void> => {
+    try {
+      const response = await fetch("/api/users/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, newPassword }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to reset password");
+      }
+    } catch (error) {
+      throw error;
+    }
+  };
+
   return {
     user,
     isLoading,
@@ -113,5 +147,7 @@ export function useUserAuth() {
     login,
     logout,
     getUserProfile,
+    forgotPassword,
+    resetPassword,
   };
 }
