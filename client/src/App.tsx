@@ -69,6 +69,7 @@ import UserLoginPage from "@/pages/UserLoginPage";
 import UserForgotPasswordPage from "@/pages/UserForgotPasswordPage";
 import UserResetPasswordPage from "@/pages/UserResetPasswordPage";
 import DevoteeRegistration from "@/pages/DevoteeRegistration";
+import MyProfilePage from "@/pages/MyProfilePage";
 
 
 import "./index.css";
@@ -304,6 +305,7 @@ function Router() {
                   <Route path="/activities" component={SocialActivitiesPage} />
                   <Route path="/contact" component={ContactPage} />
                   <Route path="/devotee-registration" component={DevoteeRegistration} />
+                  <Route path="/my-profile" component={MyProfilePage} />
 
                   <Route path="/preferences" component={UserPreferencesPage} />
                   <Route path="/fitness" component={FitnessPage} />

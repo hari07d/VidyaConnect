@@ -585,6 +585,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // My Profile API endpoints (using session-based user tracking)
+  // Get current user's profile
+  app.get("/api/my-profile", async (req: any, res) => {
+    try {
+      // For demo purposes, use a mock user ID (in real app, get from session)
+      const userId = req.session?.userId || 1; 
+      const profile = await storage.getDevoteeById(userId);
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      res.json(profile);
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+      res.status(500).json({ message: "Failed to fetch profile" });
+    }
+  });
+
+  // Update current user's profile
+  app.put("/api/my-profile", async (req: any, res) => {
+    try {
+      const userId = req.session?.userId || 1;
+      const data = insertDevoteeSchema.partial().parse(req.body);
+      const profile = await storage.updateDevotee(userId, data);
+      res.json(profile);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating profile:", error);
+        res.status(500).json({ message: "Failed to update profile" });
+      }
+    }
+  });
+
+  // Update family members for current user
+  app.put("/api/my-profile/family-members", async (req: any, res) => {
+    try {
+      const userId = req.session?.userId || 1;
+      const { familyMembers } = req.body;
+      const profile = await storage.updateDevotee(userId, { familyMembers });
+      res.json(profile);
+    } catch (error) {
+      console.error("Error updating family members:", error);
+      res.status(500).json({ message: "Failed to update family members" });
+    }
+  });
+
+  // Get current user's seva bookings
+  app.get("/api/my-seva-bookings", async (req: any, res) => {
+    try {
+      const userId = req.session?.userId || 1;
+      // For demo, return user's seva bookings (implement based on your booking system)
+      const bookings = await storage.getSevaBookingsByDevoteeId(userId);
+      res.json(bookings);
+    } catch (error) {
+      console.error("Error fetching seva bookings:", error);
+      res.status(500).json({ message: "Failed to fetch seva bookings" });
+    }
+  });
+
+  // Get current user's donations
+  app.get("/api/my-donations", async (req: any, res) => {
+    try {
+      const userId = req.session?.userId || 1;
+      // For demo, return user's donations (implement based on your donation system)
+      const donations = await storage.getDonationsByDevoteeId(userId);
+      res.json(donations);
+    } catch (error) {
+      console.error("Error fetching donations:", error);
+      res.status(500).json({ message: "Failed to fetch donations" });
+    }
+  });
+
   // Content Suggestions
   app.post("/api/admin/suggestions", async (req, res) => {
     try {

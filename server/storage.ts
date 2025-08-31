@@ -367,6 +367,10 @@ export interface IStorage {
   getDevoteesByGroup(group: string): Promise<Devotee[]>;
   searchDevotees(query: string): Promise<Devotee[]>;
 
+  // My Profile related methods
+  getSevaBookingsByDevoteeId(devoteeId: number): Promise<SevaBooking[]>;
+  getDonationsByDevoteeId(devoteeId: number): Promise<Donation[]>;
+
   // Devotee Achievements
   createDevoteeAchievement(achievement: InsertDevoteeAchievement): Promise<DevoteeAchievement>;
   getDevoteeAchievementById(id: number): Promise<DevoteeAchievement | null>;
@@ -1748,6 +1752,12 @@ export class MemStorage implements IStorage {
     return Array.from(this.sevaBookings.values());
   }
 
+  async getSevaBookingsByDevoteeId(devoteeId: number): Promise<SevaBooking[]> {
+    return Array.from(this.sevaBookings.values()).filter(
+      booking => booking.devoteeId === devoteeId
+    );
+  }
+
 
 
   async updateSevaBooking(id: number, booking: InsertSevaBooking): Promise<SevaBooking> {
@@ -1791,6 +1801,12 @@ export class MemStorage implements IStorage {
 
   async getAllDonations(): Promise<Donation[]> {
     return Array.from(this.donations.values());
+  }
+
+  async getDonationsByDevoteeId(devoteeId: number): Promise<Donation[]> {
+    return Array.from(this.donations.values()).filter(
+      donation => donation.devoteeId === devoteeId
+    );
   }
 
 
