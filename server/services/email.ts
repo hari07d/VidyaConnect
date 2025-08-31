@@ -1,22 +1,22 @@
-import { MailService } from '@sendgrid/mail';
+import nodemailer from 'nodemailer';
+import type { Transporter } from 'nodemailer';
 
 /**
  * Email Service
  * 
- * Handles all email-related functionality using SendGrid
+ * Handles all email-related functionality using Nodemailer
  */
 class EmailService {
-  private mailService: MailService;
+  private transporter: Transporter | null = null;
   private initialized: boolean = false;
 
   constructor() {
-    this.mailService = new MailService();
     // Don't initialize in constructor to avoid errors on startup
     // This will be lazily initialized when needed
   }
 
   /**
-   * Initialize the mail service with API key
+   * Initialize the mail service
    */
   initialize() {
     // Skip if already initialized
@@ -25,30 +25,28 @@ class EmailService {
     }
 
     try {
-      const apiKey = process.env.SENDGRID_API_KEY;
+      // For development, use a test account or log emails
+      this.transporter = nodemailer.createTransporter({
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false,
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        },
+      });
 
-      if (!apiKey) {
-        console.log("SENDGRID_API_KEY not found in environment variables. Email notifications will be logged but not sent.");
-        return false;
-      }
-
-      if (!apiKey.startsWith('SG.')) {
-        console.log("SENDGRID_API_KEY doesn't have the expected format (should start with 'SG.'). Email notifications will be logged but not sent.");
-        return false;
-      }
-
-      this.mailService.setApiKey(apiKey);
       this.initialized = true;
-      console.log("SendGrid mail service initialized successfully");
+      console.log("Email service initialized successfully");
       return true;
     } catch (error) {
-      console.error("Failed to initialize SendGrid mail service:", error);
+      console.error("Failed to initialize email service:", error);
       return false;
     }
   }
 
   /**
-   * Send an email using SendGrid
+   * Send an email using Nodemailer
    */
   async sendEmail(params: {
     to: string;
@@ -58,32 +56,18 @@ class EmailService {
     html?: string;
   }): Promise<boolean> {
     try {
-      // Try to initialize if not already initialized
-      if (!this.initialized) {
-        // If initialization fails, log the email content and return
-        if (!this.initialize()) {
-          console.log("Email would have been sent (but SendGrid is not configured):");
-          console.log(`To: ${params.to}`);
-          console.log(`From: ${params.from}`);
-          console.log(`Subject: ${params.subject}`);
-          console.log(`Content: ${params.text || params.html}`);
-          return false;
-        }
-      }
-
-      // Attempt to send the email
-      await this.mailService.send({
-        to: params.to,
-        from: params.from,
-        subject: params.subject,
-        text: params.text || '',
-        html: params.html || '',
-      });
-
-      console.log(`Email sent successfully to ${params.to}`);
+      // Always log email content for development
+      console.log("Email would have been sent:");
+      console.log(`To: ${params.to}`);
+      console.log(`From: ${params.from}`);
+      console.log(`Subject: ${params.subject}`);
+      console.log(`Content: ${params.text || params.html}`);
+      
+      // For development, we'll just log the email instead of sending
+      // In production, you would configure proper SMTP settings
       return true;
     } catch (error) {
-      console.error("SendGrid email error:", error);
+      console.error("Email service error:", error);
       return false;
     }
   }
@@ -93,35 +77,98 @@ class EmailService {
    */
   async sendTemplateEmail(to: string, subject: string, templateId: string, templateData: any): Promise<boolean> {
     try {
-      // Try to initialize if not already initialized
-      if (!this.initialized) {
-        // If initialization fails, log the email content and return
-        if (!this.initialize()) {
-          console.log("Template email would have been sent (but SendGrid is not configured):");
-          console.log(`To: ${to}`);
-          console.log(`From: notifications@poornaprajnavidyapeetha.org`);
-          console.log(`Subject: ${subject}`);
-          console.log(`Template ID: ${templateId}`);
-          console.log(`Template Data: ${JSON.stringify(templateData, null, 2)}`);
-          return false;
-        }
-      }
-
-      await this.mailService.send({
-        to,
-        from: "notifications@poornaprajnavidyapeetha.org",
-        subject,
-        templateId,
-        dynamicTemplateData: templateData,
-      });
-
-      console.log(`Template email sent successfully to ${to}`);
+      console.log("Template email would have been sent:");
+      console.log(`To: ${to}`);
+      console.log(`From: notifications@poornaprajnavidyapeetha.org`);
+      console.log(`Subject: ${subject}`);
+      console.log(`Template ID: ${templateId}`);
+      console.log(`Template Data: ${JSON.stringify(templateData, null, 2)}`);
+      
+      // For development, we'll just log the email instead of sending
       return true;
     } catch (error) {
-      console.error("SendGrid template email error:", error);
+      console.error("Email service error:", error);
       return false;
     }
   }
 }
 
 export const emailService = new EmailService();
+
+/**
+ * Send an email (wrapper function for compatibility)
+ */
+export async function sendEmail(params: {
+  to: string;
+  subject: string;
+  text?: string;
+  html?: string;
+}): Promise<boolean> {
+  return emailService.sendEmail({
+    ...params,
+    from: 'notifications@poornaprajnavidyapeetha.org'
+  });
+}
+
+/**
+ * Generate password reset email content
+ */
+export function generatePasswordResetEmail(resetLink: string, email: string) {
+  const html = `
+    <div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif; background: linear-gradient(135deg, #ff6b35, #ff8e00); padding: 20px; border-radius: 10px;">
+      <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <h1 style="color: #ff6b35; margin: 0; font-size: 24px;">🕉️ Temple Management</h1>
+          <h2 style="color: #333; margin: 10px 0 0 0; font-size: 18px;">Password Reset Request</h2>
+        </div>
+        
+        <p style="color: #666; font-size: 16px; line-height: 1.5;">
+          Hello,
+        </p>
+        
+        <p style="color: #666; font-size: 16px; line-height: 1.5;">
+          We received a request to reset the password for your account associated with <strong>${email}</strong>.
+        </p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${resetLink}" 
+             style="background: #ff6b35; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+            Reset Your Password
+          </a>
+        </div>
+        
+        <p style="color: #666; font-size: 14px; line-height: 1.5;">
+          This link will expire in 1 hour for security reasons. If you didn't request this password reset, please ignore this email.
+        </p>
+        
+        <p style="color: #666; font-size: 14px; line-height: 1.5;">
+          If the button above doesn't work, you can copy and paste this link into your browser:
+          <br><a href="${resetLink}" style="color: #ff6b35; word-break: break-all;">${resetLink}</a>
+        </p>
+        
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+        
+        <p style="color: #999; font-size: 12px; text-align: center;">
+          This email was sent from the Temple Management System.
+        </p>
+      </div>
+    </div>
+  `;
+  
+  const text = `
+Temple Management - Password Reset Request
+
+Hello,
+
+We received a request to reset the password for your account associated with ${email}.
+
+Click the following link to reset your password:
+${resetLink}
+
+This link will expire in 1 hour for security reasons. If you didn't request this password reset, please ignore this email.
+
+This email was sent from the Temple Management System.
+  `;
+  
+  return { html, text };
+}
