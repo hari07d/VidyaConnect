@@ -199,14 +199,6 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/my-profile">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
-                      <User className="h-4 w-4 inline text-gray-800 mr-1"/>
-                      <TranslatedText textKey="myProfile" defaultText="My Profile" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/online-services">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="onlineServices" />
@@ -231,13 +223,6 @@ export default function Navbar() {
                   <Link href="/social-service">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="socialService" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/seva-history">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
-                      <TranslatedText textKey="sevaHistory" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
@@ -307,6 +292,18 @@ export default function Navbar() {
                 {/* Dialog-based Notification Center with admin controls */}
                 <DialogNotificationCenter />
               </NavigationBlocker>
+
+              <div className="hidden md:block h-4 w-px bg-border/50" />
+
+              {/* My Profile Link */}
+              <NavigationMenuItem className="w-full md:w-auto">
+                <Link href="/my-profile">
+                  <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
+                    <User className="h-4 w-4 inline text-gray-800 mr-1"/>
+                    <TranslatedText textKey="myProfile" defaultText="My Profile" />
+                  </Button>
+                </Link>
+              </NavigationMenuItem>
 
               <div className="hidden md:block h-4 w-px bg-border/50" />
 
