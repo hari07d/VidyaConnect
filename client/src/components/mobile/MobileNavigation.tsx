@@ -18,7 +18,6 @@ import { useGestureNavigation } from '@/hooks/useGestureNavigation';
 
 const navigationItems = [
   { path: '/', icon: Home, label: 'Home', color: 'text-orange-600' },
-  { path: '/devotees', icon: Users, label: 'Devotees', color: 'text-blue-600' },
   { path: '/sevas', icon: Heart, label: 'Sevas', color: 'text-red-600' },
   { path: '/donations', icon: DollarSign, label: 'Donations', color: 'text-green-600' },
   { path: '/events', icon: Calendar, label: 'Events', color: 'text-purple-600' },
