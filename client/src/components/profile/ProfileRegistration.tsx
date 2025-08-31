@@ -18,33 +18,26 @@ import TranslatedText from "@/components/TranslatedText";
 const profileRegistrationSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email").optional().or(z.literal("")),
-  dateOfBirth: z.string().optional(),
-  gender: z.string().min(1, "Please select gender"),
   address: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
   country: z.string().default("India"),
   pincode: z.string().optional(),
-  devoteeGroup: z.string().min(1, "Please select devotee group"),
   mobileNumber: z.string().min(10, "Mobile number must be at least 10 digits"),
   whatsappNumber: z.string().optional(),
-  rashi: z.string().min(1, "Please enter rashi"),
-  nakshatra: z.string().min(1, "Please enter nakshatra"),
-  gotra: z.string().min(1, "Please enter gotra"),
-  preferredLanguage: z.string().default("en"),
+  rashi: z.string().min(1, "Please select rashi"),
+  nakshatra: z.string().min(1, "Please select nakshatra"),
+  gotra: z.string().min(1, "Please select gotra"),
   specialNotes: z.string().optional(),
 });
 
 type ProfileRegistrationForm = z.infer<typeof profileRegistrationSchema>;
 
-const devoteeGroups = [
-  "Regular Devotee",
-  "Patron",
-  "Life Member",
-  "Youth Group",
-  "Senior Citizen",
-  "Student",
-  "Volunteer"
+const gotraOptions = [
+  "Angirasa", "Atri", "Bharadwaja", "Bhrigu", "Gautama", "Jamadagni", "Kashyapa", "Vashishtha",
+  "Agastya", "Ashtamantra", "Alambhuyana", "Chitraketu", "Gargya", "Hariti", "Kanva", "Kapadhwaja",
+  "Kaushika", "Kaundinya", "Kutsa", "Mandavya", "Maudgalya", "Parasar", "Pulaha", "Pulastya",
+  "Sandilya", "Savarnya", "Upamanyava", "Yaska", "Other"
 ];
 
 const rashiOptions = [
@@ -80,20 +73,16 @@ export default function ProfileRegistration() {
       form.reset({
         name: existingProfile.name || "",
         email: existingProfile.email || "",
-        dateOfBirth: existingProfile.dateOfBirth || "",
-        gender: existingProfile.gender || "",
         address: existingProfile.address || "",
         city: existingProfile.city || "",
         state: existingProfile.state || "",
         country: existingProfile.country || "India",
         pincode: existingProfile.pincode || "",
-        devoteeGroup: existingProfile.devoteeGroup || "",
         mobileNumber: existingProfile.mobileNumber || "",
         whatsappNumber: existingProfile.whatsappNumber || "",
         rashi: existingProfile.rashi || "",
         nakshatra: existingProfile.nakshatra || "",
         gotra: existingProfile.gotra || "",
-        preferredLanguage: existingProfile.preferredLanguage || "en",
         specialNotes: existingProfile.specialNotes || "",
       });
     } else if (!isLoading) {
@@ -107,20 +96,16 @@ export default function ProfileRegistration() {
     defaultValues: {
       name: "",
       email: "",
-      dateOfBirth: "",
-      gender: "",
       address: "",
       city: "",
       state: "",
       country: "India",
       pincode: "",
-      devoteeGroup: "",
       mobileNumber: "",
       whatsappNumber: "",
       rashi: "",
       nakshatra: "",
       gotra: "",
-      preferredLanguage: "en",
       specialNotes: "",
     },
   });
@@ -246,54 +231,7 @@ export default function ProfileRegistration() {
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="dateOfBirth"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      <TranslatedText textKey="dateOfBirth" defaultText="Date of Birth" />
-                    </FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="date" 
-                        {...field} 
-                        disabled={!isEditing}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
-              <FormField
-                control={form.control}
-                name="gender"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      <TranslatedText textKey="gender" defaultText="Gender" /> *
-                    </FormLabel>
-                    <Select 
-                      onValueChange={field.onChange} 
-                      defaultValue={field.value}
-                      disabled={!isEditing}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select gender" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Male">Male</SelectItem>
-                        <SelectItem value="Female">Female</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
               <FormField
                 control={form.control}
@@ -440,36 +378,6 @@ export default function ProfileRegistration() {
 
             {/* Spiritual Information */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="devoteeGroup"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      <TranslatedText textKey="devoteeGroup" defaultText="Devotee Group" /> *
-                    </FormLabel>
-                    <Select 
-                      onValueChange={field.onChange} 
-                      defaultValue={field.value}
-                      disabled={!isEditing}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select devotee group" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {devoteeGroups.map((group) => (
-                          <SelectItem key={group} value={group}>
-                            {group}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
               <FormField
                 control={form.control}
@@ -541,26 +449,6 @@ export default function ProfileRegistration() {
                     <FormLabel>
                       <TranslatedText textKey="gotra" defaultText="Gotra" /> *
                     </FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="Enter gotra" 
-                        {...field} 
-                        disabled={!isEditing}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="preferredLanguage"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      <TranslatedText textKey="preferredLanguage" defaultText="Preferred Language" />
-                    </FormLabel>
                     <Select 
                       onValueChange={field.onChange} 
                       defaultValue={field.value}
@@ -568,22 +456,22 @@ export default function ProfileRegistration() {
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select language" />
+                          <SelectValue placeholder="Select gotra" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="en">English</SelectItem>
-                        <SelectItem value="hi">Hindi</SelectItem>
-                        <SelectItem value="kn">Kannada</SelectItem>
-                        <SelectItem value="te">Telugu</SelectItem>
-                        <SelectItem value="ta">Tamil</SelectItem>
-                        <SelectItem value="sa">Sanskrit</SelectItem>
+                        {gotraOptions.map((gotra) => (
+                          <SelectItem key={gotra} value={gotra}>
+                            {gotra}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+
 
               <FormField
                 control={form.control}

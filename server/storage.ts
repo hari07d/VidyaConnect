@@ -3604,6 +3604,12 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(sevaBookings).orderBy(desc(sevaBookings.createdAt));
   }
 
+  async getSevaBookingsByDevoteeId(devoteeId: number): Promise<SevaBooking[]> {
+    return await db.select().from(sevaBookings)
+      .where(eq(sevaBookings.devoteeId, devoteeId))
+      .orderBy(desc(sevaBookings.createdAt));
+  }
+
 
 
   async updateSevaBooking(id: number, booking: Partial<InsertSevaBooking>): Promise<SevaBooking> {
@@ -3625,6 +3631,11 @@ export class DatabaseStorage implements IStorage {
   async createDonation(): Promise<any> { throw new Error("Not implemented"); }
   async getDonationById(): Promise<any | null> { return null; }
   async getAllDonations(): Promise<any[]> { return []; }
+
+  async getDonationsByDevoteeId(devoteeId: number): Promise<Donation[]> {
+    // Since donations table is not implemented in DatabaseStorage, return empty array
+    return [];
+  }
 
 
   async createProject(): Promise<any> { throw new Error("Not implemented"); }
