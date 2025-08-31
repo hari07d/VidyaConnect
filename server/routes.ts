@@ -64,6 +64,11 @@ declare module 'express-session' {
       id: number;
       username: string;
     };
+    user?: {
+      id: number;
+      email: string;
+      name: string;
+    };
   }
 }
 
@@ -256,6 +261,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error resetting admin password:", error);
       res.status(500).json({ message: "Failed to reset admin password" });
+    }
+  });
+
+  // Debug endpoint to create test user (remove in production)
+  app.get("/api/create-test-user", async (req, res) => {
+    try {
+      console.log("Creating test user...");
+      const hashedPassword = await bcryptjs.hash("password", 10);
+      
+      // Check if test user already exists
+      const existingUser = await storage.getUserByEmail("test@temple.com");
+      if (existingUser) {
+        return res.json({ 
+          message: "Test user already exists", 
+          email: "test@temple.com",
+          password: "password"
+        });
+      }
+
+      // Create test user
+      const testUser = await storage.createUser({
+        email: "test@temple.com",
+        password: hashedPassword,
+        name: "Test User",
+        mobileNumber: "1234567890"
+      });
+
+      console.log("Test user created successfully");
+      res.json({ 
+        message: "Test user created successfully", 
+        email: "test@temple.com",
+        password: "password",
+        user: { id: testUser.id, email: testUser.email, name: testUser.name }
+      });
+    } catch (error) {
+      console.error("Error creating test user:", error);
+      res.status(500).json({ message: "Failed to create test user" });
     }
   });
 

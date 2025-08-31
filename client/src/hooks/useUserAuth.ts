@@ -30,16 +30,17 @@ export function useUserAuth() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
+  // Check for existing authentication on load
   useEffect(() => {
-    // Check if user is logged in on mount
-    const storedUser = localStorage.getItem('seva-user');
+    const storedUser = localStorage.getItem("temple_user");
     if (storedUser) {
       try {
-        const parsedUser = JSON.parse(storedUser);
-        setUser(parsedUser);
+        const userData = JSON.parse(storedUser);
+        setUser(userData);
         setIsAuthenticated(true);
       } catch (error) {
-        localStorage.removeItem('seva-user');
+        console.error("Error parsing stored user data:", error);
+        localStorage.removeItem("temple_user");
       }
     }
     setIsLoading(false);
@@ -48,35 +49,51 @@ export function useUserAuth() {
   const register = async (userData: UserRegistration): Promise<User> => {
     try {
       const response = await apiRequest('POST', '/api/users/register', userData);
-      
+
       const newUser = await response.json();
       setUser(newUser);
       setIsAuthenticated(true);
-      localStorage.setItem('seva-user', JSON.stringify(newUser));
+      localStorage.setItem('temple_user', JSON.stringify(newUser)); // Changed 'seva-user' to 'temple_user'
       return newUser;
     } catch (error) {
       throw error;
     }
   };
 
-  const login = async (credentials: UserLogin): Promise<User> => {
-    try {
-      const response = await apiRequest('POST', '/api/users/login', credentials);
-      
-      const loggedInUser = await response.json();
-      setUser(loggedInUser);
-      setIsAuthenticated(true);
-      localStorage.setItem('seva-user', JSON.stringify(loggedInUser));
-      return loggedInUser;
-    } catch (error) {
-      throw error;
+  const login = async (credentials: UserLogin) => {
+    const response = await fetch("/api/users/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include", // Important for session cookies
+      body: JSON.stringify(credentials),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "Login failed");
     }
+
+    const user = await response.json();
+    setUser(user);
+    setIsAuthenticated(true);
+
+    // Store user data in localStorage for persistence
+    localStorage.setItem("temple_user", JSON.stringify(user));
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await fetch("/api/users/logout", {
+        method: "POST",
+        credentials: "include"
+      });
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+
     setUser(null);
     setIsAuthenticated(false);
-    localStorage.removeItem('seva-user');
+    localStorage.removeItem("temple_user");
   };
 
   const getUserProfile = async (userId: number): Promise<User> => {

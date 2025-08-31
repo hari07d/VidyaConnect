@@ -217,6 +217,10 @@ export function setupAuth(app: Express) {
       const { email, password } = req.body;
       console.log("User login attempt:", email);
 
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
+
       const user = await storage.verifyUser(email, password);
       if (!user) {
         console.log("User login failed:", email);
@@ -226,6 +230,13 @@ export function setupAuth(app: Express) {
       // Update last login
       await storage.updateUserLastLogin(user.id);
 
+      // Set user session
+      req.session.user = {
+        id: user.id,
+        email: user.email,
+        name: user.name
+      };
+
       // Remove password from response
       const { password: _, ...userResponse } = user;
       console.log("User login successful:", email);
@@ -234,6 +245,12 @@ export function setupAuth(app: Express) {
       console.error("User login error:", error);
       res.status(500).json({ message: "Failed to login user" });
     }
+  });
+
+  app.post("/api/users/logout", (req, res) => {
+    console.log("User logout request received");
+    req.session.user = undefined;
+    res.sendStatus(200);
   });
 
   app.get("/api/users/profile/:id", async (req, res) => {

@@ -54,7 +54,7 @@ import {
   type InsertFitnessProgram,
   type InsertFitnessPreference,
   type InsertFitnessRecommendation,
-  
+
   // Welcome Screen types
   type WelcomeScreenSettings,
   type WelcomeScreenQuote,
@@ -409,7 +409,7 @@ export interface IStorage {
   updateBadgeType(id: number, badgeType: Partial<InsertBadgeType>): Promise<BadgeType>;
   deleteBadgeType(id: number): Promise<void>;
   getBadgeTypeById(id: number): Promise<BadgeType | null>;
-  
+
 
 
   // ==============================
@@ -603,7 +603,7 @@ export class MemStorage implements IStorage {
       liveStreamChannel: 1,
       liveStreamSchedule: 1,
       liveStreamDeity: 1,
-      
+
       // Missing IDs
       devotee: 1,
       devoteeAchievement: 1,
@@ -1097,9 +1097,10 @@ export class MemStorage implements IStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | null> {
-    const user = Array.from(this.users.values()).find(
-      (user) => user.email === email
-    );
+    console.log("Searching for user with email:", email);
+    const users = Array.from(this.users.values());
+    const user = users.find(u => u.email === email);
+    console.log("Found user:", user ? { id: user.id, email: user.email, name: user.name } : null);
     return user || null;
   }
 
@@ -1108,43 +1109,39 @@ export class MemStorage implements IStorage {
   }
 
   async verifyUser(email: string, password: string): Promise<User | null> {
-    try {
-      console.log("Verifying user credentials for:", email);
-      const user = await this.getUserByEmail(email);
-
-      if (!user) {
-        console.log("User not found:", email);
-        return null;
-      }
-
-      if (!user.isActive) {
-        console.log("User account is inactive:", email);
-        return null;
-      }
-
-      console.log("User found, checking password...");
-      const isValid = await bcrypt.compare(password, user.password);
-      console.log("Password comparison result:", isValid);
-
-      if (!isValid) {
-        console.log("Password verification failed");
-        return null;
-      }
-
-      console.log("User verification successful");
-      return user;
-    } catch (error) {
-      console.error("Error verifying user:", error);
+    console.log("Verifying user with email:", email);
+    const user = await this.getUserByEmail(email);
+    if (!user) {
+      console.log("User not found:", email);
       return null;
     }
+
+    if (!user.isActive) {
+      console.log("User account is inactive:", email);
+      return null;
+    }
+
+    console.log("User found, checking password...");
+    const isValid = await bcrypt.compare(password, user.password);
+    console.log("Password comparison result:", isValid);
+
+    if (!isValid) {
+      console.log("Password verification failed");
+      return null;
+    }
+
+    console.log("User verification successful");
+    return user;
   }
 
-  async updateUserLastLogin(id: number): Promise<void> {
-    const user = this.users.get(id);
+  async updateUserLastLogin(userId: number): Promise<void> {
+    console.log("Updating last login for user:", userId);
+    const user = this.users.get(userId);
     if (user) {
       user.lastLogin = new Date();
-      user.updatedAt = new Date();
-      this.users.set(id, user);
+      user.updatedAt = new Date(); // Also update updatedAt
+      this.users.set(userId, user);
+      console.log("Last login updated for user:", userId);
     }
   }
 
@@ -1155,7 +1152,7 @@ export class MemStorage implements IStorage {
   async updateUser(id: number, updates: Partial<User>): Promise<User> {
     const existing = this.users.get(id);
     if (!existing) throw new Error("User not found");
-    
+
     const updated: User = {
       ...existing,
       ...updates,
@@ -2284,9 +2281,9 @@ export class MemStorage implements IStorage {
     const [image] = await db.select()
       .from(heroImages)
       .where(eq(heroImages.id, id));
-    
+
     if (!image) return null;
-    
+
     return {
       ...image,
       createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
@@ -2295,12 +2292,12 @@ export class MemStorage implements IStorage {
   }
 
   async deleteHeroImage(id: number): Promise<void> {
-    console.log(`DatabaseStorage: Attempting to delete hero image with ID: ${id}`);
+    console.log(`Attempting to delete hero image with ID: ${id}`);
     try {
       await db.delete(heroImages).where(eq(heroImages.id, id));
-      console.log(`DatabaseStorage: Successfully deleted hero image with ID: ${id}`);
+      console.log(`Successfully deleted hero image with ID: ${id}`);
     } catch (error) {
-      console.error(`DatabaseStorage: Error deleting hero image ${id}:`, error);
+      console.error(`Error deleting hero image ${id}:`, error);
       throw error;
     }
   }
@@ -2513,8 +2510,8 @@ export class MemStorage implements IStorage {
       const timestamp = Date.now();
       const croppedFilename = `${imageBasename}_manual_crop_${timestamp}${imageExt}`;
       const croppedImagePath = `/attached_assets/${croppedFilename}`;
-      const fullImagePath = path.join(process.cwd(), 'attached_assets', imageFilename);
-      const fullCroppedPath = path.join(process.cwd(), 'attached_assets', croppedFilename);
+      const fullImagePath = path.join(this.attachedAssetsDir, imageFilename);
+      const fullCroppedPath = path.join(this.attachedAssetsDir, croppedFilename);
 
       console.log(`Creating manual crop for ${imageFilename} with area:`, cropArea);
 
@@ -3287,7 +3284,7 @@ export class DatabaseStorage implements IStorage {
         password: hashedPassword,
       })
       .returning();
-    
+
     // Return without password for security
     const { password, ...adminWithoutPassword } = adminUser;
     return adminWithoutPassword as AdminUser;
@@ -3298,9 +3295,9 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(adminUsers)
       .where(eq(adminUsers.username, username));
-    
+
     if (!admin) return null;
-    
+
     const { password, ...adminWithoutPassword } = admin;
     return adminWithoutPassword as AdminUser;
   }
@@ -3310,9 +3307,9 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(adminUsers)
       .where(eq(adminUsers.id, id));
-    
+
     if (!admin) return null;
-    
+
     const { password, ...adminWithoutPassword } = admin;
     return adminWithoutPassword as AdminUser;
   }
@@ -3322,12 +3319,12 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(adminUsers)
       .where(eq(adminUsers.username, username));
-    
+
     if (!admin) return null;
-    
+
     const isValid = await bcrypt.compare(password, admin.password);
     if (!isValid) return null;
-    
+
     const { password: _, ...adminWithoutPassword } = admin;
     return adminWithoutPassword as AdminUser;
   }
@@ -3389,7 +3386,7 @@ export class DatabaseStorage implements IStorage {
   async deleteSevaGroup(id: number): Promise<void> {
     // First delete all seva items associated with this group
     await db.delete(sevaItems).where(eq(sevaItems.groupId, id));
-    
+
     // Then delete the seva group
     await db.delete(sevaGroups).where(eq(sevaGroups.id, id));
   }
@@ -3469,34 +3466,34 @@ export class DatabaseStorage implements IStorage {
   async getAllStaffUsers(): Promise<any[]> { return []; }
   async updateStaffUser(): Promise<any> { throw new Error("Not implemented"); }
   async deleteStaffUser(): Promise<void> { }
-  
+
   async getAllSchedules(): Promise<any[]> { return []; }
   async createSchedule(): Promise<any> { throw new Error("Not implemented"); }
   async updateSchedule(): Promise<any> { throw new Error("Not implemented"); }
   async deleteSchedule(): Promise<void> { }
-  
+
   async getAllPrograms(): Promise<any[]> { return []; }
   async createProgram(): Promise<any> { throw new Error("Not implemented"); }
   async updateProgram(): Promise<any> { throw new Error("Not implemented"); }
   async deleteProgram(): Promise<void> { }
-  
+
   async getAllActivities(): Promise<any[]> { return []; }
   async createActivity(): Promise<any> { throw new Error("Not implemented"); }
   async updateActivity(): Promise<any> { throw new Error("Not implemented"); }
   async deleteActivity(): Promise<void> { }
-  
+
   async createContactMessage(): Promise<any> { throw new Error("Not implemented"); }
-  
+
   async getUserPreferences(): Promise<any | null> { return null; }
   async updateUserPreferences(): Promise<any> { throw new Error("Not implemented"); }
   async getPersonalizedContent(): Promise<any[]> { return []; }
   async trackUserJourney(): Promise<void> { }
-  
+
   async getUserOnboarding(): Promise<any | null> { return null; }
   async createUserOnboarding(): Promise<any> { throw new Error("Not implemented"); }
   async updateUserOnboarding(): Promise<any> { throw new Error("Not implemented"); }
   async completeUserOnboarding(): Promise<any> { throw new Error("Not implemented"); }
-  
+
   async createSurvey(): Promise<any> { throw new Error("Not implemented"); }
   async getSurvey(): Promise<any | null> { return null; }
   async getActiveSurveys(): Promise<any[]> { return []; }
@@ -3504,19 +3501,19 @@ export class DatabaseStorage implements IStorage {
   async createSurveyQuestion(): Promise<any> { throw new Error("Not implemented"); }
   async submitSurveyResponse(): Promise<any> { throw new Error("Not implemented"); }
   async getSurveyResponses(): Promise<any[]> { return []; }
-  
+
   async getAllFitnessPrograms(): Promise<any[]> { return []; }
   async getFitnessProgram(): Promise<any | null> { return null; }
   async createFitnessProgram(): Promise<any> { throw new Error("Not implemented"); }
   async updateFitnessProgram(): Promise<any> { throw new Error("Not implemented"); }
   async deleteFitnessProgram(): Promise<void> { }
-  
+
   async getFitnessPreferences(): Promise<any | null> { return null; }
   async updateFitnessPreferences(): Promise<any> { throw new Error("Not implemented"); }
-  
+
   async getFitnessRecommendations(): Promise<any[]> { return []; }
   async generateFitnessRecommendations(): Promise<any[]> { return []; }
-  
+
   async createSevaBooking(booking: InsertSevaBooking): Promise<SevaBooking> {
     const [newBooking] = await db.insert(sevaBookings).values({
       userId: booking.userId,
@@ -3531,18 +3528,18 @@ export class DatabaseStorage implements IStorage {
     }).returning();
     return newBooking;
   }
-  
+
   async getSevaBookingById(id: number): Promise<SevaBooking | null> {
     const [booking] = await db.select().from(sevaBookings).where(eq(sevaBookings.id, id));
     return booking || null;
   }
-  
+
   async getAllSevaBookings(): Promise<SevaBooking[]> {
     return await db.select().from(sevaBookings).orderBy(desc(sevaBookings.createdAt));
   }
-  
 
-  
+
+
   async updateSevaBooking(id: number, booking: Partial<InsertSevaBooking>): Promise<SevaBooking> {
     const [updated] = await db.update(sevaBookings)
       .set({
@@ -3554,22 +3551,22 @@ export class DatabaseStorage implements IStorage {
     if (!updated) throw new Error("Seva booking not found");
     return updated;
   }
-  
+
   async deleteSevaBooking(id: number): Promise<void> {
     await db.delete(sevaBookings).where(eq(sevaBookings.id, id));
   }
-  
+
   async createDonation(): Promise<any> { throw new Error("Not implemented"); }
   async getDonationById(): Promise<any | null> { return null; }
   async getAllDonations(): Promise<any[]> { return []; }
 
-  
+
   async createProject(): Promise<any> { throw new Error("Not implemented"); }
   async getProjectById(): Promise<any | null> { return null; }
   async getAllProjects(): Promise<any[]> { return []; }
   async updateProject(): Promise<any> { throw new Error("Not implemented"); }
   async deleteProject(): Promise<void> { }
-  
+
   async createGalleryItem(item: InsertGalleryItem, adminId: number): Promise<GalleryItem> {
     const [newItem] = await db
       .insert(gallery)
@@ -3636,31 +3633,31 @@ export class DatabaseStorage implements IStorage {
   async deleteVideoItem(id: number): Promise<void> {
     await db.delete(videos).where(eq(videos.id, id));
   }
-  
+
   async createEvent(): Promise<any> { throw new Error("Not implemented"); }
   async getEventById(): Promise<any | null> { return null; }
   async getAllEvents(): Promise<any[]> { return []; }
   async updateEvent(): Promise<any> { throw new Error("Not implemented"); }
   async deleteEvent(): Promise<void> { }
-  
+
   async createNotification(): Promise<any> { throw new Error("Not implemented"); }
   async getNotificationById(): Promise<any | null> { return null; }
   async getAllNotifications(): Promise<any[]> { return []; }
   async updateNotification(): Promise<any> { throw new Error("Not implemented"); }
   async deleteNotification(): Promise<void> { }
-  
+
   async createCalendarBlock(): Promise<any> { throw new Error("Not implemented"); }
   async getCalendarBlockById(): Promise<any | null> { return null; }
   async getAllCalendarBlocks(): Promise<any[]> { return []; }
   async updateCalendarBlock(): Promise<any> { throw new Error("Not implemented"); }
   async deleteCalendarBlock(): Promise<void> { }
-  
+
   async createYoutubeLink(): Promise<any> { throw new Error("Not implemented"); }
   async getYoutubeLinkById(): Promise<any | null> { return null; }
   async getAllYoutubeLinks(): Promise<any[]> { return []; }
   async updateYoutubeLink(): Promise<any> { throw new Error("Not implemented"); }
   async deleteYoutubeLink(): Promise<void> { }
-  
+
   // Hero Image Management - Database Implementation
   async createHeroImage(image: any, adminId: number): Promise<any> {
     const [newImage] = await db
@@ -3684,11 +3681,11 @@ export class DatabaseStorage implements IStorage {
 
   async getAllHeroImages(page?: string): Promise<any[]> {
     let query = db.select().from(heroImages);
-    
+
     if (page) {
       query = query.where(eq(heroImages.page, page));
     }
-    
+
     const images = await query.orderBy(desc(heroImages.createdAt));
     return images.map(image => ({
       ...image,
@@ -3699,16 +3696,16 @@ export class DatabaseStorage implements IStorage {
 
   async getHeroImagesByPage(page?: string): Promise<any[]> {
     console.log(`DatabaseStorage: Fetching hero images for page: "${page}"`);
-    
+
     try {
       // Always fetch all active images first
       const allActiveImages = await db.select()
         .from(heroImages)
         .where(eq(heroImages.isActive, true))
         .orderBy(heroImages.position);
-      
+
       console.log(`Total active hero images available: ${allActiveImages.length}`);
-      
+
       // If no page specified or requesting all pages, return all active images
       if (!page || page === 'all' || page === 'undefined') {
         console.log(`Returning all ${allActiveImages.length} active images`);
@@ -3718,18 +3715,18 @@ export class DatabaseStorage implements IStorage {
           updatedAt: image.updatedAt?.toISOString() || new Date().toISOString(),
         }));
       }
-      
+
       // Filter for specific page
       const pageSpecificImages = allActiveImages.filter(img => img.page === page);
       console.log(`Found ${pageSpecificImages.length} images for page "${page}"`);
-      
+
       // Always return page-specific images if they exist, otherwise return all active images
       const imagesToReturn = pageSpecificImages.length > 0 ? pageSpecificImages : allActiveImages;
-      
+
       if (pageSpecificImages.length === 0 && allActiveImages.length > 0) {
         console.log(`No page-specific images for "${page}", returning all ${allActiveImages.length} active images`);
       }
-      
+
       return imagesToReturn.map(image => ({
         ...image,
         createdAt: image.createdAt?.toISOString() || new Date().toISOString(),
@@ -3800,33 +3797,33 @@ export class DatabaseStorage implements IStorage {
       .from(heroImages);
     return (result[0]?.maxId || 0) + 1;
   }
-  
 
-  
+
+
   async createSpiritualActivityType(): Promise<any> { throw new Error("Not implemented"); }
   async getSpiritualActivityTypeById(): Promise<any | null> { return null; }
   async getAllSpiritualActivityTypes(): Promise<any[]> { return []; }
   async updateSpiritualActivityType(): Promise<any> { throw new Error("Not implemented"); }
   async deleteSpiritualActivityType(): Promise<void> { }
-  
+
   async createSpiritualActivity(): Promise<any> { throw new Error("Not implemented"); }
   async getSpiritualActivityById(): Promise<any | null> { return null; }
 
   async updateSpiritualActivity(): Promise<any> { throw new Error("Not implemented"); }
   async deleteSpiritualActivity(): Promise<void> { }
-  
+
   async logSpiritualActivity(): Promise<any> { throw new Error("Not implemented"); }
   async getSpiritualActivityLog(): Promise<any[]> { return []; }
   async updateSpiritualActivityLog(): Promise<any> { throw new Error("Not implemented"); }
   async deleteSpiritualActivityLog(): Promise<void> { }
-  
+
   async createSpiritualMilestone(): Promise<any> { throw new Error("Not implemented"); }
   async getSpiritualMilestoneById(): Promise<any | null> { return null; }
   async getAllSpiritualMilestones(): Promise<any[]> { return []; }
   async updateSpiritualMilestone(): Promise<any> { throw new Error("Not implemented"); }
   async deleteSpiritualMilestone(): Promise<void> { }
 
-  
+
   // LiveStream Management - Fall back to MemStorage implementation
   private memStorage = new MemStorage();
 
@@ -3849,7 +3846,7 @@ export class DatabaseStorage implements IStorage {
   async deleteLiveStreamSettings(id: number): Promise<void> {
     return await this.memStorage.deleteLiveStreamSettings(id);
   }
-  
+
   async createLiveStreamChannel(channel: InsertLiveStreamChannel): Promise<LiveStreamChannel> {
     return await this.memStorage.createLiveStreamChannel(channel);
   }
@@ -3869,7 +3866,7 @@ export class DatabaseStorage implements IStorage {
   async deleteLiveStreamChannel(id: number): Promise<void> {
     return await this.memStorage.deleteLiveStreamChannel(id);
   }
-  
+
   async createLiveStreamSchedule(schedule: InsertLiveStreamSchedule): Promise<LiveStreamSchedule> {
     return await this.memStorage.createLiveStreamSchedule(schedule);
   }
@@ -3889,7 +3886,7 @@ export class DatabaseStorage implements IStorage {
   async deleteLiveStreamSchedule(id: number): Promise<void> {
     return await this.memStorage.deleteLiveStreamSchedule(id);
   }
-  
+
   async createLiveStreamDeity(deity: InsertLiveStreamDeity): Promise<LiveStreamDeity> {
     return await this.memStorage.createLiveStreamDeity(deity);
   }
@@ -3909,7 +3906,7 @@ export class DatabaseStorage implements IStorage {
   async deleteLiveStreamDeity(id: number): Promise<void> {
     return await this.memStorage.deleteLiveStreamDeity(id);
   }
-  
+
   // Badge System Management - Database Implementation
   async getAllBadgeTypes(): Promise<BadgeType[]> {
     return await db.select().from(badgeTypes).where(eq(badgeTypes.isActive, true));
@@ -4073,12 +4070,12 @@ export class DatabaseStorage implements IStorage {
   async resetDefaultAdminPassword(): Promise<any | null> { return null; }
 }
 
-// Initialize only essential admin user - no sample data
+// Initialize essential admin user - no sample data
 async function initializeBasicAdminIfNeeded() {
   try {
     // Check if admin already exists
     const existingAdmin = await db.select().from(adminUsers).where(eq(adminUsers.username, "admin"));
-    
+
     if (existingAdmin.length === 0) {
       // Create default admin
       const hashedPassword = await bcrypt.hash("password", 10);
