@@ -301,26 +301,30 @@ export function setupAuth(app: Express) {
         const { sendEmail, generatePasswordResetEmail } = require('./services/email');
         const { html, text } = generatePasswordResetEmail(resetLink, email);
         
-        await sendEmail({
+        const emailSent = await sendEmail({
           to: email,
           subject: '🕉️ Temple Management - Password Reset Request',
           html,
           text
         });
 
-        console.log(`Password reset email sent to ${email}`);
-        res.json({ 
-          message: "Password reset instructions have been sent to your email address. Please check your inbox."
-        });
+        if (emailSent) {
+          console.log(`Password reset email sent to ${email}`);
+          res.json({ 
+            message: "Password reset instructions have been sent to your email address. Please check your inbox."
+          });
+        } else {
+          throw new Error("Email service returned false");
+        }
       } catch (emailError) {
         console.error("Failed to send email:", emailError);
         
         // Fallback to development mode if email fails
         console.log(`🔗 Fallback Password Reset Link: ${resetLink}`);
         res.json({ 
-          message: "Password reset instructions have been prepared.",
+          message: "Password reset instructions have been prepared. Email service is currently unavailable.",
           resetLink: resetLink,
-          developmentNote: "Email service unavailable - use the link above to reset your password."
+          developmentNote: "Use the link above to reset your password."
         });
       }
     } catch (error) {
