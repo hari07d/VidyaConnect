@@ -31,7 +31,6 @@ import { SurveyModal } from "@/components/feedback/SurveyModal";
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import OnlinePujaBookingPage from "@/pages/OnlinePujaBookingPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
-import SevaHistoryPage from "@/pages/SevaHistoryPage";
 import DonationPage from "@/pages/DonationPage";
 import LiveStreamPage from "@/pages/LiveStreamPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
@@ -317,7 +316,6 @@ function Router() {
                   <Route path="/seva-booking/:id">
                     {(params) => <SevaBookingPage sevaItemId={Number(params.id)} />}
                   </Route>
-                  <Route path="/seva-history" component={SevaHistoryPage} />
                   <Route path="/donations" component={DonationPage} />
                   <Route path="/live-stream" component={LiveStreamPage} />
                   <Route path="/gallery" component={GalleryPage} />
