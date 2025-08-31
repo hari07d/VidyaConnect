@@ -257,6 +257,10 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     bookEvents: 'Book Events',
     paymentHistory: 'Payment History',
     downloads: 'Downloads',
+    specialOccasionSevas: 'Special Occasion Sevas',
+    vedicChantingSevas: 'Vedic Chanting Sevas', 
+    foodOfferingSevas: 'Food Offering Sevas',
+    dailyPujaSevas: 'Daily Pooja Seva',
     
     // Temple Statistics
     templeStatistics: 'Temple Statistics',
@@ -407,6 +411,10 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     bookEvents: 'ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಬುಕ್ ಮಾಡಿ',
     paymentHistory: 'ಪಾವತಿ ಇತಿಹಾಸ',
     downloads: 'ಡೌನ್‌ಲೋಡ್‌ಗಳು',
+    specialOccasionSevas: 'ವಿಶೇಷ ಸಂದರ್ಭಗಳ ಸೇವೆಗಳು',
+    vedicChantingSevas: 'ವೈದಿಕ ಪಠಣ ಸೇವೆಗಳು',
+    foodOfferingSevas: 'ಅನ್ನ ಅರ್ಪಣೆ ಸೇವೆಗಳು',
+    dailyPujaSevas: 'ದೈನಂದಿನ ಪೂಜಾ ಸೇವೆ',
     
     // Temple Statistics
     templeStatistics: 'ದೇವಾಲಯದ ಅಂಕಿಅಂಶಗಳು',
@@ -550,6 +558,10 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     bookEvents: 'కార్యక్రమాలను బుక్ చేయండి',
     paymentHistory: 'చెల్లింపు చరిత్ర',
     downloads: 'డౌన్‌లోడ్‌లు',
+    specialOccasionSevas: 'ప్రత్యేక సందర్భాల సేవలు',
+    vedicChantingSevas: 'వేద పఠన సేవలు',
+    foodOfferingSevas: 'అన్న నైవేద్య సేవలు',
+    dailyPujaSevas: 'రోజువారీ పూజా సేవ',
     
     // Temple Statistics
     templeStatistics: 'దేవాలయ గణాంకాలు',
@@ -663,6 +675,10 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     bookEvents: 'நிகழ்வுகளை பதிவு செய்யவும்',
     paymentHistory: 'பணம் செலுத்திய வரலாறு',
     downloads: 'பதிவிறக்கங்கள்',
+    specialOccasionSevas: 'சிறப்பு சந்தர்ப்பங்களின் சேவைகள்',
+    vedicChantingSevas: 'வேத ஓதுதல் சேவைகள்',
+    foodOfferingSevas: 'அன்ன நைவேத்திய சேவைகள்',
+    dailyPujaSevas: 'தினசரி பூஜை சேவை',
     
     // Temple Statistics
     templeStatistics: 'கோயில் புள்ளிவிவரங்கள்',
@@ -776,6 +792,10 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     bookEvents: 'कार्यक्रम बुक करें',
     paymentHistory: 'भुगतान इतिहास',
     downloads: 'डाउनलोड',
+    specialOccasionSevas: 'विशेष अवसरों की सेवाएं',
+    vedicChantingSevas: 'वैदिक मंत्र जाप सेवाएं',
+    foodOfferingSevas: 'अन्न नैवेद्य सेवाएं',
+    dailyPujaSevas: 'दैनिक पूजा सेवा',
     
     // Temple Statistics
     templeStatistics: 'मंदिर आंकड़े',
@@ -889,6 +909,10 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     bookEvents: 'कार्यक्रमान् आरक्षयतु',
     paymentHistory: 'भुगतान-इतिहासः',
     downloads: 'अवतारणानि',
+    specialOccasionSevas: 'विशेषदिनानि',
+    vedicChantingSevas: 'वेदाध्यनम्',
+    foodOfferingSevas: 'अन्नदानम्',
+    dailyPujaSevas: 'दैनिक पूजा सेवा',
     
     // Temple Statistics
     templeStatistics: 'देवालय-सांख्यिकी',
