@@ -631,15 +631,6 @@ export default function EnhancedAuthPage() {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                             <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
                               <div className="flex items-center gap-2 text-gray-700">
-                                <Fingerprint className="h-4 w-4 text-orange-600" />
-                                <span>Fingerprint & Face ID</span>
-                              </div>
-                              <div className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                                Available
-                              </div>
-                            </div>
-                            <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
-                              <div className="flex items-center gap-2 text-gray-700">
                                 <Smartphone className="h-4 w-4 text-orange-600" />
                                 <span>Touch-optimized UI</span>
                               </div>
