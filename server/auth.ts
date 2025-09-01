@@ -4,9 +4,12 @@ import { Express } from "express";
 import session from "express-session";
 import * as bcrypt from "bcryptjs";
 import { storage } from "./storage";
+import { otpService } from "./services/otpService";
 import MemoryStore from "memorystore";
 import pgSession from "connect-pg-simple";
 import { pool } from "./db";
+import { userLoginSchema, otpRequestSchema, otpVerifySchema, insertUserSchema } from "@shared/schema";
+import type { UserLogin, OtpRequest, OtpVerify, InsertUser } from "@shared/schema";
 
 const MemoryStoreSession = MemoryStore(session);
 const PostgreSQLStore = pgSession(session);
@@ -183,28 +186,39 @@ export function setupAuth(app: Express) {
   // User Authentication for Seva App (separate from admin)
   app.post("/api/users/register", async (req, res) => {
     try {
-      const { email, password, name, mobileNumber } = req.body;
-      
-      // Check if user already exists
-      const existingUser = await storage.getUserByEmail(email);
-      if (existingUser) {
-        return res.status(400).json({ message: "User already exists with this email" });
+      // Validate request body
+      const validationResult = insertUserSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: validationResult.error.errors 
+        });
       }
 
-      // Hash password
-      const hashedPassword = await bcrypt.hash(password, 10);
+      const userData = validationResult.data;
+      const identifier = userData.email || userData.mobileNumber!;
+      console.log("User registration attempt:", identifier);
 
-      // Create user
-      const user = await storage.createUser({
-        email,
-        password: hashedPassword,
-        name,
-        mobileNumber,
-      });
+      // Check if user already exists
+      const existingUser = await storage.getUserByIdentifier(identifier);
+      if (existingUser) {
+        console.log("User registration failed - user exists:", identifier);
+        return res.status(400).json({ message: "User already exists" });
+      }
+
+      // Create new user
+      const newUser = await storage.createUser(userData);
+
+      // Set user session
+      req.session.user = {
+        id: newUser.id,
+        email: newUser.email,
+        name: newUser.name
+      };
 
       // Remove password from response
-      const { password: _, ...userResponse } = user;
-      console.log("User registered successfully:", email);
+      const { password: _, ...userResponse } = newUser;
+      console.log("User registration successful:", identifier);
       res.status(201).json(userResponse);
     } catch (error) {
       console.error("User registration error:", error);
@@ -212,19 +226,38 @@ export function setupAuth(app: Express) {
     }
   });
 
+  // Enhanced login - supports both password and prepares for OTP
   app.post("/api/users/login", async (req, res) => {
     try {
-      const { email, password } = req.body;
-      console.log("User login attempt:", email);
-
-      if (!email || !password) {
-        return res.status(400).json({ message: "Email and password are required" });
+      // Validate request body
+      const validationResult = userLoginSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: validationResult.error.errors 
+        });
       }
 
-      const user = await storage.verifyUser(email, password);
+      const { identifier, password, loginMethod } = validationResult.data;
+      console.log("User login attempt:", identifier, "method:", loginMethod);
+
+      let user = null;
+
+      if (loginMethod === "password") {
+        // Password-based login
+        if (!password) {
+          return res.status(400).json({ message: "Password is required for password login" });
+        }
+        user = await storage.verifyUserByIdentifier(identifier, password);
+      } else {
+        // This endpoint doesn't handle OTP verification directly
+        // OTP verification is handled by separate endpoint
+        return res.status(400).json({ message: "Use /api/users/verify-otp for OTP login" });
+      }
+
       if (!user) {
-        console.log("User login failed:", email);
-        return res.status(401).json({ message: "Invalid email or password" });
+        console.log("User login failed:", identifier);
+        return res.status(401).json({ message: "Invalid credentials" });
       }
 
       // Update last login
@@ -239,11 +272,115 @@ export function setupAuth(app: Express) {
 
       // Remove password from response
       const { password: _, ...userResponse } = user;
-      console.log("User login successful:", email);
+      console.log("User login successful:", identifier);
       res.json(userResponse);
     } catch (error) {
       console.error("User login error:", error);
       res.status(500).json({ message: "Failed to login user" });
+    }
+  });
+
+  // Request OTP for login/registration
+  app.post("/api/users/request-otp", async (req, res) => {
+    try {
+      // Validate request body
+      const validationResult = otpRequestSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const { identifier, type } = validationResult.data;
+      console.log("OTP request:", identifier, "type:", type);
+
+      // Validate identifier format
+      const validation = otpService.validateIdentifier(identifier);
+      if (!validation.isValid) {
+        return res.status(400).json({ message: "Invalid email or phone number format" });
+      }
+
+      // For registration, check if user doesn't exist
+      if (type === "register") {
+        const existingUser = await storage.getUserByIdentifier(identifier);
+        if (existingUser) {
+          return res.status(400).json({ message: "User already exists" });
+        }
+      }
+
+      // For login/reset, check if user exists
+      if (type === "login" || type === "reset") {
+        const existingUser = await storage.getUserByIdentifier(identifier);
+        if (!existingUser) {
+          return res.status(404).json({ message: "User not found" });
+        }
+      }
+
+      // Generate and send OTP
+      const otp = await otpService.createOtp(identifier, type);
+      const otpSent = await otpService.sendOtp(identifier, otp, type);
+
+      if (otpSent) {
+        console.log("OTP sent successfully to:", identifier);
+        res.json({ 
+          message: `OTP has been sent to your ${validation.type}`,
+          identifierType: validation.type 
+        });
+      } else {
+        console.error("Failed to send OTP to:", identifier);
+        res.status(500).json({ message: "Failed to send OTP" });
+      }
+    } catch (error) {
+      console.error("OTP request error:", error);
+      res.status(500).json({ message: "Failed to process OTP request" });
+    }
+  });
+
+  // Verify OTP and complete authentication
+  app.post("/api/users/verify-otp", async (req, res) => {
+    try {
+      // Validate request body
+      const validationResult = otpVerifySchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const { identifier, otp, type } = validationResult.data;
+      console.log("OTP verification:", identifier, "type:", type);
+
+      // Verify OTP
+      const isValid = await otpService.verifyOtp(identifier, otp, type);
+      if (!isValid) {
+        return res.status(401).json({ message: "Invalid or expired OTP" });
+      }
+
+      // Get user
+      const user = await storage.getUserByIdentifier(identifier);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Update last login
+      await storage.updateUserLastLogin(user.id);
+
+      // Set user session
+      req.session.user = {
+        id: user.id,
+        email: user.email,
+        name: user.name
+      };
+
+      // Remove password from response
+      const { password: _, ...userResponse } = user;
+      console.log("OTP verification successful:", identifier);
+      res.json(userResponse);
+    } catch (error) {
+      console.error("OTP verification error:", error);
+      res.status(500).json({ message: "Failed to verify OTP" });
     }
   });
 

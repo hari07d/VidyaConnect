@@ -14,15 +14,27 @@ export interface User {
 }
 
 export interface UserLogin {
-  email: string;
-  password: string;
+  identifier: string; // email or phone
+  password?: string;
+  loginMethod: 'password' | 'otp';
 }
 
 export interface UserRegistration {
-  email: string;
-  password: string;
+  email?: string;
+  password?: string;
   name: string;
   mobileNumber?: string;
+}
+
+export interface OtpRequest {
+  identifier: string; // email or phone
+  type: 'login' | 'register' | 'reset';
+}
+
+export interface OtpVerify {
+  identifier: string; // email or phone
+  otp: string;
+  type: 'login' | 'register' | 'reset';
 }
 
 export function useUserAuth() {
@@ -79,6 +91,44 @@ export function useUserAuth() {
 
     // Store user data in localStorage for persistence
     localStorage.setItem("temple_user", JSON.stringify(user));
+  };
+
+  const requestOtp = async (otpRequest: OtpRequest): Promise<{ message: string; identifierType: string }> => {
+    const response = await fetch("/api/users/request-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(otpRequest),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "Failed to request OTP");
+    }
+
+    return await response.json();
+  };
+
+  const verifyOtp = async (otpVerify: OtpVerify) => {
+    const response = await fetch("/api/users/verify-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(otpVerify),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "OTP verification failed");
+    }
+
+    const user = await response.json();
+    setUser(user);
+    setIsAuthenticated(true);
+
+    // Store user data in localStorage for persistence
+    localStorage.setItem("temple_user", JSON.stringify(user));
+    return user;
   };
 
   const logout = async () => {
@@ -152,5 +202,7 @@ export function useUserAuth() {
     getUserProfile,
     forgotPassword,
     resetPassword,
+    requestOtp,
+    verifyOtp,
   };
 }

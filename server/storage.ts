@@ -123,8 +123,11 @@ export interface IStorage {
   // User Authentication for Seva App (separate from admin)
   createUser(user: InsertUser): Promise<User>;
   getUserByEmail(email: string): Promise<User | null>;
+  getUserByPhone(phone: string): Promise<User | null>;
+  getUserByIdentifier(identifier: string): Promise<User | null>;
   getUserById(id: number): Promise<User | null>;
   verifyUser(email: string, password: string): Promise<User | null>;
+  verifyUserByIdentifier(identifier: string, password?: string): Promise<User | null>;
   updateUserLastLogin(id: number): Promise<void>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, updates: Partial<User>): Promise<User>;
@@ -3409,13 +3412,16 @@ export class DatabaseStorage implements IStorage {
 
   // User Authentication for Seva App (separate from admin) - Database Implementation
   async createUser(user: InsertUser): Promise<User> {
-    const hashedPassword = await bcrypt.hash(user.password, 10);
+    const userData: any = { ...user };
+    
+    // Hash password if provided
+    if (user.password) {
+      userData.password = await bcrypt.hash(user.password, 10);
+    }
+    
     const [newUser] = await db
       .insert(users)
-      .values({
-        ...user,
-        password: hashedPassword,
-      })
+      .values(userData)
       .returning();
     return newUser;
   }
@@ -3438,6 +3444,28 @@ export class DatabaseStorage implements IStorage {
     return user || null;
   }
 
+  async getUserByPhone(phone: string): Promise<User | null> {
+    console.log("DatabaseStorage: Searching for user with phone:", phone);
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.mobileNumber, phone));
+    console.log("DatabaseStorage: Found user:", user ? { id: user.id, phone: user.mobileNumber, name: user.name } : null);
+    return user || null;
+  }
+
+  async getUserByIdentifier(identifier: string): Promise<User | null> {
+    console.log("DatabaseStorage: Searching for user with identifier:", identifier);
+    
+    // Try email first
+    const emailUser = await this.getUserByEmail(identifier);
+    if (emailUser) return emailUser;
+    
+    // Try phone number
+    const phoneUser = await this.getUserByPhone(identifier);
+    return phoneUser;
+  }
+
   async verifyUser(email: string, password: string): Promise<User | null> {
     console.log("DatabaseStorage: Verifying user with email:", email);
     const user = await this.getUserByEmail(email);
@@ -3446,8 +3474,39 @@ export class DatabaseStorage implements IStorage {
       return null;
     }
 
+    return this.verifyUserPassword(user, password);
+  }
+
+  async verifyUserByIdentifier(identifier: string, password?: string): Promise<User | null> {
+    console.log("DatabaseStorage: Verifying user with identifier:", identifier);
+    const user = await this.getUserByIdentifier(identifier);
+    if (!user) {
+      console.log("DatabaseStorage: User not found:", identifier);
+      return null;
+    }
+
+    // If password is provided, verify it
+    if (password) {
+      return this.verifyUserPassword(user, password);
+    }
+
+    // For OTP login, just return the user if active
     if (!user.isActive) {
-      console.log("DatabaseStorage: User account is inactive:", email);
+      console.log("DatabaseStorage: User account is inactive:", identifier);
+      return null;
+    }
+
+    return user;
+  }
+
+  private async verifyUserPassword(user: User, password: string): Promise<User | null> {
+    if (!user.isActive) {
+      console.log("DatabaseStorage: User account is inactive:", user.email || user.mobileNumber);
+      return null;
+    }
+
+    if (!user.password) {
+      console.log("DatabaseStorage: User has no password set");
       return null;
     }
 

@@ -117,6 +117,42 @@ A sophisticated animated welcome screen that greets first-time visitors with spi
 - **Progressive Revelation**: Elements appear in sequence over 3+ seconds
 - **Intuitive Interaction**: Single-click entry with clear call-to-action
 
+## Enhanced Authentication System
+
+**Status**: ✅ Completed (September 2025)
+
+A comprehensive flexible authentication system supporting multiple login methods:
+
+### Core Features
+- **Flexible Login Options**: Users can authenticate using either email address or phone number
+- **Dual Authentication Methods**: Support for both password-based and OTP (One-Time Password) authentication
+- **Enhanced User Registration**: Optional email/phone fields with password or OTP verification
+- **Secure OTP Management**: Time-limited OTPs with configurable expiry, attempt limits, and cleanup
+- **Multi-Channel OTP Delivery**: Placeholder system supporting both SMS and email OTP delivery
+
+### Database Schema
+- **Enhanced Users Table**: Modified to support optional email/phone with mobile verification fields
+- **OTP Verification Table**: Dedicated table for OTP management with expiry, attempts, and usage tracking
+- **Flexible Validation**: Schema supports users with only email, only phone, or both contact methods
+
+### API Endpoints
+- `POST /api/users/register` - Enhanced registration supporting flexible contact methods
+- `POST /api/users/login` - Enhanced login with password/OTP method selection
+- `POST /api/users/request-otp` - OTP generation and delivery for login/register/reset
+- `POST /api/users/verify-otp` - OTP verification and authentication completion
+
+### Frontend Components
+- **EnhancedAuthPage**: Comprehensive authentication interface with tabbed login/registration
+- **OTP Verification Flow**: Step-by-step OTP entry and verification interface
+- **Updated Auth Hook**: Enhanced useUserAuth with OTP request/verification methods
+- **Flexible Form Validation**: Dynamic validation based on selected authentication method
+
+### Security Features
+- **Rate Limiting**: Maximum OTP attempts (3) and automatic cleanup of expired OTPs
+- **Time-Limited OTPs**: 10-minute expiry window for all OTP codes
+- **Format Validation**: Automatic detection and validation of email vs phone number formats
+- **Session Management**: Secure session handling for both password and OTP-based authentication
+
 ## Mobile Gesture-Based Navigation System
 
 **Status**: ✅ Completed (January 2025)

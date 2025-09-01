@@ -32,15 +32,30 @@ export interface AdminUserInterface {
 // User Authentication for Seva App (separate from admin)
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  email: varchar("email", { length: 255 }).notNull().unique(),
-  password: varchar("password", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }).unique(),
+  password: varchar("password", { length: 255 }),
   name: text("name").notNull(),
-  mobileNumber: varchar("mobile_number", { length: 15 }),
+  mobileNumber: varchar("mobile_number", { length: 15 }).unique(),
   isEmailVerified: boolean("is_email_verified").default(false),
+  isMobileVerified: boolean("is_mobile_verified").default(false),
   isActive: boolean("is_active").default(true),
   lastLogin: timestamp("last_login"),
+  resetToken: varchar("reset_token", { length: 255 }),
+  resetTokenExpiry: timestamp("reset_token_expiry"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// OTP verification table
+export const otpVerification = pgTable("otp_verification", {
+  id: serial("id").primaryKey(),
+  identifier: varchar("identifier", { length: 255 }).notNull(), // email or phone
+  otp: varchar("otp", { length: 6 }).notNull(),
+  type: varchar("type", { length: 20 }).notNull(), // 'login', 'register', 'reset'
+  attempts: integer("attempts").default(0),
+  isUsed: boolean("is_used").default(false),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 // User schemas for seva app
@@ -50,20 +65,49 @@ export const insertUserSchema = createInsertSchema(users).pick({
   name: true,
   mobileNumber: true,
 }).extend({
-  email: z.string().email("Please enter a valid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().email("Please enter a valid email address").optional(),
+  password: z.string().min(6, "Password must be at least 6 characters").optional(),
   name: z.string().min(2, "Name must be at least 2 characters"),
-  mobileNumber: z.string().optional(),
+  mobileNumber: z.string().regex(/^[+]?[0-9]{10,15}$/, "Please enter a valid mobile number").optional(),
+}).refine((data) => data.email || data.mobileNumber, {
+  message: "Either email or mobile number is required",
+  path: ["email"],
 });
 
+// Flexible login schema
 export const userLoginSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
-  password: z.string().min(1, "Password is required"),
+  identifier: z.string().min(1, "Email or mobile number is required"),
+  password: z.string().optional(),
+  loginMethod: z.enum(["password", "otp"]).default("password"),
+}).refine((data) => {
+  if (data.loginMethod === "password" && !data.password) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Password is required for password login",
+  path: ["password"],
+});
+
+// OTP schemas
+export const otpRequestSchema = z.object({
+  identifier: z.string().min(1, "Email or mobile number is required"),
+  type: z.enum(["login", "register", "reset"]).default("login"),
+});
+
+export const otpVerifySchema = z.object({
+  identifier: z.string().min(1, "Email or mobile number is required"),
+  otp: z.string().length(6, "OTP must be 6 digits"),
+  type: z.enum(["login", "register", "reset"]).default("login"),
 });
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UserLogin = z.infer<typeof userLoginSchema>;
+export type OtpVerification = typeof otpVerification.$inferSelect;
+export type InsertOtpVerification = typeof otpVerification.$inferInsert;
+export type OtpRequest = z.infer<typeof otpRequestSchema>;
+export type OtpVerify = z.infer<typeof otpVerifySchema>;
 
 // Existing tables with additional timestamps and admin tracking
 export const templeSchedules = pgTable("temple_schedules", {
