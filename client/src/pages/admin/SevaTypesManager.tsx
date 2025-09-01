@@ -1,0 +1,681 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { Plus, Edit2, Trash2, Crown, BookOpen, Wheat } from "lucide-react";
+
+// Types
+interface SevaType {
+  id: number;
+  name: string;
+  description: string;
+  category: "special_occasion" | "vedic_chanting" | "annadana";
+  price: number;
+  duration: string;
+  isActive: boolean;
+  requirements?: string;
+  benefits?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Form schema
+const sevaTypeSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  description: z.string().min(1, "Description is required"),
+  category: z.enum(["special_occasion", "vedic_chanting", "annadana"]),
+  price: z.number().min(0, "Price must be positive"),
+  duration: z.string().min(1, "Duration is required"),
+  requirements: z.string().optional(),
+  benefits: z.string().optional(),
+});
+
+type SevaTypeForm = z.infer<typeof sevaTypeSchema>;
+
+const categoryIcons = {
+  special_occasion: Crown,
+  vedic_chanting: BookOpen,
+  annadana: Wheat,
+};
+
+const categoryLabels = {
+  special_occasion: "Special Occasion Sevas",
+  vedic_chanting: "Vedic Chanting Sevas",
+  annadana: "Annadana Seva",
+};
+
+const categoryColors = {
+  special_occasion: "bg-purple-100 text-purple-800",
+  vedic_chanting: "bg-blue-100 text-blue-800",
+  annadana: "bg-orange-100 text-orange-800",
+};
+
+export default function SevaTypesManager() {
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [selectedSeva, setSelectedSeva] = useState<SevaType | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch seva types
+  const { data: sevaTypes = [], isLoading } = useQuery<SevaType[]>({
+    queryKey: ["/api/seva-types"],
+  });
+
+  // Filter seva types by category
+  const filteredSevaTypes = sevaTypes.filter(seva => 
+    categoryFilter === "all" || seva.category === categoryFilter
+  );
+
+  // Create form
+  const createForm = useForm<SevaTypeForm>({
+    resolver: zodResolver(sevaTypeSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      category: "special_occasion",
+      price: 0,
+      duration: "",
+      requirements: "",
+      benefits: "",
+    },
+  });
+
+  // Edit form
+  const editForm = useForm<SevaTypeForm>({
+    resolver: zodResolver(sevaTypeSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      category: "special_occasion",
+      price: 0,
+      duration: "",
+      requirements: "",
+      benefits: "",
+    },
+  });
+
+  // Create mutation
+  const createMutation = useMutation({
+    mutationFn: async (data: SevaTypeForm) => {
+      const res = await apiRequest("POST", "/api/admin/seva-types", data);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to create seva type");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });
+      toast({
+        title: "Success",
+        description: "Seva type created successfully",
+      });
+      setIsCreateOpen(false);
+      createForm.reset();
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message,
+      });
+    },
+  });
+
+  // Update mutation
+  const updateMutation = useMutation({
+    mutationFn: async (data: SevaTypeForm & { id: number }) => {
+      const res = await apiRequest("PUT", `/api/admin/seva-types/${data.id}`, data);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to update seva type");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });
+      toast({
+        title: "Success",
+        description: "Seva type updated successfully",
+      });
+      setIsEditOpen(false);
+      setSelectedSeva(null);
+      editForm.reset();
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message,
+      });
+    },
+  });
+
+  // Delete mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("DELETE", `/api/admin/seva-types/${id}`);
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to delete seva type");
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });
+      toast({
+        title: "Success",
+        description: "Seva type deleted successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message,
+      });
+    },
+  });
+
+  // Toggle active status
+  const toggleActiveMutation = useMutation({
+    mutationFn: async ({ id, isActive }: { id: number; isActive: boolean }) => {
+      const res = await apiRequest("PUT", `/api/admin/seva-types/${id}/toggle`, { isActive });
+      if (!res.ok) {
+        const error = await res.text();
+        throw new Error(error || "Failed to toggle seva type status");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });
+      toast({
+        title: "Success",
+        description: "Seva type status updated successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message,
+      });
+    },
+  });
+
+  const handleCreate = (data: SevaTypeForm) => {
+    createMutation.mutate(data);
+  };
+
+  const handleEdit = (seva: SevaType) => {
+    setSelectedSeva(seva);
+    editForm.setValue("name", seva.name);
+    editForm.setValue("description", seva.description);
+    editForm.setValue("category", seva.category);
+    editForm.setValue("price", seva.price);
+    editForm.setValue("duration", seva.duration);
+    editForm.setValue("requirements", seva.requirements || "");
+    editForm.setValue("benefits", seva.benefits || "");
+    setIsEditOpen(true);
+  };
+
+  const handleUpdate = (data: SevaTypeForm) => {
+    if (selectedSeva) {
+      updateMutation.mutate({ ...data, id: selectedSeva.id });
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm("Are you sure you want to delete this seva type?")) {
+      deleteMutation.mutate(id);
+    }
+  };
+
+  const handleToggleActive = (id: number, isActive: boolean) => {
+    toggleActiveMutation.mutate({ id, isActive });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-48">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold">Seva Types Management</h1>
+          <p className="text-muted-foreground">
+            Manage Special Occasion Sevas, Vedic Chanting Sevas, and Annadana Seva
+          </p>
+        </div>
+        <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Seva Type
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Create New Seva Type</DialogTitle>
+              <DialogDescription>
+                Add a new seva type for temple services
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...createForm}>
+              <form onSubmit={createForm.handleSubmit(handleCreate)} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={createForm.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter seva name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={createForm.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <FormControl>
+                          <select {...field} className="w-full p-2 border rounded-md">
+                            <option value="special_occasion">Special Occasion Sevas</option>
+                            <option value="vedic_chanting">Vedic Chanting Sevas</option>
+                            <option value="annadana">Annadana Seva</option>
+                          </select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <FormField
+                  control={createForm.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter seva description" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={createForm.control}
+                    name="price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Price (₹)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            {...field}
+                            onChange={(e) => field.onChange(Number(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={createForm.control}
+                    name="duration"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Duration</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., 30 minutes" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <FormField
+                  control={createForm.control}
+                  name="requirements"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Requirements (Optional)</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter any requirements" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="benefits"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Benefits (Optional)</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter spiritual benefits" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsCreateOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={createMutation.isPending}>
+                    {createMutation.isPending ? "Creating..." : "Create"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Category Filters */}
+      <div className="flex gap-2 flex-wrap">
+        <Button
+          variant={categoryFilter === "all" ? "default" : "outline"}
+          size="sm"
+          onClick={() => setCategoryFilter("all")}
+        >
+          All Sevas ({sevaTypes.length})
+        </Button>
+        {Object.entries(categoryLabels).map(([key, label]) => {
+          const Icon = categoryIcons[key as keyof typeof categoryIcons];
+          const count = sevaTypes.filter(s => s.category === key).length;
+          return (
+            <Button
+              key={key}
+              variant={categoryFilter === key ? "default" : "outline"}
+              size="sm"
+              onClick={() => setCategoryFilter(key)}
+              className="flex items-center gap-1"
+            >
+              <Icon className="h-4 w-4" />
+              {label} ({count})
+            </Button>
+          );
+        })}
+      </div>
+
+      {/* Seva Types Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Seva Types</CardTitle>
+          <CardDescription>
+            Manage different types of sevas offered by the temple
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Duration</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredSevaTypes.map((seva) => {
+                const Icon = categoryIcons[seva.category];
+                return (
+                  <TableRow key={seva.id}>
+                    <TableCell>
+                      <div>
+                        <div className="font-medium">{seva.name}</div>
+                        <div className="text-sm text-muted-foreground line-clamp-2">
+                          {seva.description}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className={categoryColors[seva.category]}>
+                        <Icon className="h-3 w-3 mr-1" />
+                        {categoryLabels[seva.category]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>₹{seva.price}</TableCell>
+                    <TableCell>{seva.duration}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={seva.isActive}
+                          onCheckedChange={(checked) => handleToggleActive(seva.id, checked)}
+                          disabled={toggleActiveMutation.isPending}
+                        />
+                        <span className="text-sm">
+                          {seva.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEdit(seva)}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDelete(seva.id)}
+                          disabled={deleteMutation.isPending}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+              {filteredSevaTypes.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-8">
+                    No seva types found for the selected category
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Seva Type</DialogTitle>
+            <DialogDescription>
+              Update the seva type information
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...editForm}>
+            <form onSubmit={editForm.handleSubmit(handleUpdate)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={editForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter seva name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={editForm.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Category</FormLabel>
+                      <FormControl>
+                        <select {...field} className="w-full p-2 border rounded-md">
+                          <option value="special_occasion">Special Occasion Sevas</option>
+                          <option value="vedic_chanting">Vedic Chanting Sevas</option>
+                          <option value="annadana">Annadana Seva</option>
+                        </select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={editForm.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Enter seva description" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={editForm.control}
+                  name="price"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Price (₹)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          {...field}
+                          onChange={(e) => field.onChange(Number(e.target.value))}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={editForm.control}
+                  name="duration"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Duration</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., 30 minutes" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={editForm.control}
+                name="requirements"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Requirements (Optional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Enter any requirements" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editForm.control}
+                name="benefits"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Benefits (Optional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Enter spiritual benefits" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsEditOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={updateMutation.isPending}>
+                  {updateMutation.isPending ? "Updating..." : "Update"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

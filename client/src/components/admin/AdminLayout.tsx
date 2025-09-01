@@ -29,6 +29,7 @@ import {
   BookOpen,
   Loader2,
   Sparkles,
+  Crown,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -78,6 +79,12 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       icon: Package,
       label: "Seva Items",
       tourId: "seva-items",
+    },
+    {
+      href: "/admin/seva-types",
+      icon: Crown,
+      label: "Seva Types",
+      tourId: "seva-types",
     },
     {
       href: "/admin/seva-bookings",
