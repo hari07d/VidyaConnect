@@ -190,11 +190,15 @@ export class OtpService {
   async sendDualOtp(email: string | null, phone: string | null, otp: string, type: 'login' | 'register' | 'reset'): Promise<{ emailSent: boolean; smsSent: boolean }> {
     const results = { emailSent: false, smsSent: false };
 
+    console.log('\n' + '🌟'.repeat(30));
     console.log('🚀 DUAL OTP DELIVERY STARTING 🚀');
     console.log(`📧 Email: ${email || 'Not provided'}`);
     console.log(`📱 Phone: ${phone || 'Not provided'}`);
-    console.log(`🔑 OTP Code: ${otp}`);
-    console.log('='.repeat(50));
+    console.log('🌟'.repeat(30));
+    console.log('🔑 YOUR OTP CODE: ' + otp);
+    console.log('🌟'.repeat(30));
+    console.log('⏰ Valid for 10 minutes');
+    console.log('🌟'.repeat(30) + '\n');
 
     // Send to email if available
     if (email) {
@@ -217,7 +221,9 @@ export class OtpService {
     console.log('📊 DELIVERY SUMMARY:');
     console.log(`📧 Email: ${results.emailSent ? '✅ Sent' : '❌ Failed/Not sent'}`);
     console.log(`📱 SMS: ${results.smsSent ? '✅ Sent' : '❌ Failed/Not sent'}`);
-    console.log('='.repeat(50));
+    console.log('🌟'.repeat(30));
+    console.log('💡 FOR TESTING: Use OTP code ' + otp + ' in the app');
+    console.log('🌟'.repeat(30) + '\n');
 
     return results;
   }
