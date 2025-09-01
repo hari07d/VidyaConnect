@@ -64,6 +64,7 @@ import MobileOptimizedLayout from "@/components/mobile/MobileOptimizedLayout";
 import MobileGestureDemo from "@/components/mobile/MobileGestureDemo";
 import UserRegistrationPage from "@/pages/UserRegistrationPage";
 import UserLoginPage from "@/pages/UserLoginPage";
+import EnhancedAuthPage from "@/pages/EnhancedAuthPage";
 // Import the new pages
 import UserForgotPasswordPage from "@/pages/UserForgotPasswordPage";
 import UserResetPasswordPage from "@/pages/UserResetPasswordPage";
@@ -287,6 +288,7 @@ function Router() {
         {/* User Authentication Routes - These are outside the main layout */}
         <Route path="/users/register" component={UserRegistrationPage} />
         <Route path="/users/login" component={UserLoginPage} />
+        <Route path="/auth" component={EnhancedAuthPage} />
         <Route path="/users/forgot-password" component={UserForgotPasswordPage} />
         <Route path="/users/reset-password" component={UserResetPasswordPage} />
 
