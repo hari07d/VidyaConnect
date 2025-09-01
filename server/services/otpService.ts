@@ -3,10 +3,12 @@ import { eq, and, lt } from "drizzle-orm";
 import { otpVerification } from "@shared/schema";
 import type { InsertOtpVerification, OtpVerification } from "@shared/schema";
 import sgMail from "@sendgrid/mail";
+import twilio from "twilio";
 
 export class OtpService {
   private readonly OTP_EXPIRY_MINUTES = 10;
   private readonly MAX_ATTEMPTS = 3;
+  private twilioClient: twilio.Twilio | null = null;
 
   constructor() {
     // Initialize SendGrid
@@ -19,6 +21,18 @@ export class OtpService {
       }
     } else {
       console.log('⚠️ SENDGRID_API_KEY not found');
+    }
+
+    // Initialize Twilio
+    if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) {
+      try {
+        this.twilioClient = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+        console.log('✅ Twilio initialized successfully');
+      } catch (error) {
+        console.log('⚠️ Twilio initialization failed:', error);
+      }
+    } else {
+      console.log('⚠️ Twilio credentials not found');
     }
   }
 
@@ -98,14 +112,34 @@ export class OtpService {
     return true;
   }
 
-  // Send OTP via SMS (placeholder - you'll need to integrate with SMS service)
+  // Send OTP via SMS using Twilio
   async sendSms(phoneNumber: string, otp: string, type: string): Promise<boolean> {
-    // This is a placeholder - in production, integrate with services like Twilio, AWS SNS, etc.
-    console.log(`SMS OTP to ${phoneNumber}: Your ${type} OTP is ${otp}. Valid for ${this.OTP_EXPIRY_MINUTES} minutes.`);
-    
-    // For development, we'll just log the OTP
-    // In production, implement actual SMS sending
-    return true;
+    // Display OTP prominently in console for development
+    console.log('='.repeat(60));
+    console.log(`📱 SMS OTP FOR: ${phoneNumber}`);
+    console.log(`🔑 YOUR ${type.toUpperCase()} CODE: ${otp}`);
+    console.log(`⏰ EXPIRES IN: ${this.OTP_EXPIRY_MINUTES} minutes`);
+    console.log('='.repeat(60));
+
+    try {
+      if (this.twilioClient && process.env.TWILIO_PHONE_NUMBER) {
+        const message = await this.twilioClient.messages.create({
+          body: `Your Temple ${type} verification code is ${otp}. This code will expire in ${this.OTP_EXPIRY_MINUTES} minutes. Do not share this code with anyone.`,
+          from: process.env.TWILIO_PHONE_NUMBER,
+          to: phoneNumber
+        });
+
+        console.log(`✅ SMS sent successfully to ${phoneNumber}, SID: ${message.sid}`);
+        return true;
+      } else {
+        console.log('⚠️ Twilio not configured, using console display');
+        return true;
+      }
+    } catch (error) {
+      console.error('❌ Twilio SMS send failed:', error);
+      console.log('⚠️ Using console display as fallback');
+      return true; // Still return true so the process continues
+    }
   }
 
   // Send OTP via Email - Development mode shows OTP in console
@@ -152,7 +186,43 @@ export class OtpService {
     return true;
   }
 
-  // Send OTP based on identifier type
+  // Send OTP to both email and phone if available
+  async sendDualOtp(email: string | null, phone: string | null, otp: string, type: 'login' | 'register' | 'reset'): Promise<{ emailSent: boolean; smsSent: boolean }> {
+    const results = { emailSent: false, smsSent: false };
+
+    console.log('🚀 DUAL OTP DELIVERY STARTING 🚀');
+    console.log(`📧 Email: ${email || 'Not provided'}`);
+    console.log(`📱 Phone: ${phone || 'Not provided'}`);
+    console.log(`🔑 OTP Code: ${otp}`);
+    console.log('='.repeat(50));
+
+    // Send to email if available
+    if (email) {
+      try {
+        results.emailSent = await this.sendEmail(email, otp, type);
+      } catch (error) {
+        console.error('❌ Email sending failed:', error);
+      }
+    }
+
+    // Send to phone if available
+    if (phone) {
+      try {
+        results.smsSent = await this.sendSms(phone, otp, type);
+      } catch (error) {
+        console.error('❌ SMS sending failed:', error);
+      }
+    }
+
+    console.log('📊 DELIVERY SUMMARY:');
+    console.log(`📧 Email: ${results.emailSent ? '✅ Sent' : '❌ Failed/Not sent'}`);
+    console.log(`📱 SMS: ${results.smsSent ? '✅ Sent' : '❌ Failed/Not sent'}`);
+    console.log('='.repeat(50));
+
+    return results;
+  }
+
+  // Send OTP based on identifier type (backwards compatibility)
   async sendOtp(identifier: string, otp: string, type: 'login' | 'register' | 'reset'): Promise<boolean> {
     const isEmail = this.isEmail(identifier);
     

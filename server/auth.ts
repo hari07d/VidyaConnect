@@ -319,17 +319,45 @@ export function setupAuth(app: Express) {
 
       // Generate and send OTP
       const otp = await otpService.createOtp(identifier, type);
-      const otpSent = await otpService.sendOtp(identifier, otp, type);
-
-      if (otpSent) {
-        console.log("OTP sent successfully to:", identifier);
-        res.json({ 
-          message: `OTP has been sent to your ${validation.type}`,
-          identifierType: validation.type 
-        });
+      
+      // Try to find user to enable dual delivery
+      const user = await storage.getUserByIdentifier(identifier);
+      
+      if (user && user.email && user.mobileNumber) {
+        // User has both email and phone - send to both channels
+        console.log("User found with both email and phone - enabling dual OTP delivery");
+        const results = await otpService.sendDualOtp(user.email, user.mobileNumber, otp, type);
+        
+        if (results.emailSent || results.smsSent) {
+          let message = 'OTP has been sent to your ';
+          let channels = [];
+          if (results.emailSent) channels.push('email');
+          if (results.smsSent) channels.push('phone');
+          message += channels.join(' and ');
+          
+          console.log("Dual OTP sent successfully to:", identifier);
+          res.json({ 
+            message,
+            identifierType: 'dual',
+            channels: { email: results.emailSent, sms: results.smsSent }
+          });
+        } else {
+          res.status(500).json({ message: "Failed to send OTP to any channel" });
+        }
       } else {
-        console.error("Failed to send OTP to:", identifier);
-        res.status(500).json({ message: "Failed to send OTP" });
+        // Fallback to single channel delivery
+        const otpSent = await otpService.sendOtp(identifier, otp, type);
+
+        if (otpSent) {
+          console.log("OTP sent successfully to:", identifier);
+          res.json({ 
+            message: `OTP has been sent to your ${validation.type}`,
+            identifierType: validation.type 
+          });
+        } else {
+          console.error("Failed to send OTP to:", identifier);
+          res.status(500).json({ message: "Failed to send OTP" });
+        }
       }
     } catch (error) {
       console.error("OTP request error:", error);

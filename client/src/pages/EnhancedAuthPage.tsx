@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import type { UserLogin, UserRegistration, OtpRequest, OtpVerify } from "@/hooks/useUserAuth";
 import { useLocation } from "wouter";
-import { Eye, EyeOff, Mail, Phone, Lock, LogIn, UserPlus, MessageSquare } from "lucide-react";
+import { Eye, EyeOff, Mail, Phone, Lock, LogIn, UserPlus, MessageSquare, Shield, CheckCircle } from "lucide-react";
 
 // Validation schemas
 const loginSchema = z.object({
@@ -278,7 +278,9 @@ export default function EnhancedAuthPage() {
               Verify OTP
             </CardTitle>
             <CardDescription className="text-center text-white/90">
-              Enter the 6-digit code sent to your {otpStep.identifierType}
+              {otpStep.identifierType === 'dual' 
+                ? "Enter the 6-digit code sent to both your email and phone"
+                : `Enter the 6-digit code sent to your ${otpStep.identifierType}`}
             </CardDescription>
           </CardHeader>
           <CardContent className="p-8">
@@ -479,49 +481,66 @@ export default function EnhancedAuthPage() {
                     )}
                   />
 
-                  <FormField
-                    control={registrationForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email Address (Optional)</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-orange-500" />
-                            <Input
-                              {...field}
-                              type="email"
-                              placeholder="Enter your email address"
-                              className="pl-10 border-orange-200 focus:border-orange-500"
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="space-y-4 border border-orange-200 rounded-lg p-4 bg-orange-50/50">
+                    <div className="flex items-center gap-2 text-sm text-orange-700 font-medium">
+                      <Shield className="h-4 w-4" />
+                      Enhanced Security Options
+                    </div>
+                    <p className="text-sm text-orange-600">
+                      Provide both email and phone for dual OTP delivery - receive verification codes through both channels for enhanced security!
+                    </p>
+                    
+                    <FormField
+                      control={registrationForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email Address (Recommended)</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-orange-500" />
+                              <Input
+                                {...field}
+                                type="email"
+                                placeholder="Enter your email address"
+                                className="pl-10 border-orange-200 focus:border-orange-500"
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  <FormField
-                    control={registrationForm.control}
-                    name="mobileNumber"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Mobile Number (Optional)</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-orange-500" />
-                            <Input
-                              {...field}
-                              type="tel"
-                              placeholder="Enter your mobile number"
-                              className="pl-10 border-orange-200 focus:border-orange-500"
-                            />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
+                    <FormField
+                      control={registrationForm.control}
+                      name="mobileNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mobile Number (Recommended)</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-orange-500" />
+                              <Input
+                                {...field}
+                                type="tel"
+                                placeholder="Enter your mobile number"
+                                className="pl-10 border-orange-200 focus:border-orange-500"
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    {registrationForm.watch("email") && registrationForm.watch("mobileNumber") && (
+                      <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 p-2 rounded">
+                        <CheckCircle className="h-4 w-4" />
+                        Great! You'll receive OTPs through both email and SMS for maximum security.
+                      </div>
                     )}
-                  />
+                  </div>
 
                   <FormField
                     control={registrationForm.control}
