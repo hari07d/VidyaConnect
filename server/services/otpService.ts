@@ -2,10 +2,18 @@ import { db } from "../db";
 import { eq, and, lt } from "drizzle-orm";
 import { otpVerification } from "@shared/schema";
 import type { InsertOtpVerification, OtpVerification } from "@shared/schema";
+import sgMail from "@sendgrid/mail";
 
 export class OtpService {
   private readonly OTP_EXPIRY_MINUTES = 10;
   private readonly MAX_ATTEMPTS = 3;
+
+  constructor() {
+    // Initialize SendGrid
+    if (process.env.SENDGRID_API_KEY) {
+      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+    }
+  }
 
   // Generate a 6-digit OTP
   generateOtp(): string {
@@ -62,7 +70,7 @@ export class OtpService {
     }
 
     // Check attempt limit
-    if (otpRecord.attempts >= this.MAX_ATTEMPTS) {
+    if ((otpRecord.attempts || 0) >= this.MAX_ATTEMPTS) {
       console.log(`OTP verification failed: Max attempts exceeded for ${identifier}`);
       return false;
     }
@@ -70,7 +78,7 @@ export class OtpService {
     // Increment attempts
     await db
       .update(otpVerification)
-      .set({ attempts: otpRecord.attempts + 1 })
+      .set({ attempts: (otpRecord.attempts || 0) + 1 })
       .where(eq(otpVerification.id, otpRecord.id));
 
     // Mark OTP as used if verification successful
@@ -93,13 +101,44 @@ export class OtpService {
     return true;
   }
 
-  // Send OTP via Email (placeholder - you'll need to integrate with email service)
+  // Send OTP via Email - Development mode shows OTP in console
   async sendEmail(email: string, otp: string, type: string): Promise<boolean> {
-    // This is a placeholder - in production, integrate with services like SendGrid, AWS SES, etc.
-    console.log(`Email OTP to ${email}: Your ${type} OTP is ${otp}. Valid for ${this.OTP_EXPIRY_MINUTES} minutes.`);
+    // For development/demo purposes, we'll display the OTP prominently in console
+    console.log('='.repeat(60));
+    console.log(`📧 EMAIL OTP FOR: ${email}`);
+    console.log(`🔑 YOUR ${type.toUpperCase()} CODE: ${otp}`);
+    console.log(`⏰ EXPIRES IN: ${this.OTP_EXPIRY_MINUTES} minutes`);
+    console.log('='.repeat(60));
     
-    // For development, we'll just log the OTP
-    // In production, implement actual email sending
+    // Try SendGrid if configured
+    try {
+      if (process.env.SENDGRID_API_KEY && process.env.SENDGRID_API_KEY.startsWith('SG.')) {
+        const msg = {
+          to: email,
+          from: 'noreply@temple.com',
+          subject: `Your Temple ${type.charAt(0).toUpperCase() + type.slice(1)} OTP`,
+          text: `Your ${type} OTP is ${otp}. This code will expire in ${this.OTP_EXPIRY_MINUTES} minutes.`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+              <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h1 style="color: #ff8c00; text-align: center;">🕉️ Temple Authentication</h1>
+                <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
+                  <p>Your ${type} verification code is:</p>
+                  <div style="font-size: 32px; font-weight: bold; color: #ff8c00; letter-spacing: 3px;">${otp}</div>
+                  <p style="color: #666;">Expires in ${this.OTP_EXPIRY_MINUTES} minutes</p>
+                </div>
+              </div>
+            </div>
+          `
+        };
+
+        await sgMail.send(msg);
+        console.log(`✅ OTP email sent successfully to ${email}`);
+      }
+    } catch (error) {
+      console.log('⚠️ SendGrid not available, using console display');
+    }
+    
     return true;
   }
 
