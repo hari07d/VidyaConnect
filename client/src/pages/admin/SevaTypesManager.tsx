@@ -55,6 +55,9 @@ interface SevaType {
   isActive: boolean;
   requirements?: string;
   benefits?: string;
+  status: "available" | "quota_full" | "quota_not_released" | "filling_fast" | "not_available";
+  availableSlots?: number;
+  totalSlots?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -68,6 +71,9 @@ const sevaTypeSchema = z.object({
   duration: z.string().min(1, "Duration is required"),
   requirements: z.string().optional(),
   benefits: z.string().optional(),
+  status: z.enum(["available", "quota_full", "quota_not_released", "filling_fast", "not_available"]),
+  availableSlots: z.number().min(0).optional(),
+  totalSlots: z.number().min(1).optional(),
 });
 
 type SevaTypeForm = z.infer<typeof sevaTypeSchema>;
@@ -88,6 +94,34 @@ const categoryColors = {
   special_occasion: "bg-purple-100 text-purple-800",
   vedic_chanting: "bg-blue-100 text-blue-800",
   annadana: "bg-orange-100 text-orange-800",
+};
+
+const statusConfig = {
+  available: {
+    label: "Available",
+    color: "bg-green-100 text-green-800 border-green-200",
+    dotColor: "bg-green-500"
+  },
+  quota_full: {
+    label: "Quota is Full",
+    color: "bg-red-100 text-red-800 border-red-200",
+    dotColor: "bg-red-500"
+  },
+  quota_not_released: {
+    label: "Quota Not Released",
+    color: "bg-blue-100 text-blue-800 border-blue-200",
+    dotColor: "bg-blue-500"
+  },
+  filling_fast: {
+    label: "Filling Fast",
+    color: "bg-yellow-100 text-yellow-800 border-yellow-200",
+    dotColor: "bg-yellow-500"
+  },
+  not_available: {
+    label: "Slot Not Available",
+    color: "bg-gray-100 text-gray-800 border-gray-200",
+    dotColor: "bg-gray-500"
+  }
 };
 
 export default function SevaTypesManager() {
@@ -119,6 +153,9 @@ export default function SevaTypesManager() {
       duration: "",
       requirements: "",
       benefits: "",
+      status: "available",
+      availableSlots: 0,
+      totalSlots: 0,
     },
   });
 
@@ -133,6 +170,9 @@ export default function SevaTypesManager() {
       duration: "",
       requirements: "",
       benefits: "",
+      status: "available",
+      availableSlots: 0,
+      totalSlots: 0,
     },
   });
 
@@ -257,6 +297,9 @@ export default function SevaTypesManager() {
     editForm.setValue("duration", seva.duration);
     editForm.setValue("requirements", seva.requirements || "");
     editForm.setValue("benefits", seva.benefits || "");
+    editForm.setValue("status", seva.status);
+    editForm.setValue("availableSlots", seva.availableSlots || 0);
+    editForm.setValue("totalSlots", seva.totalSlots || 0);
     setIsEditOpen(true);
   };
 
@@ -474,7 +517,9 @@ export default function SevaTypesManager() {
                 <TableHead>Category</TableHead>
                 <TableHead>Price</TableHead>
                 <TableHead>Duration</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Availability Status</TableHead>
+                <TableHead>Slots</TableHead>
+                <TableHead>Active</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -499,6 +544,22 @@ export default function SevaTypesManager() {
                     </TableCell>
                     <TableCell>₹{seva.price}</TableCell>
                     <TableCell>{seva.duration}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <div className={`w-3 h-3 rounded-full ${statusConfig[seva.status]?.dotColor || 'bg-gray-500'}`}></div>
+                        <Badge className={`border ${statusConfig[seva.status]?.color || 'bg-gray-100 text-gray-800 border-gray-200'}`}>
+                          {statusConfig[seva.status]?.label || seva.status}
+                        </Badge>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">
+                        {seva.availableSlots !== undefined && seva.totalSlots !== undefined
+                          ? `${seva.availableSlots}/${seva.totalSlots}`
+                          : 'N/A'
+                        }
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Switch
@@ -535,7 +596,7 @@ export default function SevaTypesManager() {
               })}
               {filteredSevaTypes.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8">
+                  <TableCell colSpan={8} className="text-center py-8">
                     No seva types found for the selected category
                   </TableCell>
                 </TableRow>
@@ -660,6 +721,63 @@ export default function SevaTypesManager() {
                   </FormItem>
                 )}
               />
+              <FormField
+                control={editForm.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Availability Status</FormLabel>
+                    <FormControl>
+                      <select {...field} className="w-full p-2 border rounded-md">
+                        <option value="available">Available</option>
+                        <option value="quota_full">Quota is Full</option>
+                        <option value="quota_not_released">Quota Not Released</option>
+                        <option value="filling_fast">Filling Fast</option>
+                        <option value="not_available">Slot Not Available</option>
+                      </select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={editForm.control}
+                  name="availableSlots"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Available Slots</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          {...field}
+                          onChange={(e) => field.onChange(Number(e.target.value))}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={editForm.control}
+                  name="totalSlots"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Total Slots</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          {...field}
+                          onChange={(e) => field.onChange(Number(e.target.value))}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"
@@ -676,6 +794,25 @@ export default function SevaTypesManager() {
           </Form>
         </DialogContent>
       </Dialog>
+
+      {/* Status Legend */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="text-lg">Status Legend</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4">
+            {Object.entries(statusConfig).map(([key, config]) => (
+              <div key={key} className="flex items-center gap-2">
+                <div className={`w-3 h-3 rounded-full ${config.dotColor}`}></div>
+                <Badge className={`border ${config.color}`}>
+                  {config.label}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
