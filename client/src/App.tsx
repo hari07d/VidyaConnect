@@ -363,15 +363,11 @@ function App() {
   const [showWelcome, setShowWelcome] = useState(false);
 
   useEffect(() => {
-    // Check if this is the user's first visit
-    const hasVisited = localStorage.getItem('hasVisitedBefore');
-    if (!hasVisited) {
-      setShowWelcome(true);
-    }
+    // Show welcome screen on every visit
+    setShowWelcome(true);
   }, []);
 
   const handleCloseWelcome = () => {
-    localStorage.setItem('hasVisitedBefore', 'true');
     setShowWelcome(false);
   };
 
