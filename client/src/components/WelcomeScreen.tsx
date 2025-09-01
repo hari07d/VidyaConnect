@@ -24,9 +24,13 @@ interface WelcomeSettings {
 
 const floatingIcons = [
   { Icon: Flower, delay: 0 },
-  { Icon: Sun, delay: 1 },
-  { Icon: Heart, delay: 2 },
-  { Icon: Star, delay: 3 },
+  { Icon: Sun, delay: 0.5 },
+  { Icon: Heart, delay: 1 },
+  { Icon: Star, delay: 1.5 },
+  { Icon: Flower, delay: 2 },
+  { Icon: Sun, delay: 2.5 },
+  { Icon: Heart, delay: 3 },
+  { Icon: Star, delay: 3.5 },
 ];
 
 interface WelcomeScreenProps {
@@ -105,10 +109,18 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-orange-100 via-amber-50 to-yellow-100 overflow-y-auto"
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.8 }}
+      transition={{ duration: 1.2, ease: "easeOut" }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-orange-200 via-amber-100 to-yellow-200 overflow-y-auto"
+      style={{
+        backgroundImage: `
+          radial-gradient(circle at 25% 25%, rgba(255, 183, 77, 0.3) 0%, transparent 50%),
+          radial-gradient(circle at 75% 75%, rgba(255, 152, 0, 0.3) 0%, transparent 50%),
+          radial-gradient(circle at 50% 50%, rgba(255, 193, 7, 0.2) 0%, transparent 50%)
+        `
+      }}
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
@@ -131,45 +143,59 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
             y: 200 + (index * 150)
           }}
           animate={{ 
-            opacity: [0.1, 0.4, 0.1], 
-            scale: [0.8, 1.2, 0.8],
+            opacity: [0.3, 0.9, 0.3], 
+            scale: [1, 2, 1],
             x: [
               200 + (index * 200),
-              300 + (index * 150),
-              100 + (index * 180),
+              400 + (index * 150),
+              50 + (index * 180),
               200 + (index * 200)
             ],
             y: [
               200 + (index * 150),
-              100 + (index * 120),
-              300 + (index * 100),
+              50 + (index * 120),
+              350 + (index * 100),
               200 + (index * 150)
             ],
-            rotate: [0, 180, 360]
+            rotate: [0, 360, 720]
           }}
           transition={{ 
-            delay: delay * 0.8,
-            duration: 20,
+            delay: delay,
+            duration: 12,
             repeat: Infinity,
             ease: "easeInOut"
           }}
           className="absolute pointer-events-none"
         >
-          <div className="relative">
-            <Icon size={28} className="text-orange-400 drop-shadow-lg" />
+          <motion.div 
+            className="relative"
+            animate={{
+              filter: [
+                "drop-shadow(0 0 10px rgba(255, 152, 0, 0.8)) hue-rotate(0deg)",
+                "drop-shadow(0 0 30px rgba(255, 193, 7, 1)) hue-rotate(180deg)",
+                "drop-shadow(0 0 10px rgba(255, 152, 0, 0.8)) hue-rotate(360deg)"
+              ]
+            }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          >
+            <Icon size={36} className="text-orange-500" />
             <motion.div
-              className="absolute inset-0 rounded-full bg-orange-200"
+              className="absolute inset-0 rounded-full bg-gradient-to-r from-orange-300/30 to-amber-300/30"
               animate={{
-                scale: [1, 1.5, 1],
-                opacity: [0.3, 0, 0.3]
+                scale: [0.8, 2.5, 0.8],
+                opacity: [0.6, 0, 0.6]
               }}
               transition={{
                 duration: 3,
                 repeat: Infinity,
-                delay: delay * 0.5
+                delay: delay * 0.3
               }}
             />
-          </div>
+          </motion.div>
         </motion.div>
       ))}
       
@@ -333,10 +359,10 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
               {showQuote && (
                 <motion.div
                   key={currentQuoteIndex}
-                  initial={{ opacity: 0, y: 30, scale: 0.9, rotateX: 45 }}
-                  animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-                  exit={{ opacity: 0, y: -30, scale: 1.1, rotateX: -45 }}
-                  transition={{ duration: 0.8, ease: "easeInOut" }}
+                  initial={{ opacity: 0, y: 50, scale: 0.8, rotateX: 90, z: -100 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0, z: 0 }}
+                  exit={{ opacity: 0, y: -50, scale: 0.8, rotateX: -90, z: -100 }}
+                  transition={{ duration: 1.2, ease: "easeInOut" }}
                   className="text-center max-w-4xl relative z-10 p-8 backdrop-blur-sm bg-white/10 rounded-2xl border border-orange-200/30"
                 >
                   {currentQuote && currentQuote.sanskritText && (
@@ -347,15 +373,19 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
                       transition={{ delay: 0.2, duration: 0.6 }}
                     >
                       <motion.p 
-                        className="text-3xl md:text-4xl font-sanskrit text-orange-900 leading-relaxed mb-2"
+                        className="text-4xl md:text-5xl font-sanskrit text-orange-900 leading-relaxed mb-2"
                         animate={{
                           textShadow: [
-                            "0 0 10px rgba(194, 65, 12, 0.2)",
-                            "0 0 20px rgba(194, 65, 12, 0.3)",
-                            "0 0 10px rgba(194, 65, 12, 0.2)"
-                          ]
+                            "0 0 15px rgba(194, 65, 12, 0.4)",
+                            "0 0 30px rgba(194, 65, 12, 0.6)",
+                            "0 0 15px rgba(194, 65, 12, 0.4)"
+                          ],
+                          scale: [1, 1.02, 1]
                         }}
-                        transition={{ duration: 3, repeat: Infinity }}
+                        transition={{ 
+                          textShadow: { duration: 3, repeat: Infinity },
+                          scale: { duration: 4, repeat: Infinity, ease: "easeInOut" }
+                        }}
                       >
                         "{currentQuote?.sanskritText}"
                       </motion.p>
@@ -369,10 +399,23 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
                   )}
                   
                   <motion.p 
-                    className="text-xl md:text-2xl text-gray-800 mb-8 leading-relaxed italic font-medium"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5, duration: 0.6 }}
+                    className="text-2xl md:text-3xl text-gray-800 mb-8 leading-relaxed italic font-medium"
+                    initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                    animate={{ 
+                      opacity: 1, 
+                      y: 0, 
+                      scale: 1,
+                      filter: [
+                        "brightness(1)",
+                        "brightness(1.1)",
+                        "brightness(1)"
+                      ]
+                    }}
+                    transition={{ 
+                      delay: 0.5, 
+                      duration: 0.8,
+                      filter: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+                    }}
                   >
                     "{currentQuote?.englishText}"
                   </motion.p>
@@ -437,15 +480,28 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
           transition={{ delay: 3.2, duration: 1.2, ease: "easeOut" }}
           className="relative"
         >
-          {/* Button glow effect */}
+          {/* Enhanced Button glow effects */}
           <motion.div
-            className="absolute inset-0 bg-gradient-to-r from-orange-400 to-amber-400 rounded-full blur-xl"
+            className="absolute inset-0 bg-gradient-to-r from-orange-400 to-amber-400 rounded-full blur-2xl"
             animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.3, 0.6, 0.3]
+              scale: [1, 1.5, 1],
+              opacity: [0.4, 0.8, 0.4]
             }}
             transition={{
               duration: 2,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          />
+          <motion.div
+            className="absolute inset-0 bg-gradient-to-r from-yellow-300 to-orange-300 rounded-full blur-lg"
+            animate={{
+              scale: [1.2, 1.8, 1.2],
+              opacity: [0.2, 0.5, 0.2],
+              rotate: [0, 180, 360]
+            }}
+            transition={{
+              duration: 4,
               repeat: Infinity,
               ease: "easeInOut"
             }}
@@ -454,7 +510,7 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
           <Button
             onClick={onClose}
             size="lg"
-            className="relative bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 hover:from-orange-600 hover:via-amber-600 hover:to-yellow-600 text-white px-16 py-6 text-xl font-bold rounded-full shadow-2xl border-2 border-white/20 backdrop-blur-sm transform hover:scale-110 transition-all duration-500"
+            className="relative bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 hover:from-orange-600 hover:via-amber-600 hover:to-yellow-600 text-white px-20 py-8 text-2xl font-bold rounded-full shadow-2xl border-4 border-white/30 backdrop-blur-sm transform hover:scale-125 transition-all duration-700 hover:shadow-orange-500/50"
           >
             <motion.div
               className="flex items-center space-x-3"
@@ -467,13 +523,24 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
               }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
             >
-              <Flower className="w-6 h-6" />
-              <span>Enter Sacred Space</span>
               <motion.div
-                animate={{ rotate: [0, 360] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
               >
-                <Star className="w-5 h-5" />
+                <Flower className="w-8 h-8" />
+              </motion.div>
+              <span className="tracking-wide">Enter Sacred Space</span>
+              <motion.div
+                animate={{ 
+                  rotate: [0, 360],
+                  scale: [1, 1.3, 1]
+                }}
+                transition={{ 
+                  rotate: { duration: 3, repeat: Infinity, ease: "linear" },
+                  scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
+                }}
+              >
+                <Star className="w-7 h-7" />
               </motion.div>
             </motion.div>
           </Button>
