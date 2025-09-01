@@ -629,21 +629,41 @@ export default function EnhancedAuthPage() {
                           </div>
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                            <div className="flex items-center gap-2 text-gray-700">
-                              <Fingerprint className="h-4 w-4 text-orange-600" />
-                              <span>Biometric support ready</span>
+                            <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
+                              <div className="flex items-center gap-2 text-gray-700">
+                                <Fingerprint className="h-4 w-4 text-orange-600" />
+                                <span>Fingerprint & Face ID</span>
+                              </div>
+                              <div className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                Available
+                              </div>
                             </div>
-                            <div className="flex items-center gap-2 text-gray-700">
-                              <Smartphone className="h-4 w-4 text-orange-600" />
-                              <span>Mobile-optimized interface</span>
+                            <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
+                              <div className="flex items-center gap-2 text-gray-700">
+                                <Smartphone className="h-4 w-4 text-orange-600" />
+                                <span>Touch-optimized UI</span>
+                              </div>
+                              <div className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                                Active
+                              </div>
                             </div>
-                            <div className="flex items-center gap-2 text-gray-700">
-                              <Globe className="h-4 w-4 text-orange-600" />
-                              <span>Multi-language support</span>
+                            <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
+                              <div className="flex items-center gap-2 text-gray-700">
+                                <Globe className="h-4 w-4 text-orange-600" />
+                                <span>6 Languages Available</span>
+                              </div>
+                              <div className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
+                                EN/HI/KN
+                              </div>
                             </div>
-                            <div className="flex items-center gap-2 text-gray-700">
-                              <Star className="h-4 w-4 text-orange-600" />
-                              <span>Premium security features</span>
+                            <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
+                              <div className="flex items-center gap-2 text-gray-700">
+                                <Star className="h-4 w-4 text-orange-600" />
+                                <span>Enterprise Security</span>
+                              </div>
+                              <div className="px-2 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-medium">
+                                Premium
+                              </div>
                             </div>
                           </div>
                           
