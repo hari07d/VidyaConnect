@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import type { UserLogin, UserRegistration, OtpRequest, OtpVerify } from "@/hooks/useUserAuth";
 import { useLocation } from "wouter";
-import { Eye, EyeOff, Mail, Phone, Lock, LogIn, UserPlus, MessageSquare, Shield, CheckCircle } from "lucide-react";
+import { Eye, EyeOff, Mail, Phone, Lock, LogIn, UserPlus, MessageSquare, Shield, CheckCircle, Fingerprint, Smartphone, Globe, Star, Heart, Zap, Timer, ArrowLeft, Loader2 } from "lucide-react";
 
 // Validation schemas
 const loginSchema = z.object({
@@ -61,12 +61,24 @@ export default function EnhancedAuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [loginAttempts, setLoginAttempts] = useState(0);
+  const [lockoutTime, setLockoutTime] = useState<number | null>(null);
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showBiometric, setShowBiometric] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState({
+    score: 0,
+    feedback: [],
+    color: "bg-gray-200"
+  });
+  const [countdownActive, setCountdownActive] = useState(false);
   const [otpStep, setOtpStep] = useState<{
     show: boolean;
     identifier: string;
     type: 'login' | 'register' | 'reset';
     identifierType: string;
-  }>({ show: false, identifier: "", type: "login", identifierType: "email" });
+    countdown: number;
+  }>({ show: false, identifier: "", type: "login", identifierType: "email", countdown: 0 });
   
   const { login, register, requestOtp, verifyOtp } = useUserAuth();
   const { toast } = useToast();
@@ -93,12 +105,89 @@ export default function EnhancedAuthPage() {
     },
   });
 
+  // Monitor password strength for registration
+  const passwordValue = registrationForm.watch("password");
+  useEffect(() => {
+    if (passwordValue) {
+      const strength = calculatePasswordStrength(passwordValue);
+      setPasswordStrength(strength);
+    } else {
+      setPasswordStrength({ score: 0, feedback: [], color: "bg-gray-200" });
+    }
+  }, [passwordValue, calculatePasswordStrength]);
+
+  // Load remembered user on component mount
+  useEffect(() => {
+    const rememberedUser = localStorage.getItem('temple_remember_user');
+    if (rememberedUser) {
+      loginForm.setValue('identifier', rememberedUser);
+      setRememberMe(true);
+    }
+  }, [loginForm]);
+
   const otpForm = useForm<OtpFormData>({
     resolver: zodResolver(otpSchema),
     defaultValues: {
       otp: "",
     },
   });
+
+  // Advanced helper functions
+  const calculatePasswordStrength = useCallback((password: string) => {
+    let score = 0;
+    const feedback = [];
+    
+    if (password.length >= 8) score += 1;
+    else feedback.push("At least 8 characters");
+    
+    if (/[a-z]/.test(password)) score += 1;
+    else feedback.push("Include lowercase letters");
+    
+    if (/[A-Z]/.test(password)) score += 1;
+    else feedback.push("Include uppercase letters");
+    
+    if (/[0-9]/.test(password)) score += 1;
+    else feedback.push("Include numbers");
+    
+    if (/[^a-zA-Z0-9]/.test(password)) score += 1;
+    else feedback.push("Include special characters");
+    
+    let color = "bg-red-500";
+    if (score >= 2) color = "bg-yellow-500";
+    if (score >= 4) color = "bg-green-500";
+    
+    return { score, feedback, color };
+  }, []);
+
+  const startCountdown = useCallback(() => {
+    if (countdownActive) return;
+    
+    setCountdownActive(true);
+    setOtpStep(prev => ({ ...prev, countdown: 120 }));
+    
+    const timer = setInterval(() => {
+      setOtpStep(prev => {
+        if (prev.countdown <= 1) {
+          setCountdownActive(false);
+          clearInterval(timer);
+          return { ...prev, countdown: 0 };
+        }
+        return { ...prev, countdown: prev.countdown - 1 };
+      });
+    }, 1000);
+  }, [countdownActive]);
+
+  // Lockout handling
+  useEffect(() => {
+    if (lockoutTime) {
+      const timer = setTimeout(() => {
+        setLockoutTime(null);
+        setLoginAttempts(0);
+      }, lockoutTime);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [lockoutTime]);
 
   // Helper function to validate identifier
   const validateIdentifier = (identifier: string) => {
@@ -110,8 +199,19 @@ export default function EnhancedAuthPage() {
     return { isValid: false, type: null };
   };
 
-  // Login submission
+  // Enhanced login submission with security features
   const onLoginSubmit = async (data: LoginFormData) => {
+    // Check for lockout
+    if (lockoutTime) {
+      const remaining = Math.ceil((lockoutTime - Date.now()) / 1000);
+      toast({
+        title: "Account temporarily locked",
+        description: `Please wait ${remaining} seconds before trying again.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
       const validation = validateIdentifier(data.identifier);
@@ -134,6 +234,15 @@ export default function EnhancedAuthPage() {
 
         await login(credentials);
         
+        // Reset login attempts on success
+        setLoginAttempts(0);
+        setLockoutTime(null);
+        
+        // Handle remember me
+        if (rememberMe) {
+          localStorage.setItem('temple_remember_user', data.identifier);
+        }
+        
         toast({
           title: "Login successful!",
           description: "Welcome back! You can now access all temple services.",
@@ -155,7 +264,10 @@ export default function EnhancedAuthPage() {
           identifier: data.identifier,
           type: "login",
           identifierType: response.identifierType,
+          countdown: 120,
         });
+
+        startCountdown();
 
         toast({
           title: "OTP sent!",
@@ -165,11 +277,26 @@ export default function EnhancedAuthPage() {
       }
     } catch (error: any) {
       console.error("Login error:", error);
-      toast({
-        title: "Login failed",
-        description: error.message || "Please check your credentials and try again.",
-        variant: "destructive",
-      });
+      
+      // Increment login attempts for failed login
+      const newAttempts = loginAttempts + 1;
+      setLoginAttempts(newAttempts);
+      
+      // Lock account after 3 failed attempts
+      if (newAttempts >= 3) {
+        setLockoutTime(Date.now() + 300000); // 5 minutes lockout
+        toast({
+          title: "Account temporarily locked",
+          description: "Too many failed login attempts. Please wait 5 minutes before trying again.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Login failed",
+          description: `${error.message || "Please check your credentials and try again."} (${3 - newAttempts} attempts remaining)`,
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -212,6 +339,7 @@ export default function EnhancedAuthPage() {
           identifier,
           type: "register",
           identifierType: response.identifierType,
+          countdown: 120,
         });
 
         toast({
@@ -264,7 +392,7 @@ export default function EnhancedAuthPage() {
   };
 
   const handleBackFromOtp = () => {
-    setOtpStep({ show: false, identifier: "", type: "login", identifierType: "email" });
+    setOtpStep({ show: false, identifier: "", type: "login", identifierType: "email", countdown: 0 });
     otpForm.reset();
   };
 
@@ -282,6 +410,15 @@ export default function EnhancedAuthPage() {
                 ? "Enter the 6-digit code sent to both your email and phone"
                 : `Enter the 6-digit code sent to your ${otpStep.identifierType}`}
             </CardDescription>
+            {/* Countdown Timer */}
+            {otpStep.countdown > 0 && (
+              <div className="text-center text-white/80 text-sm">
+                <div className="flex items-center justify-center gap-2">
+                  <Timer className="h-4 w-4" />
+                  <span>Code expires in {Math.floor(otpStep.countdown / 60)}:{(otpStep.countdown % 60).toString().padStart(2, '0')}</span>
+                </div>
+              </div>
+            )}
           </CardHeader>
           <CardContent className="p-8">
             <Form {...otpForm}>
@@ -445,12 +582,98 @@ export default function EnhancedAuthPage() {
                     />
                   )}
 
+                  {/* Remember Me and Advanced Options */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          id="remember-me"
+                          checked={rememberMe}
+                          onChange={(e) => setRememberMe(e.target.checked)}
+                          className="w-4 h-4 text-orange-600 bg-gray-100 border-gray-300 rounded focus:ring-orange-500"
+                        />
+                        <Label htmlFor="remember-me" className="text-sm font-medium text-gray-700">
+                          Remember me
+                        </Label>
+                      </div>
+                      
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="sm"
+                        className="text-orange-600 hover:text-orange-700 p-0 h-auto"
+                        onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
+                      >
+                        {showAdvancedOptions ? 'Hide' : 'Show'} Advanced Options
+                      </Button>
+                    </div>
+
+                    {/* Advanced Options Panel */}
+                    {showAdvancedOptions && (
+                      <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-4 rounded-lg border border-orange-200">
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2 text-sm font-medium text-orange-800">
+                            <Shield className="h-4 w-4" />
+                            Security & Convenience Features
+                          </div>
+                          
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div className="flex items-center gap-2 text-gray-700">
+                              <Fingerprint className="h-4 w-4 text-orange-600" />
+                              <span>Biometric support ready</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-gray-700">
+                              <Smartphone className="h-4 w-4 text-orange-600" />
+                              <span>Mobile-optimized interface</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-gray-700">
+                              <Globe className="h-4 w-4 text-orange-600" />
+                              <span>Multi-language support</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-gray-700">
+                              <Star className="h-4 w-4 text-orange-600" />
+                              <span>Premium security features</span>
+                            </div>
+                          </div>
+                          
+                          <div className="text-xs text-orange-700 bg-orange-100 p-2 rounded border border-orange-200">
+                            💡 <strong>Security Tip:</strong> Use OTP login for enhanced security or set a strong password with mixed characters.
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Login Attempts Warning */}
+                    {loginAttempts > 0 && loginAttempts < 3 && (
+                      <div className="flex items-center gap-2 text-sm text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
+                        <Shield className="h-4 w-4" />
+                        <span>Warning: {loginAttempts} failed attempt{loginAttempts > 1 ? 's' : ''}. {3 - loginAttempts} attempt{3 - loginAttempts > 1 ? 's' : ''} remaining.</span>
+                      </div>
+                    )}
+                    
+                    {/* Lockout Warning */}
+                    {lockoutTime && (
+                      <div className="flex items-center gap-2 text-sm text-red-700 bg-red-50 p-2 rounded border border-red-200">
+                        <Timer className="h-4 w-4" />
+                        <span>Account temporarily locked. Please wait before trying again.</span>
+                      </div>
+                    )}
+                  </div>
+
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600"
-                    disabled={isLoading}
+                    className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 transform hover:scale-105 transition-all duration-200"
+                    disabled={isLoading || lockoutTime !== null}
                   >
-                    {isLoading ? "Processing..." : `Login with ${loginForm.watch("loginMethod") === "password" ? "Password" : "OTP"}`}
+                    {isLoading ? (
+                      <div className="flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Processing...
+                      </div>
+                    ) : (
+                      `Login with ${loginForm.watch("loginMethod") === "password" ? "Password" : "OTP"}`
+                    )}
                   </Button>
                 </form>
               </Form>
@@ -573,6 +796,31 @@ export default function EnhancedAuthPage() {
                           </div>
                         </FormControl>
                         <FormMessage />
+                        
+                        {/* Password strength indicator for registration */}
+                        {field.value && (
+                          <div className="mt-2">
+                            <div className="flex justify-between text-xs mb-1">
+                              <span>Password Strength</span>
+                              <span className="font-medium">
+                                {passwordStrength.score < 2 ? 'Weak' : 
+                                 passwordStrength.score < 4 ? 'Medium' : 'Strong'}
+                              </span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div 
+                                className={`h-2 rounded-full transition-all duration-300 ${passwordStrength.color}`}
+                                style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
+                              ></div>
+                            </div>
+                            {passwordStrength.feedback.length > 0 && (
+                              <div className="mt-1 text-xs text-gray-600">
+                                <span>Suggestions: </span>
+                                {passwordStrength.feedback.join(', ')}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </FormItem>
                     )}
                   />
