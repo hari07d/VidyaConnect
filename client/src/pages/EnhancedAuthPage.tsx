@@ -105,16 +105,6 @@ export default function EnhancedAuthPage() {
     },
   });
 
-  // Monitor password strength for registration
-  const passwordValue = registrationForm.watch("password");
-  useEffect(() => {
-    if (passwordValue) {
-      const strength = calculatePasswordStrength(passwordValue);
-      setPasswordStrength(strength);
-    } else {
-      setPasswordStrength({ score: 0, feedback: [], color: "bg-gray-200" });
-    }
-  }, [passwordValue, calculatePasswordStrength]);
 
   // Load remembered user on component mount
   useEffect(() => {
@@ -158,6 +148,26 @@ export default function EnhancedAuthPage() {
     
     return { score, feedback, color };
   }, []);
+
+  // Monitor password strength for registration
+  const passwordValue = registrationForm.watch("password");
+  useEffect(() => {
+    if (passwordValue) {
+      const strength = calculatePasswordStrength(passwordValue);
+      setPasswordStrength(strength);
+    } else {
+      setPasswordStrength({ score: 0, feedback: [], color: "bg-gray-200" });
+    }
+  }, [passwordValue, calculatePasswordStrength]);
+
+  // Also monitor login password strength
+  const loginPasswordValue = loginForm.watch("password");
+  useEffect(() => {
+    if (loginPasswordValue && loginForm.watch("loginMethod") === "password") {
+      const strength = calculatePasswordStrength(loginPasswordValue);
+      setPasswordStrength(strength);
+    }
+  }, [loginPasswordValue, calculatePasswordStrength, loginForm]);
 
   const startCountdown = useCallback(() => {
     if (countdownActive) return;
