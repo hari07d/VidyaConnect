@@ -287,7 +287,7 @@ function Router() {
 
         {/* User Authentication Routes - These are outside the main layout */}
         <Route path="/users/register" component={UserRegistrationPage} />
-        <Route path="/users/login" component={UserLoginPage} />
+        <Route path="/users/login" component={EnhancedAuthPage} />
         <Route path="/auth" component={EnhancedAuthPage} />
         <Route path="/users/forgot-password" component={UserForgotPasswordPage} />
         <Route path="/users/reset-password" component={UserResetPasswordPage} />
