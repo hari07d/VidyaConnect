@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import type { UserLogin, UserRegistration, OtpRequest, OtpVerify } from "@/hooks/useUserAuth";
 import { useLocation } from "wouter";
-import { Eye, EyeOff, Mail, Phone, Lock, LogIn, UserPlus, MessageSquare, Shield, CheckCircle, Fingerprint, Smartphone, Globe, Star, Heart, Zap, Timer, ArrowLeft, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Mail, Phone, Lock, LogIn, UserPlus, MessageSquare, Shield, CheckCircle, Smartphone, Globe, Star, Heart, Zap, Timer, ArrowLeft, Loader2 } from "lucide-react";
 
 // Validation schemas
 const loginSchema = z.object({
@@ -63,9 +63,7 @@ export default function EnhancedAuthPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [lockoutTime, setLockoutTime] = useState<number | null>(null);
-  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [showBiometric, setShowBiometric] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState({
     score: 0,
     feedback: [],
@@ -592,78 +590,20 @@ export default function EnhancedAuthPage() {
                     />
                   )}
 
-                  {/* Remember Me and Advanced Options */}
+                  {/* Remember Me */}
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <input
-                          type="checkbox"
-                          id="remember-me"
-                          checked={rememberMe}
-                          onChange={(e) => setRememberMe(e.target.checked)}
-                          className="w-4 h-4 text-orange-600 bg-gray-100 border-gray-300 rounded focus:ring-orange-500"
-                        />
-                        <Label htmlFor="remember-me" className="text-sm font-medium text-gray-700">
-                          Remember me
-                        </Label>
-                      </div>
-                      
-                      <Button
-                        type="button"
-                        variant="link"
-                        size="sm"
-                        className="text-orange-600 hover:text-orange-700 p-0 h-auto"
-                        onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
-                      >
-                        {showAdvancedOptions ? 'Hide' : 'Show'} Advanced Options
-                      </Button>
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        id="remember-me"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="w-4 h-4 text-orange-600 bg-gray-100 border-gray-300 rounded focus:ring-orange-500"
+                      />
+                      <Label htmlFor="remember-me" className="text-sm font-medium text-gray-700">
+                        Remember me
+                      </Label>
                     </div>
-
-                    {/* Advanced Options Panel */}
-                    {showAdvancedOptions && (
-                      <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-4 rounded-lg border border-orange-200">
-                        <div className="space-y-3">
-                          <div className="flex items-center gap-2 text-sm font-medium text-orange-800">
-                            <Shield className="h-4 w-4" />
-                            Security & Convenience Features
-                          </div>
-                          
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                            <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
-                              <div className="flex items-center gap-2 text-gray-700">
-                                <Smartphone className="h-4 w-4 text-orange-600" />
-                                <span>Touch-optimized UI</span>
-                              </div>
-                              <div className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                                Active
-                              </div>
-                            </div>
-                            <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
-                              <div className="flex items-center gap-2 text-gray-700">
-                                <Globe className="h-4 w-4 text-orange-600" />
-                                <span>6 Languages Available</span>
-                              </div>
-                              <div className="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                                EN/HI/KN
-                              </div>
-                            </div>
-                            <div className="flex items-center justify-between p-2 bg-white rounded border border-orange-100">
-                              <div className="flex items-center gap-2 text-gray-700">
-                                <Star className="h-4 w-4 text-orange-600" />
-                                <span>Enterprise Security</span>
-                              </div>
-                              <div className="px-2 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-medium">
-                                Premium
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <div className="text-xs text-orange-700 bg-orange-100 p-2 rounded border border-orange-200">
-                            💡 <strong>Security Tip:</strong> Use OTP login for enhanced security or set a strong password with mixed characters.
-                          </div>
-                        </div>
-                      </div>
-                    )}
                     
                     {/* Login Attempts Warning */}
                     {loginAttempts > 0 && loginAttempts < 3 && (
