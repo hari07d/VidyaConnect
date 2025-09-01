@@ -259,7 +259,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     downloads: 'Downloads',
     specialOccasionSevas: 'Special Occasion Sevas',
     vedicChantingSevas: 'Vedic Chanting Sevas', 
-    foodOfferingSevas: 'Food Offering Sevas',
+    foodOfferingSevas: 'Annadana Seva',
     dailyPujaSevas: 'Daily Pooja Seva',
     
     // Temple Statistics
@@ -413,7 +413,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     downloads: 'ಡೌನ್‌ಲೋಡ್‌ಗಳು',
     specialOccasionSevas: 'ವಿಶೇಷ ಸಂದರ್ಭಗಳ ಸೇವೆಗಳು',
     vedicChantingSevas: 'ವೈದಿಕ ಪಠಣ ಸೇವೆಗಳು',
-    foodOfferingSevas: 'ಅನ್ನ ಅರ್ಪಣೆ ಸೇವೆಗಳು',
+    foodOfferingSevas: 'ಅನ್ನದಾನ ಸೇವೆ',
     dailyPujaSevas: 'ದೈನಂದಿನ ಪೂಜಾ ಸೇವೆ',
     
     // Temple Statistics
@@ -560,7 +560,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     downloads: 'డౌన్‌లోడ్‌లు',
     specialOccasionSevas: 'ప్రత్యేక సందర్భాల సేవలు',
     vedicChantingSevas: 'వేద పఠన సేవలు',
-    foodOfferingSevas: 'అన్న నైవేద్య సేవలు',
+    foodOfferingSevas: 'అన్నదాన సేవ',
     dailyPujaSevas: 'రోజువారీ పూజా సేవ',
     
     // Temple Statistics
@@ -677,7 +677,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     downloads: 'பதிவிறக்கங்கள்',
     specialOccasionSevas: 'சிறப்பு சந்தர்ப்பங்களின் சேவைகள்',
     vedicChantingSevas: 'வேத ஓதுதல் சேவைகள்',
-    foodOfferingSevas: 'அன்ன நைவேத்திய சேவைகள்',
+    foodOfferingSevas: 'அன்னதான சேவை',
     dailyPujaSevas: 'தினசரி பூஜை சேவை',
     
     // Temple Statistics
@@ -794,7 +794,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     downloads: 'डाउनलोड',
     specialOccasionSevas: 'विशेष अवसरों की सेवाएं',
     vedicChantingSevas: 'वैदिक मंत्र जाप सेवाएं',
-    foodOfferingSevas: 'अन्न नैवेद्य सेवाएं',
+    foodOfferingSevas: 'अन्नदान सेवा',
     dailyPujaSevas: 'दैनिक पूजा सेवा',
     
     // Temple Statistics
@@ -911,7 +911,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     downloads: 'अवतारणानि',
     specialOccasionSevas: 'विशेषदिनानि',
     vedicChantingSevas: 'वेदाध्यनम्',
-    foodOfferingSevas: 'अन्नदानम्',
+    foodOfferingSevas: 'अन्नदान सेवा',
     dailyPujaSevas: 'दैनिक पूजा सेवा',
     
     // Temple Statistics
