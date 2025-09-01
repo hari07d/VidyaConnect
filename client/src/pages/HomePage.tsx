@@ -8,7 +8,6 @@ import TranslatedText from "@/components/TranslatedText";
 import { useLanguage } from "@/hooks/use-language";
 import { SevaIcon } from "@/components/icons/SevaIcon";
 import { DonationIcon } from "@/components/icons/DonationIcon";
-import { OnlineSevaIcon } from "@/components/icons/OnlineSevaIcon";
 import { KalyanaVedikaIcon } from "@/components/icons/KalyanaVedikaIcon";
 import {
   CalendarDays,
@@ -148,7 +147,6 @@ export default function HomePage() {
 
   const quickLinks: QuickLink[] = [
     // Exact sequence as requested by user
-    { icon: OnlineSevaIcon, labelKey: "quickLinksOnlineServices", defaultLabel: "Online Seva", href: "/seva-booking" },
     { icon: Sun, labelKey: "dailyPujaSevas", defaultLabel: "Daily Pooja Seva", href: "/seva-booking?category=daily-puja" },
     { icon: Crown, labelKey: "specialOccasionSevas", defaultLabel: "Special Occasion Sevas", href: "/seva-booking?category=festival" },
     { icon: DonationIcon, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
