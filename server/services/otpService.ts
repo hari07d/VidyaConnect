@@ -11,7 +11,14 @@ export class OtpService {
   constructor() {
     // Initialize SendGrid
     if (process.env.SENDGRID_API_KEY) {
-      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      try {
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+        console.log('✅ SendGrid initialized successfully');
+      } catch (error) {
+        console.log('⚠️ SendGrid initialization failed:', error);
+      }
+    } else {
+      console.log('⚠️ SENDGRID_API_KEY not found');
     }
   }
 
@@ -112,10 +119,10 @@ export class OtpService {
     
     // Try SendGrid if configured
     try {
-      if (process.env.SENDGRID_API_KEY && process.env.SENDGRID_API_KEY.startsWith('SG.')) {
+      if (process.env.SENDGRID_API_KEY) {
         const msg = {
           to: email,
-          from: 'noreply@temple.com',
+          from: 'noreply@temple.com', // You may need to verify this domain with SendGrid
           subject: `Your Temple ${type.charAt(0).toUpperCase() + type.slice(1)} OTP`,
           text: `Your ${type} OTP is ${otp}. This code will expire in ${this.OTP_EXPIRY_MINUTES} minutes.`,
           html: `
@@ -134,9 +141,12 @@ export class OtpService {
 
         await sgMail.send(msg);
         console.log(`✅ OTP email sent successfully to ${email}`);
+      } else {
+        console.log('⚠️ SendGrid API key not configured');
       }
     } catch (error) {
-      console.log('⚠️ SendGrid not available, using console display');
+      console.log('❌ SendGrid email send failed:', error);
+      console.log('⚠️ Using console display as fallback');
     }
     
     return true;
