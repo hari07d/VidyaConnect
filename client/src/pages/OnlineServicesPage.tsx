@@ -151,7 +151,6 @@ export default function OnlineServicesPage() {
               <TabsTrigger value="all">All Services</TabsTrigger>
               <TabsTrigger value="devotional">Devotional</TabsTrigger>
               <TabsTrigger value="educational">Educational</TabsTrigger>
-              <TabsTrigger value="administrative">Administrative</TabsTrigger>
             </TabsList>
           </div>
 
@@ -269,28 +268,6 @@ export default function OnlineServicesPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="administrative" className="space-y-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <ServiceCard
-                title="Devotee Registration"
-                description="Register as a devotee to receive updates and special invitations to temple events"
-                icon={Users}
-                href="/devotee/register"
-              />
-              <ServiceCard
-                title="Online Donations"
-                description="Support temple activities and renovations through secure online donations"
-                icon={Heart}
-                href="/donations"
-              />
-              <ServiceCard
-                title="Hall Booking"
-                description="Reserve temple halls for ceremonies, celebrations, and community events"
-                icon={Building}
-                href="/hall-booking"
-              />
-            </div>
-          </TabsContent>
         </Tabs>
       </div>
     </div>
