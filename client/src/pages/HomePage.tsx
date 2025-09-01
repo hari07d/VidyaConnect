@@ -152,7 +152,7 @@ export default function HomePage() {
     { icon: DonationIcon, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
     { icon: Heart, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/donations?type=hundi" },
     { icon: BookOpen, labelKey: "vedicChantingSevas", defaultLabel: "Vedic Chanting Sevas", href: "/seva-booking?category=chanting" },
-    { icon: Wheat, labelKey: "foodOfferingSevas", defaultLabel: "Food Offering Sevas", href: "/seva-booking?category=naivedya" },
+    { icon: Wheat, labelKey: "foodOfferingSevas", defaultLabel: "Annadana Seva", href: "/seva-booking?category=naivedya" },
     { icon: Info, labelKey: "templeInformation", defaultLabel: "Temple Information", href: "/temple" },
     { icon: KalyanaVedikaIcon, labelKey: "kalyanavedika", defaultLabel: "Kalyana Vedika", href: "/online-puja" },
     { icon: Download, labelKey: "downloads", defaultLabel: "Downloads", href: "/downloads" },
