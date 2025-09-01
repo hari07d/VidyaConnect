@@ -239,13 +239,6 @@ export default function OnlineServicesPage() {
                   isPremium={true}
                 />
                 
-                <ServiceCard
-                  title="Online Puja Booking"
-                  description="Book special pujas and rituals to be performed by temple priests on your behalf"
-                  icon={Church}
-                  href="/online-puja"
-                  isPremium
-                />
                 
                 <ServiceCard
                   title="Temple Schedule"
