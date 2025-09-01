@@ -50,7 +50,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format, addDays, isSameDay, startOfWeek, endOfWeek, eachDayOfInterval } from "date-fns";
-import { CalendarIcon, Clock, Church, Search, Users, Filter, Calendar as CalendarLucide, CheckCircle, Crown, BookOpen, Wheat } from "lucide-react";
+import { CalendarIcon, Clock, Church, Search, Users, Filter, Calendar as CalendarLucide, CheckCircle } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { useLocation } from "wouter";
@@ -72,7 +72,6 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
   const [, setLocation] = useLocation();
   const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeSevaTab, setActiveSevaTab] = useState("daily_pooja");
 
   // Check authentication and redirect if necessary
   useEffect(() => {
@@ -134,101 +133,31 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
     queryKey: ["/api/seva-items"],
   });
 
-  // Define seva categories with their corresponding groups
-  const sevaCategories = [
-    {
-      id: "daily_pooja",
-      name: "Daily Pooja Sevas",
-      icon: Church,
-      description: "Daily temple rituals and puja services",
-      color: "blue"
-    },
-    {
-      id: "special_occasion",
-      name: "Special Occasion Sevas",
-      icon: Crown,
-      description: "Festival and special ceremony services",
-      color: "purple"
-    },
-    {
-      id: "vedic_chanting",
-      name: "Vedic Chanting Sevas",
-      icon: BookOpen,
-      description: "Sacred chanting and recitation services",
-      color: "indigo"
-    },
-    {
-      id: "annadana",
-      name: "Annadana Seva",
-      icon: Wheat,
-      description: "Food donation and distribution services",
-      color: "orange"
-    }
-  ];
-
   // Get enabled seva groups only
   const enabledSevaGroups = sevaGroups.filter(group => group.isEnabled);
   
   // Get set of enabled group IDs for efficient lookup
   const enabledGroupIds = new Set(enabledSevaGroups.map(group => group.id));
   
-  // Filter seva items based on category and other criteria
-  const getCategorySevaItems = (categoryId: string) => {
-    return allSevaItems.filter((item) => {
-      // Check if item belongs to an enabled group
-      const belongsToEnabledGroup = enabledGroupIds.has(item.groupId);
-      
-      // Check if item matches selected group (if any)
-      const matchesGroup = selectedGroup ? item.groupId === selectedGroup : true;
-      
-      // Check if item matches search query (if any)
-      const matchesSearch = searchQuery
-        ? item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.sevaType.toLowerCase().includes(searchQuery.toLowerCase())
-        : true;
-      
-      // Category-based filtering logic
-      let matchesCategory = true;
-      if (categoryId === "daily_pooja") {
-        // Show items from groups that are regular daily services
-        const dailyGroups = sevaGroups.filter(g => 
-          g.name.toLowerCase().includes("daily") || 
-          g.name.toLowerCase().includes("pooja") ||
-          g.name.toLowerCase().includes("regular")
-        ).map(g => g.id);
-        matchesCategory = dailyGroups.length > 0 ? dailyGroups.includes(item.groupId) : true;
-      } else if (categoryId === "special_occasion") {
-        // Show items for special occasions and festivals
-        const specialGroups = sevaGroups.filter(g => 
-          g.name.toLowerCase().includes("special") || 
-          g.name.toLowerCase().includes("festival") ||
-          g.name.toLowerCase().includes("occasion")
-        ).map(g => g.id);
-        matchesCategory = specialGroups.length > 0 ? specialGroups.includes(item.groupId) : 
-          item.sevaType.toLowerCase().includes("special") || 
-          item.sevaType.toLowerCase().includes("festival");
-      } else if (categoryId === "vedic_chanting") {
-        // Show items related to chanting and recitation
-        matchesCategory = item.name.toLowerCase().includes("chant") ||
-          item.name.toLowerCase().includes("recit") ||
-          item.name.toLowerCase().includes("mantra") ||
-          item.name.toLowerCase().includes("vedic") ||
-          item.sevaType.toLowerCase().includes("chant");
-      } else if (categoryId === "annadana") {
-        // Show items related to food donation
-        matchesCategory = item.name.toLowerCase().includes("annadana") ||
-          item.name.toLowerCase().includes("food") ||
-          item.name.toLowerCase().includes("prasad") ||
-          item.name.toLowerCase().includes("naivedya") ||
-          item.sevaType.toLowerCase().includes("food");
-      }
-      
-      return belongsToEnabledGroup && matchesGroup && matchesSearch && matchesCategory;
-    });
-  };
-
-  // Get filtered items for current active tab
-  const filteredSevaItems = getCategorySevaItems(activeSevaTab);
+  // Filter seva items based on:
+  // 1. Selected group (if any)
+  // 2. Search query
+  // 3. Only show items from enabled groups
+  const filteredSevaItems = allSevaItems.filter((item) => {
+    // Check if item belongs to an enabled group
+    const belongsToEnabledGroup = enabledGroupIds.has(item.groupId);
+    
+    // Check if item matches selected group (if any)
+    const matchesGroup = selectedGroup ? item.groupId === selectedGroup : true;
+    
+    // Check if item matches search query (if any)
+    const matchesSearch = searchQuery
+      ? item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.sevaType.toLowerCase().includes(searchQuery.toLowerCase())
+      : true;
+    
+    return belongsToEnabledGroup && matchesGroup && matchesSearch;
+  });
 
   // Fetch devotees from the API
   const { data: fetchedDevotees = [], isLoading: isLoadingDevotees } = useQuery<any[]>({
@@ -748,133 +677,49 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                 </Tabs>
               </CardContent>
             </Card>
-            {/* Seva Categories Tabs */}
-            <Card className="border-orange-100 bg-gradient-to-b from-white to-amber-50/30 overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-400 to-amber-500"></div>
-              <CardHeader className="pb-3">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                  <div>
-                    <CardTitle className="text-xl text-orange-800 flex items-center">
-                      <span className="bg-orange-100 p-1.5 rounded-full mr-2">
-                        <Church className="h-5 w-5 text-orange-700" />
-                      </span>
-                      Sacred Seva Categories
-                    </CardTitle>
-                    <CardDescription>
-                      Choose from different types of temple services and offerings
-                    </CardDescription>
-                  </div>
-                  
-                  <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                    <div className="relative w-full md:w-64">
-                      <Search className="absolute left-2 top-2.5 h-4 w-4 text-orange-500" />
-                      <Input
-                        placeholder="Search seva services..."
-                        className="pl-8 w-full border-orange-200 focus-visible:ring-orange-500"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                      />
-                    </div>
-                    
-                    <Select 
-                      value={selectedGroup?.toString() || "all"} 
-                      onValueChange={(value) => setSelectedGroup(value === "all" ? null : Number(value))}
-                    >
-                      <SelectTrigger className="w-full md:w-48 border-orange-200">
-                        <div className="flex items-center">
-                          <Filter className="mr-2 h-4 w-4 text-orange-500" />
-                          <SelectValue placeholder="All Groups" />
-                        </div>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Groups</SelectItem>
-                        {enabledSevaGroups.map((group) => (
-                          <SelectItem key={group.id} value={group.id.toString()}>
-                            {group.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </CardHeader>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-orange-50 p-4 rounded-lg shadow-sm border border-orange-100">
+              <h2 className="text-2xl font-bold text-orange-800 flex items-center">
+                <span className="bg-orange-100 p-2 rounded-full mr-2">
+                  <Church className="h-5 w-5 text-orange-700" />
+                </span>
+                Available Sevas
+              </h2>
               
-              <CardContent>
-                <Tabs value={activeSevaTab} onValueChange={setActiveSevaTab} className="w-full">
-                  <TabsList className="grid w-full grid-cols-4 mb-6">
-                    {sevaCategories.map((category) => {
-                      const IconComponent = category.icon;
-                      const categoryItems = getCategorySevaItems(category.id);
-                      return (
-                        <TabsTrigger 
-                          key={category.id} 
-                          value={category.id}
-                          className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 p-2 text-xs sm:text-sm"
-                        >
-                          <IconComponent className="h-4 w-4 flex-shrink-0" />
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:gap-1">
-                            <span className="hidden sm:inline">{category.name}</span>
-                            <span className="sm:hidden text-[10px] leading-tight">{category.name.split(' ')[0]}</span>
-                            <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4 min-w-[16px]">
-                              {categoryItems.length}
-                            </Badge>
-                          </div>
-                        </TabsTrigger>
-                      );
-                    })}
-                  </TabsList>
+              <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                <div className="relative w-full md:w-64">
+                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-orange-500" />
+                  <Input
+                    placeholder="Search by name or type..."
+                    className="pl-8 w-full border-orange-200 focus-visible:ring-orange-500"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
+                
+                <Select 
+                  value={selectedGroup?.toString() || "all"} 
+                  onValueChange={(value) => setSelectedGroup(value === "all" ? null : Number(value))}
+                >
+                  <SelectTrigger className="w-full md:w-48 border-orange-200">
+                    <div className="flex items-center">
+                      <Filter className="mr-2 h-4 w-4 text-orange-500" />
+                      <SelectValue placeholder="All Categories" />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {/* Only show enabled groups in the dropdown */}
+                    {enabledSevaGroups.map((group) => (
+                      <SelectItem key={group.id} value={group.id.toString()}>
+                        {group.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-                  {sevaCategories.map((category) => {
-                    const IconComponent = category.icon;
-                    const categoryItems = getCategorySevaItems(category.id);
-                    
-                    return (
-                      <TabsContent key={category.id} value={category.id} className="mt-4">
-                        <div className="space-y-4">
-                          {/* Category Header */}
-                          <div className={`p-4 rounded-lg bg-gradient-to-r ${
-                            category.color === 'blue' ? 'from-blue-50 to-blue-100 border-blue-200' :
-                            category.color === 'purple' ? 'from-purple-50 to-purple-100 border-purple-200' :
-                            category.color === 'indigo' ? 'from-indigo-50 to-indigo-100 border-indigo-200' :
-                            'from-orange-50 to-orange-100 border-orange-200'
-                          } border`}>
-                            <div className="flex items-center gap-3">
-                              <div className={`p-3 rounded-full ${
-                                category.color === 'blue' ? 'bg-blue-100' :
-                                category.color === 'purple' ? 'bg-purple-100' :
-                                category.color === 'indigo' ? 'bg-indigo-100' :
-                                'bg-orange-100'
-                              }`}>
-                                <IconComponent className={`h-6 w-6 ${
-                                  category.color === 'blue' ? 'text-blue-700' :
-                                  category.color === 'purple' ? 'text-purple-700' :
-                                  category.color === 'indigo' ? 'text-indigo-700' :
-                                  'text-orange-700'
-                                }`} />
-                              </div>
-                              <div>
-                                <h3 className={`text-lg font-semibold ${
-                                  category.color === 'blue' ? 'text-blue-800' :
-                                  category.color === 'purple' ? 'text-purple-800' :
-                                  category.color === 'indigo' ? 'text-indigo-800' :
-                                  'text-orange-800'
-                                }`}>
-                                  {category.name}
-                                </h3>
-                                <p className={`text-sm ${
-                                  category.color === 'blue' ? 'text-blue-600' :
-                                  category.color === 'purple' ? 'text-purple-600' :
-                                  category.color === 'indigo' ? 'text-indigo-600' :
-                                  'text-orange-600'
-                                }`}>
-                                  {category.description}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Seva Items for this category */}
-                          {isLoadingItems ? (
+            {isLoadingItems ? (
               <div className="text-center py-16 bg-amber-50/50 rounded-lg border border-amber-100">
                 <div className="relative mx-auto w-16 h-16 mb-4">
                   <div className="absolute inset-0 bg-orange-200 rounded-full opacity-30 animate-ping"></div>
@@ -885,9 +730,9 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                 <h3 className="text-lg font-medium text-orange-800 mb-2">Loading Sevas</h3>
                 <p className="text-muted-foreground">Please wait while we retrieve available temple sevas...</p>
               </div>
-            ) : categoryItems.length > 0 ? (
+            ) : filteredSevaItems.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {categoryItems.map((item) => (
+                {filteredSevaItems.map((item) => (
                   <Card 
                     key={item.id} 
                     className="overflow-hidden hover:shadow-lg transition-all duration-300 border-orange-100 hover:border-orange-300 group bg-gradient-to-b from-white to-amber-50/30"
@@ -982,13 +827,6 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                 </Button>
               </div>
             )}
-                        </div>
-                      </TabsContent>
-                    );
-                  })}
-                </Tabs>
-              </CardContent>
-            </Card>
           </div>
 
           {/* Sidebar - Booking form */}
