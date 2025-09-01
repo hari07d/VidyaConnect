@@ -11,28 +11,35 @@ export class OtpService {
   private twilioClient: twilio.Twilio | null = null;
 
   constructor() {
-    // Initialize SendGrid
-    if (process.env.SENDGRID_API_KEY) {
+    // Validate and initialize SendGrid
+    const sendgridKey = process.env.SENDGRID_API_KEY;
+    if (sendgridKey && sendgridKey.length > 10 && sendgridKey.startsWith('SG.')) {
       try {
-        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+        sgMail.setApiKey(sendgridKey);
         console.log('✅ SendGrid initialized successfully');
       } catch (error) {
         console.log('⚠️ SendGrid initialization failed:', error);
       }
     } else {
-      console.log('⚠️ SENDGRID_API_KEY not found');
+      console.log('⚠️ SendGrid API key not properly configured (should start with "SG." and be ~69 chars)');
+      console.log(`   Current key: ${sendgridKey ? sendgridKey.substring(0, 10) + '...' : 'not found'} (${sendgridKey?.length || 0} chars)`);
     }
 
-    // Initialize Twilio
-    if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) {
+    // Validate and initialize Twilio
+    const twilioSid = process.env.TWILIO_ACCOUNT_SID;
+    const twilioToken = process.env.TWILIO_AUTH_TOKEN;
+    
+    if (twilioSid && twilioToken && twilioSid.length > 30 && twilioSid.startsWith('AC')) {
       try {
-        this.twilioClient = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+        this.twilioClient = twilio(twilioSid, twilioToken);
         console.log('✅ Twilio initialized successfully');
       } catch (error) {
         console.log('⚠️ Twilio initialization failed:', error);
       }
     } else {
-      console.log('⚠️ Twilio credentials not found');
+      console.log('⚠️ Twilio credentials not properly configured');
+      console.log(`   Account SID: ${twilioSid ? twilioSid.substring(0, 10) + '...' : 'not found'} (${twilioSid?.length || 0} chars, should start with "AC")`);
+      console.log(`   Auth Token: ${twilioToken ? twilioToken.substring(0, 10) + '...' : 'not found'} (${twilioToken?.length || 0} chars)`);
     }
   }
 
