@@ -70,8 +70,28 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
       }, 600);
     }, rotationSpeed);
 
-    return () => clearInterval(quoteInterval);
-  }, [show, activeQuotes.length, settings?.quoteRotationSpeed]);
+    // Auto-dismiss on scroll attempt
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      onClose();
+    };
+
+    // Auto-dismiss on escape key
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    document.addEventListener('wheel', handleWheel, { passive: false });
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      clearInterval(quoteInterval);
+      document.removeEventListener('wheel', handleWheel);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [show, activeQuotes.length, settings?.quoteRotationSpeed, onClose]);
 
   const currentQuote = activeQuotes[currentQuoteIndex];
 
@@ -88,7 +108,7 @@ export default function WelcomeScreen({ onClose, show }: WelcomeScreenProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-orange-100 via-amber-50 to-yellow-100"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-orange-100 via-amber-50 to-yellow-100 overflow-y-auto"
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
