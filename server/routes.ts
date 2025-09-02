@@ -15,6 +15,7 @@ import {
   insertFitnessProgramSchema,
   insertFitnessPreferenceSchema,
   insertSevaGroupSchema,
+  insertSevaTypeSchema,
   insertSevaItemSchema,
   insertSevaBookingSchema,
   insertAdminSchema,
@@ -1086,6 +1087,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error deleting seva group:", error);
       res.status(500).json({ 
         message: error instanceof Error ? error.message : "Failed to delete seva group" 
+      });
+    }
+  });
+
+  // Add Seva Types Management Routes
+  app.get("/api/seva-types", async (_req, res) => {
+    try {
+      const sevaTypes = await storage.getAllSevaTypes();
+      res.json(sevaTypes);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch seva types" });
+    }
+  });
+
+  app.post("/api/admin/seva-types", authenticateAdmin, async (req, res) => {
+    try {
+      if (!req.session?.admin?.id) {
+        return res.status(401).json({ message: "Admin ID not found in session" });
+      }
+
+      const data = insertSevaTypeSchema.parse(req.body);
+      const sevaType = await storage.createSevaType(data, req.session.admin.id);
+      res.json(sevaType);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create seva type" });
+      }
+    }
+  });
+
+  app.patch("/api/admin/seva-types/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertSevaTypeSchema.parse(req.body);
+      const sevaType = await storage.updateSevaType(Number(req.params.id), data);
+      res.json(sevaType);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update seva type" });
+      }
+    }
+  });
+
+  app.patch("/api/admin/seva-types/:id/toggle-active", authenticateAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const { isActive } = req.body;
+      
+      const sevaType = await storage.toggleSevaTypeActive(id, isActive);
+      res.json(sevaType);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to toggle seva type status" });
+    }
+  });
+
+  app.delete("/api/admin/seva-types/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const sevaTypeId = Number(req.params.id);
+      if (isNaN(sevaTypeId)) {
+        return res.status(400).json({ message: "Invalid seva type ID" });
+      }
+
+      await storage.deleteSevaType(sevaTypeId);
+      res.json({ message: "Seva type deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting seva type:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to delete seva type" 
       });
     }
   });

@@ -346,6 +346,25 @@ export const sevaGroups = pgTable("seva_groups", {
   createdBy: serial("created_by").references(() => adminUsers.id),
 });
 
+// Seva Types (Administrative Management)
+export const sevaTypes = pgTable("seva_types", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // special_occasion, vedic_chanting, annadana
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  duration: text("duration").notNull(),
+  requirements: text("requirements"),
+  benefits: text("benefits"),
+  status: text("status").notNull().default("available"), // available, quota_full, quota_not_released, filling_fast, not_available
+  availableSlots: integer("available_slots").default(0),
+  totalSlots: integer("total_slots").default(0),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: serial("created_by").references(() => adminUsers.id),
+});
+
 // Seva Items
 export const sevaItems = pgTable("seva_items", {
   id: serial("id").primaryKey(),
@@ -1350,3 +1369,14 @@ export interface HeroImage {
 }
 
 export type InsertHeroImage = z.infer<typeof insertHeroImageSchema>;
+
+// Seva Types schemas
+export const insertSevaTypeSchema = createInsertSchema(sevaTypes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  createdBy: true,
+});
+
+export type SevaType = typeof sevaTypes.$inferSelect;
+export type InsertSevaType = z.infer<typeof insertSevaTypeSchema>;

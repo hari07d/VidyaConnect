@@ -207,7 +207,7 @@ export default function SevaTypesManager() {
   // Update mutation
   const updateMutation = useMutation({
     mutationFn: async (data: SevaTypeForm & { id: number }) => {
-      const res = await apiRequest("PUT", `/api/admin/seva-types/${data.id}`, data);
+      const res = await apiRequest("PATCH", `/api/admin/seva-types/${data.id}`, data);
       if (!res.ok) {
         const error = await res.text();
         throw new Error(error || "Failed to update seva type");
@@ -261,7 +261,7 @@ export default function SevaTypesManager() {
   // Toggle active status
   const toggleActiveMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: number; isActive: boolean }) => {
-      const res = await apiRequest("PUT", `/api/admin/seva-types/${id}/toggle`, { isActive });
+      const res = await apiRequest("PATCH", `/api/admin/seva-types/${id}/toggle-active`, { isActive });
       if (!res.ok) {
         const error = await res.text();
         throw new Error(error || "Failed to toggle seva type status");
@@ -430,6 +430,63 @@ export default function SevaTypesManager() {
                     )}
                   />
                 </div>
+                <div className="grid grid-cols-3 gap-4">
+                  <FormField
+                    control={createForm.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Availability Status</FormLabel>
+                        <FormControl>
+                          <select {...field} className="w-full p-2 border rounded-md">
+                            <option value="available">Available</option>
+                            <option value="quota_full">Quota is Full</option>
+                            <option value="quota_not_released">Quota Not Released</option>
+                            <option value="filling_fast">Filling Fast</option>
+                            <option value="not_available">Slot Not Available</option>
+                          </select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={createForm.control}
+                    name="availableSlots"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Available Slots</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            {...field}
+                            onChange={(e) => field.onChange(Number(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={createForm.control}
+                    name="totalSlots"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Total Slots</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            {...field}
+                            onChange={(e) => field.onChange(Number(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 <FormField
                   control={createForm.control}
                   name="requirements"
@@ -500,6 +557,28 @@ export default function SevaTypesManager() {
           );
         })}
       </div>
+
+      {/* Status Legend */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Status Legend</CardTitle>
+          <CardDescription>
+            Understanding the color-coded availability status system
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {Object.entries(statusConfig).map(([status, config]) => (
+              <div key={status} className="flex items-center gap-2">
+                <div className={`w-3 h-3 rounded-full ${config.dotColor}`}></div>
+                <Badge className={`border ${config.color}`}>
+                  {config.label}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Seva Types Table */}
       <Card>
@@ -695,52 +774,26 @@ export default function SevaTypesManager() {
                   )}
                 />
               </div>
-              <FormField
-                control={editForm.control}
-                name="requirements"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Requirements (Optional)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Enter any requirements" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={editForm.control}
-                name="benefits"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Benefits (Optional)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Enter spiritual benefits" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={editForm.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Availability Status</FormLabel>
-                    <FormControl>
-                      <select {...field} className="w-full p-2 border rounded-md">
-                        <option value="available">Available</option>
-                        <option value="quota_full">Quota is Full</option>
-                        <option value="quota_not_released">Quota Not Released</option>
-                        <option value="filling_fast">Filling Fast</option>
-                        <option value="not_available">Slot Not Available</option>
-                      </select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
+                <FormField
+                  control={editForm.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Availability Status</FormLabel>
+                      <FormControl>
+                        <select {...field} className="w-full p-2 border rounded-md">
+                          <option value="available">Available</option>
+                          <option value="quota_full">Quota is Full</option>
+                          <option value="quota_not_released">Quota Not Released</option>
+                          <option value="filling_fast">Filling Fast</option>
+                          <option value="not_available">Slot Not Available</option>
+                        </select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={editForm.control}
                   name="availableSlots"
@@ -778,6 +831,32 @@ export default function SevaTypesManager() {
                   )}
                 />
               </div>
+              <FormField
+                control={editForm.control}
+                name="requirements"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Requirements (Optional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Enter any requirements" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editForm.control}
+                name="benefits"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Benefits (Optional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Enter spiritual benefits" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"

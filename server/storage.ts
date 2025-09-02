@@ -1,7 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and } from "drizzle-orm";
-import { heroImages, adminUsers, users, sevaGroups, sevaItems, sevaBookings, gallery, videos, badgeTypes, devoteeBadges, badgeProgress, devotees, devoteeAchievements, devoteeLevels, welcomeScreenSettings, welcomeScreenQuotes } from "@shared/schema";
+import { heroImages, adminUsers, users, sevaGroups, sevaTypes, sevaItems, sevaBookings, gallery, videos, badgeTypes, devoteeBadges, badgeProgress, devotees, devoteeAchievements, devoteeLevels, welcomeScreenSettings, welcomeScreenQuotes } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -67,6 +67,8 @@ import {
   type UserLogin,
 
   type InsertSevaGroup,
+  type SevaType,
+  type InsertSevaType,
   type InsertSevaItem,
   type InsertSevaBooking,
   type InsertDonation,
@@ -218,6 +220,14 @@ export interface IStorage {
   getAllSevaGroups(): Promise<SevaGroup[]>;
   updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup>;
   deleteSevaGroup(id: number): Promise<void>;
+
+  // Seva Types Management
+  createSevaType(sevaType: InsertSevaType, adminId: number): Promise<SevaType>;
+  getSevaTypeById(id: number): Promise<SevaType | null>;
+  getAllSevaTypes(): Promise<SevaType[]>;
+  updateSevaType(id: number, sevaType: InsertSevaType): Promise<SevaType>;
+  deleteSevaType(id: number): Promise<void>;
+  toggleSevaTypeActive(id: number, isActive: boolean): Promise<SevaType>;
 
   // Seva Item Management
   createSevaItem(item: InsertSevaItem, adminId: number): Promise<SevaItem>;
@@ -3660,6 +3670,61 @@ export class DatabaseStorage implements IStorage {
 
     // Then delete the seva group
     await db.delete(sevaGroups).where(eq(sevaGroups.id, id));
+  }
+
+  // Seva Types Management - Database Implementation
+  async createSevaType(sevaType: InsertSevaType, adminId: number): Promise<SevaType> {
+    const [newSevaType] = await db
+      .insert(sevaTypes)
+      .values({
+        ...sevaType,
+        createdBy: adminId,
+      })
+      .returning();
+    return newSevaType;
+  }
+
+  async getSevaTypeById(id: number): Promise<SevaType | null> {
+    const [sevaType] = await db
+      .select()
+      .from(sevaTypes)
+      .where(eq(sevaTypes.id, id));
+    return sevaType || null;
+  }
+
+  async getAllSevaTypes(): Promise<SevaType[]> {
+    return await db
+      .select()
+      .from(sevaTypes)
+      .orderBy(desc(sevaTypes.createdAt));
+  }
+
+  async updateSevaType(id: number, sevaType: InsertSevaType): Promise<SevaType> {
+    const [updatedSevaType] = await db
+      .update(sevaTypes)
+      .set({
+        ...sevaType,
+        updatedAt: new Date(),
+      })
+      .where(eq(sevaTypes.id, id))
+      .returning();
+    return updatedSevaType;
+  }
+
+  async deleteSevaType(id: number): Promise<void> {
+    await db.delete(sevaTypes).where(eq(sevaTypes.id, id));
+  }
+
+  async toggleSevaTypeActive(id: number, isActive: boolean): Promise<SevaType> {
+    const [updatedSevaType] = await db
+      .update(sevaTypes)
+      .set({
+        isActive,
+        updatedAt: new Date(),
+      })
+      .where(eq(sevaTypes.id, id))
+      .returning();
+    return updatedSevaType;
   }
 
   // Seva Item Management - Database Implementation
