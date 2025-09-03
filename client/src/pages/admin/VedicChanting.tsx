@@ -432,111 +432,142 @@ export default function VedicChanting() {
         </Card>
       </div>
 
-      {/* Seva Types Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Vedic Chanting Programs</CardTitle>
-          <CardDescription>
-            Manage all vedic chanting programs, spiritual recitations, and mantra sessions
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="text-center py-8">Loading vedic chanting programs...</div>
-          ) : vedicChantingSevas.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <Music className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-              <h3 className="text-lg font-medium mb-2">No Vedic Chanting Programs</h3>
-              <p className="text-sm mb-4">Create your first vedic chanting program to get started.</p>
+      {/* Vedic Chanting Programs Grid */}
+      <div>
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-xl font-semibold text-orange-800">
+            Vedic Chanting Program Management
+          </h3>
+          <div className="text-sm text-gray-600">
+            {vedicChantingSevas.length} {vedicChantingSevas.length === 1 ? 'program' : 'programs'} configured
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <CardHeader>
+                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                  <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
+                  <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : vedicChantingSevas.length === 0 ? (
+          <div className="text-center py-16">
+            <div className="relative mx-auto w-20 h-20 mb-6">
+              <div className="absolute inset-0 bg-orange-200 rounded-full opacity-20"></div>
+              <div className="absolute inset-2 bg-orange-100 rounded-full flex items-center justify-center">
+                <Music className="h-8 w-8 text-orange-500" />
+              </div>
             </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Program Name</TableHead>
-                  <TableHead>Price per Session</TableHead>
-                  <TableHead>Duration</TableHead>
-                  <TableHead>Sessions</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Active</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {vedicChantingSevas.map((seva) => {
-                  const statusInfo = statusConfig[seva.status as keyof typeof statusConfig];
-                  return (
-                    <TableRow key={seva.id}>
-                      <TableCell>
-                        <div>
-                          <div className="font-medium">{seva.name}</div>
-                          {seva.description && (
-                            <div className="text-sm text-gray-500 line-clamp-1">
-                              {seva.description}
-                            </div>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>₹{seva.price.toLocaleString()}</TableCell>
-                      <TableCell>{seva.duration}</TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          <div>{seva.availableSlots ?? 0} / {seva.totalSlots ?? 0}</div>
-                          <div className="text-gray-500">
-                            {(seva.totalSlots ?? 0) - (seva.availableSlots ?? 0)} completed
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
+            <h3 className="text-lg font-medium text-orange-800 mb-2">No Vedic Chanting Programs</h3>
+            <p className="text-gray-600 max-w-md mx-auto mb-6">
+              Create your first vedic chanting program to get started with managing spiritual recitations and mantra sessions.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {vedicChantingSevas.map((seva) => {
+              const statusInfo = statusConfig[seva.status as keyof typeof statusConfig];
+              return (
+                <Card key={seva.id} className="h-full hover:shadow-lg transition-all duration-300 hover:border-orange-200 group">
+                  <CardHeader className="p-6 pb-4">
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="h-12 w-12 rounded-lg bg-orange-100 flex items-center justify-center group-hover:bg-orange-200 transition-colors">
+                        <Music className="h-6 w-6 text-orange-600" />
+                      </div>
+                      <div className="flex flex-col items-end gap-2">
+                        <Badge variant={seva.isActive ? "default" : "secondary"} className="bg-orange-50 text-orange-700 border-orange-200">
+                          {seva.isActive ? "Active" : "Inactive"}
+                        </Badge>
                         <div className="flex items-center gap-2">
                           <div className={`w-2 h-2 rounded-full ${statusInfo.dotColor}`}></div>
                           <Badge className={`text-xs ${statusInfo.color}`}>
                             {statusInfo.label}
                           </Badge>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={seva.isActive ? "default" : "secondary"}>
-                          {seva.isActive ? "Active" : "Inactive"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem onClick={() => handleEdit(seva)}>
-                              <Edit2 className="mr-2 h-4 w-4" />
-                              Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem 
-                              onClick={() => handleToggleStatus(seva.id, seva.isActive)}
-                            >
-                              {seva.isActive ? "Deactivate" : "Activate"}
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem 
-                              onClick={() => handleDelete(seva.id)}
-                              className="text-red-600"
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+                      </div>
+                    </div>
+                    <CardTitle className="text-lg font-semibold text-orange-800 group-hover:text-orange-700 transition-colors">
+                      {seva.name}
+                    </CardTitle>
+                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                      <div className="flex items-center gap-1">
+                        <Clock className="h-4 w-4" />
+                        <span>{seva.duration}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Heart className="h-4 w-4" />
+                        <span className="font-semibold text-orange-600">₹{seva.price.toLocaleString()}/session</span>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-6 pt-0">
+                    <div className="mb-4">
+                      <p className="text-sm text-gray-600 line-clamp-2">
+                        {seva.description}
+                      </p>
+                    </div>
+                    <div className="mb-4 text-xs text-gray-500">
+                      <div className="flex justify-between">
+                        <span>Available: {seva.availableSlots ?? 0}</span>
+                        <span>Total: {seva.totalSlots ?? 0}</span>
+                        <span>Completed: {(seva.totalSlots ?? 0) - (seva.availableSlots ?? 0)}</span>
+                      </div>
+                    </div>
+                    {seva.requirements && (
+                      <div className="mb-4">
+                        <h4 className="text-sm font-medium text-gray-800 mb-1">Requirements:</h4>
+                        <p className="text-xs text-gray-600 line-clamp-2">
+                          {seva.requirements}
+                        </p>
+                      </div>
+                    )}
+                    <div className="flex gap-2">
+                      <Button 
+                        onClick={() => handleEdit(seva)}
+                        className="flex-1 bg-orange-600 hover:bg-orange-700 transition-colors"
+                      >
+                        <Edit2 className="mr-2 h-4 w-4" />
+                        Edit Program
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="icon" className="border-orange-200 hover:bg-orange-50">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem 
+                            onClick={() => handleToggleStatus(seva.id, seva.isActive)}
+                          >
+                            {seva.isActive ? "Deactivate" : "Activate"}
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem 
+                            onClick={() => handleDelete(seva.id)}
+                            className="text-red-600"
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
