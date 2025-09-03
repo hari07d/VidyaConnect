@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { type SevaGroup, type SevaItem } from "@shared/schema";
+import { type SevaType } from "@shared/schema";
 import {
   Card,
   CardContent,
@@ -20,46 +20,68 @@ import {
   Filter,
   Calendar,
   Users,
-  Heart
+  Heart,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
+
+// Status configuration for color-coded display
+const statusConfig = {
+  available: { 
+    label: "Available", 
+    color: "bg-green-100 text-green-800 border-green-200", 
+    dotColor: "bg-green-500" 
+  },
+  quota_full: { 
+    label: "Quota is Full", 
+    color: "bg-red-100 text-red-800 border-red-200", 
+    dotColor: "bg-red-500" 
+  },
+  quota_not_released: { 
+    label: "Quota Not Released", 
+    color: "bg-blue-100 text-blue-800 border-blue-200", 
+    dotColor: "bg-blue-500" 
+  },
+  filling_fast: { 
+    label: "Filling Fast", 
+    color: "bg-yellow-100 text-yellow-800 border-yellow-200", 
+    dotColor: "bg-yellow-500" 
+  },
+  not_available: { 
+    label: "Slot Not Available", 
+    color: "bg-gray-100 text-gray-800 border-gray-200", 
+    dotColor: "bg-gray-500" 
+  }
+};
 
 export default function OnlinePujaBookingPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-  // Fetch seva groups (categories)
-  const { data: sevaGroups = [], isLoading: isLoadingGroups } = useQuery<SevaGroup[]>({
-    queryKey: ["/api/seva-groups"],
+  // Fetch seva types
+  const { data: allSevaTypes = [], isLoading } = useQuery<SevaType[]>({
+    queryKey: ["/api/seva-types"],
   });
 
-  // Fetch seva items
-  const { data: allSevaItems = [], isLoading: isLoadingItems } = useQuery<SevaItem[]>({
-    queryKey: ["/api/seva-items"],
-  });
+  // Filter active seva types only
+  const activeSevaTypes = allSevaTypes.filter(seva => seva.isActive);
 
-  // Filter enabled seva groups only
-  const enabledGroups = sevaGroups.filter(group => group.isEnabled);
-
-  // Get seva items for the enabled groups
-  const enabledGroupIds = new Set(enabledGroups.map(group => group.id));
-  const availableSevaItems = allSevaItems.filter(item => enabledGroupIds.has(item.groupId));
-
-  // Filter seva items based on selected category and search query
-  const filteredSevaItems = availableSevaItems.filter(item => {
-    const matchesCategory = selectedCategory === null || item.groupId === selectedCategory;
-    const matchesSearch = searchQuery === "" || 
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.instructions?.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-
-  // Get group name for a seva item
-  const getGroupName = (groupId: number) => {
-    const group = sevaGroups.find(g => g.id === groupId);
-    return group?.name || "Unknown Category";
+  // Get unique categories
+  const categories = Array.from(new Set(activeSevaTypes.map(seva => seva.category)));
+  const categoryLabels: Record<string, string> = {
+    special_occasion: "Special Occasion Sevas",
+    vedic_chanting: "Vedic Chanting Sevas", 
+    annadana: "Annadana Seva"
   };
 
-  const isLoading = isLoadingGroups || isLoadingItems;
+  // Filter seva types based on selected category and search query
+  const filteredSevaTypes = activeSevaTypes.filter(seva => {
+    const matchesCategory = selectedCategory === null || seva.category === selectedCategory;
+    const matchesSearch = searchQuery === "" || 
+      seva.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      seva.description?.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-amber-50">
@@ -115,13 +137,13 @@ export default function OnlinePujaBookingPage() {
               <Filter className="h-4 w-4 text-gray-500" />
               <select
                 value={selectedCategory || ""}
-                onChange={(e) => setSelectedCategory(e.target.value ? Number(e.target.value) : null)}
+                onChange={(e) => setSelectedCategory(e.target.value ? e.target.value : null)}
                 className="px-3 py-2 border border-orange-200 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
               >
                 <option value="">All Categories</option>
-                {enabledGroups.map(group => (
-                  <option key={group.id} value={group.id}>
-                    {group.name}
+                {categories.map(category => (
+                  <option key={category} value={category}>
+                    {categoryLabels[category] || category}
                   </option>
                 ))}
               </select>
@@ -129,22 +151,49 @@ export default function OnlinePujaBookingPage() {
           </div>
         </div>
 
+        {/* Status Legend - Exactly like the screenshot */}
+        <div className="mb-8">
+          <div className="bg-pink-50 px-6 py-4 rounded-lg border border-pink-100">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-6">
+                {Object.entries(statusConfig).map(([status, config]) => (
+                  <div key={status} className="flex items-center space-x-2">
+                    <div className={`w-3 h-3 rounded-full ${config.dotColor}`}></div>
+                    <span className="text-sm text-gray-700">{config.label}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center space-x-2">
+                <button className="p-1 rounded-full bg-white border border-gray-200 hover:bg-gray-50">
+                  <ChevronLeft className="h-4 w-4 text-gray-600" />
+                </button>
+                <button className="p-1 rounded-full bg-white border border-gray-200 hover:bg-gray-50">
+                  <ChevronRight className="h-4 w-4 text-gray-600" />
+                </button>
+                <div className="bg-white px-3 py-1 rounded border border-gray-200 text-sm">
+                  <span className="text-gray-600">EN</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Categories Overview */}
-        {enabledGroups.length > 0 && (
+        {categories.length > 0 && (
           <div className="mb-8">
             <h3 className="text-xl font-semibold text-orange-800 mb-4">Puja Categories</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {enabledGroups.map(group => {
-                const groupItems = availableSevaItems.filter(item => item.groupId === group.id);
-                const isSelected = selectedCategory === group.id;
+              {categories.map(category => {
+                const categorySevas = activeSevaTypes.filter(seva => seva.category === category);
+                const isSelected = selectedCategory === category;
                 
                 return (
                   <Card 
-                    key={group.id} 
+                    key={category} 
                     className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
                       isSelected ? 'ring-2 ring-orange-500 bg-orange-50' : 'hover:border-orange-200'
                     }`}
-                    onClick={() => setSelectedCategory(isSelected ? null : group.id)}
+                    onClick={() => setSelectedCategory(isSelected ? null : category)}
                   >
                     <CardHeader className="p-4">
                       <div className="flex items-center justify-between">
@@ -152,17 +201,12 @@ export default function OnlinePujaBookingPage() {
                           <Star className="h-5 w-5 text-orange-600" />
                         </div>
                         <Badge variant="outline" className="text-xs">
-                          {groupItems.length} {groupItems.length === 1 ? 'Puja' : 'Pujas'}
+                          {categorySevas.length} {categorySevas.length === 1 ? 'Seva' : 'Sevas'}
                         </Badge>
                       </div>
                       <CardTitle className="text-sm font-medium text-orange-800 leading-tight">
-                        {group.name}
+                        {categoryLabels[category] || category}
                       </CardTitle>
-                      {group.description && (
-                        <CardDescription className="text-xs line-clamp-2">
-                          {group.description}
-                        </CardDescription>
-                      )}
                     </CardHeader>
                   </Card>
                 );
@@ -176,12 +220,12 @@ export default function OnlinePujaBookingPage() {
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-semibold text-orange-800">
               {selectedCategory 
-                ? `${getGroupName(selectedCategory)} - Puja Services` 
+                ? `${categoryLabels[selectedCategory] || selectedCategory} - Puja Services` 
                 : 'All Puja Services'
               }
             </h3>
             <div className="text-sm text-gray-600">
-              {filteredSevaItems.length} {filteredSevaItems.length === 1 ? 'service' : 'services'} available
+              {filteredSevaTypes.length} {filteredSevaTypes.length === 1 ? 'service' : 'services'} available
             </div>
           </div>
 
@@ -200,61 +244,82 @@ export default function OnlinePujaBookingPage() {
                 </Card>
               ))}
             </div>
-          ) : filteredSevaItems.length > 0 ? (
+          ) : filteredSevaTypes.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredSevaItems.map((item) => (
-                <Card key={item.id} className="h-full hover:shadow-lg transition-all duration-300 hover:border-orange-200 group">
-                  <CardHeader className="p-6 pb-4">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="h-12 w-12 rounded-lg bg-orange-100 flex items-center justify-center group-hover:bg-orange-200 transition-colors">
-                        <Church className="h-6 w-6 text-orange-600" />
+              {filteredSevaTypes.map((seva) => {
+                const statusInfo = statusConfig[seva.status as keyof typeof statusConfig];
+                return (
+                  <Card key={seva.id} className="h-full hover:shadow-lg transition-all duration-300 hover:border-orange-200 group">
+                    <CardHeader className="p-6 pb-4">
+                      <div className="flex justify-between items-start mb-3">
+                        <div className="h-12 w-12 rounded-lg bg-orange-100 flex items-center justify-center group-hover:bg-orange-200 transition-colors">
+                          <Church className="h-6 w-6 text-orange-600" />
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
+                          <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">
+                            {categoryLabels[seva.category] || seva.category}
+                          </Badge>
+                          <div className="flex items-center gap-2">
+                            <div className={`w-2 h-2 rounded-full ${statusInfo.dotColor}`}></div>
+                            <Badge className={`text-xs ${statusInfo.color}`}>
+                              {statusInfo.label}
+                            </Badge>
+                          </div>
+                        </div>
                       </div>
-                      <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">
-                        {getGroupName(item.groupId)}
-                      </Badge>
-                    </div>
-                    <CardTitle className="text-lg font-semibold text-orange-800 group-hover:text-orange-700 transition-colors">
-                      {item.name}
-                    </CardTitle>
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
-                      <div className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" />
-                        <span>{item.sevaTime}</span>
+                      <CardTitle className="text-lg font-semibold text-orange-800 group-hover:text-orange-700 transition-colors">
+                        {seva.name}
+                      </CardTitle>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <div className="flex items-center gap-1">
+                          <Clock className="h-4 w-4" />
+                          <span>{seva.duration}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Heart className="h-4 w-4" />
+                          <span className="font-semibold text-orange-600">₹{seva.price}</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Heart className="h-4 w-4" />
-                        <span className="font-semibold text-orange-600">₹{item.amount}</span>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-6 pt-0">
-                    <div className="mb-4">
-                      <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-                        <span className="bg-gray-100 px-2 py-1 rounded">{item.sevaType}</span>
-                      </div>
-                    </div>
-                    {item.instructions && (
+                    </CardHeader>
+                    <CardContent className="p-6 pt-0">
                       <div className="mb-4">
-                        <h4 className="text-sm font-medium text-gray-800 mb-1">Special Instructions:</h4>
-                        <p className="text-xs text-gray-600 line-clamp-2">
-                          {item.instructions}
+                        <p className="text-sm text-gray-600 line-clamp-2">
+                          {seva.description}
                         </p>
                       </div>
-                    )}
-                    <div className="flex gap-2">
-                      <Link href={`/seva-booking/${item.id}`} className="flex-1">
-                        <Button className="w-full bg-orange-600 hover:bg-orange-700 transition-colors">
-                          <Calendar className="mr-2 h-4 w-4" />
-                          Book Now
+                      <div className="mb-4 text-xs text-gray-500">
+                        <div className="flex justify-between">
+                          <span>Available Slots: {seva.availableSlots}</span>
+                          <span>Total Slots: {seva.totalSlots}</span>
+                        </div>
+                      </div>
+                      {seva.requirements && (
+                        <div className="mb-4">
+                          <h4 className="text-sm font-medium text-gray-800 mb-1">Requirements:</h4>
+                          <p className="text-xs text-gray-600 line-clamp-2">
+                            {seva.requirements}
+                          </p>
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <Link href={`/seva-booking/${seva.id}`} className="flex-1">
+                          <Button 
+                            className="w-full bg-orange-600 hover:bg-orange-700 transition-colors"
+                            disabled={seva.status === 'quota_full' || seva.status === 'not_available'}
+                          >
+                            <Calendar className="mr-2 h-4 w-4" />
+                            {seva.status === 'quota_full' ? 'Quota Full' : 
+                             seva.status === 'not_available' ? 'Not Available' : 'Book Now'}
+                          </Button>
+                        </Link>
+                        <Button variant="outline" size="icon" className="border-orange-200 hover:bg-orange-50">
+                          <Users className="h-4 w-4" />
                         </Button>
-                      </Link>
-                      <Button variant="outline" size="icon" className="border-orange-200 hover:bg-orange-50">
-                        <Users className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           ) : (
             <div className="text-center py-16">
@@ -267,7 +332,7 @@ export default function OnlinePujaBookingPage() {
               <h3 className="text-lg font-medium text-orange-800 mb-2">No Puja Services Found</h3>
               <p className="text-gray-600 max-w-md mx-auto mb-6">
                 {selectedCategory 
-                  ? `No puja services are currently available in the ${getGroupName(selectedCategory)} category.`
+                  ? `No puja services are currently available in the ${categoryLabels[selectedCategory] || selectedCategory} category.`
                   : searchQuery 
                     ? `No puja services match your search "${searchQuery}".`
                     : "No puja services are currently available. Please check back later."
@@ -290,7 +355,7 @@ export default function OnlinePujaBookingPage() {
         </div>
 
         {/* Call to Action */}
-        {enabledGroups.length === 0 && !isLoading && (
+        {categories.length === 0 && !isLoading && (
           <div className="text-center py-16">
             <div className="relative mx-auto w-20 h-20 mb-6">
               <div className="absolute inset-0 bg-orange-200 rounded-full opacity-20"></div>
