@@ -54,6 +54,9 @@ import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import LiveStreamManager from "@/pages/admin/LiveStreamManager";
 import WelcomeScreenManager from "@/pages/admin/WelcomeScreenManager";
 import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
+import SpecialOccasionSevas from "@/pages/admin/SpecialOccasionSevas";
+import AnnadanaSeva from "@/pages/admin/AnnadanaSeva";
+import VedicChanting from "@/pages/admin/VedicChanting";
 
 import TranslationTestPage from "@/pages/TranslationTestPage";
 import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
@@ -127,6 +130,30 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(SevaTypesManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/special-occasion-sevas">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(SpecialOccasionSevas)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/annadana-seva">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(AnnadanaSeva)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/vedic-chanting">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(VedicChanting)} />
             </Switch>
           </AdminLayout>
         </Route>

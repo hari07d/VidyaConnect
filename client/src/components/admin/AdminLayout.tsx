@@ -30,6 +30,9 @@ import {
   Loader2,
   Sparkles,
   Crown,
+  Utensils,
+  Music,
+  Star,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -85,6 +88,24 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       icon: Crown,
       label: "Seva Types",
       tourId: "seva-types",
+    },
+    {
+      href: "/admin/special-occasion-sevas",
+      icon: Star,
+      label: "Special Occasion Sevas",
+      tourId: "special-occasion-sevas",
+    },
+    {
+      href: "/admin/annadana-seva",
+      icon: Utensils,
+      label: "Annadana Seva",
+      tourId: "annadana-seva",
+    },
+    {
+      href: "/admin/vedic-chanting",
+      icon: Music,
+      label: "Vedic Chanting",
+      tourId: "vedic-chanting",
     },
     {
       href: "/admin/seva-bookings",
