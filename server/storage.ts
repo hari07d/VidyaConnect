@@ -335,14 +335,6 @@ export interface IStorage {
   searchActivities(searchTerm: string): Promise<Activity[]>;
   searchEvents(searchTerm: string): Promise<Event[]>;
 
-  // Hero Image Management
-  createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage>;
-  getHeroImageById(id: number): Promise<HeroImage | null>;
-  getAllHeroImages(): Promise<HeroImage[]>;
-  getHeroImagesByPage(page: string): Promise<HeroImage[]>;
-  updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage>;
-  deleteHeroImage(id: number): Promise<void>;
-
   // Spiritual Activity Tracking Management
   // Activity Types
   createSpiritualActivityType(type: InsertSpiritualActivityType, adminId: number): Promise<SpiritualActivityType>;
@@ -446,6 +438,7 @@ export class MemStorage implements IStorage {
   // EMERGENCY: Made these public for direct access in emergency endpoints
   public admins: Map<number, AdminUser>;
   public users: Map<number, User>; // User authentication for seva app
+  public attachedAssetsDir: string;
   public schedules: Map<number, Schedule>;
   public programs: Map<number, Program>;
   public activities: Map<number, Activity>;
@@ -513,7 +506,6 @@ export class MemStorage implements IStorage {
     fitnessPreference: number;
     fitnessRecommendation: number;
 
-
     sevaGroup: number;
     sevaItem: number;
     sevaBooking: number;
@@ -526,10 +518,19 @@ export class MemStorage implements IStorage {
     youtubeLink: number;
     heroImage: number;
     staffUser: number;
+    
+    // Spiritual Activity tracking IDs
+    spiritualActivity: number;
+    spiritualActivityLog: number;
+    spiritualMilestone: number;
+    
+    // LiveStream IDs
     liveStreamSettings: number;
     liveStreamChannel: number;
     liveStreamSchedule: number;
     liveStreamDeity: number;
+    
+    // Missing IDs
     devotee: number;
     devoteeAchievement: number;
     devoteeLevel: number;
@@ -538,6 +539,7 @@ export class MemStorage implements IStorage {
   };
 
   constructor() {
+    this.attachedAssetsDir = path.join(process.cwd(), 'attached_assets');
     this.admins = new Map();
     this.users = new Map(); // User authentication for seva app
     this.schedules = new Map();
@@ -1142,6 +1144,11 @@ export class MemStorage implements IStorage {
 
     if (!user.isActive) {
       console.log("User account is inactive:", email);
+      return null;
+    }
+
+    if (!user.password) {
+      console.log("User has no password set");
       return null;
     }
 
@@ -2596,7 +2603,7 @@ export class MemStorage implements IStorage {
 
       // Use sharp to process the crop if available, otherwise use a fallback
       try {
-        const sharp = require('sharp');
+        const sharp = (await import('sharp')).default;
         const imageBuffer = await fs.readFile(fullImagePath);
         const metadata = await sharp(imageBuffer).metadata();
 
