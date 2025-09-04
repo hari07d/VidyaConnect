@@ -267,7 +267,8 @@ export default function VedicChanting() {
                             type="number" 
                             placeholder="108" 
                             {...field}
-                            onChange={e => field.onChange(Number(e.target.value))}
+                            value={field.value?.toString() ?? ''}
+                            onChange={e => field.onChange(Number(e.target.value) || null)}
                           />
                         </FormControl>
                         <FormMessage />
@@ -286,7 +287,8 @@ export default function VedicChanting() {
                             type="number" 
                             placeholder="90" 
                             {...field}
-                            onChange={e => field.onChange(Number(e.target.value))}
+                            value={field.value?.toString() ?? ''}
+                            onChange={e => field.onChange(Number(e.target.value) || null)}
                           />
                         </FormControl>
                         <FormMessage />
@@ -483,8 +485,8 @@ export default function VedicChanting() {
                         <Music className="h-6 w-6 text-orange-600" />
                       </div>
                       <div className="flex flex-col items-end gap-2">
-                        <Badge variant={seva.isActive ? "default" : "secondary"} className="bg-orange-50 text-orange-700 border-orange-200">
-                          {seva.isActive ? "Active" : "Inactive"}
+                        <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">
+                          Vedic Chanting
                         </Badge>
                         <div className="flex items-center gap-2">
                           <div className={`w-2 h-2 rounded-full ${statusInfo.dotColor}`}></div>
@@ -504,7 +506,7 @@ export default function VedicChanting() {
                       </div>
                       <div className="flex items-center gap-1">
                         <Heart className="h-4 w-4" />
-                        <span className="font-semibold text-orange-600">₹{seva.price.toLocaleString()}/session</span>
+                        <span className="font-semibold text-orange-600">₹{seva.price}</span>
                       </div>
                     </div>
                   </CardHeader>
@@ -516,9 +518,8 @@ export default function VedicChanting() {
                     </div>
                     <div className="mb-4 text-xs text-gray-500">
                       <div className="flex justify-between">
-                        <span>Available: {seva.availableSlots ?? 0}</span>
-                        <span>Total: {seva.totalSlots ?? 0}</span>
-                        <span>Completed: {(seva.totalSlots ?? 0) - (seva.availableSlots ?? 0)}</span>
+                        <span>Available Slots: {seva.availableSlots ?? 0}</span>
+                        <span>Total Slots: {seva.totalSlots ?? 0}</span>
                       </div>
                     </div>
                     {seva.requirements && (
