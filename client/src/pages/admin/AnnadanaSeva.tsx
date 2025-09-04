@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit2, Trash2, Calendar, Users, Clock, Heart, MoreHorizontal, Utensils } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-const formSchema = insertSevaTypeSchema.omit({ id: true, createdAt: true, updatedAt: true });
+const formSchema = insertSevaTypeSchema;
 
 const statusConfig = {
   available: { label: "Available", color: "bg-green-100 text-green-800", dotColor: "bg-green-500" },
@@ -38,7 +38,7 @@ export default function AnnadanaSeva() {
       name: "",
       description: "",
       category: "annadana",
-      price: 0,
+      price: "0",
       duration: "",
       requirements: "",
       totalSlots: 1,
@@ -353,7 +353,8 @@ export default function AnnadanaSeva() {
                         <Textarea 
                           placeholder="Any special dietary requirements or meal preferences..."
                           rows={2}
-                          {...field} 
+                          {...field}
+                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -428,7 +429,7 @@ export default function AnnadanaSeva() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-purple-600">
-              ₹{annadanaSevas.reduce((sum, seva) => sum + (seva.price * ((seva.totalSlots ?? 0) - (seva.availableSlots ?? 0))), 0).toLocaleString()}
+              ₹{annadanaSevas.reduce((sum, seva) => sum + (parseFloat(seva.price || "0") * ((seva.totalSlots ?? 0) - (seva.availableSlots ?? 0))), 0).toLocaleString()}
             </div>
           </CardContent>
         </Card>
