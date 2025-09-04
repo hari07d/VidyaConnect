@@ -456,6 +456,7 @@ export class MemStorage implements IStorage {
 
 
   public sevaGroups: Map<number, SevaGroup>;
+  public sevaTypes: Map<number, SevaType>;
   public sevaItems: Map<number, SevaItem>;
   public sevaBookings: Map<number, SevaBooking>;
   public donations: Map<number, Donation>;
@@ -507,6 +508,7 @@ export class MemStorage implements IStorage {
     fitnessRecommendation: number;
 
     sevaGroup: number;
+    sevaType: number;
     sevaItem: number;
     sevaBooking: number;
     donation: number;
@@ -559,6 +561,7 @@ export class MemStorage implements IStorage {
 
 
     this.sevaGroups = new Map();
+    this.sevaTypes = new Map();
     this.sevaItems = new Map();
     this.sevaBookings = new Map();
     this.donations = new Map();
@@ -1130,6 +1133,23 @@ export class MemStorage implements IStorage {
     return user || null;
   }
 
+  async getUserByPhone(phone: string): Promise<User | null> {
+    console.log("Searching for user with phone:", phone);
+    const users = Array.from(this.users.values());
+    const user = users.find(u => u.mobileNumber === phone);
+    console.log("Found user:", user ? { id: user.id, mobileNumber: user.mobileNumber, name: user.name } : null);
+    return user || null;
+  }
+
+  async getUserByIdentifier(identifier: string): Promise<User | null> {
+    console.log("Searching for user with identifier:", identifier);
+    const users = Array.from(this.users.values());
+    // Check if identifier is an email or phone
+    const user = users.find(u => u.email === identifier || u.mobileNumber === identifier);
+    console.log("Found user:", user ? { id: user.id, email: user.email, mobileNumber: user.mobileNumber, name: user.name } : null);
+    return user || null;
+  }
+
   async getUserById(id: number): Promise<User | null> {
     return this.users.get(id) || null;
   }
@@ -1159,6 +1179,40 @@ export class MemStorage implements IStorage {
     if (!isValid) {
       console.log("Password verification failed");
       return null;
+    }
+
+    console.log("User verification successful");
+    return user;
+  }
+
+  async verifyUserByIdentifier(identifier: string, password?: string): Promise<User | null> {
+    console.log("Verifying user with identifier:", identifier);
+    const user = await this.getUserByIdentifier(identifier);
+    if (!user) {
+      console.log("User not found:", identifier);
+      return null;
+    }
+
+    if (!user.isActive) {
+      console.log("User account is inactive:", identifier);
+      return null;
+    }
+
+    // If password is provided, verify it
+    if (password) {
+      if (!user.password) {
+        console.log("User has no password set");
+        return null;
+      }
+
+      console.log("User found, checking password...");
+      const isValid = await bcrypt.compare(password, user.password);
+      console.log("Password comparison result:", isValid);
+
+      if (!isValid) {
+        console.log("Password verification failed");
+        return null;
+      }
     }
 
     console.log("User verification successful");
