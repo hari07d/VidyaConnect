@@ -198,6 +198,13 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
                   </Link>
                 );
               })}
+              
+              {/* Seva Categories Header */}
+              <div className="pt-4 pb-2">
+                <h3 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Seva Categories
+                </h3>
+              </div>
             </nav>
           </div>
           <div className="mt-auto">
