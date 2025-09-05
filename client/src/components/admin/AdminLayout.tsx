@@ -85,12 +85,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "seva-types",
     },
     {
-      href: "/admin/special-occasion-sevas",
-      icon: Star,
-      label: "Special Occasion Sevas",
-      tourId: "special-occasion-sevas",
-    },
-    {
       href: "/admin/annadana-seva",
       icon: Utensils,
       label: "Annadana Seva",

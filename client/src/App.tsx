@@ -53,7 +53,6 @@ import HeroImagesManager from "@/pages/admin/HeroImagesManager";
 import LiveStreamManager from "@/pages/admin/LiveStreamManager";
 import WelcomeScreenManager from "@/pages/admin/WelcomeScreenManager";
 import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
-import SpecialOccasionSevas from "@/pages/admin/SpecialOccasionSevas";
 import AnnadanaSeva from "@/pages/admin/AnnadanaSeva";
 import VedicChanting from "@/pages/admin/VedicChanting";
 import DailyPoojaSeva from "@/pages/admin/DailyPoojaSeva";
@@ -127,13 +126,6 @@ function Router() {
           </AdminLayout>
         </Route>
 
-        <Route path="/admin/special-occasion-sevas">
-          <AdminLayout>
-            <Switch>
-              <Route component={withAdminAuth(SpecialOccasionSevas)} />
-            </Switch>
-          </AdminLayout>
-        </Route>
 
         <Route path="/admin/annadana-seva">
           <AdminLayout>
