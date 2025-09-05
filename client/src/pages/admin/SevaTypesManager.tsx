@@ -50,11 +50,7 @@ interface SevaType {
   name: string;
   description: string;
   category: "special_occasion" | "vedic_chanting" | "annadana" | "daily_pooja";
-  price: number;
-  duration: string;
   isActive: boolean;
-  requirements?: string;
-  status: "available" | "quota_full" | "quota_not_released" | "filling_fast" | "not_available";
   createdAt: string;
   updatedAt: string;
 }
@@ -64,10 +60,6 @@ const sevaTypeSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
   category: z.enum(["special_occasion", "vedic_chanting", "annadana", "daily_pooja"]),
-  price: z.number().min(0, "Price must be positive"),
-  duration: z.string().min(1, "Duration is required"),
-  requirements: z.string().optional(),
-  status: z.enum(["available", "quota_full", "quota_not_released", "filling_fast", "not_available"]),
 });
 
 type SevaTypeForm = z.infer<typeof sevaTypeSchema>;
@@ -146,12 +138,7 @@ export default function SevaTypesManager() {
       name: "",
       description: "",
       category: "special_occasion",
-      price: 0,
-      duration: "",
-      requirements: "",
-
-      status: "available",
-
+      isActive: true,
     },
   });
 
@@ -162,12 +149,7 @@ export default function SevaTypesManager() {
       name: "",
       description: "",
       category: "special_occasion",
-      price: 0,
-      duration: "",
-      requirements: "",
-
-      status: "available",
-
+      isActive: true,
     },
   });
 
@@ -288,10 +270,7 @@ export default function SevaTypesManager() {
     editForm.setValue("name", seva.name);
     editForm.setValue("description", seva.description);
     editForm.setValue("category", seva.category);
-    editForm.setValue("price", seva.price);
-    editForm.setValue("duration", seva.duration);
-    editForm.setValue("requirements", seva.requirements || "");
-    editForm.setValue("status", seva.status);
+    editForm.setValue("isActive", seva.isActive);
     setIsEditOpen(true);
   };
 
@@ -390,71 +369,6 @@ export default function SevaTypesManager() {
                     </FormItem>
                   )}
                 />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={createForm.control}
-                    name="price"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Price (₹)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            {...field}
-                            onChange={(e) => field.onChange(Number(e.target.value))}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={createForm.control}
-                    name="duration"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Duration</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., 30 minutes" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <FormField
-                  control={createForm.control}
-                  name="status"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Availability Status</FormLabel>
-                      <FormControl>
-                        <select {...field} className="w-full p-2 border rounded-md">
-                          <option value="available">Available</option>
-                          <option value="quota_full">Quota is Full</option>
-                          <option value="quota_not_released">Quota Not Released</option>
-                          <option value="filling_fast">Filling Fast</option>
-                          <option value="not_available">Slot Not Available</option>
-                        </select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={createForm.control}
-                  name="requirements"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Requirements (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Enter any requirements" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
                 <div className="flex justify-end gap-2">
                   <Button
                     type="button"
@@ -546,9 +460,6 @@ export default function SevaTypesManager() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Duration</TableHead>
-                <TableHead>Availability Status</TableHead>
                 <TableHead>Active</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -680,71 +591,6 @@ export default function SevaTypesManager() {
                     <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea placeholder="Enter seva description" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={editForm.control}
-                  name="price"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Price (₹)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="0"
-                          {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={editForm.control}
-                  name="duration"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Duration</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 30 minutes" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <FormField
-                control={editForm.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Availability Status</FormLabel>
-                    <FormControl>
-                      <select {...field} className="w-full p-2 border rounded-md">
-                        <option value="available">Available</option>
-                        <option value="quota_full">Quota is Full</option>
-                        <option value="quota_not_released">Quota Not Released</option>
-                        <option value="filling_fast">Filling Fast</option>
-                        <option value="not_available">Slot Not Available</option>
-                      </select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={editForm.control}
-                name="requirements"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Requirements (Optional)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Enter any requirements" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
