@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import type { SevaItem, SevaGroup } from "@shared/schema";
+import type { SevaItem, SevaType } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -66,7 +66,7 @@ const sevaItemSchema = z.object({
   amount: z.string().min(1, "Amount is required"),
   sevaTime: z.string().min(1, "Seva time is required"),
   instructions: z.string().optional(),
-  groupId: z.string().min(1, "Group is required")
+  sevaTypeId: z.string().min(1, "Seva Type is required")
 });
 
 type SevaItemFormData = z.infer<typeof sevaItemSchema>;
@@ -84,8 +84,8 @@ export default function SevaItemsManager() {
     queryKey: ["/api/seva-items"],
   });
   
-  const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
-    queryKey: ["/api/seva-groups"],
+  const { data: sevaTypes = [] } = useQuery<SevaType[]>({
+    queryKey: ["/api/seva-types"],
   });
 
   const form = useForm<SevaItemFormData>({
@@ -96,7 +96,7 @@ export default function SevaItemsManager() {
       amount: "",
       sevaTime: "",
       instructions: "",
-      groupId: ""
+      sevaTypeId: ""
     },
   });
   
@@ -108,7 +108,7 @@ export default function SevaItemsManager() {
       amount: "",
       sevaTime: "",
       instructions: "",
-      groupId: ""
+      sevaTypeId: ""
     },
   });
 
@@ -123,7 +123,7 @@ export default function SevaItemsManager() {
         },
         body: JSON.stringify({
           ...values,
-          groupId: parseInt(values.groupId)
+          sevaTypeId: parseInt(values.sevaTypeId)
         }),
         credentials: 'include'
       });
@@ -173,7 +173,7 @@ export default function SevaItemsManager() {
       amount: item.amount.toString(),
       sevaTime: item.sevaTime,
       instructions: item.instructions || "",
-      groupId: item.groupId.toString()
+      sevaTypeId: item.sevaTypeId.toString()
     });
     setIsEditOpen(true);
   }
@@ -196,7 +196,7 @@ export default function SevaItemsManager() {
         },
         body: JSON.stringify({
           ...values,
-          groupId: parseInt(values.groupId)
+          sevaTypeId: parseInt(values.sevaTypeId)
         }),
         credentials: 'include'
       });
@@ -286,10 +286,10 @@ export default function SevaItemsManager() {
     }
   }
 
-  // Get the name of the group for an item
-  const getGroupName = (groupId: number) => {
-    const group = sevaGroups.find(g => g.id === groupId);
-    return group ? group.name : 'Unknown Group';
+  // Get the name of the seva type for an item
+  const getSevaTypeName = (sevaTypeId: number) => {
+    const sevaType = sevaTypes.find(st => st.id === sevaTypeId);
+    return sevaType ? sevaType.name : 'Unknown Seva Type';
   };
 
   return (
@@ -324,23 +324,23 @@ export default function SevaItemsManager() {
               />
               <FormField
                 control={form.control}
-                name="groupId"
+                name="sevaTypeId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Seva Group</FormLabel>
+                    <FormLabel>Seva Types</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a group" />
+                          <SelectValue placeholder="Select a seva type" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {sevaGroups.map((group) => (
-                          <SelectItem key={group.id} value={group.id.toString()}>
-                            {group.name}
+                        {sevaTypes.map((sevaType) => (
+                          <SelectItem key={sevaType.id} value={sevaType.id.toString()}>
+                            {sevaType.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -425,7 +425,7 @@ export default function SevaItemsManager() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Group</TableHead>
+                <TableHead>Seva Type</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Amount</TableHead>
                 <TableHead>Time</TableHead>
@@ -436,7 +436,7 @@ export default function SevaItemsManager() {
               {sevaItems.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>{item.name}</TableCell>
-                  <TableCell>{getGroupName(item.groupId)}</TableCell>
+                  <TableCell>{getSevaTypeName(item.sevaTypeId)}</TableCell>
                   <TableCell>{item.sevaType}</TableCell>
                   <TableCell>₹{item.amount}</TableCell>
                   <TableCell>{item.sevaTime}</TableCell>
@@ -494,23 +494,23 @@ export default function SevaItemsManager() {
               />
               <FormField
                 control={editForm.control}
-                name="groupId"
+                name="sevaTypeId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Seva Group</FormLabel>
+                    <FormLabel>Seva Types</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a group" />
+                          <SelectValue placeholder="Select a seva type" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {sevaGroups.map((group) => (
-                          <SelectItem key={group.id} value={group.id.toString()}>
-                            {group.name}
+                        {sevaTypes.map((sevaType) => (
+                          <SelectItem key={sevaType.id} value={sevaType.id.toString()}>
+                            {sevaType.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
