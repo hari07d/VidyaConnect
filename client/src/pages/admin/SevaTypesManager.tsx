@@ -42,14 +42,14 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Plus, Edit2, Trash2, Crown, BookOpen, Wheat } from "lucide-react";
+import { Plus, Edit2, Trash2, Crown, BookOpen, Wheat, Clock } from "lucide-react";
 
 // Types
 interface SevaType {
   id: number;
   name: string;
   description: string;
-  category: "special_occasion" | "vedic_chanting" | "annadana";
+  category: "special_occasion" | "vedic_chanting" | "annadana" | "daily_pooja";
   price: number;
   duration: string;
   isActive: boolean;
@@ -66,7 +66,7 @@ interface SevaType {
 const sevaTypeSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
-  category: z.enum(["special_occasion", "vedic_chanting", "annadana"]),
+  category: z.enum(["special_occasion", "vedic_chanting", "annadana", "daily_pooja"]),
   price: z.number().min(0, "Price must be positive"),
   duration: z.string().min(1, "Duration is required"),
   requirements: z.string().optional(),
@@ -82,18 +82,21 @@ const categoryIcons = {
   special_occasion: Crown,
   vedic_chanting: BookOpen,
   annadana: Wheat,
+  daily_pooja: Clock,
 };
 
 const categoryLabels = {
   special_occasion: "Special Occasion Sevas",
   vedic_chanting: "Vedic Chanting Sevas",
   annadana: "Annadana Seva",
+  daily_pooja: "Daily Pooja Seva",
 };
 
 const categoryColors = {
   special_occasion: "bg-purple-100 text-purple-800",
   vedic_chanting: "bg-blue-100 text-blue-800",
   annadana: "bg-orange-100 text-orange-800",
+  daily_pooja: "bg-green-100 text-green-800",
 };
 
 const statusConfig = {
@@ -333,7 +336,7 @@ export default function SevaTypesManager() {
         <div>
           <h1 className="text-3xl font-bold">Seva Types Management</h1>
           <p className="text-muted-foreground">
-            Manage Special Occasion Sevas, Vedic Chanting Sevas, and Annadana Seva
+            Manage Special Occasion Sevas, Vedic Chanting Sevas, Annadana Seva, and Daily Pooja Seva
           </p>
         </div>
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
@@ -377,6 +380,7 @@ export default function SevaTypesManager() {
                             <option value="special_occasion">Special Occasion Sevas</option>
                             <option value="vedic_chanting">Vedic Chanting Sevas</option>
                             <option value="annadana">Annadana Seva</option>
+                            <option value="daily_pooja">Daily Pooja Seva</option>
                           </select>
                         </FormControl>
                         <FormMessage />
@@ -731,6 +735,7 @@ export default function SevaTypesManager() {
                           <option value="special_occasion">Special Occasion Sevas</option>
                           <option value="vedic_chanting">Vedic Chanting Sevas</option>
                           <option value="annadana">Annadana Seva</option>
+                          <option value="daily_pooja">Daily Pooja Seva</option>
                         </select>
                       </FormControl>
                       <FormMessage />
