@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import type { SevaGroup, SevaItem } from "@shared/schema";
+import type { SevaGroup, SevaItem, SevaType } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,7 +52,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useLocation } from "wouter";
-import { Edit, Trash2, Power, PowerOff, Filter, Check, CheckSquare } from "lucide-react";
+import { Edit, Trash2, Power, PowerOff, Filter, Check, CheckSquare, Crown, BookOpen, Wheat } from "lucide-react";
 import { TempleSpinner } from "@/components/ui/spiritual-spinner";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -77,6 +77,19 @@ const sevaGroupSchema = z.object({
 
 type SevaGroupFormData = z.infer<typeof sevaGroupSchema>;
 
+// Category configuration for seva types
+const categoryIcons = {
+  special_occasion: Crown,
+  vedic_chanting: BookOpen,
+  annadana: Wheat,
+};
+
+const categoryLabels = {
+  special_occasion: "Special Occasion Sevas",
+  vedic_chanting: "Vedic Chanting Sevas",
+  annadana: "Annadana Seva",
+};
+
 export default function SevaGroupsManager() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -84,6 +97,7 @@ export default function SevaGroupsManager() {
 
   const [selectedGroup, setSelectedGroup] = useState<SevaGroup | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selectedGroups, setSelectedGroups] = useState<Set<number>>(new Set());
   const [selectAll, setSelectAll] = useState(false);
   const { toast } = useToast();
@@ -103,6 +117,11 @@ export default function SevaGroupsManager() {
 
   const { data: sevaItems = [] } = useQuery<SevaItem[]>({
     queryKey: ["/api/seva-items"],
+  });
+
+  // Fetch seva types for category filtering
+  const { data: sevaTypes = [] } = useQuery<SevaType[]>({
+    queryKey: ["/api/seva-types"],
   });
 
   // Get dependent seva items for a group
@@ -533,6 +552,33 @@ export default function SevaGroupsManager() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Seva Categories</h2>
         <Button onClick={() => setIsAddOpen(true)}>Add New Category</Button>
+      </div>
+
+      {/* Category Filter Tabs */}
+      <div className="flex gap-2 flex-wrap">
+        <Button
+          variant={categoryFilter === "all" ? "default" : "outline"}
+          size="sm"
+          onClick={() => setCategoryFilter("all")}
+        >
+          All Sevas ({sevaTypes.length})
+        </Button>
+        {Object.entries(categoryLabels).map(([key, label]) => {
+          const Icon = categoryIcons[key as keyof typeof categoryIcons];
+          const count = sevaTypes.filter(s => s.category === key).length;
+          return (
+            <Button
+              key={key}
+              variant={categoryFilter === key ? "default" : "outline"}
+              size="sm"
+              onClick={() => setCategoryFilter(key)}
+              className="flex items-center gap-1"
+            >
+              <Icon className="h-4 w-4" />
+              {label} ({count})
+            </Button>
+          );
+        })}
       </div>
 
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
