@@ -352,11 +352,11 @@ export const sevaTypes = pgTable("seva_types", {
   name: text("name").notNull(),
   description: text("description").notNull(),
   category: text("category").notNull(), // special_occasion, vedic_chanting, annadana
-  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
-  duration: text("duration").notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).default("0"),
+  duration: text("duration").default(""),
   requirements: text("requirements"),
   benefits: text("benefits"),
-  status: text("status").notNull().default("available"), // available, quota_full, quota_not_released, filling_fast, not_available
+  status: text("status").default("available"), // available, quota_full, quota_not_released, filling_fast, not_available
   availableSlots: integer("available_slots").default(0),
   totalSlots: integer("total_slots").default(0),
   isActive: boolean("is_active").default(true).notNull(),
@@ -1376,6 +1376,14 @@ export const insertSevaTypeSchema = createInsertSchema(sevaTypes).omit({
   createdAt: true,
   updatedAt: true,
   createdBy: true,
+}).extend({
+  price: z.number().optional().default(0),
+  duration: z.string().optional().default(""),
+  status: z.string().optional().default("available"),
+  requirements: z.string().optional(),
+  benefits: z.string().optional(),
+  availableSlots: z.number().optional().default(0),
+  totalSlots: z.number().optional().default(0),
 });
 
 export type SevaType = typeof sevaTypes.$inferSelect;

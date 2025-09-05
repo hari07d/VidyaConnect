@@ -975,6 +975,11 @@ export class DatabaseStorage implements IStorage {
   async createSevaType(sevaType: InsertSevaType, adminId: number): Promise<SevaType> {
     const [newSevaType] = await db.insert(sevaTypes).values({
       ...sevaType,
+      price: sevaType.price || "0",
+      duration: sevaType.duration || "",
+      status: sevaType.status || "available",
+      availableSlots: sevaType.availableSlots || 0,
+      totalSlots: sevaType.totalSlots || 0,
       createdBy: adminId
     }).returning();
     return newSevaType;
