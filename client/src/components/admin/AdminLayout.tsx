@@ -75,12 +75,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
     { href: "/admin/users", icon: UserCog, label: "Admin Users", tourId: "admin-users" },
     { href: "/admin/devotees", icon: Users, label: "Devotees", tourId: "devotees-section" },
     {
-      href: "/admin/seva-groups",
-      icon: Bookmark,
-      label: "Seva Groups",
-      tourId: "seva-groups",
-    },
-    {
       href: "/admin/seva-items",
       icon: Package,
       label: "Seva Items",
@@ -143,8 +137,14 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
     { href: "/admin/spinners", icon: Loader2, label: "Spiritual Spinners", tourId: "spinners" },
   ];
 
-  // Seva Categories section items
+  // Seva Groups section items
   const sevaCategoryItems = [
+    {
+      href: "/admin/seva-groups",
+      icon: Bookmark,
+      label: "Seva Groups Management",
+      tourId: "seva-groups",
+    },
     {
       href: "/admin/special-occasion-sevas",
       icon: Star,
@@ -192,15 +192,15 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
                 const isActive = location === item.href;
                 return (
                   <Link key={item.href} href={item.href}>
-                    <a
+                    <div
                       data-tour={item.tourId}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent cursor-pointer ${
                         isActive ? "bg-accent" : ""
                       }`}
                     >
                       <Icon className="h-4 w-4" />
                       {item.label}
-                    </a>
+                    </div>
                   </Link>
                 );
               })}
@@ -214,7 +214,7 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
                   data-tour="seva-categories-section"
                 >
                   <Heart className="h-4 w-4" />
-                  Seva Categories
+                  Seva Groups
                   {sevakategoriesExpanded ? (
                     <ChevronDown className="h-4 w-4 ml-auto" />
                   ) : (
@@ -229,15 +229,15 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
                       const isActive = location === item.href;
                       return (
                         <Link key={item.href} href={item.href}>
-                          <a
+                          <div
                             data-tour={item.tourId}
-                            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
+                            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent cursor-pointer ${
                               isActive ? "bg-accent" : ""
                             }`}
                           >
                             <Icon className="h-4 w-4" />
                             {item.label}
-                          </a>
+                          </div>
                         </Link>
                       );
                     })}
