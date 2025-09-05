@@ -535,42 +535,62 @@ export default function SevaTypesManager() {
         </Dialog>
       </div>
 
-      {/* Seva Categories Section */}
-      <div className="space-y-4">
-        <div className="border-b pb-2">
-          <h2 className="text-xl font-semibold text-gray-900">Seva Categories</h2>
-          <p className="text-sm text-gray-600 mt-1">
-            Filter seva types by their categories
-          </p>
-        </div>
-        
-        {/* Category Filters */}
-        <div className="flex gap-2 flex-wrap">
-        <Button
-          variant={categoryFilter === "all" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setCategoryFilter("all")}
-        >
-          All Sevas ({sevaTypes.length})
-        </Button>
-        {Object.entries(categoryLabels).map(([key, label]) => {
-          const Icon = categoryIcons[key as keyof typeof categoryIcons];
-          const count = sevaTypes.filter(s => s.category === key).length;
-          return (
+      {/* All Seva Categories Section */}
+      <Card>
+        <CardHeader>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle className="text-xl font-semibold">All Seva Categories</CardTitle>
+              <CardDescription className="mt-1">
+                Manage all seva categories and their details.
+              </CardDescription>
+            </div>
             <Button
-              key={key}
-              variant={categoryFilter === key ? "default" : "outline"}
+              variant="outline"
               size="sm"
-              onClick={() => setCategoryFilter(key)}
-              className="flex items-center gap-1"
+              onClick={() => setCategoryFilter("all")}
+              className={`${categoryFilter === "all" ? "bg-blue-100 text-blue-700 border-blue-300" : ""}`}
             >
-              <Icon className="h-4 w-4" />
-              {label} ({count})
+              All Categories
             </Button>
-          );
-        })}
-        </div>
-      </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {Object.entries(categoryLabels).map(([key, label]) => {
+              const Icon = categoryIcons[key as keyof typeof categoryIcons];
+              const count = sevaTypes.filter(s => s.category === key).length;
+              const activeCount = sevaTypes.filter(s => s.category === key && s.isActive).length;
+              const isSelected = categoryFilter === key;
+              
+              return (
+                <div
+                  key={key}
+                  onClick={() => setCategoryFilter(key)}
+                  className={`p-4 rounded-lg border cursor-pointer transition-all duration-200 hover:shadow-md ${
+                    isSelected 
+                      ? categoryColors[key as keyof typeof categoryColors].replace('bg-', 'bg-').replace('text-', 'text-') + ' border-current shadow-md'
+                      : 'bg-white hover:bg-gray-50 border-gray-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <Icon className={`h-5 w-5 ${isSelected ? '' : 'text-gray-600'}`} />
+                    <Badge variant={isSelected ? "default" : "secondary"}>
+                      {count} total
+                    </Badge>
+                  </div>
+                  <h3 className={`font-medium mb-1 ${isSelected ? '' : 'text-gray-900'}`}>
+                    {label}
+                  </h3>
+                  <p className={`text-sm ${isSelected ? 'text-current opacity-80' : 'text-gray-500'}`}>
+                    {activeCount} active sevas
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Status Legend */}
       <Card>
@@ -597,9 +617,17 @@ export default function SevaTypesManager() {
       {/* Seva Types Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Seva Types</CardTitle>
+          <CardTitle>
+            {categoryFilter === "all" 
+              ? "All Seva Types" 
+              : categoryLabels[categoryFilter as keyof typeof categoryLabels] || "Seva Types"
+            }
+          </CardTitle>
           <CardDescription>
-            Manage different types of sevas offered by the temple
+            {categoryFilter === "all"
+              ? "Manage all types of sevas offered by the temple"
+              : `Showing ${filteredSevaTypes.length} seva(s) in this category`
+            }
           </CardDescription>
         </CardHeader>
         <CardContent>
