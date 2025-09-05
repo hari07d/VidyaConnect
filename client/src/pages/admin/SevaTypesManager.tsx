@@ -54,10 +54,7 @@ interface SevaType {
   duration: string;
   isActive: boolean;
   requirements?: string;
-  benefits?: string;
   status: "available" | "quota_full" | "quota_not_released" | "filling_fast" | "not_available";
-  availableSlots?: number;
-  totalSlots?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -70,10 +67,7 @@ const sevaTypeSchema = z.object({
   price: z.number().min(0, "Price must be positive"),
   duration: z.string().min(1, "Duration is required"),
   requirements: z.string().optional(),
-  benefits: z.string().optional(),
   status: z.enum(["available", "quota_full", "quota_not_released", "filling_fast", "not_available"]),
-  availableSlots: z.number().min(0).optional(),
-  totalSlots: z.number().min(1).optional(),
 });
 
 type SevaTypeForm = z.infer<typeof sevaTypeSchema>;
@@ -155,10 +149,9 @@ export default function SevaTypesManager() {
       price: 0,
       duration: "",
       requirements: "",
-      benefits: "",
+
       status: "available",
-      availableSlots: 0,
-      totalSlots: 0,
+
     },
   });
 
@@ -172,10 +165,9 @@ export default function SevaTypesManager() {
       price: 0,
       duration: "",
       requirements: "",
-      benefits: "",
+
       status: "available",
-      availableSlots: 0,
-      totalSlots: 0,
+
     },
   });
 
@@ -299,10 +291,7 @@ export default function SevaTypesManager() {
     editForm.setValue("price", seva.price);
     editForm.setValue("duration", seva.duration);
     editForm.setValue("requirements", seva.requirements || "");
-    editForm.setValue("benefits", seva.benefits || "");
     editForm.setValue("status", seva.status);
-    editForm.setValue("availableSlots", seva.availableSlots || 0);
-    editForm.setValue("totalSlots", seva.totalSlots || 0);
     setIsEditOpen(true);
   };
 
@@ -434,63 +423,25 @@ export default function SevaTypesManager() {
                     )}
                   />
                 </div>
-                <div className="grid grid-cols-3 gap-4">
-                  <FormField
-                    control={createForm.control}
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Availability Status</FormLabel>
-                        <FormControl>
-                          <select {...field} className="w-full p-2 border rounded-md">
-                            <option value="available">Available</option>
-                            <option value="quota_full">Quota is Full</option>
-                            <option value="quota_not_released">Quota Not Released</option>
-                            <option value="filling_fast">Filling Fast</option>
-                            <option value="not_available">Slot Not Available</option>
-                          </select>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={createForm.control}
-                    name="availableSlots"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Available Slots</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            {...field}
-                            onChange={(e) => field.onChange(Number(e.target.value))}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={createForm.control}
-                    name="totalSlots"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Total Slots</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            {...field}
-                            onChange={(e) => field.onChange(Number(e.target.value))}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <FormField
+                  control={createForm.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Availability Status</FormLabel>
+                      <FormControl>
+                        <select {...field} className="w-full p-2 border rounded-md">
+                          <option value="available">Available</option>
+                          <option value="quota_full">Quota is Full</option>
+                          <option value="quota_not_released">Quota Not Released</option>
+                          <option value="filling_fast">Filling Fast</option>
+                          <option value="not_available">Slot Not Available</option>
+                        </select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={createForm.control}
                   name="requirements"
@@ -499,19 +450,6 @@ export default function SevaTypesManager() {
                       <FormLabel>Requirements (Optional)</FormLabel>
                       <FormControl>
                         <Textarea placeholder="Enter any requirements" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={createForm.control}
-                  name="benefits"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Benefits (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Enter spiritual benefits" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -611,7 +549,6 @@ export default function SevaTypesManager() {
                 <TableHead>Price</TableHead>
                 <TableHead>Duration</TableHead>
                 <TableHead>Availability Status</TableHead>
-                <TableHead>Slots</TableHead>
                 <TableHead>Active</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -643,14 +580,6 @@ export default function SevaTypesManager() {
                         <Badge className={`border ${statusConfig[seva.status]?.color || 'bg-gray-100 text-gray-800 border-gray-200'}`}>
                           {statusConfig[seva.status]?.label || seva.status}
                         </Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        {seva.availableSlots !== undefined && seva.totalSlots !== undefined
-                          ? `${seva.availableSlots}/${seva.totalSlots}`
-                          : 'N/A'
-                        }
                       </div>
                     </TableCell>
                     <TableCell>
@@ -789,63 +718,25 @@ export default function SevaTypesManager() {
                   )}
                 />
               </div>
-              <div className="grid grid-cols-3 gap-4">
-                <FormField
-                  control={editForm.control}
-                  name="status"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Availability Status</FormLabel>
-                      <FormControl>
-                        <select {...field} className="w-full p-2 border rounded-md">
-                          <option value="available">Available</option>
-                          <option value="quota_full">Quota is Full</option>
-                          <option value="quota_not_released">Quota Not Released</option>
-                          <option value="filling_fast">Filling Fast</option>
-                          <option value="not_available">Slot Not Available</option>
-                        </select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={editForm.control}
-                  name="availableSlots"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Available Slots</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="0"
-                          {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={editForm.control}
-                  name="totalSlots"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Total Slots</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="0"
-                          {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              <FormField
+                control={editForm.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Availability Status</FormLabel>
+                    <FormControl>
+                      <select {...field} className="w-full p-2 border rounded-md">
+                        <option value="available">Available</option>
+                        <option value="quota_full">Quota is Full</option>
+                        <option value="quota_not_released">Quota Not Released</option>
+                        <option value="filling_fast">Filling Fast</option>
+                        <option value="not_available">Slot Not Available</option>
+                      </select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={editForm.control}
                 name="requirements"
@@ -854,19 +745,6 @@ export default function SevaTypesManager() {
                     <FormLabel>Requirements (Optional)</FormLabel>
                     <FormControl>
                       <Textarea placeholder="Enter any requirements" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={editForm.control}
-                name="benefits"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Benefits (Optional)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Enter spiritual benefits" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
