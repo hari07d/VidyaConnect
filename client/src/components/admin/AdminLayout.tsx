@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +33,8 @@ import {
   Utensils,
   Music,
   Star,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -49,6 +51,7 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
   const { startTour } = useTour();
   const { logout, username } = useAdminAuth();
   const { toast } = useToast();
+  const [sevakategoriesExpanded, setSevaKategoriesExpanded] = useState(true);
 
   const handleLogout = async () => {
     try {
@@ -74,8 +77,8 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
     {
       href: "/admin/seva-groups",
       icon: Bookmark,
-      label: "Seva Categories",
-      tourId: "seva-categories",
+      label: "Seva Groups",
+      tourId: "seva-groups",
     },
     {
       href: "/admin/seva-items",
@@ -88,24 +91,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       icon: Crown,
       label: "Seva Types",
       tourId: "seva-types",
-    },
-    {
-      href: "/admin/special-occasion-sevas",
-      icon: Star,
-      label: "Special Occasion Sevas",
-      tourId: "special-occasion-sevas",
-    },
-    {
-      href: "/admin/annadana-seva",
-      icon: Utensils,
-      label: "Annadana Seva",
-      tourId: "annadana-seva",
-    },
-    {
-      href: "/admin/vedic-chanting",
-      icon: Music,
-      label: "Vedic Chanting",
-      tourId: "vedic-chanting",
     },
     {
       href: "/admin/seva-bookings",
@@ -158,6 +143,28 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
     { href: "/admin/spinners", icon: Loader2, label: "Spiritual Spinners", tourId: "spinners" },
   ];
 
+  // Seva Categories section items
+  const sevaCategoryItems = [
+    {
+      href: "/admin/special-occasion-sevas",
+      icon: Star,
+      label: "Special Occasion Sevas",
+      tourId: "special-occasion-sevas",
+    },
+    {
+      href: "/admin/annadana-seva",
+      icon: Utensils,
+      label: "Annadana Seva",
+      tourId: "annadana-seva",
+    },
+    {
+      href: "/admin/vedic-chanting",
+      icon: Music,
+      label: "Vedic Chanting Sevas",
+      tourId: "vedic-chanting",
+    },
+  ];
+
   return (
     <div className="grid min-h-screen grid-cols-1 md:grid-cols-[240px_1fr]">
       <aside className="bg-muted/50 border-r hidden md:block p-6">
@@ -197,6 +204,46 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
                   </Link>
                 );
               })}
+              
+              {/* Seva Categories Collapsible Section */}
+              <div className="space-y-1">
+                <Button
+                  variant="ghost"
+                  onClick={() => setSevaKategoriesExpanded(!sevakategoriesExpanded)}
+                  className="w-full justify-start gap-3 px-3 py-2 h-auto font-normal hover:bg-accent"
+                  data-tour="seva-categories-section"
+                >
+                  <Heart className="h-4 w-4" />
+                  Seva Categories
+                  {sevakategoriesExpanded ? (
+                    <ChevronDown className="h-4 w-4 ml-auto" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4 ml-auto" />
+                  )}
+                </Button>
+                
+                {sevakategoriesExpanded && (
+                  <div className="ml-4 space-y-1">
+                    {sevaCategoryItems.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = location === item.href;
+                      return (
+                        <Link key={item.href} href={item.href}>
+                          <a
+                            data-tour={item.tourId}
+                            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent ${
+                              isActive ? "bg-accent" : ""
+                            }`}
+                          >
+                            <Icon className="h-4 w-4" />
+                            {item.label}
+                          </a>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </nav>
           </div>
           <div className="mt-auto">
