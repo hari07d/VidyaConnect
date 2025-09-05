@@ -531,8 +531,17 @@ export default function SevaTypesManager() {
         </Dialog>
       </div>
 
-      {/* Category Filters */}
-      <div className="flex gap-2 flex-wrap">
+      {/* Seva Categories Section */}
+      <div className="space-y-4">
+        <div className="border-b pb-2">
+          <h2 className="text-xl font-semibold text-gray-900">Seva Categories</h2>
+          <p className="text-sm text-gray-600 mt-1">
+            Filter seva types by their categories
+          </p>
+        </div>
+        
+        {/* Category Filters */}
+        <div className="flex gap-2 flex-wrap">
         <Button
           variant={categoryFilter === "all" ? "default" : "outline"}
           size="sm"
@@ -556,6 +565,7 @@ export default function SevaTypesManager() {
             </Button>
           );
         })}
+        </div>
       </div>
 
       {/* Status Legend */}
