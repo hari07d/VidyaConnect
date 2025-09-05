@@ -362,8 +362,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Creating new schedule:", req.body);
       const data = insertScheduleSchema.parse(req.body);
 
-      console.log("Creating schedule with admin ID:", req.session.admin?.id);
-      const schedule = await storage.createSchedule(data, req.session.admin?.id || 1);
+      console.log("Creating schedule with admin ID:", req.user?.id);
+      const schedule = await storage.createSchedule(data, req.user?.id || 1);
       res.json(schedule);
     } catch (error) {
       console.error("Schedule creation error:", error);
@@ -407,7 +407,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/programs", authenticateAdmin, async (req, res) => {
     try {
       const data = insertProgramSchema.parse(req.body);
-      const program = await storage.createProgram(data, req.session.admin?.id || 1);
+      const program = await storage.createProgram(data, req.user?.id || 1);
       res.json(program);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -451,7 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/activities", authenticateAdmin, async (req, res) => {
     try {
       const data = insertActivitySchema.parse(req.body);
-      const activity = await storage.createActivity(data, req.session.admin?.id || 1);
+      const activity = await storage.createActivity(data, req.user?.id || 1);
       res.json(activity);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -849,7 +849,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/surveys", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSurveySchema.parse(req.body);
-      const survey = await storage.createSurvey(data, req.session.admin?.id || 1);
+      const survey = await storage.createSurvey(data, req.user?.id || 1);
       res.json(survey);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -916,7 +916,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/fitness/programs", authenticateAdmin, async (req, res) => {
     try {
       const data = insertFitnessProgramSchema.parse(req.body);
-      const program = await storage.createFitnessProgram(data, req.session.admin?.id || 1);
+      const program = await storage.createFitnessProgram(data, req.user?.id || 1);
       res.json(program);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -978,13 +978,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
-      if (!req.session?.admin?.id) {
+      if (!req.user?.id) {
         console.log("No admin ID in session");
         return res.status(401).json({ message: "Admin ID not found in session" });
       }
 
       console.log("Creating seva group:", {
-        adminId: req.session.admin.id,
+        adminId: req.user.id,
         requestBody: req.body
       });
 
@@ -1000,7 +1000,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: req.body.name,
         description: req.body.description,
         images: []
-      }, req.session.admin?.id || 1);
+      }, req.user?.id || 1);
 
       console.log("Successfully created seva group:", group);
       res.json(group);
@@ -1103,12 +1103,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-types", authenticateAdmin, async (req, res) => {
     try {
-      if (!req.session?.admin?.id) {
+      if (!req.user?.id) {
         return res.status(401).json({ message: "Admin ID not found in session" });
       }
 
       const data = insertSevaTypeSchema.parse(req.body);
-      const sevaType = await storage.createSevaType(data, req.session.admin.id);
+      const sevaType = await storage.createSevaType(data, req.user.id);
       res.json(sevaType);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -1188,12 +1188,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-items", authenticateAdmin, async (req, res) => {
     try {
-      if (!req.session?.admin?.id) {
+      if (!req.user?.id) {
         return res.status(401).json({ message: "Admin ID not found in session" });
       }
 
       const data = insertSevaItemSchema.parse(req.body);
-      const item = await storage.createSevaItem(data, req.session.admin.id);
+      const item = await storage.createSevaItem(data, req.user.id);
       res.status(201).json(item);
     } catch (error) {
       console.error("Error creating seva item:", error);
@@ -1637,7 +1637,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/gallery", authenticateAdmin, async (req, res) => {
     try {
       const data = insertGallerySchema.parse(req.body);
-      const galleryItem = await storage.createGalleryItem(data, req.session?.admin?.id || 1);
+      const galleryItem = await storage.createGalleryItem(data, req.user?.id || 1);
       res.status(201).json(galleryItem);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -1686,7 +1686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/videos", authenticateAdmin, async (req, res) => {
     try {
       const data = insertVideoSchema.parse(req.body);
-      const videoItem = await storage.createVideoItem(data, req.session?.admin?.id || 1);
+      const videoItem = await storage.createVideoItem(data, req.user?.id || 1);
       res.status(201).json(videoItem);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -2060,7 +2060,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Parsed hero image data:", data);
 
       // Use admin ID from session, or fallback to 1 if authentication is bypassed for development
-      const adminId = req.session?.admin?.id || 1;
+      const adminId = req.user?.id || 1;
       console.log("Using admin ID:", adminId);
 
       const image = await storage.createHeroImage(data, adminId);
@@ -2711,12 +2711,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create event and notify
   app.post("/api/admin/events", authenticateAdmin, async (req, res) => {
     try {
-      if (!req.session?.admin?.id) {
+      if (!req.user?.id) {
         return res.status(401).json({ message: "Admin ID not found in session" });
       }
 
       const data = insertEventSchema.parse(req.body);
-      const event = await storage.createEvent(data, req.session.admin?.id || 1);
+      const event = await storage.createEvent(data, req.user.id);
 
       // Send notification for the new event
       await notificationCenter.notifyEventCreated(event.id);
@@ -3276,7 +3276,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/spiritual/activity-types", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSpiritualActivityTypeSchema.parse(req.body);
-      const activityType = await storage.createSpiritualActivityType(data, req.session.admin?.id || 1);
+      const activityType = await storage.createSpiritualActivityType(data, req.user?.id || 1);
       res.status(201).json(activityType);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -3546,7 +3546,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admin/spiritual/levels", authenticateAdmin, async (req, res) => {
     try {
       const data = insertDevoteeLevelSchema.parse(req.body);
-      const level = await storage.createDevoteeLevel(data, req.session.admin?.id || 1);
+      const level = await storage.createDevoteeLevel(data, req.user?.id || 1);
       res.status(201).json(level);
     } catch (error) {
       if (error instanceof z.ZodError) {
