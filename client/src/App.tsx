@@ -36,7 +36,6 @@ import LiveStreamPage from "@/pages/LiveStreamPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
 import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { PrivacyProvider } from "@/contexts/PrivacyContext";
-import SevaGroupsManager from "@/pages/admin/SevaGroupsManager";
 import SevaItemsManager from "@/pages/admin/SevaItemsManager";
 import SevaTypesManager from "@/pages/admin/SevaTypesManager";
 import SevaBookingsManager from "@/pages/admin/SevaBookingsManager";
@@ -111,13 +110,6 @@ function Router() {
           </AdminLayout>
         </Route>
 
-        <Route path="/admin/seva-groups">
-          <AdminLayout>
-            <Switch>
-              <Route component={withAdminAuth(SevaGroupsManager)} />
-            </Switch>
-          </AdminLayout>
-        </Route>
 
         <Route path="/admin/seva-items">
           <AdminLayout>

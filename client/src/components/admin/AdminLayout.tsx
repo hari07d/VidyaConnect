@@ -85,12 +85,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "seva-types",
     },
     {
-      href: "/admin/seva-groups",
-      icon: Bookmark,
-      label: "Seva Groups Management",
-      tourId: "seva-groups",
-    },
-    {
       href: "/admin/special-occasion-sevas",
       icon: Star,
       label: "Special Occasion Sevas",
