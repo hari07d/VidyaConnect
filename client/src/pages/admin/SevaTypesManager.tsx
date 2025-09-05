@@ -531,6 +531,32 @@ export default function SevaTypesManager() {
         </Dialog>
       </div>
 
+      {/* Category Filters */}
+      <div className="flex gap-2 flex-wrap">
+        <Button
+          variant={categoryFilter === "all" ? "default" : "outline"}
+          size="sm"
+          onClick={() => setCategoryFilter("all")}
+        >
+          All Sevas ({sevaTypes.length})
+        </Button>
+        {Object.entries(categoryLabels).map(([key, label]) => {
+          const Icon = categoryIcons[key as keyof typeof categoryIcons];
+          const count = sevaTypes.filter(s => s.category === key).length;
+          return (
+            <Button
+              key={key}
+              variant={categoryFilter === key ? "default" : "outline"}
+              size="sm"
+              onClick={() => setCategoryFilter(key)}
+              className="flex items-center gap-1"
+            >
+              <Icon className="h-4 w-4" />
+              {label} ({count})
+            </Button>
+          );
+        })}
+      </div>
 
       {/* Status Legend */}
       <Card>
