@@ -41,7 +41,6 @@ export default function DailyPoojaSeva() {
       price: "0",
       duration: "",
       requirements: "",
-      totalSlots: 1,
       availableSlots: 1,
       isActive: true,
       status: "available"
@@ -160,7 +159,6 @@ export default function DailyPoojaSeva() {
     form.setValue("requirements", sevaType.requirements || "");
     form.setValue("benefits", sevaType.benefits || "");
     form.setValue("status", sevaType.status);
-    form.setValue("totalSlots", sevaType.totalSlots || 1);
     form.setValue("availableSlots", sevaType.availableSlots || 1);
     setIsDialogOpen(true);
   };
@@ -179,7 +177,6 @@ export default function DailyPoojaSeva() {
       price: "0",
       duration: "",
       requirements: "",
-      totalSlots: 1,
       availableSlots: 1,
       isActive: true,
       status: "available"
@@ -315,46 +312,25 @@ export default function DailyPoojaSeva() {
                     )}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="totalSlots"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Total Slots</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            placeholder="Total slots available"
-                            {...field}
-                            value={field.value || 0}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="availableSlots"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Available Slots</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            placeholder="Currently available slots"
-                            {...field}
-                            value={field.value || 0}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <FormField
+                  control={form.control}
+                  name="availableSlots"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Available Slots</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          placeholder="Currently available slots"
+                          {...field}
+                          value={field.value || 0}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="requirements"
@@ -437,12 +413,12 @@ export default function DailyPoojaSeva() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Slots</CardTitle>
+            <CardTitle className="text-sm font-medium">Available Slots</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {dailyPoojaSevas.reduce((sum, seva) => sum + (seva.totalSlots || 0), 0)}
+              {dailyPoojaSevas.reduce((sum, seva) => sum + (seva.availableSlots || 0), 0)}
             </div>
           </CardContent>
         </Card>
@@ -477,7 +453,7 @@ export default function DailyPoojaSeva() {
                   <TableHead>Price</TableHead>
                   <TableHead>Duration</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Slots</TableHead>
+                  <TableHead>Available Slots</TableHead>
                   <TableHead>Active</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -505,7 +481,7 @@ export default function DailyPoojaSeva() {
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        {seva.availableSlots || 0}/{seva.totalSlots || 0}
+                        {seva.availableSlots || 0}
                       </div>
                     </TableCell>
                     <TableCell>
