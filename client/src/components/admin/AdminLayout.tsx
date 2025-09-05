@@ -33,6 +33,7 @@ import {
   Utensils,
   Music,
   Star,
+  Clock,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -106,6 +107,12 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       icon: Music,
       label: "Vedic Chanting Sevas",
       tourId: "vedic-chanting",
+    },
+    {
+      href: "/admin/daily-pooja-seva",
+      icon: Clock,
+      label: "Daily Pooja Seva",
+      tourId: "daily-pooja-seva",
     },
     {
       href: "/admin/seva-bookings",

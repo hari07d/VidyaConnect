@@ -57,6 +57,7 @@ import SpinnerShowcase from "@/pages/admin/SpinnerShowcase";
 import SpecialOccasionSevas from "@/pages/admin/SpecialOccasionSevas";
 import AnnadanaSeva from "@/pages/admin/AnnadanaSeva";
 import VedicChanting from "@/pages/admin/VedicChanting";
+import DailyPoojaSeva from "@/pages/admin/DailyPoojaSeva";
 
 import TranslationTestPage from "@/pages/TranslationTestPage";
 import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
@@ -154,6 +155,14 @@ function Router() {
           <AdminLayout>
             <Switch>
               <Route component={withAdminAuth(VedicChanting)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
+
+        <Route path="/admin/daily-pooja-seva">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(DailyPoojaSeva)} />
             </Switch>
           </AdminLayout>
         </Route>
