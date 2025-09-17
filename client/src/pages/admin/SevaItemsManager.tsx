@@ -173,7 +173,7 @@ export default function SevaItemsManager() {
       amount: item.amount.toString(),
       sevaTime: item.sevaTime,
       instructions: item.instructions || "",
-      sevaTypeId: item.sevaTypeId.toString()
+      sevaTypeId: item.sevaTypeId?.toString() || ""
     });
     setIsEditOpen(true);
   }
@@ -436,7 +436,7 @@ export default function SevaItemsManager() {
               {sevaItems.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>{item.name}</TableCell>
-                  <TableCell>{getSevaTypeName(item.sevaTypeId)}</TableCell>
+                  <TableCell>{getSevaTypeName(item.sevaTypeId || 0)}</TableCell>
                   <TableCell>{item.sevaType}</TableCell>
                   <TableCell>₹{item.amount}</TableCell>
                   <TableCell>{item.sevaTime}</TableCell>

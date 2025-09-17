@@ -884,7 +884,7 @@ export const insertSevaGroupSchema = createInsertSchema(sevaGroups).pick({
 
 export const insertSevaItemSchema = createInsertSchema(sevaItems).pick({
   name: true,
-  groupId: true,
+  sevaTypeId: true,
   sevaType: true,
   amount: true,
   sevaTime: true,
