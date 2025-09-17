@@ -5,7 +5,6 @@ import {
   heroImages, 
   adminUsers, 
   users, 
-  sevaGroups, 
   sevaTypes, 
   sevaItems, 
   sevaBookings, 
@@ -241,18 +240,12 @@ export interface IStorage {
   getFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
   generateFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
 
-  // Seva Group Management
-  createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup>;
-  getSevaGroupById(id: number): Promise<SevaGroup | null>;
-  getAllSevaGroups(): Promise<SevaGroup[]>;
-  updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup>;
-  deleteSevaGroup(id: number): Promise<void>;
 
   // Seva Types Management
   createSevaType(sevaType: InsertSevaType, adminId: number): Promise<SevaType>;
   getSevaTypeById(id: number): Promise<SevaType | null>;
   getAllSevaTypes(): Promise<SevaType[]>;
-  updateSevaType(id: number, sevaType: InsertSevaType): Promise<SevaType>;
+  updateSevaType(id: number, sevaType: Partial<InsertSevaType>): Promise<SevaType>;
   deleteSevaType(id: number): Promise<void>;
   toggleSevaTypeActive(id: number, isActive: boolean): Promise<SevaType>;
 
@@ -260,7 +253,6 @@ export interface IStorage {
   createSevaItem(item: InsertSevaItem, adminId: number): Promise<SevaItem>;
   getSevaItemById(id: number): Promise<SevaItem | null>;
   getAllSevaItems(): Promise<SevaItem[]>;
-  getSevaItemsByGroup(groupId: number): Promise<SevaItem[]>;
   updateSevaItem(id: number, item: InsertSevaItem): Promise<SevaItem>;
   deleteSevaItem(id: number): Promise<void>;
 
@@ -936,52 +928,15 @@ export class DatabaseStorage implements IStorage {
     return recommendations;
   }
 
-  // Seva Group Management
-  async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
-    const [newGroup] = await db.insert(sevaGroups).values({
-      ...group,
-      createdBy: adminId
-    }).returning();
-    return newGroup;
-  }
-
-  async getSevaGroupById(id: number): Promise<SevaGroup | null> {
-    const [group] = await db.select().from(sevaGroups).where(eq(sevaGroups.id, id));
-    return group || null;
-  }
-
-  async getAllSevaGroups(): Promise<SevaGroup[]> {
-    return await db.select().from(sevaGroups)
-      .where(eq(sevaGroups.isEnabled, true))
-      .orderBy(asc(sevaGroups.name));
-  }
-
-  async updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup> {
-    const [updated] = await db.update(sevaGroups)
-      .set({
-        ...group,
-        updatedAt: new Date()
-      })
-      .where(eq(sevaGroups.id, id))
-      .returning();
-    return updated;
-  }
-
-  async deleteSevaGroup(id: number): Promise<void> {
-    await db.delete(sevaGroups).where(eq(sevaGroups.id, id));
-  }
 
   // Seva Types Management
   async createSevaType(sevaType: InsertSevaType, adminId: number): Promise<SevaType> {
-    const [newSevaType] = await db.insert(sevaTypes).values({
+    const sevaTypeData = {
       ...sevaType,
-      price: sevaType.price || "0",
-      duration: sevaType.duration || "",
-      status: sevaType.status || "available",
-      availableSlots: sevaType.availableSlots || 0,
-      totalSlots: sevaType.totalSlots || 0,
+      price: sevaType.price ? String(sevaType.price) : "0",
       createdBy: adminId
-    }).returning();
+    };
+    const [newSevaType] = await db.insert(sevaTypes).values(sevaTypeData).returning();
     return newSevaType;
   }
 
@@ -996,12 +951,14 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(sevaTypes.name));
   }
 
-  async updateSevaType(id: number, sevaType: InsertSevaType): Promise<SevaType> {
+  async updateSevaType(id: number, sevaType: Partial<InsertSevaType>): Promise<SevaType> {
+    const updateData = {
+      ...sevaType,
+      price: sevaType.price ? String(sevaType.price) : undefined,
+      updatedAt: new Date()
+    };
     const [updated] = await db.update(sevaTypes)
-      .set({
-        ...sevaType,
-        updatedAt: new Date()
-      })
+      .set(updateData)
       .where(eq(sevaTypes.id, id))
       .returning();
     return updated;
@@ -1040,11 +997,6 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(sevaItems).orderBy(asc(sevaItems.name));
   }
 
-  async getSevaItemsByGroup(groupId: number): Promise<SevaItem[]> {
-    return await db.select().from(sevaItems)
-      .where(eq(sevaItems.groupId, groupId))
-      .orderBy(asc(sevaItems.name));
-  }
 
   async updateSevaItem(id: number, item: InsertSevaItem): Promise<SevaItem> {
     const [updated] = await db.update(sevaItems)
@@ -1323,22 +1275,45 @@ export class DatabaseStorage implements IStorage {
   // Hero Image Management
   async createHeroImage(image: InsertHeroImage, adminId: number): Promise<HeroImage> {
     const [newImage] = await db.insert(heroImages).values(image).returning();
-    return newImage;
+    return {
+      ...newImage,
+      cropSuggestions: newImage.cropSuggestions as CropSuggestion[] | null,
+      imageAnalysis: newImage.imageAnalysis as ImageAnalysis | null,
+      cropHistory: newImage.cropHistory as CropSuggestion[] | null
+    };
   }
 
   async getHeroImageById(id: number): Promise<HeroImage | null> {
     const [image] = await db.select().from(heroImages).where(eq(heroImages.id, id));
-    return image || null;
+    if (!image) return null;
+    return {
+      ...image,
+      cropSuggestions: image.cropSuggestions as CropSuggestion[] | null,
+      imageAnalysis: image.imageAnalysis as ImageAnalysis | null,
+      cropHistory: image.cropHistory as CropSuggestion[] | null
+    };
   }
 
   async getAllHeroImages(): Promise<HeroImage[]> {
-    return await db.select().from(heroImages).orderBy(asc(heroImages.position), desc(heroImages.createdAt));
+    const images = await db.select().from(heroImages).orderBy(asc(heroImages.position), desc(heroImages.createdAt));
+    return images.map(image => ({
+      ...image,
+      cropSuggestions: image.cropSuggestions as CropSuggestion[] | null,
+      imageAnalysis: image.imageAnalysis as ImageAnalysis | null,
+      cropHistory: image.cropHistory as CropSuggestion[] | null
+    }));
   }
 
   async getHeroImagesByPage(page: string): Promise<HeroImage[]> {
-    return await db.select().from(heroImages)
+    const images = await db.select().from(heroImages)
       .where(and(eq(heroImages.page, page), eq(heroImages.isActive, true)))
       .orderBy(asc(heroImages.position));
+    return images.map(image => ({
+      ...image,
+      cropSuggestions: image.cropSuggestions as CropSuggestion[] | null,
+      imageAnalysis: image.imageAnalysis as ImageAnalysis | null,
+      cropHistory: image.cropHistory as CropSuggestion[] | null
+    }));
   }
 
   async updateHeroImage(id: number, image: Partial<InsertHeroImage>): Promise<HeroImage> {
@@ -1346,7 +1321,12 @@ export class DatabaseStorage implements IStorage {
       .set(image)
       .where(eq(heroImages.id, id))
       .returning();
-    return updated;
+    return {
+      ...updated,
+      cropSuggestions: updated.cropSuggestions as CropSuggestion[] | null,
+      imageAnalysis: updated.imageAnalysis as ImageAnalysis | null,
+      cropHistory: updated.cropHistory as CropSuggestion[] | null
+    };
   }
 
   async deleteHeroImage(id: number): Promise<void> {
