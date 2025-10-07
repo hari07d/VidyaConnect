@@ -161,13 +161,13 @@ export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen bg-[#FFF8E7]"> {/* Main background cream color */}
       {/* Banner Section */}
-      <section className="relative py-8 px-4 bg-gradient-to-r from-[#FFF2D9] via-[#FFF5E1] to-[#FFF8E7]">
+      <section className="relative py-4 sm:py-8 px-3 sm:px-4 bg-gradient-to-r from-[#FFF2D9] via-[#FFF5E1] to-[#FFF8E7]">
         <div className="container max-w-[1400px] mx-auto">
-          <div className="text-center space-y-4">
-            <h1 className="text-3xl sm:text-4xl font-bold text-orange-800">
+          <div className="text-center space-y-2 sm:space-y-4">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-orange-800">
               <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
             </h1>
-            <p className="text-lg text-orange-700/80 max-w-3xl mx-auto">
+            <p className="text-sm sm:text-lg text-orange-700/80 max-w-3xl mx-auto px-2">
               <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
             </p>
           </div>
@@ -175,38 +175,38 @@ export default function HomePage() {
       </section>
 
       {/* Hero Image Section */}
-      <section className="bg-[#FFF8E7] py-6 px-4">
-        <div className="hero-container">
+      <section className="bg-[#FFF8E7] py-3 sm:py-6 px-3 sm:px-4">
+        <div className="hero-container max-w-[1400px] mx-auto">
           {heroLoading ? (
-            <div className="animate-pulse relative rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[450px]">
+            <div className="animate-pulse relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[250px] sm:h-[450px]">
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-orange-600">Loading hero images...</div>
+                <div className="text-orange-600 text-sm sm:text-base">Loading hero images...</div>
               </div>
             </div>
           ) : heroImages && heroImages.length > 0 ? (
             // Use database images - this is what should show when images are in admin dashboard
-            <div className="rounded-xl overflow-hidden shadow-lg">
-              <div className="mb-2 text-xs text-orange-600 bg-green-100 p-2 rounded">
+            <div className="rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
+              <div className="mb-2 text-[10px] sm:text-xs text-orange-600 bg-green-100 p-1.5 sm:p-2 rounded">
                 ✓ Displaying {heroImages.length} image(s) from admin dashboard
               </div>
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
                 subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
                 images={heroImages}
-                height="md"
+                height="sm"
                 showButton={false}
               />
             </div>
           ) : (
             // Show message when no images are available - no fallback image
-            <div className="relative rounded-xl overflow-hidden shadow-lg bg-gradient-to-r from-orange-100 to-orange-50 p-8 text-center">
-              <div className="mb-4 text-sm text-orange-600 bg-yellow-100 p-3 rounded-lg inline-block">
+            <div className="relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg bg-gradient-to-r from-orange-100 to-orange-50 p-4 sm:p-8 text-center">
+              <div className="mb-3 sm:mb-4 text-xs sm:text-sm text-orange-600 bg-yellow-100 p-2 sm:p-3 rounded-lg inline-block">
                 ℹ️ No hero images configured - Add images through Admin Dashboard
               </div>
-              <h2 className="text-3xl font-bold mb-4 text-orange-800">
+              <h2 className="text-xl sm:text-3xl font-bold mb-3 sm:mb-4 text-orange-800">
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </h2>
-              <p className="text-xl text-orange-700 max-w-3xl mx-auto">
+              <p className="text-sm sm:text-xl text-orange-700 max-w-3xl mx-auto">
                 <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
               </p>
             </div>
@@ -215,32 +215,32 @@ export default function HomePage() {
       </section>
 
       {/* Quick Links Grid */}
-      <section className="py-10 px-4 bg-[#FFF5E1]">
+      <section className="py-6 sm:py-10 px-3 sm:px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">
-          <h2 className="text-2xl font-bold mb-8 text-orange-800 text-center">
+          <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-8 text-orange-800 text-center">
             <TranslatedText textKey="quickLinks" defaultText="Quick Links" />
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-4">
             {quickLinks.map((link, index) => {
               const Icon = link.icon;
               return (
                 <Link key={link.href} href={link.href}>
-                  <Card className="hover:shadow-lg hover:scale-105 transition-all duration-300 cursor-pointer border-orange-100 bg-gradient-to-br from-white to-orange-50 overflow-hidden group relative h-[135px] flex flex-col items-center justify-center">
+                  <Card className="hover:shadow-lg hover:scale-105 transition-all duration-300 cursor-pointer border-orange-100 bg-gradient-to-br from-white to-orange-50 overflow-hidden group relative min-h-[110px] sm:h-[135px] flex flex-col items-center justify-center">
                     {/* Decorative elements */}
-                    <div className="absolute top-0 right-0 w-16 h-16 bg-orange-100 rounded-full -mr-8 -mt-8 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                    <div className="absolute bottom-0 left-0 w-12 h-12 bg-orange-100 rounded-full -ml-6 -mb-6 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div className="absolute top-0 right-0 w-12 sm:w-16 h-12 sm:h-16 bg-orange-100 rounded-full -mr-6 sm:-mr-8 -mt-6 sm:-mt-8 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div className="absolute bottom-0 left-0 w-8 sm:w-12 h-8 sm:h-12 bg-orange-100 rounded-full -ml-4 sm:-ml-6 -mb-4 sm:-mb-6 opacity-0 group-hover:opacity-100 transition-opacity"></div>
 
-                    <CardContent className="p-4 text-center relative z-10 flex flex-col items-center">
-                      <div className="bg-white rounded-full p-3 shadow-sm group-hover:shadow-md transition-all mb-3 group-hover:bg-orange-50">
-                        <Icon className="h-10 w-10 text-orange-600" />
+                    <CardContent className="p-2 sm:p-4 text-center relative z-10 flex flex-col items-center justify-center">
+                      <div className="bg-white rounded-full p-2 sm:p-3 shadow-sm group-hover:shadow-md transition-all mb-2 sm:mb-3 group-hover:bg-orange-50">
+                        <Icon className="h-6 w-6 sm:h-10 sm:w-10 text-orange-600" />
                       </div>
-                      <p className="text-sm font-medium text-orange-800 group-hover:text-orange-700">
+                      <p className="text-[11px] sm:text-sm font-medium text-orange-800 group-hover:text-orange-700 leading-tight">
                         <TranslatedText textKey={link.labelKey} defaultText={link.defaultLabel} />
                       </p>
                     </CardContent>
 
                     {/* Bottom accent bar */}
-                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div>
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 sm:h-1 bg-orange-500 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div>
                   </Card>
                 </Link>
               );
@@ -250,76 +250,76 @@ export default function HomePage() {
       </section>
 
       {/* Statistics Dashboard */}
-      <section className="py-8 px-4 bg-[#FFF8E7]">
+      <section className="py-4 sm:py-8 px-3 sm:px-4 bg-[#FFF8E7]">
         <div className="container max-w-[1400px] mx-auto">
-          <h2 className="text-2xl font-bold mb-6 text-orange-800">
+          <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-orange-800">
             <TranslatedText textKey="templeStatistics" defaultText="Temple Statistics" />
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
-              <CardContent className="p-6 z-10 relative">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full -mr-8 -mt-8 z-0"></div>
-                <div className="absolute bottom-0 left-0 w-16 h-16 bg-orange-500/5 rounded-full -ml-4 -mb-4 z-0"></div>
+              <CardContent className="p-3 sm:p-6 z-10 relative">
+                <div className="absolute top-0 right-0 w-16 sm:w-24 h-16 sm:h-24 bg-orange-500/10 rounded-full -mr-6 sm:-mr-8 -mt-6 sm:-mt-8 z-0"></div>
+                <div className="absolute bottom-0 left-0 w-12 sm:w-16 h-12 sm:h-16 bg-orange-500/5 rounded-full -ml-3 sm:-ml-4 -mb-3 sm:-mb-4 z-0"></div>
 
-                <div className="flex flex-col items-center text-center space-y-3 z-10">
-                  <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
-                    <Users className="h-8 w-8 text-orange-600" />
+                <div className="flex flex-col items-center text-center space-y-1.5 sm:space-y-3 z-10">
+                  <div className="bg-white rounded-full p-2 sm:p-3 shadow-md mb-1 sm:mb-2 group-hover:shadow-lg transition-shadow">
+                    <Users className="h-5 w-5 sm:h-8 sm:w-8 text-orange-600" />
                   </div>
-                  <p className="text-sm font-medium text-orange-700">
+                  <p className="text-xs sm:text-sm font-medium text-orange-700">
                     <TranslatedText textKey="dailyVisitors" defaultText="Daily Visitors" />
                   </p>
-                  <p className="text-3xl font-bold text-orange-800">500+</p>
+                  <p className="text-xl sm:text-3xl font-bold text-orange-800">500+</p>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
-              <CardContent className="p-6 z-10 relative">
-                <div className="absolute top-0 left-0 w-20 h-20 bg-orange-500/10 rounded-full -ml-6 -mt-6 z-0"></div>
-                <div className="absolute bottom-0 right-0 w-16 h-16 bg-orange-500/5 rounded-full -mr-4 -mb-4 z-0"></div>
+              <CardContent className="p-3 sm:p-6 z-10 relative">
+                <div className="absolute top-0 left-0 w-14 sm:w-20 h-14 sm:h-20 bg-orange-500/10 rounded-full -ml-5 sm:-ml-6 -mt-5 sm:-mt-6 z-0"></div>
+                <div className="absolute bottom-0 right-0 w-12 sm:w-16 h-12 sm:h-16 bg-orange-500/5 rounded-full -mr-3 sm:-mr-4 -mb-3 sm:-mb-4 z-0"></div>
 
-                <div className="flex flex-col items-center text-center space-y-3 z-10">
-                  <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
-                    <BookOpen className="h-8 w-8 text-orange-600" />
+                <div className="flex flex-col items-center text-center space-y-1.5 sm:space-y-3 z-10">
+                  <div className="bg-white rounded-full p-2 sm:p-3 shadow-md mb-1 sm:mb-2 group-hover:shadow-lg transition-shadow">
+                    <BookOpen className="h-5 w-5 sm:h-8 sm:w-8 text-orange-600" />
                   </div>
-                  <p className="text-sm font-medium text-orange-700">
+                  <p className="text-xs sm:text-sm font-medium text-orange-700">
                     <TranslatedText textKey="activePrograms" defaultText="Active Programs" />
                   </p>
-                  <p className="text-3xl font-bold text-orange-800">{programs.length}</p>
+                  <p className="text-xl sm:text-3xl font-bold text-orange-800">{programs.length}</p>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
-              <CardContent className="p-6 z-10 relative">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-orange-500/10 rounded-full -mr-8 -mt-8 z-0"></div>
-                <div className="absolute bottom-0 left-0 w-16 h-16 bg-orange-500/5 rounded-full -ml-4 -mb-4 z-0"></div>
+              <CardContent className="p-3 sm:p-6 z-10 relative">
+                <div className="absolute top-0 right-0 w-16 sm:w-24 h-16 sm:h-24 bg-orange-500/10 rounded-full -mr-6 sm:-mr-8 -mt-6 sm:-mt-8 z-0"></div>
+                <div className="absolute bottom-0 left-0 w-12 sm:w-16 h-12 sm:h-16 bg-orange-500/5 rounded-full -ml-3 sm:-ml-4 -mb-3 sm:-mb-4 z-0"></div>
 
-                <div className="flex flex-col items-center text-center space-y-3 z-10">
-                  <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
-                    <CalendarDays className="h-8 w-8 text-orange-600" />
+                <div className="flex flex-col items-center text-center space-y-1.5 sm:space-y-3 z-10">
+                  <div className="bg-white rounded-full p-2 sm:p-3 shadow-md mb-1 sm:mb-2 group-hover:shadow-lg transition-shadow">
+                    <CalendarDays className="h-5 w-5 sm:h-8 sm:w-8 text-orange-600" />
                   </div>
-                  <p className="text-sm font-medium text-orange-700">
+                  <p className="text-xs sm:text-sm font-medium text-orange-700">
                     <TranslatedText textKey="dailyEvents" defaultText="Daily Events" />
                   </p>
-                  <p className="text-3xl font-bold text-orange-800">{schedules.length}</p>
+                  <p className="text-xl sm:text-3xl font-bold text-orange-800">{schedules.length}</p>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden relative group hover:shadow-lg transition-shadow">
-              <CardContent className="p-6 z-10 relative">
-                <div className="absolute top-0 left-0 w-20 h-20 bg-orange-500/10 rounded-full -ml-6 -mt-6 z-0"></div>
-                <div className="absolute bottom-0 right-0 w-16 h-16 bg-orange-500/5 rounded-full -mr-4 -mb-4 z-0"></div>
+              <CardContent className="p-3 sm:p-6 z-10 relative">
+                <div className="absolute top-0 left-0 w-14 sm:w-20 h-14 sm:h-20 bg-orange-500/10 rounded-full -ml-5 sm:-ml-6 -mt-5 sm:-mt-6 z-0"></div>
+                <div className="absolute bottom-0 right-0 w-12 sm:w-16 h-12 sm:h-16 bg-orange-500/5 rounded-full -mr-3 sm:-mr-4 -mb-3 sm:-mb-4 z-0"></div>
 
-                <div className="flex flex-col items-center text-center space-y-3 z-10">
-                  <div className="bg-white rounded-full p-3 shadow-md mb-2 group-hover:shadow-lg transition-shadow">
-                    <Heart className="h-8 w-8 text-orange-600" />
+                <div className="flex flex-col items-center text-center space-y-1.5 sm:space-y-3 z-10">
+                  <div className="bg-white rounded-full p-2 sm:p-3 shadow-md mb-1 sm:mb-2 group-hover:shadow-lg transition-shadow">
+                    <Heart className="h-5 w-5 sm:h-8 sm:w-8 text-orange-600" />
                   </div>
-                  <p className="text-sm font-medium text-orange-700">
+                  <p className="text-xs sm:text-sm font-medium text-orange-700">
                     <TranslatedText textKey="monthlyDonations" defaultText="Monthly Donations" />
                   </p>
-                  <p className="text-3xl font-bold text-orange-800">₹50K+</p>
+                  <p className="text-xl sm:text-3xl font-bold text-orange-800">₹50K+</p>
                 </div>
               </CardContent>
             </Card>
@@ -328,16 +328,17 @@ export default function HomePage() {
       </section>
 
       {/* Featured Spiritual Programs */}
-      <section className="py-8 px-4 bg-[#FFF5E1]">
+      <section className="py-4 sm:py-8 px-3 sm:px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl font-bold text-orange-800">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-8 gap-2 sm:gap-0">
+            <h2 className="text-lg sm:text-2xl font-bold text-orange-800">
               <TranslatedText textKey="featuredPrograms" defaultText="Featured Spiritual Programs" />
             </h2>
-            <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50">
+            <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50 text-xs sm:text-sm">
               <Link href="/programs">
-                <TranslatedText textKey="exploreAllPrograms" defaultText="Explore All Programs" />
-                <ExternalLink className="ml-2 h-4 w-4" />
+                <span className="hidden sm:inline"><TranslatedText textKey="exploreAllPrograms" defaultText="Explore All Programs" /></span>
+                <span className="sm:hidden"><TranslatedText textKey="viewAll" defaultText="View All" /></span>
+                <ExternalLink className="ml-1 sm:ml-2 h-3 w-3 sm:h-4 sm:w-4" />
               </Link>
             </Button>
           </div>
@@ -387,16 +388,17 @@ export default function HomePage() {
       </section>
 
       {/* Featured Temple Activities */}
-      <section className="py-8 px-4 bg-[#FFF8E7]">
+      <section className="py-4 sm:py-8 px-3 sm:px-4 bg-[#FFF8E7]">
         <div className="container max-w-[1400px] mx-auto">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-orange-800">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 gap-2 sm:gap-0">
+            <h2 className="text-lg sm:text-2xl font-bold text-orange-800">
               <TranslatedText textKey="featuredActivities" defaultText="Featured Temple Activities" />
             </h2>
-            <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50">
+            <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50 text-xs sm:text-sm">
               <Link href="/activities">
-                <TranslatedText textKey="viewAllActivities" defaultText="View All Activities" />
-                <ExternalLink className="ml-2 h-4 w-4" />
+                <span className="hidden sm:inline"><TranslatedText textKey="viewAllActivities" defaultText="View All Activities" /></span>
+                <span className="sm:hidden"><TranslatedText textKey="viewAll" defaultText="View All" /></span>
+                <ExternalLink className="ml-1 sm:ml-2 h-3 w-3 sm:h-4 sm:w-4" />
               </Link>
             </Button>
           </div>
@@ -456,22 +458,22 @@ export default function HomePage() {
       </section>
 
       {/* Temple Schedule Table */}
-      <section className="py-8 px-4 bg-[#FFF5E1]">
+      <section className="py-4 sm:py-8 px-3 sm:px-4 bg-[#FFF5E1]">
         <div className="container max-w-[1400px] mx-auto">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-orange-800">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 gap-2 sm:gap-0">
+            <h2 className="text-lg sm:text-2xl font-bold text-orange-800">
               <TranslatedText textKey="todaysTempleSchedule" defaultText="Today's Temple Schedule" />
             </h2>
-            <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50">
+            <Button variant="outline" asChild className="border-orange-200 text-orange-700 hover:bg-orange-50 text-xs sm:text-sm">
               <Link href="/temple">
                 <TranslatedText textKey="viewAll" defaultText="View All" />
-                <ExternalLink className="ml-2 h-4 w-4" />
+                <ExternalLink className="ml-1 sm:ml-2 h-3 w-3 sm:h-4 sm:w-4" />
               </Link>
             </Button>
           </div>
           <Card className="border-orange-100">
-            <CardContent className="p-0">
-              <Table>
+            <CardContent className="p-0 overflow-x-auto">
+              <Table className="text-xs sm:text-sm">
                 <TableHeader>
                   <TableRow className="bg-[#FFF8E7]">
                     <TableHead className="text-orange-700">
