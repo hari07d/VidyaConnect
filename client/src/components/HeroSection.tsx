@@ -247,7 +247,6 @@ export default function HeroSection({
                       src={currentImage?.imageUrl || fallbackImage || '/images/temple-logo.jpeg'}
                       alt={currentImage?.altText || `${title} - Temple view`}
                       className="w-full h-full object-cover transition-all duration-1000"
-                      loading="eager"
                       onLoad={() => setImageLoaded(true)}
                       onError={() => {
                         console.error('Failed to load hero image:', currentImage?.imageUrl || fallbackImage);
@@ -351,7 +350,7 @@ export default function HeroSection({
 
                           // Change effect on manual navigation
                           const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'> = ['fade', 'slide', 'zoom', 'blur', 'rotate', 'spiral', 'ripple', 'wave', 'crystal', 'phoenix'];
-                          const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora' | 'mandala'];
+                          const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora', 'mandala'];
                           setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
                           setOverlayEffect(overlays[Math.floor(Math.random() * overlays.length)]);
 
