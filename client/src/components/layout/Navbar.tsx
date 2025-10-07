@@ -54,11 +54,11 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full shadow-md">
       <div className={`w-full bg-gradient-to-r ${combinedGradient} text-white transition-all duration-1000 relative overflow-hidden`}>
-        <div className="flex items-center justify-between py-2 px-2 sm:py-3 sm:px-4 relative">
-          <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
+        <div className="flex items-center justify-between py-1.5 px-2 sm:py-3 sm:px-4 relative">
+          <div className="flex items-center gap-1.5 sm:gap-4 lg:gap-6">
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-              <div className="relative bg-white rounded-full p-1 w-14 h-14 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-28 lg:h-28 flex items-center justify-center">
+              <div className="relative bg-white rounded-full p-0.5 w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20 lg:w-28 lg:h-28 flex items-center justify-center">
                 <img 
                   src="/images/temple-logo.jpeg"
                   alt="Temple Logo"
@@ -67,9 +67,9 @@ export default function Navbar() {
                 />
               </div>
             </div>
-            <div className="bg-white/95 backdrop-blur-md rounded-xl px-2 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-orange-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-xs sm:max-w-sm lg:max-w-none">
+            <div className="bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-1.5 py-1 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-orange-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-[140px] sm:max-w-sm lg:max-w-none">
               <span 
-                className="block text-xs sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-red-600 to-pink-600 transition-all duration-500 leading-tight" 
+                className="block text-[10px] sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-red-600 to-pink-600 transition-all duration-500 leading-tight truncate" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
@@ -78,10 +78,10 @@ export default function Navbar() {
               >
                 <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
               </span>
-              <div className="flex items-center gap-1 sm:gap-2 lg:gap-3 mt-1">
+              <div className="flex items-center gap-0.5 sm:gap-2 lg:gap-3 mt-0.5 sm:mt-1">
                 <SunAnimation />
                 <span 
-                  className="text-xs sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600 leading-tight" 
+                  className="text-[9px] sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600 leading-tight truncate" 
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
@@ -129,10 +129,10 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
-            <div className="flex flex-col items-end bg-white/95 backdrop-blur-md rounded-xl px-2 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-blue-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-24 sm:max-w-xs lg:max-w-none">
+          <div className="flex items-center gap-1 sm:gap-4 lg:gap-6">
+            <div className="flex flex-col items-end bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-1.5 py-1 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-blue-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-[120px] sm:max-w-xs lg:max-w-none">
               <span 
-                className="block text-xs sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-l from-blue-600 via-indigo-600 to-purple-600 transition-all duration-500 leading-tight"
+                className="block text-[10px] sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-l from-blue-600 via-indigo-600 to-purple-600 transition-all duration-500 leading-tight truncate"
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
@@ -142,7 +142,7 @@ export default function Navbar() {
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-xs sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-l from-indigo-600 to-blue-600 mt-1 leading-tight"
+                className="text-[9px] sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-l from-indigo-600 to-blue-600 mt-0.5 sm:mt-1 leading-tight truncate"
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
@@ -154,7 +154,7 @@ export default function Navbar() {
             </div>
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
-              <div className="relative bg-white rounded-full p-1 w-14 h-14 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-28 lg:h-28 flex items-center justify-center">
+              <div className="relative bg-white rounded-full p-0.5 w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20 lg:w-28 lg:h-28 flex items-center justify-center">
                 <img 
                   src="/images/krishna.jpg"
                   alt="Sri Krishna"
@@ -166,13 +166,13 @@ export default function Navbar() {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden ml-2"
+              className="md:hidden ml-1"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               {isMenuOpen ? (
-                <X className="h-6 w-6 text-white" />
+                <X className="h-5 w-5 text-white" />
               ) : (
-                <Menu className="h-6 w-6 text-white" />
+                <Menu className="h-5 w-5 text-white" />
               )}
             </Button>
           </div>
