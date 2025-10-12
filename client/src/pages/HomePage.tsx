@@ -184,11 +184,8 @@ export default function HomePage() {
               </div>
             </div>
           ) : heroImages && heroImages.length > 0 ? (
-            // Use database images - this is what should show when images are in admin dashboard
+            // Use database images
             <div className="rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
-              <div className="mb-2 text-[10px] sm:text-xs text-orange-600 bg-green-100 p-1.5 sm:p-2 rounded">
-                ✓ Displaying {heroImages.length} image(s) from admin dashboard
-              </div>
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
                 subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
@@ -198,11 +195,8 @@ export default function HomePage() {
               />
             </div>
           ) : (
-            // Show message when no images are available - no fallback image
+            // Show placeholder when no images are available
             <div className="relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg bg-gradient-to-r from-orange-100 to-orange-50 p-4 sm:p-8 text-center">
-              <div className="mb-3 sm:mb-4 text-xs sm:text-sm text-orange-600 bg-yellow-100 p-2 sm:p-3 rounded-lg inline-block">
-                ℹ️ No hero images configured - Add images through Admin Dashboard
-              </div>
               <h2 className="text-xl sm:text-3xl font-bold mb-3 sm:mb-4 text-orange-800">
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </h2>
