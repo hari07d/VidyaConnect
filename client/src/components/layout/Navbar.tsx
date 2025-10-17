@@ -186,17 +186,17 @@ export default function Navbar() {
             <NavigationMenu className="w-full md:w-auto">
               <NavigationMenuList className="flex flex-col md:flex-row gap-1">
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/pwa-features">
+                  <Link href="/">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
-                      <Smartphone className="h-4 w-4 inline mr-1 text-gray-800" />
-                      <TranslatedText textKey="pwaFeatures" defaultText="App Features" />
+                      <Home className="h-4 w-4 inline text-gray-800"/>
                     </Button>
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/">
+                  <Link href="/pwa-features">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
-                      <Home className="h-4 w-4 inline text-gray-800"/>
+                      <Smartphone className="h-4 w-4 inline mr-1 text-gray-800" />
+                      <TranslatedText textKey="pwaFeatures" defaultText="App Features" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
