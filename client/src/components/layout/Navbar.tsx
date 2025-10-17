@@ -20,7 +20,8 @@ import {
   Plus,
   Settings,
   LogIn,
-  UserPlus
+  UserPlus,
+  Smartphone
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import TranslatedText from "@/components/TranslatedText";
