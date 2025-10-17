@@ -126,6 +126,69 @@ export default function AboutPage() {
             </CardContent>
           </Card>
 
+          {/* Other Social Initiatives - Detailed Section */}
+          <Card className="border-orange-200 bg-gradient-to-br from-amber-50 to-orange-50">
+            <CardHeader>
+              <CardTitle className="text-xl sm:text-2xl text-orange-800">
+                <TranslatedText 
+                  textKey="otherSocialInitiatives" 
+                  defaultText="Other Social Initiatives Of Udupi Pejawara Matha" 
+                />
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 sm:space-y-6">
+              <div className="space-y-4 text-sm sm:text-base text-gray-700">
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 mt-1">
+                    <div className="w-2 h-2 rounded-full bg-orange-500"></div>
+                  </div>
+                  <p>
+                    <span className="font-semibold text-orange-700">Balaniketana of Udupi</span> is a child protection 
+                    initiative taking care of Children deprived of Parental care
+                  </p>
+                </div>
+
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 mt-1">
+                    <div className="w-2 h-2 rounded-full bg-orange-500"></div>
+                  </div>
+                  <p>
+                    <span className="font-semibold text-orange-700">Multiple Gau Shalas</span> are established to 
+                    protect abandoned and rescued Cattle
+                  </p>
+                </div>
+
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 mt-1">
+                    <div className="w-2 h-2 rounded-full bg-orange-500"></div>
+                  </div>
+                  <p>
+                    <span className="font-semibold text-orange-700">Reforms in Naxal affected areas</span>, Rescue 
+                    during natural calamities, fight against Untouchability, Environmental sustainability of Industrial 
+                    development – Any causes of society finds support of Pejawara Matha
+                  </p>
+                </div>
+
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 mt-1">
+                    <div className="w-2 h-2 rounded-full bg-orange-500"></div>
+                  </div>
+                  <p>
+                    <span className="font-semibold text-orange-700">Rama Rajyam</span> is a unique initiative of 
+                    blending devotion with social concern - providing housing, medical and educational care to under 
+                    privileged are promoted as Rama Seva
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-orange-100/50 p-4 rounded-lg border border-orange-200 mt-4">
+                <p className="text-sm sm:text-base text-orange-800 font-medium text-center">
+                  Any causes of society finds support of Pejawara Matha in the spirit of service to humanity
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Hostel Redevelopment Project */}
           <Card className="border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50">
             <CardHeader>
