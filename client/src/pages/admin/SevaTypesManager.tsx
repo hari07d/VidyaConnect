@@ -49,7 +49,7 @@ interface SevaType {
   id: number;
   name: string;
   description: string;
-  category: "vedic_chanting" | "annadana" | "daily_pooja";
+  category: "vedic_chanting" | "annadana" | "daily_pooja" | "special_occasion";
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -59,7 +59,7 @@ interface SevaType {
 const sevaTypeSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
-  category: z.enum(["vedic_chanting", "annadana", "daily_pooja"]),
+  category: z.enum(["vedic_chanting", "annadana", "daily_pooja", "special_occasion"]),
 });
 
 type SevaTypeForm = z.infer<typeof sevaTypeSchema>;
@@ -68,18 +68,21 @@ const categoryIcons = {
   vedic_chanting: BookOpen,
   annadana: Wheat,
   daily_pooja: Clock,
+  special_occasion: Plus,
 };
 
 const categoryLabels = {
   vedic_chanting: "Vedic Chanting Sevas",
   annadana: "Annadana Seva",
   daily_pooja: "Daily Pooja Seva",
+  special_occasion: "Special Occasion",
 };
 
 const categoryColors = {
   vedic_chanting: "bg-blue-100 text-blue-800",
   annadana: "bg-orange-100 text-orange-800",
   daily_pooja: "bg-green-100 text-green-800",
+  special_occasion: "bg-purple-100 text-purple-800",
 };
 
 const statusConfig = {
@@ -342,6 +345,7 @@ export default function SevaTypesManager() {
                             <option value="vedic_chanting">Vedic Chanting Sevas</option>
                             <option value="annadana">Annadana Seva</option>
                             <option value="daily_pooja">Daily Pooja Seva</option>
+                            <option value="special_occasion">Special Occasion</option>
                           </select>
                         </FormControl>
                         <FormMessage />
@@ -558,6 +562,7 @@ export default function SevaTypesManager() {
                           <option value="vedic_chanting">Vedic Chanting Sevas</option>
                           <option value="annadana">Annadana Seva</option>
                           <option value="daily_pooja">Daily Pooja Seva</option>
+                          <option value="special_occasion">Special Occasion</option>
                         </select>
                       </FormControl>
                       <FormMessage />
