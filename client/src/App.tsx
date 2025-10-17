@@ -332,6 +332,7 @@ function Router() {
                 <Switch>
                   <Route path="/" component={HomePage} />
                   <Route path="/about" component={AboutPage} />
+                  <Route path="/social-service" component={AboutPage} />
                   <Route path="/temple" component={TemplePage} />
                   <Route path="/education" component={EducationPage} />
                   <Route path="/activities" component={SocialActivitiesPage} />
