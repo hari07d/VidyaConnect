@@ -74,6 +74,9 @@ import UserForgotPasswordPage from "@/pages/UserForgotPasswordPage";
 import UserResetPasswordPage from "@/pages/UserResetPasswordPage";
 import DevoteeRegistration from "@/pages/DevoteeRegistration";
 import MyProfilePage from "@/pages/MyProfilePage";
+import PWAFeaturesPage from "@/pages/PWAFeaturesPage";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
+import { OfflineIndicator } from "@/components/pwa/OfflineIndicator";
 
 
 import "./index.css";
@@ -339,6 +342,7 @@ function Router() {
                   <Route path="/contact" component={ContactPage} />
                   <Route path="/devotee-registration" component={DevoteeRegistration} />
                   <Route path="/my-profile" component={MyProfilePage} />
+                  <Route path="/pwa-features" component={PWAFeaturesPage} />
 
                   <Route path="/preferences" component={UserPreferencesPage} />
                   <Route path="/fitness" component={FitnessPage} />
@@ -410,6 +414,8 @@ function App() {
           <PrivacyProvider>
             <WelcomeScreen show={showWelcome} onClose={handleCloseWelcome} />
             <MobileGestureDemo />
+            <InstallPrompt />
+            <OfflineIndicator />
             <Router />
             <Toaster />
           </PrivacyProvider>

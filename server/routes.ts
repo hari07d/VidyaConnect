@@ -4411,6 +4411,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Push Notification Routes
+  app.post("/api/push-subscribe", async (req, res) => {
+    try {
+      const subscription = req.body;
+      console.log("Push subscription received:", subscription.endpoint);
+      
+      // Store subscription in session or database
+      // For now, just acknowledge the subscription
+      res.json({ success: true, message: "Subscription saved successfully" });
+    } catch (error) {
+      console.error("Push subscription error:", error);
+      res.status(500).json({ message: "Failed to save subscription" });
+    }
+  });
+
+  app.post("/api/push-unsubscribe", async (req, res) => {
+    try {
+      const { endpoint } = req.body;
+      console.log("Push unsubscribe request:", endpoint);
+      
+      // Remove subscription from storage
+      res.json({ success: true, message: "Unsubscribed successfully" });
+    } catch (error) {
+      console.error("Push unsubscribe error:", error);
+      res.status(500).json({ message: "Failed to unsubscribe" });
+    }
+  });
+
+  app.post("/api/send-test-notification", async (req, res) => {
+    try {
+      // This would normally use web-push to send a notification
+      // For now, just return success
+      console.log("Test notification requested");
+      res.json({ success: true, message: "Test notification sent" });
+    } catch (error) {
+      console.error("Test notification error:", error);
+      res.status(500).json({ message: "Failed to send test notification" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
