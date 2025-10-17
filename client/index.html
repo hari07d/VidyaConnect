@@ -17,35 +17,37 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/main.tsx?v=1760711600000"></script>
     <script>
-      // TEMPORARY: Disable service worker to force fresh content
+      // AGGRESSIVE CACHE BUSTING - Force fresh content
+      console.log('🔄 CACHE BUSTER v1760711600000 - Forcing fresh content...');
+      
+      // Disable service worker completely
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(function(registrations) {
           for(let registration of registrations) {
             registration.unregister();
-            console.log('Service Worker unregistered for cache busting');
+            console.log('✅ Service Worker unregistered');
           }
         });
       }
       
-      // Clear all caches
+      // Clear ALL caches
       if ('caches' in window) {
         caches.keys().then(function(names) {
           for (let name of names) {
             caches.delete(name);
-            console.log('Cache deleted:', name);
+            console.log('✅ Cache deleted:', name);
           }
         });
       }
       
-      // Force reload after clearing
-      if (sessionStorage.getItem('cache-cleared') !== 'yes') {
-        sessionStorage.setItem('cache-cleared', 'yes');
-        setTimeout(() => {
-          window.location.reload(true);
-        }, 1000);
-      }
+      // Clear localStorage and sessionStorage (except language)
+      const lang = localStorage.getItem('language');
+      localStorage.clear();
+      if (lang) localStorage.setItem('language', lang);
+      
+      console.log('✅ Cache clearing complete - Navigation should be: Home → About Us → Online Services');
     </script>
   </body>
 </html>

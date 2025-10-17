@@ -185,6 +185,10 @@ export default function Navbar() {
           <nav className="flex flex-col md:flex-row items-start md:items-center justify-between px-2 py-2 md:py-0 md:h-10">
             <NavigationMenu className="w-full md:w-auto">
               <NavigationMenuList className="flex flex-col md:flex-row gap-1">
+                {/* Version indicator for debugging - REMOVE AFTER TESTING */}
+                <div className="hidden md:flex items-center px-2 text-xs bg-green-500 text-white rounded">
+                  v2.0-fresh
+                </div>
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
