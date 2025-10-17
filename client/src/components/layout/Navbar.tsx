@@ -193,6 +193,14 @@ export default function Navbar() {
                   </Link>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/pwa-features">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
+                      <Smartphone className="h-4 w-4 inline mr-1 text-gray-800" />
+                      <TranslatedText textKey="pwaFeatures" defaultText="App Features" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/about">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="aboutUs" />
@@ -224,14 +232,6 @@ export default function Navbar() {
                   <Link href="/social-service">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="socialService" />
-                    </Button>
-                  </Link>
-                </NavigationMenuItem>
-                <NavigationMenuItem className="w-full md:w-auto">
-                  <Link href="/pwa-features">
-                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
-                      <Smartphone className="h-4 w-4 inline mr-1 text-gray-800" />
-                      <TranslatedText textKey="pwaFeatures" defaultText="App Features" />
                     </Button>
                   </Link>
                 </NavigationMenuItem>
