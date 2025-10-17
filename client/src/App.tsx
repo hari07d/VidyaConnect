@@ -7,6 +7,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { SkipToContent } from "@/components/SkipToContent";
 import HomePage from "@/pages/HomePage";
+import AboutPage from "@/pages/AboutPage";
 import TemplePage from "@/pages/TemplePage";
 import EducationPage from "@/pages/EducationPage";
 import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
@@ -330,6 +331,7 @@ function Router() {
               <main id="main-content" className="flex-1" tabIndex={-1}>
                 <Switch>
                   <Route path="/" component={HomePage} />
+                  <Route path="/about" component={AboutPage} />
                   <Route path="/temple" component={TemplePage} />
                   <Route path="/education" component={EducationPage} />
                   <Route path="/activities" component={SocialActivitiesPage} />
