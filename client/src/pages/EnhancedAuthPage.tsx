@@ -506,6 +506,40 @@ export default function EnhancedAuthPage() {
             </TabsList>
 
             <TabsContent value="login" className="space-y-6">
+              {/* Social Login Section */}
+              <div className="space-y-4">
+                <div className="text-center text-sm text-gray-600 font-medium">
+                  Quick Login with Social Media
+                </div>
+                
+                <div className="flex flex-col gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full flex items-center justify-center gap-3 border-2 hover:bg-gray-50"
+                    onClick={() => window.location.href = "/api/replit/login"}
+                    data-testid="button-social-login"
+                  >
+                    <Globe className="h-5 w-5" />
+                    <span>Sign in with Replit</span>
+                  </Button>
+                  
+                  <div className="text-xs text-gray-500 text-center">
+                    Supports: Google • GitHub • Apple • X (Twitter) • Email/Password
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-white px-2 text-gray-500">or continue with</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Regular Login Form */}
               <Form {...loginForm}>
                 <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
                   <FormField
