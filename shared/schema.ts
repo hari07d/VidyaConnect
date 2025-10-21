@@ -1,9 +1,37 @@
-import { pgTable, text, serial, varchar, timestamp, boolean, jsonb, integer, date, decimal } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, varchar, timestamp, boolean, jsonb, integer, date, decimal, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 
 // Type for JSON
 export type Json = Record<string, any> | any[];
+
+// Replit Auth Sessions table (required for Replit Auth integration)
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Replit Auth Users table (for social login profiles)
+export const replitAuthUsers = pgTable("replit_auth_users", {
+  id: varchar("id").primaryKey(), // Replit user ID (sub claim)
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  linkedUserId: integer("linked_user_id"), // Link to existing users table
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Types for Replit Auth
+export type ReplitAuthUser = typeof replitAuthUsers.$inferSelect;
+export type UpsertReplitAuthUser = typeof replitAuthUsers.$inferInsert;
 
 // Admin Users table
 export const adminUsers = pgTable("admin_users", {

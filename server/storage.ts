@@ -4,7 +4,9 @@ import { eq, sql, desc, asc, and, or, like, ilike } from "drizzle-orm";
 import { 
   heroImages, 
   adminUsers, 
-  users, 
+  users,
+  replitAuthUsers,
+  sessions,
   sevaTypes, 
   sevaItems, 
   sevaBookings, 
@@ -137,6 +139,8 @@ import {
   type InsertBadgeType,
   type InsertDevoteeBadge,
   type InsertBadgeProgress,
+  type ReplitAuthUser,
+  type UpsertReplitAuthUser,
 } from "@shared/schema";
 
 // IStorage interface remains the same - I'll get it from the original file
@@ -167,6 +171,11 @@ export interface IStorage {
   getUserByResetToken(token: string): Promise<any | null>;
   updateUserPassword(userId: number, hashedPassword: string): Promise<void>;
   clearUserResetToken(userId: number): Promise<void>;
+
+  // Replit Auth User Management (for social login integration)
+  getReplitAuthUser(id: string): Promise<ReplitAuthUser | undefined>;
+  upsertReplitAuthUser(user: UpsertReplitAuthUser): Promise<ReplitAuthUser>;
+  linkReplitAuthToUser(replitAuthId: string, userId: number): Promise<void>;
 
   // Staff Management
   createStaffUser(staff: {
@@ -580,6 +589,33 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date()
       })
       .where(eq(users.id, userId));
+  }
+
+  // Replit Auth User Management (for social login integration)
+  async getReplitAuthUser(id: string): Promise<ReplitAuthUser | undefined> {
+    const [user] = await db.select().from(replitAuthUsers).where(eq(replitAuthUsers.id, id));
+    return user;
+  }
+
+  async upsertReplitAuthUser(userData: UpsertReplitAuthUser): Promise<ReplitAuthUser> {
+    const [user] = await db
+      .insert(replitAuthUsers)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: replitAuthUsers.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  async linkReplitAuthToUser(replitAuthId: string, userId: number): Promise<void> {
+    await db.update(replitAuthUsers)
+      .set({ linkedUserId: userId })
+      .where(eq(replitAuthUsers.id, replitAuthId));
   }
 
   // Staff Management (using admin users for now)
