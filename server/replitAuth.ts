@@ -25,28 +25,8 @@ const getOidcConfig = memoize(
   { maxAge: 3600 * 1000 }
 );
 
-export function getReplitAuthSession() {
-  const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions", // Note: uses 'sessions' (plural) table
-  });
-  return session({
-    name: 'replit.sid', // Different session name to avoid conflicts
-    secret: process.env.SESSION_SECRET!,
-    store: sessionStore,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      secure: true,
-      maxAge: sessionTtl,
-    },
-  });
-}
+// Note: getReplitAuthSession is no longer needed - using shared session middleware
+// This function is kept for backward compatibility but should not be used
 
 function updateUserSession(
   user: any,

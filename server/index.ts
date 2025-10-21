@@ -2,7 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
-import { setupReplitAuth, getReplitAuthSession } from "./replitAuth";
+import { setupReplitAuth } from "./replitAuth";
+import { getSessionMiddleware } from "./session";
 
 // Graceful shutdown handling
 process.on('SIGTERM', () => {
@@ -56,14 +57,17 @@ app.use((req, res, next) => {
 (async () => {
   console.log("Starting server setup...");
 
+  // Set up shared session middleware FIRST (used by both auth systems)
+  console.log("Setting up shared session middleware...");
+  app.use(getSessionMiddleware());
+  
   // Set up authentication (existing email/phone/OTP auth)
+  console.log("Setting up legacy authentication (email/phone/OTP)...");
   setupAuth(app);
   
   // Set up Replit Auth (social media login - Google, GitHub, X, Apple)
   if (process.env.REPLIT_DOMAINS && process.env.REPL_ID) {
     console.log("Setting up Replit Auth (social media login)...");
-    // Add Replit Auth session alongside existing session
-    app.use(getReplitAuthSession());
     await setupReplitAuth(app);
     console.log("Replit Auth setup complete");
   } else {

@@ -15,36 +15,8 @@ const MemoryStoreSession = MemoryStore(session);
 const PostgreSQLStore = pgSession(session);
 
 export function setupAuth(app: Express) {
-  // Use PostgreSQL for session storage in production/persistent mode, MemoryStore for development
-  const usePostgreSQLSessions = true; // Set to true for persistent sessions
-  
-  const sessionStore = usePostgreSQLSessions 
-    ? new PostgreSQLStore({
-        pool: pool,
-        tableName: 'session',
-        createTableIfMissing: true,
-      })
-    : new MemoryStoreSession({
-        checkPeriod: 86400000, // prune expired entries every 24h
-      });
-
-  const sessionSettings: session.SessionOptions = {
-    secret: process.env.SESSION_SECRET || "temple-management-secret-key-change-in-production",
-    resave: false,
-    saveUninitialized: false,
-    store: sessionStore,
-    cookie: {
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days for persistent login
-      httpOnly: true,
-      sameSite: 'lax'
-    },
-  };
-
-  console.log(`Session storage: ${usePostgreSQLSessions ? 'PostgreSQL (persistent)' : 'Memory (temporary)'}`);
-  console.log(`Session max age: ${sessionSettings.cookie?.maxAge} ms (${(sessionSettings.cookie?.maxAge as number) / (1000 * 60 * 60 * 24)} days)`);
-
-  app.use(session(sessionSettings));
+  // Note: Session middleware should already be set up before calling this function
+  // This function only sets up Passport authentication strategies
   app.use(passport.initialize());
   app.use(passport.session());
 
