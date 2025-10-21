@@ -1,18 +1,11 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express } from "express";
-import session from "express-session";
 import * as bcrypt from "bcryptjs";
 import { storage } from "./storage";
 import { otpService } from "./services/otpService";
-import MemoryStore from "memorystore";
-import pgSession from "connect-pg-simple";
-import { pool } from "./db";
 import { userLoginSchema, otpRequestSchema, otpVerifySchema, insertUserSchema } from "@shared/schema";
 import type { UserLogin, OtpRequest, OtpVerify, InsertUser } from "@shared/schema";
-
-const MemoryStoreSession = MemoryStore(session);
-const PostgreSQLStore = pgSession(session);
 
 export function setupAuth(app: Express) {
   // Note: Session middleware should already be set up before calling this function
