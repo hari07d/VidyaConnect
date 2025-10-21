@@ -153,6 +153,46 @@ A comprehensive flexible authentication system supporting multiple login methods
 - **Format Validation**: Automatic detection and validation of email vs phone number formats
 - **Session Management**: Secure session handling for both password and OTP-based authentication
 
+### Social Media Login Integration
+
+**Status**: ✅ Completed (October 2025)
+
+Added social media login functionality using Replit Auth, providing users with quick authentication options through OAuth providers while preserving all existing email/phone/OTP authentication.
+
+#### Core Features
+- **Multiple OAuth Providers**: Support for Google, GitHub, X (Twitter), Apple, and email/password login through Replit Auth
+- **Unified Session Management**: Shared session middleware for both legacy auth and social login
+- **Account Linking**: Automatic linking of social login accounts to existing temple user accounts via email matching
+- **Dual Authentication Systems**: Legacy email/phone/OTP auth and social login coexist seamlessly
+
+#### Database Schema
+- **replit_auth_users Table**: Stores OAuth user profiles (id, email, firstName, lastName, profileImageUrl)
+- **sessions Table**: Unified PostgreSQL session store for both authentication systems
+- **Account Linking**: linkedUserId field connects OAuth users to existing temple user accounts
+
+#### API Endpoints
+- `GET /api/replit/login` - Initiates OAuth flow with Replit Auth
+- `GET /api/replit/callback` - OAuth callback handler
+- `GET /api/replit/user` - Returns authenticated OAuth user profile
+- `POST /api/replit/logout` - OAuth logout handler
+
+#### Frontend Components
+- **EnhancedAuthPage**: Updated with social login button and provider information
+- **useAuth Hook**: New hook for Replit Auth state management
+- **useUserAuth Hook**: Existing hook for legacy authentication (preserved)
+
+#### Technical Implementation
+- **OpenID Connect**: OAuth 2.0 implementation using openid-client library
+- **Passport.js Integration**: Both local (email/OTP) and OpenID strategies use same session
+- **Shared Session Middleware**: Single PostgreSQL session store prevents session conflicts
+- **Environment Variables**: Requires REPLIT_DOMAINS and REPL_ID for production deployment
+
+#### Security Features
+- **Secure Session Storage**: PostgreSQL-backed sessions with 7-day expiry
+- **Session Isolation**: Separate cookie management prevents auth conflicts
+- **Automatic Account Linking**: Secure email-based account association
+- **OAuth Token Management**: Access and refresh token handling for OAuth flows
+
 ## Mobile Gesture-Based Navigation System
 
 **Status**: ✅ Completed (January 2025)
