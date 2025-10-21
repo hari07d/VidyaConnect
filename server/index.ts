@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
+import { setupReplitAuth, getReplitAuthSession } from "./replitAuth";
 
 // Graceful shutdown handling
 process.on('SIGTERM', () => {
@@ -55,8 +56,19 @@ app.use((req, res, next) => {
 (async () => {
   console.log("Starting server setup...");
 
-  // Set up authentication
+  // Set up authentication (existing email/phone/OTP auth)
   setupAuth(app);
+  
+  // Set up Replit Auth (social media login - Google, GitHub, X, Apple)
+  if (process.env.REPLIT_DOMAINS && process.env.REPL_ID) {
+    console.log("Setting up Replit Auth (social media login)...");
+    // Add Replit Auth session alongside existing session
+    app.use(getReplitAuthSession());
+    await setupReplitAuth(app);
+    console.log("Replit Auth setup complete");
+  } else {
+    console.log("Skipping Replit Auth setup (REPLIT_DOMAINS or REPL_ID not configured)");
+  }
   
   // Serve static files from attached_assets directory
   app.use('/attached_assets', express.static('attached_assets'));
