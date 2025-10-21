@@ -37,8 +37,9 @@ export default function UserLoginPage() {
     setIsLoading(true);
     try {
       const credentials: UserLogin = {
-        email: data.email,
+        identifier: data.email,
         password: data.password,
+        loginMethod: "password",
       };
 
       await login(credentials);

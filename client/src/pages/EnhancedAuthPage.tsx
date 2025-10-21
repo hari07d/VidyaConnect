@@ -64,7 +64,11 @@ export default function EnhancedAuthPage() {
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [lockoutTime, setLockoutTime] = useState<number | null>(null);
   const [rememberMe, setRememberMe] = useState(false);
-  const [passwordStrength, setPasswordStrength] = useState({
+  const [passwordStrength, setPasswordStrength] = useState<{
+    score: number;
+    feedback: string[];
+    color: string;
+  }>({
     score: 0,
     feedback: [],
     color: "bg-gray-200"
