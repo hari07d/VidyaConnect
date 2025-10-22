@@ -96,7 +96,7 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-3 z-10">
-            {/* Sacred Chakra */}
+            {/* Sacred Chakra with Tilak */}
             <div className="relative group">
               <div className="absolute inset-0 bg-white/15 rounded-full transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
               <img 
@@ -105,6 +105,23 @@ export default function Navbar() {
                 className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-full border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
               />
+              {/* Tilak overlay */}
+              <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+                <svg viewBox="0 0 100 140" className="w-5 h-7 md:w-6 md:h-8 lg:w-7 lg:h-10" preserveAspectRatio="xMidYMid meet">
+                  <path
+                    d="M 30 25 L 30 95 Q 30 110, 50 110 Q 70 110, 70 95 L 70 25"
+                    stroke="#D4AF37"
+                    strokeWidth="5"
+                    fill="none"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 50 30 Q 45 35, 45 55 Q 45 75, 50 85 Q 55 75, 55 55 Q 55 35, 50 30 Z"
+                    fill="#0A3B2C"
+                  />
+                  <circle cx="50" cy="105" r="6" fill="#8B0000"/>
+                </svg>
+              </div>
             </div>
 
             {/* Vishnu Tilaka - Centered */}
@@ -118,7 +135,7 @@ export default function Navbar() {
               />
             </div>
 
-            {/* Shankha (Conch Shell) */}
+            {/* Shankha (Conch Shell) with Tilak */}
             <div className="relative group">
               <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
               <img 
@@ -127,6 +144,23 @@ export default function Navbar() {
                 className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
               />
+              {/* Tilak overlay */}
+              <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+                <svg viewBox="0 0 100 140" className="w-5 h-7 md:w-6 md:h-8 lg:w-7 lg:h-10" preserveAspectRatio="xMidYMid meet">
+                  <path
+                    d="M 30 25 L 30 95 Q 30 110, 50 110 Q 70 110, 70 95 L 70 25"
+                    stroke="#D4AF37"
+                    strokeWidth="5"
+                    fill="none"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 50 30 Q 45 35, 45 55 Q 45 75, 50 85 Q 55 75, 55 55 Q 55 35, 50 30 Z"
+                    fill="#0A3B2C"
+                  />
+                  <circle cx="50" cy="105" r="6" fill="#8B0000"/>
+                </svg>
+              </div>
             </div>
           </div>
 
