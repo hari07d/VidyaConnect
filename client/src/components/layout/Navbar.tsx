@@ -110,20 +110,42 @@ export default function Navbar() {
             {/* New Tilak Design - Centered */}
             <div className="relative group">
               <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
-              <div className="relative z-10 bg-white/95 backdrop-blur-md rounded-lg p-3 border border-white/40 shadow-xl transition-all duration-500 group-hover:scale-110">
-                <svg viewBox="0 0 100 140" className="w-8 h-12 sm:w-10 sm:h-14 md:w-12 md:h-16 lg:w-14 lg:h-20" preserveAspectRatio="xMidYMid meet">
+              <div className="relative z-10 bg-white/95 backdrop-blur-md rounded-lg p-2.5 border border-white/40 shadow-xl transition-all duration-500 group-hover:scale-110">
+                <svg viewBox="0 0 80 120" className="w-8 h-12 sm:w-10 sm:h-14 md:w-12 md:h-16 lg:w-14 lg:h-20" preserveAspectRatio="xMidYMid meet">
+                  {/* Left golden U-line */}
                   <path
-                    d="M 30 25 L 30 95 Q 30 110, 50 110 Q 70 110, 70 95 L 70 25"
+                    d="M 20 15 L 20 85 Q 20 95, 25 98"
                     stroke="#D4AF37"
-                    strokeWidth="6"
+                    strokeWidth="7"
                     fill="none"
                     strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
+                  {/* Right golden U-line */}
                   <path
-                    d="M 50 30 Q 45 35, 45 55 Q 45 75, 50 85 Q 55 75, 55 55 Q 55 35, 50 30 Z"
+                    d="M 60 15 L 60 85 Q 60 95, 55 98"
+                    stroke="#D4AF37"
+                    strokeWidth="7"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Bottom U curve */}
+                  <path
+                    d="M 25 98 Q 40 103, 55 98"
+                    stroke="#D4AF37"
+                    strokeWidth="7"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Central green flame/leaf */}
+                  <path
+                    d="M 40 20 Q 35 25, 35 50 Q 35 75, 40 85 Q 45 75, 45 50 Q 45 25, 40 20 Z"
                     fill="#0A3B2C"
                   />
-                  <circle cx="50" cy="105" r="7" fill="#8B0000"/>
+                  {/* Red kumkum dot */}
+                  <circle cx="40" cy="100" r="6" fill="#8B0000"/>
                 </svg>
               </div>
             </div>
