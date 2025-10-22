@@ -98,11 +98,11 @@ export default function Navbar() {
           <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-3 z-10">
             {/* Sacred Chakra */}
             <div className="relative group">
-              <div className="absolute inset-0 bg-white/15 rounded-full transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <div className="absolute inset-0 rounded-full transition-all duration-500 shadow-lg" style={{ background: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)' }} />
               <img 
                 src="/images/balaji-chakra.jpg"
                 alt="Sacred Chakra"
-                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-full border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-full border border-amber-600 p-2 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
               />
             </div>
@@ -120,11 +120,11 @@ export default function Navbar() {
 
             {/* Shankha (Conch Shell) */}
             <div className="relative group">
-              <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
+              <div className="absolute inset-0 rounded-lg transition-all duration-500 shadow-lg" style={{ background: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)' }} />
               <img 
                 src="/images/balaji-shankha-1024x1024.jpg"
                 alt="Sacred Shankha"
-                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-amber-600 p-2 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
               />
             </div>
