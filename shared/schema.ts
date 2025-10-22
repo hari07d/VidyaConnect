@@ -33,6 +33,23 @@ export const replitAuthUsers = pgTable("replit_auth_users", {
 export type ReplitAuthUser = typeof replitAuthUsers.$inferSelect;
 export type UpsertReplitAuthUser = typeof replitAuthUsers.$inferInsert;
 
+// Direct OAuth Users table (for Google, Facebook, Twitter/X authentication)
+export const oauthUsers = pgTable("oauth_users", {
+  id: varchar("id").primaryKey(), // UUID
+  provider: varchar("provider", { length: 20 }).notNull(), // 'google', 'facebook', 'twitter'
+  providerId: varchar("provider_id").notNull(), // Provider's user ID
+  email: varchar("email"),
+  name: varchar("name"),
+  profileImageUrl: varchar("profile_image_url"),
+  linkedUserId: integer("linked_user_id"), // Link to existing users table
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Types for OAuth
+export type OAuthUser = typeof oauthUsers.$inferSelect;
+export type UpsertOAuthUser = typeof oauthUsers.$inferInsert;
+
 // Admin Users table
 export const adminUsers = pgTable("admin_users", {
   id: serial("id").primaryKey(),

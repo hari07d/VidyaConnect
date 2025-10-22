@@ -323,6 +323,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(authStatus);
   });
 
+  // Get current OAuth user
+  app.get("/api/auth/oauth/user", async (req, res) => {
+    try {
+      if (!req.isAuthenticated || !req.isAuthenticated()) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const user = req.user as any;
+      
+      // Check if this is an OAuth user
+      if (user && user.provider && user.oauthUser) {
+        const oauthUser = user.oauthUser;
+        
+        // If linked to a regular user account, return combined data
+        if (oauthUser.linkedUserId) {
+          const linkedUser = await storage.getUserById(oauthUser.linkedUserId);
+          if (linkedUser) {
+            return res.json({
+              ...oauthUser,
+              linkedUser: {
+                id: linkedUser.id,
+                name: linkedUser.name,
+                email: linkedUser.email,
+                mobileNumber: linkedUser.mobileNumber,
+              }
+            });
+          }
+        }
+
+        return res.json(oauthUser);
+      }
+
+      res.status(404).json({ message: "OAuth user not found" });
+    } catch (error) {
+      console.error("Error fetching OAuth user:", error);
+      res.status(500).json({ message: "Failed to fetch OAuth user" });
+    }
+  });
+
   // Reset admin user (for debugging)
   app.post("/api/admin/reset", async (req, res) => {
     try {

@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import { setupReplitAuth } from "./replitAuth";
+import { setupDirectOAuth } from "./directOAuth";
 import { getSessionMiddleware } from "./session";
 
 // Graceful shutdown handling
@@ -73,6 +74,11 @@ app.use((req, res, next) => {
   } else {
     console.log("Skipping Replit Auth setup (REPLIT_DOMAINS or REPL_ID not configured)");
   }
+  
+  // Set up Direct OAuth (Google, Facebook, Twitter/X)
+  console.log("Setting up direct OAuth (Google, Facebook, Twitter/X)...");
+  await setupDirectOAuth(app);
+  console.log("Direct OAuth setup complete");
   
   // Serve static files from attached_assets directory
   app.use('/attached_assets', express.static('attached_assets'));

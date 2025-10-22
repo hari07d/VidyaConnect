@@ -6,6 +6,7 @@ import {
   adminUsers, 
   users,
   replitAuthUsers,
+  oauthUsers,
   sessions,
   sevaTypes, 
   sevaItems, 
@@ -141,6 +142,8 @@ import {
   type InsertBadgeProgress,
   type ReplitAuthUser,
   type UpsertReplitAuthUser,
+  type OAuthUser,
+  type UpsertOAuthUser,
 } from "@shared/schema";
 
 // IStorage interface remains the same - I'll get it from the original file
@@ -176,6 +179,12 @@ export interface IStorage {
   getReplitAuthUser(id: string): Promise<ReplitAuthUser | undefined>;
   upsertReplitAuthUser(user: UpsertReplitAuthUser): Promise<ReplitAuthUser>;
   linkReplitAuthToUser(replitAuthId: string, userId: number): Promise<void>;
+
+  // Direct OAuth User Management (for Google, Facebook, Twitter/X)
+  getOAuthUser(id: string): Promise<OAuthUser | undefined>;
+  getOAuthUserByProviderId(provider: string, providerId: string): Promise<OAuthUser | undefined>;
+  upsertOAuthUser(user: UpsertOAuthUser): Promise<OAuthUser>;
+  linkOAuthToUser(oauthUserId: string, userId: number): Promise<void>;
 
   // Staff Management
   createStaffUser(staff: {
@@ -616,6 +625,42 @@ export class DatabaseStorage implements IStorage {
     await db.update(replitAuthUsers)
       .set({ linkedUserId: userId })
       .where(eq(replitAuthUsers.id, replitAuthId));
+  }
+
+  // Direct OAuth User Management (for Google, Facebook, Twitter/X)
+  async getOAuthUser(id: string): Promise<OAuthUser | undefined> {
+    const [user] = await db.select().from(oauthUsers).where(eq(oauthUsers.id, id));
+    return user;
+  }
+
+  async getOAuthUserByProviderId(provider: string, providerId: string): Promise<OAuthUser | undefined> {
+    const [user] = await db.select().from(oauthUsers)
+      .where(and(
+        eq(oauthUsers.provider, provider),
+        eq(oauthUsers.providerId, providerId)
+      ));
+    return user;
+  }
+
+  async upsertOAuthUser(userData: UpsertOAuthUser): Promise<OAuthUser> {
+    const [user] = await db
+      .insert(oauthUsers)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: [oauthUsers.provider, oauthUsers.providerId],
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  async linkOAuthToUser(oauthUserId: string, userId: number): Promise<void> {
+    await db.update(oauthUsers)
+      .set({ linkedUserId: userId })
+      .where(eq(oauthUsers.id, oauthUserId));
   }
 
   // Staff Management (using admin users for now)
