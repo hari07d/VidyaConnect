@@ -107,47 +107,15 @@ export default function Navbar() {
               />
             </div>
 
-            {/* New Tilak Design - Centered */}
+            {/* Vishnu Tilaka - Centered */}
             <div className="relative group">
               <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
-              <div className="relative z-10 bg-white/95 backdrop-blur-md rounded-lg p-2.5 border border-white/40 shadow-xl transition-all duration-500 group-hover:scale-110">
-                <svg viewBox="0 0 80 120" className="w-8 h-12 sm:w-10 sm:h-14 md:w-12 md:h-16 lg:w-14 lg:h-20" preserveAspectRatio="xMidYMid meet">
-                  {/* Left golden U-line */}
-                  <path
-                    d="M 20 15 L 20 85 Q 20 95, 25 98"
-                    stroke="#D4AF37"
-                    strokeWidth="7"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  {/* Right golden U-line */}
-                  <path
-                    d="M 60 15 L 60 85 Q 60 95, 55 98"
-                    stroke="#D4AF37"
-                    strokeWidth="7"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  {/* Bottom U curve */}
-                  <path
-                    d="M 25 98 Q 40 103, 55 98"
-                    stroke="#D4AF37"
-                    strokeWidth="7"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  {/* Central green flame/leaf */}
-                  <path
-                    d="M 40 20 Q 35 25, 35 50 Q 35 75, 40 85 Q 45 75, 45 50 Q 45 25, 40 20 Z"
-                    fill="#0A3B2C"
-                  />
-                  {/* Red kumkum dot */}
-                  <circle cx="40" cy="100" r="6" fill="#8B0000"/>
-                </svg>
-              </div>
+              <img 
+                src="/attached_assets/Copilot_20251022_110517_1761141535213.png"
+                alt="Vishnu Tilak"
+                className="h-16 w-auto sm:h-18 md:h-20 lg:h-22 object-contain relative z-10 rounded-lg border border-white/40 p-2 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
+                style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
+              />
             </div>
 
             {/* Shankha (Conch Shell) */}
