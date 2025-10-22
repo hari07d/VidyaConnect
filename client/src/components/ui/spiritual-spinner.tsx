@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 interface SpiritualSpinnerProps {
-  variant?: 'om' | 'lotus' | 'flame' | 'prayer' | 'wheel' | 'chakra' | 'mandala' | 'temple';
+  variant?: 'om' | 'lotus' | 'flame' | 'prayer' | 'wheel' | 'chakra' | 'mandala' | 'temple' | 'tilak';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   message?: string;
@@ -23,7 +23,8 @@ const messages = {
   wheel: ['The dharma wheel turns', 'Cycling through sacred time', 'Eternal cosmic rhythm'],
   chakra: ['Aligning spiritual energy', 'Balancing cosmic forces', 'Harmonizing inner peace'],
   mandala: ['Creating sacred patterns', 'Weaving cosmic harmony', 'Sacred geometry unfolding'],
-  temple: ['Entering sacred space', 'Preparing the sanctuary', 'Opening temple doors']
+  temple: ['Entering sacred space', 'Preparing the sanctuary', 'Opening temple doors'],
+  tilak: ['नमो नारायण', 'Divine blessings upon you', 'Blessed with sacred marks']
 };
 
 export function SpiritualSpinner({ 
@@ -199,6 +200,36 @@ export function SpiritualSpinner({
           </div>
         );
 
+      case 'tilak':
+        return (
+          <div className={cn("relative", sizeClasses[size])}>
+            <div className="absolute inset-0 animate-pulse">
+              <svg viewBox="0 0 100 140" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                {/* U-shaped golden lines (Urdhva Pundra) */}
+                <path
+                  d="M 30 25 L 30 95 Q 30 110, 50 110 Q 70 110, 70 95 L 70 25"
+                  stroke="#D4AF37"
+                  strokeWidth="5"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                
+                {/* Central dark green/black flame (teardrop shape) */}
+                <path
+                  d="M 50 30 Q 45 35, 45 55 Q 45 75, 50 85 Q 55 75, 55 55 Q 55 35, 50 30 Z"
+                  fill="#0A3B2C"
+                />
+                
+                {/* Red kumkum dot at bottom */}
+                <circle cx="50" cy="105" r="6" fill="#8B0000"/>
+              </svg>
+            </div>
+            <div className="absolute inset-0 animate-ping opacity-20">
+              <div className="w-full h-full rounded-full bg-orange-200/50"></div>
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className={cn("animate-spin rounded-full border-2 border-gray-300 border-t-blue-600", sizeClasses[size])}></div>
@@ -249,4 +280,8 @@ export function MandalaSpinner({ size = 'md', className }: { size?: 'sm' | 'md' 
 
 export function TempleSpinner({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg' | 'xl', className?: string }) {
   return <SpiritualSpinner variant="temple" size={size} className={className} />;
+}
+
+export function TilakSpinner({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg' | 'xl', className?: string }) {
+  return <SpiritualSpinner variant="tilak" size={size} className={className} />;
 }

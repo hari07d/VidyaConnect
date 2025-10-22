@@ -11,7 +11,8 @@ import {
   WheelSpinner, 
   ChakraSpinner, 
   MandalaSpinner, 
-  TempleSpinner 
+  TempleSpinner,
+  TilakSpinner
 } from '@/components/ui/spiritual-spinner';
 import { 
   LoadingOverlay, 
@@ -29,7 +30,8 @@ const spinnerVariants = [
   { name: 'Wheel', component: WheelSpinner, variant: 'wheel', description: 'Dharma wheel representing the eternal cycle of spiritual growth' },
   { name: 'Chakra', component: ChakraSpinner, variant: 'chakra', description: 'Energy chakra spinner for spiritual alignment' },
   { name: 'Mandala', component: MandalaSpinner, variant: 'mandala', description: 'Sacred geometric mandala representing cosmic harmony' },
-  { name: 'Temple', component: TempleSpinner, variant: 'temple', description: 'Temple structure symbolizing sacred space and devotion' }
+  { name: 'Temple', component: TempleSpinner, variant: 'temple', description: 'Temple structure symbolizing sacred space and devotion' },
+  { name: 'Tilak', component: TilakSpinner, variant: 'tilak', description: 'Urdhva Pundra tilak with sacred markings and kumkum' }
 ];
 
 const sizes = ['sm', 'md', 'lg', 'xl'] as const;
