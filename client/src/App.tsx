@@ -25,9 +25,9 @@ import FitnessPage from "@/pages/FitnessPage";
 import NotFound from "@/pages/not-found";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { withAdminAuth } from "@/lib/adminAuth";
-import { JourneyProvider } from "@/components/JourneyTracker";
 import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
+import { OnboardingProvider } from "@/components/onboarding/OnboardingWizard";
 
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import OnlinePujaBookingPage from "@/pages/OnlinePujaBookingPage";
@@ -83,10 +83,7 @@ import "./index.css";
 import "./styles/enhanced-effects.css";
 import "./styles/mobile-optimized.css";
 
-
-// Generate a temporary user ID for demo purposes
-const tempUserId = Math.random().toString(36).substring(7);
-
+// Version 2.0 - Removed JourneyProvider dependency
 function Router() {
   const [location] = useLocation();
 
@@ -409,7 +406,7 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <JourneyProvider userId={tempUserId}>
+      <OnboardingProvider>
         <AccessibilityProvider>
           <PrivacyProvider>
             <WelcomeScreen show={showWelcome} onClose={handleCloseWelcome} />
@@ -420,7 +417,7 @@ function App() {
             <Toaster />
           </PrivacyProvider>
         </AccessibilityProvider>
-      </JourneyProvider>
+      </OnboardingProvider>
     </QueryClientProvider>
   );
 }
