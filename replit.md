@@ -45,4 +45,43 @@ Preferred communication style: Simple, everyday language.
 - **File Storage**: Local file system storage in `/attached_assets` for images, with Hero Image Management system.
 - **Live Streaming**: YouTube API for live stream embedding and audio streaming for temple radio.
 - **Gallery**: User-facing gallery with photo and video sections, search, category filtering.
-- **Social Login**: Replit Auth for integrating OAuth providers (Google, GitHub, X, Apple).
+- **Social Login**: Direct OAuth integration with Google, Facebook, and X (Twitter) using Passport.js strategies.
+
+## Social Media Login Integration
+
+**Status**: ✅ Completed (October 2025)
+
+The temple management system supports direct OAuth login with Google, Facebook, and X (Twitter), providing users with native social media authentication alongside the existing email/phone/OTP system.
+
+### Supported Providers
+- **Google OAuth 2.0**: Using `passport-google-oauth20`
+- **Facebook OAuth 2.0**: Using `passport-facebook`
+- **Twitter/X OAuth 1.0a**: Using `passport-twitter`
+
+### Database Schema
+- **oauth_users Table**: Stores OAuth user profiles (id, provider, providerId, email, name, profileImageUrl, linkedUserId)
+- **sessions Table**: Unified PostgreSQL session store shared by all authentication systems
+- **Account Linking**: Automatic linking via email when OAuth user matches existing temple user
+
+### API Endpoints
+- `/api/auth/google` and `/api/auth/google/callback`
+- `/api/auth/facebook` and `/api/auth/facebook/callback`
+- `/api/auth/twitter` and `/api/auth/twitter/callback`
+- `/api/auth/oauth/user` - Returns current OAuth user with linked account data
+
+### Environment Variables Required
+**Google:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+**Facebook:** `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`
+**Twitter/X:** `TWITTER_API_KEY`, `TWITTER_API_SECRET`
+**Session:** `SESSION_SECRET` (shared by all auth systems)
+
+### Frontend Integration
+- EnhancedAuthPage displays separate buttons for Google, Facebook, and Twitter/X
+- Each button features official brand logos and colors
+- OAuth flow redirects to provider for authentication, then returns to app
+
+### Security Features
+- PostgreSQL-backed sessions with 7-day expiry
+- Provider token validation
+- Automatic secure account linking via email
+- CSRF protection built into OAuth flow

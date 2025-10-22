@@ -33,21 +33,42 @@ export function setupAuth(app: Express) {
     })
   );
 
+  // Unified serialization for both admin and OAuth users
   passport.serializeUser((user: any, done) => {
-    console.log("Serializing user:", user.id);
-    done(null, user.id);
+    // Check if this is an OAuth user (has provider field)
+    if (user.provider && user.oauthUser) {
+      console.log("Serializing OAuth user:", user.provider, user.oauthUser.id);
+      done(null, { type: 'oauth', id: user.oauthUser.id, provider: user.provider });
+    } else {
+      // Admin user
+      console.log("Serializing admin user:", user.id);
+      done(null, { type: 'admin', id: user.id });
+    }
   });
 
-  passport.deserializeUser(async (id: number, done) => {
+  passport.deserializeUser(async (data: any, done) => {
     try {
-      console.log("Deserializing user with ID:", id);
-      const admin = await storage.getAdminById(id);
-      if (!admin) {
-        console.log("Admin not found during deserialization for ID:", id);
-        return done(null, false);
+      if (data.type === 'oauth') {
+        // OAuth user
+        console.log("Deserializing OAuth user:", data.provider, data.id);
+        const oauthUser = await storage.getOAuthUser(data.id);
+        if (!oauthUser) {
+          console.log("OAuth user not found during deserialization for ID:", data.id);
+          return done(null, false);
+        }
+        console.log("Deserialized OAuth user:", oauthUser.id, oauthUser.provider);
+        done(null, { provider: oauthUser.provider, oauthUser });
+      } else {
+        // Admin user
+        console.log("Deserializing admin user with ID:", data.id);
+        const admin = await storage.getAdminById(data.id);
+        if (!admin) {
+          console.log("Admin not found during deserialization for ID:", data.id);
+          return done(null, false);
+        }
+        console.log("Deserialized admin:", admin.id, admin.username);
+        done(null, admin);
       }
-      console.log("Deserialized admin:", admin.id, admin.username);
-      done(null, admin);
     } catch (error) {
       console.error("Deserialization error:", error);
       done(error);

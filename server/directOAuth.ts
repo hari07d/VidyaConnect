@@ -49,14 +49,8 @@ async function upsertOAuthUserAndLink(
 export async function setupDirectOAuth(app: Express) {
   console.log("Setting up direct OAuth (Google, Facebook, Twitter/X)...");
 
-  // Configure passport serialization
-  passport.serializeUser((user: any, done) => {
-    done(null, user);
-  });
-
-  passport.deserializeUser((user: any, done) => {
-    done(null, user);
-  });
+  // Note: Passport middleware (initialize/session) is already set up in server/index.ts via setupAuth()
+  // This function only registers OAuth strategies and routes
 
   // Google OAuth Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
@@ -198,10 +192,9 @@ export async function setupDirectOAuth(app: Express) {
     console.log("⚠ Twitter OAuth not configured (missing TWITTER_API_KEY or TWITTER_API_SECRET)");
   }
 
-  // Initialize passport
-  app.use(passport.initialize());
-  app.use(passport.session());
-
+  // Note: Passport middleware (initialize/session) is already set up in setupAuth() 
+  // which is called before this function in server/index.ts
+  
   console.log("Direct OAuth setup complete");
 }
 
