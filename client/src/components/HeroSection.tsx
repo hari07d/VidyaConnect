@@ -226,175 +226,189 @@ export default function HeroSection({
 
 
   return (
-    <div ref={heroRef} className="relative w-full bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 py-12 md:py-16 overflow-hidden">
-      {/* Tilted Card Carousel Hero */}
-      <div className="container mx-auto px-4 md:px-8">
-        <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+    <div ref={heroRef} className="relative w-full bg-gradient-to-br from-orange-900 via-amber-900 to-orange-800 min-h-screen overflow-hidden">
+      {/* Dynamic Grid Mosaic Hero */}
+      
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute inset-0" style={{
+          backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)',
+          backgroundSize: '40px 40px'
+        }}></div>
+      </div>
+
+      <div className="relative z-10 container mx-auto px-4 py-16 md:py-20">
+        
+        {/* Centered Content Header */}
+        <div className="text-center mb-12 md:mb-16">
+          <div className="text-7xl md:text-8xl mb-6 animate-pulse">🕉️</div>
           
-          {/* Left Side - Tilted Card Stack */}
-          <div className="w-full lg:w-1/2 relative" style={{ perspective: '1500px', minHeight: '500px' }}>
-            <div className="relative w-full h-[500px] md:h-[600px]">
-              {validImages.map((image, index) => {
-                const isActive = index === currentImageIndex;
-                const offset = index - currentImageIndex;
-                const absOffset = Math.abs(offset);
-                
-                return (
-                  <button
-                    key={image.id || index}
-                    onClick={() => {
-                      if (index === currentImageIndex || isAnimating) return;
-                      setIsAnimating(true);
-                      setTimeout(() => setCurrentImageIndex(index), 200);
-                      setTimeout(() => setIsAnimating(false), 800);
-                    }}
-                    disabled={isAnimating}
-                    className={`absolute inset-0 transition-all duration-700 cursor-pointer ${
-                      isAnimating ? 'pointer-events-none' : ''
-                    }`}
-                    style={{
-                      transform: `
-                        translateX(${offset * 30}px)
-                        translateY(${absOffset * 20}px)
-                        translateZ(${-absOffset * 100}px)
-                        rotateY(${offset * 8}deg)
-                        rotateZ(${offset * 2}deg)
-                        scale(${1 - absOffset * 0.1})
-                      `,
-                      zIndex: validImages.length - absOffset,
-                      opacity: absOffset > 2 ? 0 : 1 - absOffset * 0.2,
-                    }}
-                    aria-label={`View image ${index + 1}: ${image.title || 'Temple view'}`}
-                    data-testid={`card-${index}`}
-                  >
-                    <div className={`relative w-full h-full rounded-2xl overflow-hidden shadow-2xl border-4 ${
-                      isActive ? 'border-orange-500' : 'border-white'
-                    } transition-all duration-500`}>
-                      <FormattedImage
-                        src={image.imageUrl}
-                        alt={image.altText || `Temple view ${index + 1}`}
-                        className="w-full h-full object-cover"
-                        onLoad={() => setImageLoaded(true)}
-                      />
-                      
-                      {/* Card overlay */}
-                      <div className={`absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent transition-opacity duration-500 ${
-                        isActive ? 'opacity-40' : 'opacity-70'
-                      }`}></div>
-                      
-                      {/* Card title - show on active card */}
-                      {isActive && image.title && (
-                        <div className="absolute bottom-6 left-6 right-6 text-white">
-                          <h3 className="text-2xl md:text-3xl font-bold drop-shadow-lg">{image.title}</h3>
-                          {image.description && (
-                            <p className="text-sm md:text-base mt-2 drop-shadow-md">{image.description}</p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Card position indicator */}
-            {validImages.length > 1 && (
-              <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2 z-50">
-                {validImages.map((_, index) => (
-                  <div
-                    key={index}
-                    className={`h-2 rounded-full transition-all duration-500 ${
-                      index === currentImageIndex 
-                        ? 'w-8 bg-orange-600' 
-                        : 'w-2 bg-orange-300'
-                    }`}
-                  />
-                ))}
-              </div>
+          <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-white mb-4 leading-tight drop-shadow-2xl">
+            {title ? (
+              <span className="block">{title}</span>
+            ) : (
+              <TranslatedText textKey="heroTitle" as="span" className="block" />
             )}
-          </div>
+          </h1>
 
-          {/* Right Side - Content */}
-          <div className="w-full lg:w-1/2 space-y-6 text-center lg:text-left">
-            {/* Decorative Om */}
-            <div className="text-6xl md:text-7xl text-orange-600 mb-4">🕉️</div>
+          <h2 className="text-2xl md:text-3xl lg:text-4xl text-orange-100 font-light mb-6 drop-shadow-lg">
+            {subtitle ? (
+              <span className="block">{subtitle}</span>
+            ) : (
+              <TranslatedText textKey="heroSubtitle" as="span" className="block" />
+            )}
+          </h2>
+
+          {(description || !title) && (
+            <p className="text-lg md:text-xl text-white/90 max-w-3xl mx-auto mb-8 drop-shadow-md">
+              {description ? (
+                <span className="block">{description}</span>
+              ) : (
+                <TranslatedText textKey="heroDescription" as="span" className="block" />
+              )}
+            </p>
+          )}
+
+          {showButton && (
+            <Button 
+              size="lg" 
+              className="h-16 px-12 bg-white text-orange-900 hover:bg-orange-50 font-bold text-xl shadow-2xl hover:scale-110 transition-all duration-300"
+              data-testid="button-hero-cta"
+            >
+              {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
+            </Button>
+          )}
+        </div>
+
+        {/* Grid Mosaic Layout */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-6xl mx-auto">
+          {validImages.map((image, index) => {
+            const isActive = index === currentImageIndex;
+            // Create varied heights for mosaic effect
+            const gridPattern = [
+              'md:col-span-2 md:row-span-2', // Large square
+              'md:col-span-1 md:row-span-1', // Small
+              'md:col-span-1 md:row-span-2', // Tall
+              'md:col-span-2 md:row-span-1', // Wide
+            ];
+            const pattern = gridPattern[index % gridPattern.length];
             
-            {/* Main Title */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-orange-800 leading-tight">
-              {title ? (
-                <span className="block">{title}</span>
-              ) : (
-                <TranslatedText textKey="heroTitle" as="span" className="block" />
-              )}
-            </h1>
-
-            {/* Subtitle */}
-            <h2 className="text-2xl md:text-3xl lg:text-4xl text-orange-700 font-semibold">
-              {subtitle ? (
-                <span className="block">{subtitle}</span>
-              ) : (
-                <TranslatedText textKey="heroSubtitle" as="span" className="block" />
-              )}
-            </h2>
-
-            {/* Description */}
-            {(description || !title) && (
-              <p className="text-lg md:text-xl leading-relaxed text-orange-900/80">
-                {description ? (
-                  <span className="block">{description}</span>
-                ) : (
-                  <TranslatedText textKey="heroDescription" as="span" className="block" />
-                )}
-              </p>
-            )}
-
-            {/* CTA Button */}
-            {showButton && (
-              <div className="pt-4">
-                <Button 
-                  size="lg" 
-                  className="h-14 px-10 bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300"
-                  data-testid="button-hero-cta"
-                >
-                  {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
-                </Button>
-              </div>
-            )}
-
-            {/* Navigation Arrows */}
-            {hasMultipleImages && (
-              <div className="flex items-center justify-center lg:justify-start gap-4 pt-6">
-                <button
-                  onClick={prevImage}
-                  disabled={isAnimating}
-                  className={`${
-                    isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
-                  } bg-orange-600 hover:bg-orange-700 text-white p-3 rounded-full shadow-lg transition-all duration-300`}
-                  aria-label="Previous image"
-                  data-testid="button-prev-image"
-                >
-                  <ChevronLeft className="w-6 h-6" strokeWidth={3} />
-                </button>
-                
-                <div className="text-orange-800 font-semibold">
-                  {currentImageIndex + 1} / {validImages.length}
+            return (
+              <button
+                key={image.id || index}
+                onClick={() => {
+                  if (index === currentImageIndex || isAnimating) return;
+                  setIsAnimating(true);
+                  setTimeout(() => setCurrentImageIndex(index), 300);
+                  setTimeout(() => setIsAnimating(false), 700);
+                }}
+                disabled={isAnimating}
+                className={`group relative overflow-hidden rounded-xl transition-all duration-500 ${pattern} ${
+                  isActive ? 'ring-4 ring-orange-400 scale-105 z-20' : 'hover:scale-105 hover:z-10'
+                } ${isAnimating ? 'pointer-events-none' : 'cursor-pointer'}`}
+                style={{
+                  minHeight: index === 0 ? '400px' : '200px',
+                }}
+                aria-label={`View image ${index + 1}: ${image.title || 'Temple view'}`}
+                data-testid={`grid-${index}`}
+              >
+                {/* Image */}
+                <div className="absolute inset-0">
+                  <FormattedImage
+                    src={image.imageUrl}
+                    alt={image.altText || `Temple view ${index + 1}`}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    onLoad={() => setImageLoaded(true)}
+                  />
                 </div>
 
-                <button
-                  onClick={nextImage}
-                  disabled={isAnimating}
-                  className={`${
-                    isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
-                  } bg-orange-600 hover:bg-orange-700 text-white p-3 rounded-full shadow-lg transition-all duration-300`}
-                  aria-label="Next image"
-                  data-testid="button-next-image"
-                >
-                  <ChevronRight className="w-6 h-6" strokeWidth={3} />
-                </button>
-              </div>
-            )}
-          </div>
+                {/* Overlay */}
+                <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent transition-opacity duration-500 ${
+                  isActive ? 'opacity-50' : 'opacity-80 group-hover:opacity-60'
+                }`}></div>
+
+                {/* Active indicator */}
+                {isActive && (
+                  <div className="absolute top-4 right-4 bg-orange-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+                    Active
+                  </div>
+                )}
+
+                {/* Title overlay on hover or active */}
+                <div className={`absolute bottom-0 left-0 right-0 p-4 md:p-6 text-white transform transition-all duration-500 ${
+                  isActive ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'
+                }`}>
+                  {image.title && (
+                    <h3 className="text-lg md:text-xl lg:text-2xl font-bold drop-shadow-lg mb-1">
+                      {image.title}
+                    </h3>
+                  )}
+                  {image.description && (
+                    <p className="text-sm md:text-base text-white/90 drop-shadow-md">
+                      {image.description}
+                    </p>
+                  )}
+                </div>
+
+                {/* Number badge */}
+                <div className="absolute top-4 left-4 bg-black/50 backdrop-blur-sm text-white w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-sm md:text-base font-bold">
+                  {index + 1}
+                </div>
+              </button>
+            );
+          })}
         </div>
+
+        {/* Navigation Controls */}
+        {hasMultipleImages && (
+          <div className="flex items-center justify-center gap-6 mt-12">
+            <button
+              onClick={prevImage}
+              disabled={isAnimating}
+              className={`${
+                isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
+              } bg-white/20 backdrop-blur-md hover:bg-white/30 text-white p-4 rounded-full shadow-xl transition-all duration-300 border border-white/30`}
+              aria-label="Previous image"
+              data-testid="button-prev-image"
+            >
+              <ChevronLeft className="w-6 h-6" strokeWidth={3} />
+            </button>
+            
+            <div className="flex space-x-2">
+              {validImages.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => {
+                    if (index === currentImageIndex || isAnimating) return;
+                    setIsAnimating(true);
+                    setTimeout(() => setCurrentImageIndex(index), 300);
+                    setTimeout(() => setIsAnimating(false), 700);
+                  }}
+                  disabled={isAnimating}
+                  className={`transition-all duration-300 ${
+                    index === currentImageIndex 
+                      ? 'w-12 h-3 bg-white' 
+                      : 'w-3 h-3 bg-white/40 hover:bg-white/60'
+                  } rounded-full ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                  aria-label={`Go to image ${index + 1}`}
+                  data-testid={`button-dot-${index}`}
+                />
+              ))}
+            </div>
+
+            <button
+              onClick={nextImage}
+              disabled={isAnimating}
+              className={`${
+                isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
+              } bg-white/20 backdrop-blur-md hover:bg-white/30 text-white p-4 rounded-full shadow-xl transition-all duration-300 border border-white/30`}
+              aria-label="Next image"
+              data-testid="button-next-image"
+            >
+              <ChevronRight className="w-6 h-6" strokeWidth={3} />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
