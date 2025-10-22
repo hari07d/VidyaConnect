@@ -105,22 +105,24 @@ export default function Navbar() {
                 className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-full border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
               />
-              {/* Tilak overlay */}
+              {/* Tilak overlay with background */}
               <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
-                <svg viewBox="0 0 100 140" className="w-5 h-7 md:w-6 md:h-8 lg:w-7 lg:h-10" preserveAspectRatio="xMidYMid meet">
-                  <path
-                    d="M 30 25 L 30 95 Q 30 110, 50 110 Q 70 110, 70 95 L 70 25"
-                    stroke="#D4AF37"
-                    strokeWidth="5"
-                    fill="none"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M 50 30 Q 45 35, 45 55 Q 45 75, 50 85 Q 55 75, 55 55 Q 55 35, 50 30 Z"
-                    fill="#0A3B2C"
-                  />
-                  <circle cx="50" cy="105" r="6" fill="#8B0000"/>
-                </svg>
+                <div className="bg-white/90 rounded-lg p-1 shadow-lg backdrop-blur-sm">
+                  <svg viewBox="0 0 100 140" className="w-6 h-9 md:w-8 md:h-12 lg:w-10 lg:h-14" preserveAspectRatio="xMidYMid meet">
+                    <path
+                      d="M 30 25 L 30 95 Q 30 110, 50 110 Q 70 110, 70 95 L 70 25"
+                      stroke="#D4AF37"
+                      strokeWidth="6"
+                      fill="none"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M 50 30 Q 45 35, 45 55 Q 45 75, 50 85 Q 55 75, 55 55 Q 55 35, 50 30 Z"
+                      fill="#0A3B2C"
+                    />
+                    <circle cx="50" cy="105" r="7" fill="#8B0000"/>
+                  </svg>
+                </div>
               </div>
             </div>
 
@@ -144,22 +146,24 @@ export default function Navbar() {
                 className="h-12 w-auto sm:h-14 md:h-16 lg:h-18 object-contain relative z-10 rounded-lg border border-white/40 p-1 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
               />
-              {/* Tilak overlay */}
+              {/* Tilak overlay with background */}
               <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
-                <svg viewBox="0 0 100 140" className="w-5 h-7 md:w-6 md:h-8 lg:w-7 lg:h-10" preserveAspectRatio="xMidYMid meet">
-                  <path
-                    d="M 30 25 L 30 95 Q 30 110, 50 110 Q 70 110, 70 95 L 70 25"
-                    stroke="#D4AF37"
-                    strokeWidth="5"
-                    fill="none"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M 50 30 Q 45 35, 45 55 Q 45 75, 50 85 Q 55 75, 55 55 Q 55 35, 50 30 Z"
-                    fill="#0A3B2C"
-                  />
-                  <circle cx="50" cy="105" r="6" fill="#8B0000"/>
-                </svg>
+                <div className="bg-white/90 rounded-lg p-1 shadow-lg backdrop-blur-sm">
+                  <svg viewBox="0 0 100 140" className="w-6 h-9 md:w-8 md:h-12 lg:w-10 lg:h-14" preserveAspectRatio="xMidYMid meet">
+                    <path
+                      d="M 30 25 L 30 95 Q 30 110, 50 110 Q 70 110, 70 95 L 70 25"
+                      stroke="#D4AF37"
+                      strokeWidth="6"
+                      fill="none"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M 50 30 Q 45 35, 45 55 Q 45 75, 50 85 Q 55 75, 55 55 Q 55 35, 50 30 Z"
+                      fill="#0A3B2C"
+                    />
+                    <circle cx="50" cy="105" r="7" fill="#8B0000"/>
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
