@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import TranslatedText from "@/components/TranslatedText";
 import { formatImageUrl } from "@/lib/utils";
@@ -43,6 +43,8 @@ export default function HeroSection({
   const [imageAspectRatio, setImageAspectRatio] = useState<'landscape' | 'portrait' | 'square'>('landscape');
   const [visualEffect, setVisualEffect] = useState<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'>('fade');
   const [overlayEffect, setOverlayEffect] = useState<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'>('classic');
+  const [scrollY, setScrollY] = useState(0);
+  const heroRef = useRef<HTMLDivElement>(null);
 
   const heroImages = images;
   const hasMultipleImages = heroImages && heroImages.length > 1;
@@ -99,6 +101,20 @@ export default function HeroSection({
 
     return () => clearInterval(interval);
   }, [validImages.length]);
+
+  // Parallax scroll effect
+  useEffect(() => {
+    const handleScroll = () => {
+      if (heroRef.current) {
+        const rect = heroRef.current.getBoundingClientRect();
+        const scrollProgress = Math.max(0, Math.min(1, -rect.top / rect.height));
+        setScrollY(scrollProgress);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Get current image with safe fallback
   const currentImage = validImages.length > 0 && currentImageIndex < validImages.length 
@@ -210,39 +226,46 @@ export default function HeroSection({
 
 
   return (
-    <div className="relative w-full bg-amber-50">
-      <div className={`relative w-full ${dynamicHeightClass} overflow-hidden bg-gradient-to-br from-orange-50 to-amber-100`}>
-        {currentImage && (
-          <>
-            <div className={`absolute inset-0 transition-all duration-1000 ${
-              isAnimating 
-                ? visualEffect === 'zoom' ? 'scale-125 opacity-40' 
-                : visualEffect === 'slide' ? 'translate-x-8 opacity-40'
-                : visualEffect === 'rotate' ? 'rotate-1 scale-105 opacity-40'
-                : visualEffect === 'blur' ? 'scale-105 opacity-30'
-                : visualEffect === 'spiral' ? 'rotate-12 scale-110 opacity-35'
-                : visualEffect === 'ripple' ? 'scale-150 opacity-25'
-                : visualEffect === 'wave' ? 'skew-x-3 scale-105 opacity-40'
-                : visualEffect === 'crystal' ? 'scale-110 rotate-2 opacity-30'
-                : visualEffect === 'phoenix' ? 'scale-120 rotate-6 opacity-20'
-                : 'scale-110 opacity-50'
-                : 'scale-100 opacity-100'
-            }`}>
-              {currentImage?.imageUrl?.includes('.mp4') ||                  currentImage?.imageUrl?.includes('.webm') || 
-                 currentImage?.imageUrl?.includes('.mov') ? (
-                  <video
-                    key={currentImageIndex}
-                    src={currentImage?.imageUrl}
-                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-                      fadeClass
-                    }`}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    onLoadedData={() => setImageLoaded(true)}
-                  />
-                ) : (
+    <div ref={heroRef} className="relative w-full bg-gradient-to-br from-amber-50 to-orange-50">
+      {/* Split Screen Layout */}
+      <div className="relative w-full min-h-[600px] md:min-h-[700px] lg:min-h-[800px] flex flex-col lg:flex-row overflow-hidden">
+        
+        {/* Left Side - Hero Image (60% on desktop) */}
+        <div className="relative w-full lg:w-[60%] h-[400px] lg:h-auto overflow-hidden">
+          {currentImage && (
+            <>
+              <div 
+                className={`absolute inset-0 transition-all duration-1000 ${
+                  isAnimating 
+                    ? visualEffect === 'zoom' ? 'scale-125 opacity-40' 
+                    : visualEffect === 'slide' ? 'translate-x-8 opacity-40'
+                    : visualEffect === 'rotate' ? 'rotate-1 scale-105 opacity-40'
+                    : visualEffect === 'blur' ? 'scale-105 opacity-30'
+                    : visualEffect === 'spiral' ? 'rotate-12 scale-110 opacity-35'
+                    : visualEffect === 'ripple' ? 'scale-150 opacity-25'
+                    : visualEffect === 'wave' ? 'skew-x-3 scale-105 opacity-40'
+                    : visualEffect === 'crystal' ? 'scale-110 rotate-2 opacity-30'
+                    : visualEffect === 'phoenix' ? 'scale-120 rotate-6 opacity-20'
+                    : 'scale-110 opacity-50'
+                    : 'scale-100 opacity-100'
+                }`}
+                style={{
+                  transform: `translateY(${scrollY * 50}px) scale(${1 + scrollY * 0.1})`
+                }}
+              >
+                {currentImage?.imageUrl?.includes('.mp4') || currentImage?.imageUrl?.includes('.webm') || 
+                   currentImage?.imageUrl?.includes('.mov') ? (
+                    <video
+                      key={currentImageIndex}
+                      src={currentImage?.imageUrl}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${fadeClass}`}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      onLoadedData={() => setImageLoaded(true)}
+                    />
+                  ) : (
                     <FormattedImage
                       src={currentImage?.imageUrl || fallbackImage || '/images/temple-logo.jpeg'}
                       alt={currentImage?.altText || `${title} - Temple view`}
@@ -250,150 +273,94 @@ export default function HeroSection({
                       onLoad={() => setImageLoaded(true)}
                       onError={() => {
                         console.error('Failed to load hero image:', currentImage?.imageUrl || fallbackImage);
-                        setImageLoaded(true); // Still set to true to show content
+                        setImageLoaded(true);
                       }}
                     />
-                )}
-            </div>
+                  )}
+              </div>
 
-            {/* Dynamic overlay effects */}
-            {overlayEffect === 'gradient' && (
-              <>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-                <div className="absolute inset-0 bg-gradient-to-b from-orange-900/30 via-transparent to-amber-900/40"></div>
-              </>
-            )}
+              {/* Elegant gradient overlay for split screen */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-orange-900/30 lg:to-orange-900/60"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent lg:from-transparent"></div>
 
-            {overlayEffect === 'particles' && (
-              <>
-                <div className="absolute inset-0 bg-gradient-to-tr from-purple-900/40 via-blue-900/20 to-orange-900/40"></div>
-                <div className="absolute inset-0 bg-gradient-to-bl from-transparent via-amber-900/30 to-red-900/50"></div>
-                <div className="absolute inset-0" style={{
-                  background: 'radial-gradient(circle at 20% 80%, rgba(255,215,0,0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255,140,0,0.1) 0%, transparent 50%)'
-                }}></div>
-              </>
-            )}
+              {/* Navigation controls for split screen */}
+              {hasMultipleImages && (
+                <>
+                  <button
+                    onClick={prevImage}
+                    disabled={isAnimating}
+                    className={`absolute left-4 top-1/2 transform -translate-y-1/2 z-30 ${
+                      isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
+                    } bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white p-3 rounded-full shadow-lg border border-white/20 transition-all duration-300`}
+                    aria-label="Previous image"
+                    data-testid="button-prev-image"
+                  >
+                    <ChevronLeft className="w-6 h-6" strokeWidth={3} />
+                  </button>
 
-            {overlayEffect === 'divine' && (
-              <>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-amber-900/20 to-orange-500/10"></div>
-                <div className="absolute inset-0 bg-gradient-to-r from-red-900/30 via-transparent to-yellow-900/30"></div>
-                <div className="absolute inset-0" style={{
-                  background: 'radial-gradient(ellipse at center, rgba(255,215,0,0.05) 0%, transparent 70%)'
-                }}></div>
-              </>
-            )}
+                  <button
+                    onClick={nextImage}
+                    disabled={isAnimating}
+                    className={`absolute right-4 top-1/2 transform -translate-y-1/2 z-30 ${
+                      isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
+                    } bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white p-3 rounded-full shadow-lg border border-white/20 transition-all duration-300`}
+                    aria-label="Next image"
+                    data-testid="button-next-image"
+                  >
+                    <ChevronRight className="w-6 h-6" strokeWidth={3} />
+                  </button>
 
-            {overlayEffect === 'classic' && (
-              <>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-                <div className="absolute inset-0 bg-gradient-to-b from-orange-900/30 via-transparent to-amber-900/40"></div>
-              </>
-            )}
-
-            {hasMultipleImages && (
-              <>
-                <button
-                  onClick={prevImage}
-                  disabled={isAnimating}
-                  className={`absolute left-[16px] sm:left-[24px] md:left-[40px] top-1/2 transform -translate-y-1/2 z-30 ${
-                    isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
-                  } bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white p-[8px] sm:p-[12px] md:p-[16px] rounded-full shadow-lg border border-white/20 transition-all duration-300`}
-                  aria-label="Previous image"
-                >
-                  <ChevronLeft className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
-                </button>
-
-                <button
-                  onClick={nextImage}
-                  disabled={isAnimating}
-                  className={`absolute right-[16px] sm:right-[24px] md:right-[40px] top-1/2 transform -translate-y-1/2 z-30 ${
-                    isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
-                  } bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white p-[8px] sm:p-[12px] md:p-[16px] rounded-full shadow-lg border border-white/20 transition-all duration-300`}
-                  aria-label="Next image"
-                >
-                  <ChevronRight className="w-[20px] h-[20px] sm:w-[28px] sm:h-[28px] md:w-[40px] md:h-[40px]" strokeWidth={3} />
-                </button>
-
-                <div className="absolute bottom-[16px] sm:bottom-[24px] md:bottom-[40px] left-1/2 transform -translate-x-1/2 z-30 flex flex-col items-center space-y-3">
-                  {/* Visual effect indicator */}
-                  <div className="bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full border border-white/10">
-                    <span className="text-white/80 text-xs font-medium">
-                      {visualEffect === 'fade' ? '✨ Fade' : 
-                       visualEffect === 'slide' ? '🌊 Slide' :
-                       visualEffect === 'zoom' ? '🔍 Zoom' :
-                       visualEffect === 'blur' ? '💫 Blur' : 
-                       visualEffect === 'rotate' ? '🌀 Rotate' :
-                       visualEffect === 'spiral' ? '🌪️ Spiral' :
-                       visualEffect === 'ripple' ? '💧 Ripple' :
-                       visualEffect === 'wave' ? '🌊 Wave' :
-                       visualEffect === 'crystal' ? '💎 Crystal' : '🔥 Phoenix'} • 
-                      {overlayEffect === 'gradient' ? 'Classic' :
-                       overlayEffect === 'particles' ? 'Cosmic' :
-                       overlayEffect === 'divine' ? 'Divine' :
-                       overlayEffect === 'classic' ? 'Traditional' :
-                       overlayEffect === 'cosmic' ? 'Stellar' :
-                       overlayEffect === 'temple' ? 'Sacred' :
-                       overlayEffect === 'mystical' ? 'Mystical' :
-                       overlayEffect === 'aurora' ? 'Aurora' : 'Mandala'}
-                    </span>
-                  </div>
-
-                  {/* Image navigation dots */}
-                  <div className="flex space-x-[10px] sm:space-x-[16px] md:space-x-[20px] bg-black/40 backdrop-blur-sm px-[16px] py-[8px] sm:px-[24px] sm:py-[12px] md:px-[32px] md:py-[16px] rounded-full border border-white/10 shadow-lg">
+                  {/* Image dots - positioned at bottom */}
+                  <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-30 flex space-x-3 bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10 shadow-lg">
                     {validImages.map((_, index) => (
                       <button
                         key={index}
                         onClick={() => {
                           if (index === currentImageIndex || isAnimating) return;
                           setIsAnimating(true);
-
-                          // Change effect on manual navigation
-                          const effects: Array<'fade' | 'slide' | 'zoom' | 'blur' | 'rotate' | 'spiral' | 'ripple' | 'wave' | 'crystal' | 'phoenix'> = ['fade', 'slide', 'zoom', 'blur', 'rotate', 'spiral', 'ripple', 'wave', 'crystal', 'phoenix'];
-                          const overlays: Array<'gradient' | 'particles' | 'divine' | 'classic' | 'cosmic' | 'temple' | 'mystical' | 'aurora' | 'mandala'> = ['gradient', 'particles', 'divine', 'classic', 'cosmic', 'temple', 'mystical', 'aurora', 'mandala'];
-                          setVisualEffect(effects[Math.floor(Math.random() * effects.length)]);
-                          setOverlayEffect(overlays[Math.floor(Math.random() * overlays.length)]);
-
-                          setTimeout(() => {
-                            setCurrentImageIndex(index);
-                          }, 200);
-
-                          setTimeout(() => {
-                            setIsAnimating(false);
-                          }, 1000);
+                          setTimeout(() => setCurrentImageIndex(index), 200);
+                          setTimeout(() => setIsAnimating(false), 1000);
                         }}
-                        className={`w-[12px] h-[12px] sm:w-[16px] sm:h-[16px] md:w-[24px] md:h-[24px] rounded-full transition-all duration-300 ${
+                        className={`w-3 h-3 rounded-full transition-all duration-300 ${
                           index === currentImageIndex 
-                            ? 'bg-gradient-to-r from-orange-500 to-yellow-500 scale-125 ring-[2px] md:ring-[3px] ring-white shadow-lg' 
+                            ? 'bg-gradient-to-r from-orange-500 to-yellow-500 scale-125 ring-2 ring-white shadow-lg' 
                             : 'bg-white/70 hover:bg-gradient-to-r hover:from-orange-400 hover:to-yellow-400 hover:scale-110'
                         } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                         aria-label={`Go to image ${index + 1}`}
                         disabled={isAnimating}
+                        data-testid={`button-dot-${index}`}
                       />
                     ))}
                   </div>
-                </div>
-              </>
-            )}
-          </>
-        )}
-      </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
 
-      <div className="w-full bg-amber-50 border-t-[3px] sm:border-t-[4px] border-orange-600">
-        <div className="container mx-auto px-[16px] sm:px-[20px] py-[24px] sm:py-[32px] md:py-[48px]">
-          <div className="text-center max-w-[1000px] mx-auto space-y-[16px] sm:space-y-[24px] md:space-y-[32px]">
-            <div className="relative h-[30px] sm:h-[36px] md:h-[40px]">
+        {/* Right Side - Content (40% on desktop) */}
+        <div 
+          className="relative w-full lg:w-[40%] bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 flex items-center justify-center px-6 py-12 lg:py-16"
+          style={{
+            transform: `translateY(${scrollY * -30}px)`
+          }}
+        >
+          {/* Decorative elements */}
+          <div className="absolute top-8 right-8 text-6xl opacity-10">🕉️</div>
+          <div className="absolute bottom-8 left-8 text-6xl opacity-10">🪷</div>
+          
+          <div className="relative z-10 max-w-lg space-y-6">
+            {/* Decorative divider */}
+            <div className="relative h-8">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-orange-300"></div>
+                <div className="w-full border-t-2 border-orange-300"></div>
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-amber-50 px-[16px] sm:px-[20px] md:px-[24px] text-[24px] sm:text-[28px] md:text-[32px] text-orange-600">
-                  🕉️
-                </span>
+                <span className="bg-amber-50 px-4 text-4xl text-orange-600">🕉️</span>
               </div>
             </div>
 
-            <h1 className="text-[24px] sm:text-[28px] md:text-[36px] lg:text-[48px] font-bold tracking-tighter text-orange-800 mt-[16px] sm:mt-[20px] md:mt-[24px]">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-orange-800 leading-tight">
               {title ? (
                 <span className="block">{title}</span>
               ) : (
@@ -401,7 +368,7 @@ export default function HeroSection({
               )}
             </h1>
 
-            <h2 className="text-[18px] sm:text-[20px] md:text-[24px] lg:text-[28px] text-orange-700">
+            <h2 className="text-xl md:text-2xl lg:text-3xl text-orange-700 font-semibold">
               {subtitle ? (
                 <span className="block">{subtitle}</span>
               ) : (
@@ -410,7 +377,7 @@ export default function HeroSection({
             </h2>
 
             {(description || !title) && (
-              <p className="text-[16px] sm:text-[17px] md:text-[18px] leading-[24px] md:leading-[28px] text-orange-900/80 max-w-[800px] mx-auto">
+              <p className="text-base md:text-lg leading-relaxed text-orange-900/80">
                 {description ? (
                   <span className="block">{description}</span>
                 ) : (
@@ -420,15 +387,26 @@ export default function HeroSection({
             )}
 
             {showButton && (
-              <div className="flex flex-col items-center gap-6">
-                <Button size="lg" className="mt-[20px] sm:mt-[24px] md:mt-[32px] h-[40px] sm:h-[48px] md:h-[56px] w-[160px] sm:w-[180px] md:w-[200px] bg-orange-600 hover:bg-orange-700 text-white font-bold text-[16px] sm:text-[17px] md:text-[18px] shadow-lg border border-orange-300/20 hover:scale-105 transition-transform">
+              <div className="flex flex-col items-start gap-4 pt-4">
+                <Button 
+                  size="lg" 
+                  className="h-14 px-8 bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg shadow-xl border border-orange-300/20 hover:scale-105 transition-transform"
+                  data-testid="button-hero-cta"
+                >
                   {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
                 </Button>
-                <div className="mt-2 text-orange-700 italic font-medium">
-                  <TranslatedText textKey="spiritualJourneyBegins" className="text-[16px] sm:text-[18px]" />
+                <div className="text-orange-700 italic font-medium text-base">
+                  <TranslatedText textKey="spiritualJourneyBegins" />
                 </div>
               </div>
             )}
+
+            {/* Decorative bottom accent */}
+            <div className="pt-6 flex items-center gap-3">
+              <div className="h-px flex-1 bg-gradient-to-r from-orange-300 to-transparent"></div>
+              <span className="text-orange-500 text-2xl">✨</span>
+              <div className="h-px flex-1 bg-gradient-to-l from-orange-300 to-transparent"></div>
+            </div>
           </div>
         </div>
       </div>
