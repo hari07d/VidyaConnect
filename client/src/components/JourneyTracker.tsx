@@ -15,7 +15,7 @@ function JourneyTrackerInner() {
   const { startOnboarding, userId, isActive, userData, progress } = useOnboarding();
   const { toast } = useToast();
   const [localUserId, setLocalUserId] = useState<string | null>(null);
-  const { language } = useLanguage();
+  const { currentLanguage } = useLanguage();
 
   // Check for user ID in local storage on component mount
   useEffect(() => {
@@ -76,7 +76,8 @@ function JourneyTrackerInner() {
     if (!userData) return 0;
     
     // Calculate based on onboarding completion and other journey metrics
-    const completedSteps = userData.completedSteps?.length || 0;
+    const completedStepsArray = Array.isArray(userData.completedSteps) ? userData.completedSteps : [];
+    const completedSteps = completedStepsArray.length || 0;
     const totalSteps = 5; // Total onboarding steps
     
     // If onboarding is completed, show at least 20% progress
@@ -193,61 +194,65 @@ function JourneyTrackerInner() {
                 />
               </h4>
               
-              {userData.preferences && userData.preferences.interests ? (
-                <ul className="space-y-2">
-                  {/* Show recommendations based on user interests */}
-                  {userData.preferences.interests.includes("vedic-studies") && (
-                    <li className="text-sm flex items-center gap-2">
-                      <Flower2 className="h-3 w-3 text-primary" />
-                      <TranslatedText
-                        en="Join our next Vedic Studies session"
-                        hi="हमारे अगले वैदिक अध्ययन सत्र में शामिल हों"
-                        kn="ನಮ್ಮ ಮುಂದಿನ ವೈದಿಕ ಅಧ್ಯಯನ ಅಧಿವೇಶನದಲ್ಲಿ ಭಾಗವಹಿಸಿ"
-                        ta="எங்கள் அடுத்த வேத ஆய்வு அமர்வில் சேரவும்"
-                        te="మా తదుపరి వేద అధ్యయన సెషన్‌లో చేరండి"
-                        sa="अस्माकं अग्रिमे वैदिकाध्ययन सत्रे सम्मिलत"
-                      />
-                    </li>
-                  )}
-                  {userData.preferences.interests.includes("yoga") && (
-                    <li className="text-sm flex items-center gap-2">
-                      <Flower2 className="h-3 w-3 text-primary" />
-                      <TranslatedText
-                        en="Daily morning meditation practice"
-                        hi="दैनिक सुबह का ध्यान अभ्यास"
-                        kn="ದೈನಂದಿನ ಬೆಳಗಿನ ಧ್ಯಾನ ಅಭ್ಯಾಸ"
-                        ta="தினசரி காலை தியான பயிற்சி"
-                        te="రోజువారీ ఉదయం ధ్యాన అభ్యాసం"
-                        sa="दैनिकं प्रातःकाले ध्यानाभ्यासः"
-                      />
-                    </li>
-                  )}
-                  {userData.preferences.interests.includes("seva") && (
-                    <li className="text-sm flex items-center gap-2">
-                      <Flower2 className="h-3 w-3 text-primary" />
-                      <TranslatedText
-                        en="Volunteer for upcoming temple events"
-                        hi="आगामी मंदिर कार्यक्रमों के लिए स्वयंसेवा करें"
-                        kn="ಮುಂಬರುವ ದೇವಾಲಯದ ಕಾರ್ಯಕ್ರಮಗಳಿಗೆ ಸ್ವಯಂಸೇವಕರಾಗಿ"
-                        ta="வரவிருக்கும் கோயில் நிகழ்வுகளுக்கு தன்னார்வலராக இருங்கள்"
-                        te="రాబోయే ఆలయ కార్యక్రమాలకు స్వచ్ఛందంగా వచ్చండి"
-                        sa="आगामिदेवालयकार्यक्रमेषु स्वयंसेवा कुरु"
-                      />
-                    </li>
-                  )}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  <TranslatedText
-                    en="Complete your profile to get personalized recommendations"
-                    hi="व्यक्तिगत अनुशंसाएँ प्राप्त करने के लिए अपनी प्रोफ़ाइल पूरी करें"
-                    kn="ವೈಯಕ್ತಿಕೃತ ಶಿಫಾರಸುಗಳನ್ನು ಪಡೆಯಲು ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ"
-                    ta="தனிப்பயனாக்கப்பட்ட பரிந்துரைகளைப் பெற உங்கள் சுயவிவரத்தை நிறைவு செய்யுங்கள்"
-                    te="వ్యక్తిగతీకరించిన సిఫార్సులను పొందడానికి మీ ప్రొఫైల్‌ను పూర్తి చేయండి"
-                    sa="वैयक्तिकान् अनुशंसान् प्राप्तुं तव प्रोफाइल् पूरय"
-                  />
-                </p>
-              )}
+              {(() => {
+                const preferences = userData?.preferences as any;
+                const interests = Array.isArray(preferences?.interests) ? preferences.interests as string[] : [];
+                return interests.length > 0 ? (
+                  <ul className="space-y-2">
+                    {/* Show recommendations based on user interests */}
+                    {interests.includes("vedic-studies") && (
+                      <li className="text-sm flex items-center gap-2">
+                        <Flower2 className="h-3 w-3 text-primary" />
+                        <TranslatedText
+                          en="Join our next Vedic Studies session"
+                          hi="हमारे अगले वैदिक अध्ययन सत्र में शामिल हों"
+                          kn="ನಮ್ಮ ಮುಂದಿನ ವೈದಿಕ ಅಧ್ಯಯನ ಅಧಿವೇಶನದಲ್ಲಿ ಭಾಗವಹಿಸಿ"
+                          ta="எங்கள் அடுத்த வேத ஆய்வு அமர்வில் சேரவும்"
+                          te="మా తదుపరి వేద అధ్యయన సెషన్‌లో చేరండి"
+                          sa="अस्माकं अग्रिमे वैदिकाध्ययन सत्रे सम्मिलत"
+                        />
+                      </li>
+                    )}
+                    {interests.includes("yoga") && (
+                      <li className="text-sm flex items-center gap-2">
+                        <Flower2 className="h-3 w-3 text-primary" />
+                        <TranslatedText
+                          en="Daily morning meditation practice"
+                          hi="दैनिक सुबह का ध्यान अभ्यास"
+                          kn="ದೈನಂದಿನ ಬೆಳಗಿನ ಧ್ಯಾನ ಅಭ್ಯಾಸ"
+                          ta="தினசரி காலை தியான பயிற்சி"
+                          te="రోజువారీ ఉదయం ధ్యాన అభ్యాసం"
+                          sa="दैनिकं प्रातःकाले ध्यानाभ्यासः"
+                        />
+                      </li>
+                    )}
+                    {interests.includes("seva") && (
+                      <li className="text-sm flex items-center gap-2">
+                        <Flower2 className="h-3 w-3 text-primary" />
+                        <TranslatedText
+                          en="Volunteer for upcoming temple events"
+                          hi="आगामी मंदिर कार्यक्रमों के लिए स्वयंसेवा करें"
+                          kn="ಮುಂಬರುವ ದೇವಾಲಯದ ಕಾರ್ಯಕ್ರಮಗಳಿಗೆ ಸ್ವಯಂಸೇವಕರಾಗಿ"
+                          ta="வரவிருக்கும் கோயில் நிகழ்வுகளுக்கு தன்னார்வலராக இருங்கள்"
+                          te="రాబోయే ఆలయ కార్యక్రమాలకు స్వచ్ఛందంగా వచ్చండి"
+                          sa="आगामिदेवालयकार्यक्रमेषु स्वयंसेवा कुरु"
+                        />
+                      </li>
+                    )}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    <TranslatedText
+                      en="Complete your profile to get personalized recommendations"
+                      hi="व्यक्तिगत अनुशंसाएँ प्राप्त करने के लिए अपनी प्रोफ़ाइल पूरी करें"
+                      kn="ವೈಯಕ್ತಿಕೃತ ಶಿಫಾರಸುಗಳನ್ನು ಪಡೆಯಲು ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ"
+                      ta="தனிப்பயனாக்கப்பட்ட பரிந்துரைகளைப் பெற உங்கள் சுயவிவரத்தை நிறைவு செய்யுங்கள்"
+                      te="వ్యక్తిగతీకరించిన సిఫార్సులను పొందడానికి మీ ప్రొఫైల్‌ను పూర్తి చేయండి"
+                      sa="वैयक्तिकान् अनुशंसान् प्राप्तुं तव प्रोफाइल् पूरय"
+                    />
+                  </p>
+                );
+              })()}
             </div>
           </>
         ) : (

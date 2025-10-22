@@ -76,7 +76,7 @@ const DonationPage: React.FC = () => {
 
     return (
       <div className="space-y-4">
-        {donations.map(donation => (
+        {donations.map((donation: any) => (
           <Card key={donation.id} className="overflow-hidden">
             <div className={`h-2 ${getStatusColor(donation.status)}`} />
             <CardContent className="pt-4">
@@ -154,7 +154,7 @@ const DonationPage: React.FC = () => {
 
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {projects.map(project => (
+        {projects.map((project: any) => (
           <Card key={project.id} className="overflow-hidden">
             <div className={`h-2 ${project.status === 'active' ? 'bg-green-500' : 'bg-amber-500'}`} />
             <CardHeader className="pb-2">

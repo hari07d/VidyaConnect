@@ -5,7 +5,7 @@ import { ReactNode, useEffect, useState } from "react";
 type AllowedElements = 'span' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div' | 'label' | 'button';
 
 interface TranslatedTextProps {
-  textKey: string;
+  textKey?: string;
   defaultText?: string;
   className?: string;
   as?: AllowedElements;
@@ -13,6 +13,13 @@ interface TranslatedTextProps {
   children?: ReactNode;
   animate?: boolean;
   showLanguageIndicator?: boolean;
+  // Direct language props (old API)
+  en?: string;
+  hi?: string;
+  kn?: string;
+  ta?: string;
+  te?: string;
+  sa?: string;
 }
 
 /**
@@ -44,14 +51,35 @@ export default function TranslatedText({
   values = {},
   children,
   animate = false,
-  showLanguageIndicator = false
+  showLanguageIndicator = false,
+  en,
+  hi,
+  kn,
+  ta,
+  te,
+  sa
 }: TranslatedTextProps) {
   const { t, currentLanguage } = useTranslation();
   const [isVisible, setIsVisible] = useState(!animate);
   const [previousLanguage, setPreviousLanguage] = useState(currentLanguage);
 
-  // Get the translated text or fall back to default or key
-  let translatedText = t(textKey) || defaultText || textKey;
+  // Check if using direct language props (old API)
+  const hasDirectProps = en || hi || kn || ta || te || sa;
+  
+  // Get the translated text
+  let translatedText: string;
+  
+  if (hasDirectProps) {
+    // Old API: use direct language props
+    const languageTexts = { en, hi, kn, ta, te, sa };
+    translatedText = languageTexts[currentLanguage] || en || '';
+  } else if (textKey) {
+    // New API: use textKey
+    translatedText = t(textKey) || defaultText || textKey;
+  } else {
+    // Fallback
+    translatedText = defaultText || '';
+  }
 
   // Replace any placeholders with actual values
   if (values && Object.keys(values).length > 0) {
@@ -159,16 +187,6 @@ export default function TranslatedText({
       
       {/* Children elements */}
       {children}
-      
-      {/* Subtle hover effect for interactive elements */}
-      {(as === 'button' || as === 'label') && (
-        <style jsx>{`
-          ${as}:hover {
-            transform: translateY(-1px);
-            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-          }
-        `}</style>
-      )}
     </Element>
   );
 }
