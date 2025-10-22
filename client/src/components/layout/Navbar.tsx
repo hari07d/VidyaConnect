@@ -111,7 +111,7 @@ export default function Navbar() {
             <div className="relative group">
               <div className="absolute inset-0 bg-white/15 rounded-lg transition-all duration-500 group-hover:bg-white/25 shadow-lg" />
               <img 
-                src="/attached_assets/Copilot_20251022_110517_1761141535213.png"
+                src="/attached_assets/Copilot_20251022_111132_1761141703892.png"
                 alt="Vishnu Tilak"
                 className="h-16 w-auto sm:h-18 md:h-20 lg:h-22 object-contain relative z-10 rounded-lg border border-white/40 p-2 bg-white/20 transition-all duration-500 group-hover:scale-110 shadow-xl drop-shadow-lg"
                 style={{ filter: 'brightness(1.3) contrast(1.2) saturate(1.2)' }}
