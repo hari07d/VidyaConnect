@@ -27,8 +27,8 @@ localPort = 38845
 externalPort = 3002
 
 [[ports]]
-localPort = 42995
-externalPort = 4200
+localPort = 42925
+externalPort = 3003
 
 [workflows]
 runButton = "Dev Server"

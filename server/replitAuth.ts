@@ -5,19 +5,21 @@ import * as client from "openid-client";
 import { Strategy, type VerifyFunction } from "openid-client/passport";
 
 import passport from "passport";
-import type { Express } from "express";
+import type { Express, RequestHandler, Request, Response, NextFunction } from "express";
 import memoize from "memoizee";
 import { storage } from "./storage";
 
-if (!process.env.REPLIT_DOMAINS) {
-  throw new Error("Environment variable REPLIT_DOMAINS not provided");
-}
+// Note: REPLIT_DOMAINS check is now done in setupReplitAuth, not at module load
+// This allows the server to start without Replit env vars for legacy auth only
 
 const getOidcConfig = memoize(
   async () => {
+    if (!process.env.REPLIT_DOMAINS || !process.env.REPL_ID) {
+      throw new Error("Environment variables REPLIT_DOMAINS and REPL_ID are required for Replit Auth");
+    }
     return await client.discovery(
       new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
-      process.env.REPL_ID!
+      process.env.REPL_ID
     );
   },
   { maxAge: 3600 * 1000 }
@@ -151,7 +153,7 @@ export async function setupReplitAuth(app: Express) {
   });
 }
 
-export const isReplitAuthenticated: RequestHandler = async (req, res, next) => {
+export const isReplitAuthenticated: RequestHandler = async (req: Request, res: Response, next: NextFunction) => {
   const user = req.user as any;
 
   if (!req.isAuthenticated() || !user.expires_at) {

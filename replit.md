@@ -185,7 +185,15 @@ Added social media login functionality using Replit Auth, providing users with q
 - **OpenID Connect**: OAuth 2.0 implementation using openid-client library
 - **Passport.js Integration**: Both local (email/OTP) and OpenID strategies use same session
 - **Shared Session Middleware**: Single PostgreSQL session store prevents session conflicts
-- **Environment Variables**: Requires REPLIT_DOMAINS and REPL_ID for production deployment
+- **Graceful Degradation**: Server runs with legacy auth only if Replit env vars are missing
+
+#### Environment Variables
+Social login requires the following Replit-specific environment variables:
+- `REPLIT_DOMAINS`: Comma-separated list of domains (e.g., "myapp.repl.co,myapp.replit.app")
+- `REPL_ID`: Unique Replit project identifier (automatically provided in Replit environment)
+- `SESSION_SECRET`: Shared secret for session encryption (used by both auth systems)
+
+**Note**: If REPLIT_DOMAINS or REPL_ID are not configured, the server will start normally with only the legacy authentication system (email/phone/OTP) enabled. Social login features will be unavailable but all other functionality remains intact.
 
 #### Security Features
 - **Secure Session Storage**: PostgreSQL-backed sessions with 7-day expiry
