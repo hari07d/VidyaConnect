@@ -33,6 +33,7 @@ import { HeroImage, InsertHeroImage } from "@shared/schema";
 import { withAdminAuth } from "@/lib/adminAuth";
 import { SimpleCropEditor } from '@/components/SimpleCropEditor';
 import { PreUploadCropEditor } from '@/components/PreUploadCropEditor';
+import { HeroTickerManager } from '@/components/admin/HeroTickerManager';
 
 type HeroImageFormData = {
   title: string;
@@ -338,6 +339,9 @@ function HeroImagesManager() {
   return (
     <AdminLayout>
       <div className="container mx-auto p-4 space-y-6">
+        {/* Ticker Messages Section */}
+        <HeroTickerManager />
+        
         {/* Header Section */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
