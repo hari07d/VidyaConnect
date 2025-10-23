@@ -1416,6 +1416,42 @@ export interface HeroImage {
 
 export type InsertHeroImage = z.infer<typeof insertHeroImageSchema>;
 
+// Hero Scrolling Ticker Messages table
+export const heroTickerMessages = pgTable("hero_ticker_messages", {
+  id: serial("id").primaryKey(),
+  message: text("message").notNull(),
+  page: varchar("page", { length: 50 }).notNull().default("home"),
+  backgroundColor: varchar("background_color", { length: 20 }).default("bg-orange-600"),
+  textColor: varchar("text_color", { length: 20 }).default("text-white"),
+  speed: integer("speed").default(50), // pixels per second
+  position: integer("position").notNull().default(0), // display order
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Hero ticker message schema
+export const insertHeroTickerMessageSchema = createInsertSchema(heroTickerMessages).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export interface HeroTickerMessage {
+  id: number;
+  message: string;
+  page: string;
+  backgroundColor: string;
+  textColor: string;
+  speed: number;
+  position: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type InsertHeroTickerMessage = z.infer<typeof insertHeroTickerMessageSchema>;
+
 // Seva Types schemas
 export const insertSevaTypeSchema = createInsertSchema(sevaTypes).omit({
   id: true,
