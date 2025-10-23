@@ -417,16 +417,10 @@ export default function HeroSection({
             <div 
               key={ticker.id}
               className={`${ticker.backgroundColor} ${ticker.textColor} py-2 overflow-hidden whitespace-nowrap`}
-              style={{ 
-                animationDelay: `${index * 0.5}s`,
-              }}
               data-testid={`ticker-${ticker.id}`}
             >
               <div 
-                className="inline-block animate-scroll-ticker"
-                style={{
-                  animationDuration: `${Math.max(10, 100 / (ticker.speed || 50))}s`,
-                }}
+                className={`inline-block animate-scroll-ticker ticker-speed-${ticker.speed || 50}`}
               >
                 <span className="inline-block px-8 font-semibold text-sm md:text-base">
                   {ticker.message}
@@ -489,6 +483,19 @@ export default function HeroSection({
           animation: scroll-ticker 20s linear infinite;
           display: inline-block;
         }
+        
+        .ticker-speed-10 { animation-duration: 100s; }
+        .ticker-speed-20 { animation-duration: 50s; }
+        .ticker-speed-30 { animation-duration: 33s; }
+        .ticker-speed-40 { animation-duration: 25s; }
+        .ticker-speed-50 { animation-duration: 20s; }
+        .ticker-speed-60 { animation-duration: 16s; }
+        .ticker-speed-70 { animation-duration: 14s; }
+        .ticker-speed-80 { animation-duration: 12s; }
+        .ticker-speed-90 { animation-duration: 11s; }
+        .ticker-speed-100 { animation-duration: 10s; }
+        .ticker-speed-150 { animation-duration: 7s; }
+        .ticker-speed-200 { animation-duration: 5s; }
       `}</style>
     </div>
   );
