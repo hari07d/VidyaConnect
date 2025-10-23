@@ -227,21 +227,30 @@ export default function HeroSection({
 
   return (
     <div ref={heroRef} className="relative w-full bg-black overflow-hidden">
-      {/* Cinematic Widescreen Hero */}
+      {/* Premium Cinematic Widescreen Hero */}
       
-      {/* Letterbox bars */}
-      <div className="absolute top-0 left-0 right-0 h-12 md:h-20 bg-black z-40"></div>
-      <div className="absolute bottom-0 left-0 right-0 h-12 md:h-20 bg-black z-40"></div>
+      {/* Enhanced Letterbox bars with scanline effect */}
+      <div className="absolute top-0 left-0 right-0 h-12 md:h-20 bg-black z-40" style={{
+        backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, transparent 1px, transparent 2px, rgba(255,255,255,0.03) 3px)',
+        boxShadow: '0 4px 20px rgba(0,0,0,0.8) inset'
+      }}></div>
+      <div className="absolute bottom-0 left-0 right-0 h-12 md:h-20 bg-black z-40" style={{
+        backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, transparent 1px, transparent 2px, rgba(255,255,255,0.03) 3px)',
+        boxShadow: '0 -4px 20px rgba(0,0,0,0.8) inset'
+      }}></div>
       
       <div className="relative w-full" style={{ aspectRatio: '21/9', minHeight: '70vh', maxHeight: '85vh' }}>
         
-        {/* Ultra-wide Background Image */}
+        {/* Ultra-wide Background Image with Ken Burns Effect */}
         <div className="absolute inset-0 overflow-hidden">
           {currentImage && (
             <div 
-              className={`absolute inset-0 transition-all duration-1000 ${
-                isAnimating ? 'opacity-0 scale-110' : 'opacity-100 scale-100'
+              className={`absolute inset-0 transition-all duration-[2000ms] ease-out ${
+                isAnimating ? 'opacity-0 scale-105 blur-sm' : 'opacity-100 scale-110 blur-0'
               }`}
+              style={{
+                animation: isAnimating ? 'none' : 'kenBurns 20s ease-in-out infinite alternate'
+              }}
             >
               {currentImage?.imageUrl?.includes('.mp4') || currentImage?.imageUrl?.includes('.webm') || 
                  currentImage?.imageUrl?.includes('.mov') ? (
@@ -270,34 +279,44 @@ export default function HeroSection({
             </div>
           )}
           
-          {/* Cinematic vignette and gradients */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-black/80"></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/40"></div>
-          <div className="absolute inset-0" style={{
-            background: 'radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.6) 100%)'
+          {/* Film grain texture overlay */}
+          <div className="absolute inset-0 opacity-[0.15] mix-blend-overlay pointer-events-none" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+            animation: 'grain 8s steps(10) infinite'
           }}></div>
+          
+          {/* Enhanced multi-layer cinematic vignette */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/90"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+          <div className="absolute inset-0" style={{
+            background: 'radial-gradient(ellipse 80% 60% at 50% 50%, transparent 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.8) 100%)'
+          }}></div>
+          
+          {/* Subtle corner darkening for depth */}
+          <div className="absolute top-0 left-0 w-1/3 h-1/3 bg-gradient-to-br from-black/40 to-transparent"></div>
+          <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-gradient-to-bl from-black/40 to-transparent"></div>
         </div>
 
 
-        {/* Navigation Controls - Bottom right corner */}
+        {/* Premium Navigation Controls - Bottom right with enhanced glass morphism */}
         {hasMultipleImages && (
-          <div className="absolute bottom-8 right-8 md:bottom-12 md:right-12 z-30 flex items-center gap-3">
-            {/* Prev/Next Buttons */}
+          <div className="absolute bottom-8 right-8 md:bottom-12 md:right-12 z-30 flex items-center gap-3 animate-float">
             <button
               onClick={prevImage}
               disabled={isAnimating}
               className={`${
-                isAnimating ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:bg-orange-600'
-              } bg-white/10 backdrop-blur-md border border-white/30 text-white p-3 rounded-lg shadow-xl transition-all duration-300`}
+                isAnimating ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:bg-gradient-to-br hover:from-orange-600 hover:to-orange-700 hover:scale-110 hover:shadow-orange-500/50'
+              } bg-black/30 backdrop-blur-xl border border-white/40 text-white p-3.5 rounded-xl shadow-2xl transition-all duration-300 hover:-translate-y-0.5`}
               aria-label="Previous image"
               data-testid="button-prev-image"
             >
               <ChevronLeft className="w-5 h-5" strokeWidth={2.5} />
             </button>
 
-            {/* Page indicator */}
-            <div className="bg-white/10 backdrop-blur-md border border-white/30 px-4 py-3 rounded-lg">
-              <span className="text-white font-bold text-sm">
+            {/* Enhanced page indicator with glow */}
+            <div className="bg-black/30 backdrop-blur-xl border border-white/40 px-5 py-3 rounded-xl shadow-2xl">
+              <span className="text-white font-bold text-sm tracking-wider drop-shadow-lg">
                 {currentImageIndex + 1} / {validImages.length}
               </span>
             </div>
@@ -306,8 +325,8 @@ export default function HeroSection({
               onClick={nextImage}
               disabled={isAnimating}
               className={`${
-                isAnimating ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:bg-orange-600'
-              } bg-white/10 backdrop-blur-md border border-white/30 text-white p-3 rounded-lg shadow-xl transition-all duration-300`}
+                isAnimating ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:bg-gradient-to-br hover:from-orange-600 hover:to-orange-700 hover:scale-110 hover:shadow-orange-500/50'
+              } bg-black/30 backdrop-blur-xl border border-white/40 text-white p-3.5 rounded-xl shadow-2xl transition-all duration-300 hover:-translate-y-0.5`}
               aria-label="Next image"
               data-testid="button-next-image"
             >
@@ -316,9 +335,9 @@ export default function HeroSection({
           </div>
         )}
 
-        {/* Film strip preview - Bottom left */}
+        {/* Premium Film strip preview with enhanced effects */}
         {hasMultipleImages && (
-          <div className="absolute bottom-8 left-8 md:bottom-12 md:left-12 z-30 flex items-center gap-2">
+          <div className="absolute bottom-8 left-8 md:bottom-12 md:left-12 z-30 flex items-center gap-2.5 animate-float" style={{ animationDelay: '0.5s' }}>
             {validImages.map((image, index) => {
               const isActive = index === currentImageIndex;
               return (
@@ -331,10 +350,10 @@ export default function HeroSection({
                     setTimeout(() => setIsAnimating(false), 1000);
                   }}
                   disabled={isAnimating}
-                  className={`group relative overflow-hidden transition-all duration-300 ${
+                  className={`group relative overflow-hidden rounded-sm transition-all duration-500 ${
                     isActive 
-                      ? 'ring-2 ring-orange-500 w-20 h-12 md:w-24 md:h-14' 
-                      : 'ring-1 ring-white/40 w-16 h-10 md:w-20 md:h-12 hover:ring-orange-400 hover:scale-105'
+                      ? 'ring-2 ring-orange-500 w-24 h-14 md:w-28 md:h-16 shadow-2xl shadow-orange-500/50 scale-110' 
+                      : 'ring-1 ring-white/50 w-20 h-12 md:w-24 md:h-14 hover:ring-2 hover:ring-orange-400 hover:scale-105 shadow-xl hover:shadow-orange-400/30'
                   } ${isAnimating ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'}`}
                   data-testid={`filmstrip-${index}`}
                 >
@@ -343,12 +362,27 @@ export default function HeroSection({
                     alt={image.altText || `Preview ${index + 1}`}
                     className="w-full h-full object-cover"
                   />
-                  <div className={`absolute inset-0 transition-opacity duration-300 ${
-                    isActive ? 'bg-orange-500/20' : 'bg-black/40 group-hover:bg-black/20'
+                  <div className={`absolute inset-0 transition-all duration-500 ${
+                    isActive ? 'bg-gradient-to-t from-orange-500/30 to-transparent' : 'bg-black/50 group-hover:bg-black/30'
                   }`}></div>
                   
+                  {/* Film perforation holes effect */}
+                  <div className="absolute left-0 top-0 bottom-0 w-1 flex flex-col justify-around py-1">
+                    <div className="w-1 h-1 bg-black/60 rounded-full"></div>
+                    <div className="w-1 h-1 bg-black/60 rounded-full"></div>
+                    <div className="w-1 h-1 bg-black/60 rounded-full"></div>
+                  </div>
+                  <div className="absolute right-0 top-0 bottom-0 w-1 flex flex-col justify-around py-1">
+                    <div className="w-1 h-1 bg-black/60 rounded-full"></div>
+                    <div className="w-1 h-1 bg-black/60 rounded-full"></div>
+                    <div className="w-1 h-1 bg-black/60 rounded-full"></div>
+                  </div>
+                  
                   {isActive && (
-                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500"></div>
+                    <>
+                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-400 shadow-lg shadow-orange-500/50"></div>
+                      <div className="absolute inset-0 ring-1 ring-inset ring-white/20"></div>
+                    </>
                   )}
                 </button>
               );
@@ -357,19 +391,58 @@ export default function HeroSection({
         )}
       </div>
 
-      {/* Info bar below letterbox */}
+      {/* Enhanced info bar with cinematic glow */}
       {currentImage?.title && (
-        <div className="bg-gradient-to-r from-orange-900/20 to-transparent px-8 md:px-16 lg:px-24 py-4 border-t border-orange-500/20">
-          <p className="text-orange-400 font-semibold text-sm uppercase tracking-wider">
-            {currentImage.title}
+        <div className="relative bg-gradient-to-r from-orange-900/30 via-orange-900/20 to-transparent px-8 md:px-16 lg:px-24 py-5 border-t border-orange-500/30 backdrop-blur-sm">
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/20"></div>
+          <p className="relative text-orange-400 font-semibold text-sm uppercase tracking-[0.2em] drop-shadow-lg">
+            <span className="inline-block animate-pulse-glow">{currentImage.title}</span>
             {currentImage.description && (
-              <span className="text-white/60 font-normal ml-3 normal-case tracking-normal">
+              <span className="text-white/70 font-normal ml-4 normal-case tracking-normal text-xs md:text-sm">
                 {currentImage.description}
               </span>
             )}
           </p>
         </div>
       )}
+      
+      <style>{`
+        @keyframes kenBurns {
+          0%, 100% { transform: scale(1.1) translate(0, 0); }
+          50% { transform: scale(1.15) translate(-2%, -1%); }
+        }
+        
+        @keyframes grain {
+          0%, 100% { transform: translate(0, 0); }
+          10% { transform: translate(-5%, -10%); }
+          20% { transform: translate(-15%, 5%); }
+          30% { transform: translate(7%, -25%); }
+          40% { transform: translate(-5%, 25%); }
+          50% { transform: translate(-15%, 10%); }
+          60% { transform: translate(15%, 0%); }
+          70% { transform: translate(0%, 15%); }
+          80% { transform: translate(3%, 35%); }
+          90% { transform: translate(-10%, 10%); }
+        }
+        
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-8px); }
+        }
+        
+        @keyframes pulse-glow {
+          0%, 100% { text-shadow: 0 0 10px rgba(251, 146, 60, 0.5); }
+          50% { text-shadow: 0 0 20px rgba(251, 146, 60, 0.8), 0 0 30px rgba(251, 146, 60, 0.4); }
+        }
+        
+        .animate-float {
+          animation: float 3s ease-in-out infinite;
+        }
+        
+        .animate-pulse-glow {
+          animation: pulse-glow 3s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 }
