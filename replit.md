@@ -3,6 +3,9 @@
 ## Overview
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
+## Recent Changes (October 23, 2025)
+- **Hero Scrolling Ticker Messages**: Implemented scrolling text/ticker functionality in the hero section with full admin controls for managing announcements, including customizable colors, speed, and positioning. CSP-compliant CSS animation system.
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
@@ -14,9 +17,14 @@ Preferred communication style: Simple, everyday language.
 - **State Management**: Zustand
 - **Data Fetching**: TanStack Query (React Query)
 - **UI Framework**: Radix UI components with shadcn/ui styling
-- **Styling**: Tailwind CSS with custom theming
+- **Styling**: Tailwind CSS with custom theming, CSP-compliant animations
 - **UI/UX Decisions**: Spiritual-themed loading animations, customizable themes (saffron, gold, deep orange), responsive design, simplified image crop functionality, and accessibility features (high contrast, font size, screen reader, keyboard navigation, reduced motion).
 - **Mobile Navigation**: Gesture-based navigation system with swipe gestures, mobile-only interface, touch-friendly design, mobile header, side navigation menu, and bottom navigation dots.
+- **Hero Section Features**: 
+  - Cinematic widescreen layout with full viewport coverage
+  - Minimal vignette overlay (15-35% opacity) for image visibility
+  - Scrolling ticker messages with admin controls
+  - Customizable ticker colors, speeds, and positioning
 
 ### Backend
 - **Runtime**: Node.js with Express.js
@@ -30,7 +38,7 @@ Preferred communication style: Simple, everyday language.
 - **Database**: PostgreSQL (configured for Neon Database)
 - **ORM**: Drizzle ORM with type-safe schema definitions
 - **Migrations**: Drizzle Kit
-- **Schema**: Comprehensive, covering spiritual journey tracking (personalized dashboards, activity logging, milestones, achievements, wellness metrics) and temple services (live streaming, seva booking, donation management, event calendar, educational programs), and devotee management (registration, family members, profiles, achievements, levels).
+- **Schema**: Comprehensive, covering spiritual journey tracking (personalized dashboards, activity logging, milestones, achievements, wellness metrics) and temple services (live streaming, seva booking, donation management, event calendar, educational programs), devotee management (registration, family members, profiles, achievements, levels), and hero section features (hero images, ticker messages).
 
 ### System Design Choices
 - **Multi-Language Support**: Supports 6 languages (English, Hindi, Kannada, Telugu, Tamil, Sanskrit) with font optimization for Indic scripts, dynamic switching, and persistent preferences.
