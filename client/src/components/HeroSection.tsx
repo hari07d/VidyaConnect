@@ -4,8 +4,9 @@ import TranslatedText from "@/components/TranslatedText";
 import { formatImageUrl } from "@/lib/utils";
 import { FormattedImage } from "@/components/ui/formatted-image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { HeroImage } from "@shared/schema";
+import type { HeroImage, HeroTickerMessage } from "@shared/schema";
 import { ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 interface HeroSectionProps {
   title?: ReactNode;
@@ -50,6 +51,20 @@ export default function HeroSection({
   const hasMultipleImages = heroImages && heroImages.length > 1;
   const [imageLoaded, setImageLoaded] = useState(false);
   const fadeClass = imageLoaded ? 'opacity-100' : 'opacity-0';
+
+  // Fetch ticker messages for this page
+  const { data: tickerMessages = [] } = useQuery({
+    queryKey: ["/api/hero-ticker-messages", "home"],
+    queryFn: async () => {
+      const response = await fetch("/api/hero-ticker-messages?page=home", {
+        credentials: "include",
+      });
+      if (!response.ok) return [];
+      const data = await response.json() as HeroTickerMessage[];
+      return data.filter(msg => msg.isActive).sort((a, b) => a.position - b.position);
+    },
+    staleTime: 60000,
+  });
     // Filter and validate images
   const validImages = useMemo(() => {
     if (!heroImages || heroImages.length === 0) {
@@ -394,6 +409,39 @@ export default function HeroSection({
           </p>
         </div>
       )}
+
+      {/* Scrolling Ticker Messages */}
+      {tickerMessages.length > 0 && (
+        <div className="relative overflow-hidden border-t border-orange-500/30" data-testid="ticker-container">
+          {tickerMessages.map((ticker, index) => (
+            <div 
+              key={ticker.id}
+              className={`${ticker.backgroundColor} ${ticker.textColor} py-2 overflow-hidden whitespace-nowrap`}
+              style={{ 
+                animationDelay: `${index * 0.5}s`,
+              }}
+              data-testid={`ticker-${ticker.id}`}
+            >
+              <div 
+                className="inline-block animate-scroll-ticker"
+                style={{
+                  animationDuration: `${Math.max(10, 100 / (ticker.speed || 50))}s`,
+                }}
+              >
+                <span className="inline-block px-8 font-semibold text-sm md:text-base">
+                  {ticker.message}
+                </span>
+                <span className="inline-block px-8 font-semibold text-sm md:text-base">
+                  {ticker.message}
+                </span>
+                <span className="inline-block px-8 font-semibold text-sm md:text-base">
+                  {ticker.message}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       
       <style>{`
         @keyframes kenBurns {
@@ -424,12 +472,22 @@ export default function HeroSection({
           50% { text-shadow: 0 0 20px rgba(251, 146, 60, 0.8), 0 0 30px rgba(251, 146, 60, 0.4); }
         }
         
+        @keyframes scroll-ticker {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-33.333%); }
+        }
+        
         .animate-float {
           animation: float 3s ease-in-out infinite;
         }
         
         .animate-pulse-glow {
           animation: pulse-glow 3s ease-in-out infinite;
+        }
+        
+        .animate-scroll-ticker {
+          animation: scroll-ticker 20s linear infinite;
+          display: inline-block;
         }
       `}</style>
     </div>
