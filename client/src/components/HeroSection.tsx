@@ -227,19 +227,9 @@ export default function HeroSection({
 
   return (
     <div ref={heroRef} className="relative w-full bg-black overflow-hidden">
-      {/* Premium Cinematic Widescreen Hero */}
+      {/* Premium Full-Frame Cinematic Hero */}
       
-      {/* Enhanced Letterbox bars with scanline effect */}
-      <div className="absolute top-0 left-0 right-0 h-12 md:h-20 bg-black z-40" style={{
-        backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, transparent 1px, transparent 2px, rgba(255,255,255,0.03) 3px)',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.8) inset'
-      }}></div>
-      <div className="absolute bottom-0 left-0 right-0 h-12 md:h-20 bg-black z-40" style={{
-        backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, transparent 1px, transparent 2px, rgba(255,255,255,0.03) 3px)',
-        boxShadow: '0 -4px 20px rgba(0,0,0,0.8) inset'
-      }}></div>
-      
-      <div className="relative w-full" style={{ aspectRatio: '21/9', minHeight: '70vh', maxHeight: '85vh' }}>
+      <div className="relative w-full h-[70vh] md:h-[80vh] lg:h-[90vh]">
         
         {/* Ultra-wide Background Image with Ken Burns Effect */}
         <div className="absolute inset-0 overflow-hidden">
