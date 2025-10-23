@@ -2,7 +2,8 @@ import * as bcrypt from "bcryptjs";
 import { db } from "./db";
 import { eq, sql, desc, asc, and, or, like, ilike } from "drizzle-orm";
 import { 
-  heroImages, 
+  heroImages,
+  heroTickerMessages, 
   adminUsers, 
   users,
   replitAuthUsers,
@@ -72,6 +73,8 @@ import {
   type CalendarBlock,
   type HeroImage,
   type InsertHeroImage,
+  type HeroTickerMessage,
+  type InsertHeroTickerMessage,
   type CropSuggestion,
   type ImageAnalysis,
   type YoutubeLink,
@@ -344,6 +347,14 @@ export interface IStorage {
   analyzeImageForCropping(heroImageId: number): Promise<HeroImage>;
   applyCropToHeroImage(heroImageId: number, cropId: string): Promise<HeroImage>;
   getHeroImageCropSuggestions(heroImageId: number): Promise<CropSuggestion[]>;
+
+  // Hero Ticker Message Management
+  createHeroTickerMessage(message: InsertHeroTickerMessage): Promise<HeroTickerMessage>;
+  getHeroTickerMessageById(id: number): Promise<HeroTickerMessage | null>;
+  getAllHeroTickerMessages(): Promise<HeroTickerMessage[]>;
+  getHeroTickerMessagesByPage(page: string): Promise<HeroTickerMessage[]>;
+  updateHeroTickerMessage(id: number, message: Partial<InsertHeroTickerMessage>): Promise<HeroTickerMessage>;
+  deleteHeroTickerMessage(id: number): Promise<void>;
 
   // Search Implementation Methods
   searchSchedules(searchTerm: string): Promise<Schedule[]>;
@@ -1430,6 +1441,39 @@ export class DatabaseStorage implements IStorage {
   async getHeroImageCropSuggestions(heroImageId: number): Promise<CropSuggestion[]> {
     // Simplified - return empty array
     return [];
+  }
+
+  // Hero Ticker Message Management
+  async createHeroTickerMessage(message: InsertHeroTickerMessage): Promise<HeroTickerMessage> {
+    const [newMessage] = await db.insert(heroTickerMessages).values(message).returning();
+    return newMessage;
+  }
+
+  async getHeroTickerMessageById(id: number): Promise<HeroTickerMessage | null> {
+    const [message] = await db.select().from(heroTickerMessages).where(eq(heroTickerMessages.id, id));
+    return message || null;
+  }
+
+  async getAllHeroTickerMessages(): Promise<HeroTickerMessage[]> {
+    return await db.select().from(heroTickerMessages).orderBy(asc(heroTickerMessages.position), desc(heroTickerMessages.createdAt));
+  }
+
+  async getHeroTickerMessagesByPage(page: string): Promise<HeroTickerMessage[]> {
+    return await db.select().from(heroTickerMessages)
+      .where(and(eq(heroTickerMessages.page, page), eq(heroTickerMessages.isActive, true)))
+      .orderBy(asc(heroTickerMessages.position));
+  }
+
+  async updateHeroTickerMessage(id: number, message: Partial<InsertHeroTickerMessage>): Promise<HeroTickerMessage> {
+    const [updated] = await db.update(heroTickerMessages)
+      .set(message)
+      .where(eq(heroTickerMessages.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteHeroTickerMessage(id: number): Promise<void> {
+    await db.delete(heroTickerMessages).where(eq(heroTickerMessages.id, id));
   }
 
   // Search Implementation Methods
