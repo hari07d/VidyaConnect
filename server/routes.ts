@@ -21,6 +21,7 @@ import {
   insertAdminSchema,
 
   insertHeroImageSchema,
+  insertHeroTickerMessageSchema,
   insertDevoteeSchema,
   insertOnboardingSchema,
   insertNotificationSchema,
@@ -2265,6 +2266,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Failed to clean up database",
         error: error instanceof Error ? error.message : String(error)
       });
+    }
+  });
+
+  // Hero Ticker Messages Routes
+  app.get("/api/hero-ticker-messages", async (req, res) => {
+    try {
+      const page = req.query.page as string;
+      let messages;
+      if (page) {
+        messages = await storage.getHeroTickerMessagesByPage(page);
+      } else {
+        messages = await storage.getAllHeroTickerMessages();
+      }
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching hero ticker messages:", error);
+      res.status(500).json({ message: "Failed to fetch hero ticker messages" });
+    }
+  });
+
+  app.get("/api/hero-ticker-messages/:id", async (req, res) => {
+    try {
+      const message = await storage.getHeroTickerMessageById(Number(req.params.id));
+      if (!message) {
+        return res.status(404).json({ message: "Hero ticker message not found" });
+      }
+      res.json(message);
+    } catch (error) {
+      console.error("Error fetching hero ticker message:", error);
+      res.status(500).json({ message: "Failed to fetch hero ticker message" });
+    }
+  });
+
+  app.post("/api/admin/hero-ticker-messages", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertHeroTickerMessageSchema.parse(req.body);
+      const message = await storage.createHeroTickerMessage(data);
+      res.status(201).json(message);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating hero ticker message:", error);
+        res.status(500).json({ message: "Failed to create hero ticker message" });
+      }
+    }
+  });
+
+  app.put("/api/admin/hero-ticker-messages/:id", authenticateAdmin, async (req, res) => {
+    try {
+      const data = insertHeroTickerMessageSchema.partial().parse(req.body);
+      const message = await storage.updateHeroTickerMessage(Number(req.params.id), data);
+      res.json(message);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error updating hero ticker message:", error);
+        res.status(500).json({ message: "Failed to update hero ticker message" });
+      }
+    }
+  });
+
+  app.delete("/api/admin/hero-ticker-messages/:id", authenticateAdmin, async (req, res) => {
+    try {
+      await storage.deleteHeroTickerMessage(Number(req.params.id));
+      res.json({ message: "Hero ticker message deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting hero ticker message:", error);
+      res.status(500).json({ message: "Failed to delete hero ticker message" });
     }
   });
 
