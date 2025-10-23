@@ -270,22 +270,21 @@ export default function HeroSection({
           )}
           
           {/* Film grain texture overlay */}
-          <div className="absolute inset-0 opacity-[0.15] mix-blend-overlay pointer-events-none" style={{
+          <div className="absolute inset-0 opacity-[0.08] mix-blend-overlay pointer-events-none z-20" style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
             animation: 'grain 8s steps(10) infinite'
           }}></div>
           
-          {/* Enhanced multi-layer cinematic vignette */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/90"></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-          <div className="absolute inset-0" style={{
-            background: 'radial-gradient(ellipse 80% 60% at 50% 50%, transparent 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.8) 100%)'
+          {/* Subtle cinematic vignette - reduced opacity */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30 z-10"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-black/15 via-transparent to-black/15 z-10"></div>
+          <div className="absolute inset-0 z-10" style={{
+            background: 'radial-gradient(ellipse 80% 60% at 50% 50%, transparent 0%, rgba(0,0,0,0.15) 70%, rgba(0,0,0,0.35) 100%)'
           }}></div>
           
           {/* Subtle corner darkening for depth */}
-          <div className="absolute top-0 left-0 w-1/3 h-1/3 bg-gradient-to-br from-black/40 to-transparent"></div>
-          <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-gradient-to-bl from-black/40 to-transparent"></div>
+          <div className="absolute top-0 left-0 w-1/4 h-1/4 bg-gradient-to-br from-black/25 to-transparent z-10"></div>
+          <div className="absolute top-0 right-0 w-1/4 h-1/4 bg-gradient-to-bl from-black/25 to-transparent z-10"></div>
         </div>
 
 
