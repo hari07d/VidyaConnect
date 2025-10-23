@@ -226,165 +226,188 @@ export default function HeroSection({
 
 
   return (
-    <div ref={heroRef} className="relative w-full bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 overflow-hidden min-h-screen py-16 md:py-20">
-      {/* Floating Cards Parallax Hero */}
+    <div ref={heroRef} className="relative w-full bg-black overflow-hidden">
+      {/* Cinematic Widescreen Hero */}
       
-      <div className="container mx-auto px-4 relative">
+      {/* Letterbox Container - 21:9 Aspect Ratio */}
+      <div className="relative w-full" style={{ paddingBottom: '42.857%', minHeight: '600px' }}>
         
-        {/* Centered Content - Above the cards */}
-        <div className="relative z-30 text-center mb-16 md:mb-20">
-          <div className="text-7xl md:text-8xl mb-6 animate-pulse">🕉️</div>
-          
-          <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold text-orange-800 mb-4 leading-tight">
-            {title ? (
-              <span className="block">{title}</span>
-            ) : (
-              <TranslatedText textKey="heroTitle" as="span" className="block" />
-            )}
-          </h1>
-
-          <h2 className="text-2xl md:text-3xl lg:text-4xl text-orange-700 font-light mb-6">
-            {subtitle ? (
-              <span className="block">{subtitle}</span>
-            ) : (
-              <TranslatedText textKey="heroSubtitle" as="span" className="block" />
-            )}
-          </h2>
-
-          {(description || !title) && (
-            <p className="text-lg md:text-xl text-orange-900/80 max-w-3xl mx-auto mb-8">
-              {description ? (
-                <span className="block">{description}</span>
-              ) : (
-                <TranslatedText textKey="heroDescription" as="span" className="block" />
-              )}
-            </p>
-          )}
-
-          {showButton && (
-            <Button 
-              size="lg" 
-              className="h-16 px-12 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xl shadow-2xl hover:scale-110 transition-all duration-300"
-              data-testid="button-hero-cta"
+        {/* Background Image Layer */}
+        <div className="absolute inset-0">
+          {currentImage && (
+            <div 
+              className={`absolute inset-0 transition-opacity duration-1000 ${
+                isAnimating ? 'opacity-0' : 'opacity-100'
+              }`}
             >
-              {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
-            </Button>
+              {currentImage?.imageUrl?.includes('.mp4') || currentImage?.imageUrl?.includes('.webm') || 
+                 currentImage?.imageUrl?.includes('.mov') ? (
+                  <video
+                    key={currentImageIndex}
+                    src={currentImage?.imageUrl}
+                    className="absolute inset-0 w-full h-full object-cover"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    onLoadedData={() => setImageLoaded(true)}
+                  />
+                ) : (
+                  <FormattedImage
+                    src={currentImage?.imageUrl || fallbackImage || '/images/temple-logo.jpeg'}
+                    alt={currentImage?.altText || `${title} - Temple view`}
+                    className="w-full h-full object-cover"
+                    style={{ 
+                      transform: `scale(${1 + scrollY * 0.05})`,
+                    }}
+                    onLoad={() => setImageLoaded(true)}
+                    onError={() => {
+                      console.error('Failed to load hero image:', currentImage?.imageUrl || fallbackImage);
+                      setImageLoaded(true);
+                    }}
+                  />
+                )}
+            </div>
           )}
+          
+          {/* Cinematic overlays */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-black/80"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60"></div>
+          
+          {/* Film grain effect */}
+          <div className="absolute inset-0 opacity-10 mix-blend-overlay" 
+               style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'6.5\' numOctaves=\'3\' /%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\' /%3E%3C/svg%3E")' }}
+          ></div>
         </div>
 
-        {/* Floating Cards Container */}
-        <div className="relative w-full max-w-6xl mx-auto" style={{ minHeight: '600px' }}>
-          {validImages.map((image, index) => {
-            const isActive = index === currentImageIndex;
-            
-            // Create different positions and depths for each card
-            const positions = [
-              { left: '5%', top: '10%', rotation: -3, scale: 1.0, zIndex: 24 },
-              { left: '55%', top: '5%', rotation: 2, scale: 0.95, zIndex: 23 },
-              { left: '25%', top: '35%', rotation: -2, scale: 0.9, zIndex: 22 },
-              { left: '65%', top: '40%', rotation: 3, scale: 0.85, zIndex: 21 },
-            ];
-            
-            const position = positions[index % positions.length];
-            const parallaxOffset = scrollY * (20 + index * 5);
-            
-            return (
-              <button
-                key={image.id || index}
-                onClick={() => {
-                  if (index === currentImageIndex || isAnimating) return;
-                  setIsAnimating(true);
-                  setTimeout(() => setCurrentImageIndex(index), 300);
-                  setTimeout(() => setIsAnimating(false), 800);
-                }}
-                disabled={isAnimating}
-                className={`absolute transition-all duration-700 cursor-pointer group ${
-                  isAnimating ? 'pointer-events-none' : ''
-                }`}
-                style={{
-                  left: position.left,
-                  top: position.top,
-                  transform: `
-                    translateY(${parallaxOffset}px) 
-                    rotate(${position.rotation}deg) 
-                    scale(${isActive ? 1.05 : position.scale})
-                  `,
-                  zIndex: isActive ? 25 : position.zIndex,
-                  width: '45%',
-                  maxWidth: '500px',
-                }}
-                aria-label={`View image ${index + 1}: ${image.title || 'Temple view'}`}
-                data-testid={`float-card-${index}`}
-              >
-                <div className={`relative rounded-2xl overflow-hidden shadow-2xl transition-all duration-500 ${
-                  isActive 
-                    ? 'ring-4 ring-orange-500 shadow-orange-500/50' 
-                    : 'hover:ring-4 hover:ring-orange-300 hover:shadow-orange-300/30'
-                }`}>
-                  {/* Card aspect ratio container */}
-                  <div className="relative pb-[75%]">
-                    <FormattedImage
-                      src={image.imageUrl}
-                      alt={image.altText || `Temple view ${index + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      onLoad={() => setImageLoaded(true)}
-                    />
-                    
-                    {/* Gradient overlay */}
-                    <div className={`absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-500 ${
-                      isActive ? 'opacity-40' : 'opacity-70 group-hover:opacity-50'
-                    }`}></div>
-
-                    {/* Card number badge */}
-                    <div className="absolute top-4 left-4 bg-orange-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shadow-lg">
-                      {index + 1}
-                    </div>
-
-                    {/* Active badge */}
-                    {isActive && (
-                      <div className="absolute top-4 right-4 bg-orange-500 text-white px-4 py-1 rounded-full text-sm font-bold shadow-lg animate-pulse">
-                        Active
-                      </div>
-                    )}
-
-                    {/* Title on hover or active */}
-                    <div className={`absolute bottom-0 left-0 right-0 p-6 text-white transform transition-all duration-500 ${
-                      isActive ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'
-                    }`}>
-                      {image.title && (
-                        <h3 className="text-xl md:text-2xl font-bold drop-shadow-lg mb-1">
-                          {image.title}
-                        </h3>
-                      )}
-                      {image.description && (
-                        <p className="text-sm md:text-base text-white/90 drop-shadow-md">
-                          {image.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+        {/* Content Container */}
+        <div className="absolute inset-0 flex items-center justify-center px-8 md:px-16 lg:px-24">
+          <div className="relative z-20 max-w-6xl w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              
+              {/* Left Side - Main Content */}
+              <div className="text-white space-y-6">
+                {/* Om Symbol with glow */}
+                <div className="text-6xl md:text-7xl mb-4 animate-pulse drop-shadow-[0_0_30px_rgba(251,191,36,0.5)]">
+                  🕉️
                 </div>
-              </button>
-            );
-          })}
+                
+                <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight drop-shadow-2xl">
+                  {title ? (
+                    <span className="block bg-gradient-to-r from-orange-300 via-amber-200 to-orange-400 bg-clip-text text-transparent">
+                      {title}
+                    </span>
+                  ) : (
+                    <TranslatedText 
+                      textKey="heroTitle" 
+                      as="span" 
+                      className="block bg-gradient-to-r from-orange-300 via-amber-200 to-orange-400 bg-clip-text text-transparent" 
+                    />
+                  )}
+                </h1>
+
+                <div className="h-1 w-32 bg-gradient-to-r from-orange-500 to-amber-500 rounded-full"></div>
+
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-light text-orange-100">
+                  {subtitle ? (
+                    <span className="block">{subtitle}</span>
+                  ) : (
+                    <TranslatedText textKey="heroSubtitle" as="span" className="block" />
+                  )}
+                </h2>
+
+                {(description || !title) && (
+                  <p className="text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl">
+                    {description ? (
+                      <span className="block">{description}</span>
+                    ) : (
+                      <TranslatedText textKey="heroDescription" as="span" className="block" />
+                    )}
+                  </p>
+                )}
+
+                {showButton && (
+                  <div className="pt-4">
+                    <Button 
+                      size="lg" 
+                      className="h-16 px-12 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold text-xl shadow-2xl shadow-orange-500/50 hover:shadow-orange-600/70 hover:scale-105 transition-all duration-300 border-2 border-orange-400/30"
+                      data-testid="button-hero-cta"
+                    >
+                      {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Right Side - Image Preview Cards */}
+              {hasMultipleImages && (
+                <div className="hidden lg:grid grid-cols-2 gap-4">
+                  {validImages.slice(0, 4).map((image, index) => {
+                    const isActive = index === currentImageIndex;
+                    return (
+                      <button
+                        key={image.id || index}
+                        onClick={() => {
+                          if (index === currentImageIndex || isAnimating) return;
+                          setIsAnimating(true);
+                          setTimeout(() => setCurrentImageIndex(index), 300);
+                          setTimeout(() => setIsAnimating(false), 1000);
+                        }}
+                        disabled={isAnimating}
+                        className={`group relative aspect-video rounded-lg overflow-hidden transition-all duration-500 ${
+                          isActive 
+                            ? 'ring-4 ring-orange-500 shadow-2xl shadow-orange-500/50 scale-105' 
+                            : 'ring-2 ring-white/20 hover:ring-orange-400 hover:scale-105'
+                        } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                        data-testid={`preview-card-${index}`}
+                      >
+                        <FormattedImage
+                          src={image.imageUrl}
+                          alt={image.altText || `Preview ${index + 1}`}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                        <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-300 ${
+                          isActive ? 'opacity-50' : 'opacity-70 group-hover:opacity-50'
+                        }`}></div>
+                        
+                        {isActive && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="bg-orange-500 text-white px-4 py-2 rounded-full text-sm font-bold animate-pulse">
+                              Playing
+                            </div>
+                          </div>
+                        )}
+                        
+                        {image.title && (
+                          <div className="absolute bottom-2 left-2 right-2 text-white text-sm font-medium drop-shadow-lg truncate">
+                            {image.title}
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* Navigation Controls */}
+        {/* Bottom Navigation Bar */}
         {hasMultipleImages && (
-          <div className="relative z-30 flex items-center justify-center gap-6 mt-16">
+          <div className="absolute bottom-8 left-0 right-0 z-30 flex items-center justify-center gap-6 lg:gap-8">
             <button
               onClick={prevImage}
               disabled={isAnimating}
               className={`${
-                isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
-              } bg-orange-600 hover:bg-orange-700 text-white p-4 rounded-full shadow-xl transition-all duration-300`}
+                isAnimating ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:scale-110 hover:bg-orange-600'
+              } bg-white/10 backdrop-blur-md border-2 border-white/30 text-white p-3 rounded-full shadow-2xl transition-all duration-300`}
               aria-label="Previous image"
               data-testid="button-prev-image"
             >
               <ChevronLeft className="w-6 h-6" strokeWidth={3} />
             </button>
             
-            <div className="flex space-x-3">
+            <div className="flex space-x-3 bg-black/60 backdrop-blur-md px-6 py-3 rounded-full border border-white/20">
               {validImages.map((_, index) => (
                 <button
                   key={index}
@@ -392,13 +415,13 @@ export default function HeroSection({
                     if (index === currentImageIndex || isAnimating) return;
                     setIsAnimating(true);
                     setTimeout(() => setCurrentImageIndex(index), 300);
-                    setTimeout(() => setIsAnimating(false), 800);
+                    setTimeout(() => setIsAnimating(false), 1000);
                   }}
                   disabled={isAnimating}
                   className={`transition-all duration-500 ${
                     index === currentImageIndex 
-                      ? 'w-12 h-4 bg-orange-600 shadow-lg' 
-                      : 'w-4 h-4 bg-orange-300 hover:bg-orange-400'
+                      ? 'w-12 h-3 bg-orange-500' 
+                      : 'w-3 h-3 bg-white/40 hover:bg-white/80'
                   } rounded-full ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   aria-label={`Go to image ${index + 1}`}
                   data-testid={`button-dot-${index}`}
@@ -410,8 +433,8 @@ export default function HeroSection({
               onClick={nextImage}
               disabled={isAnimating}
               className={`${
-                isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-110'
-              } bg-orange-600 hover:bg-orange-700 text-white p-4 rounded-full shadow-xl transition-all duration-300`}
+                isAnimating ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:scale-110 hover:bg-orange-600'
+              } bg-white/10 backdrop-blur-md border-2 border-white/30 text-white p-3 rounded-full shadow-2xl transition-all duration-300`}
               aria-label="Next image"
               data-testid="button-next-image"
             >
