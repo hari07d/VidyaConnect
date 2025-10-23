@@ -278,57 +278,6 @@ export default function HeroSection({
           }}></div>
         </div>
 
-        {/* Content - Positioned for cinematic effect */}
-        <div className="absolute inset-0 flex items-end justify-start z-20 px-8 md:px-16 lg:px-24 pb-12 md:pb-16">
-          
-          <div className="max-w-4xl">
-            
-            {/* Om Symbol - Left aligned */}
-            <div className="text-4xl md:text-5xl lg:text-6xl mb-4 opacity-90">🕉️</div>
-            
-            {/* Title - Large, cinematic */}
-            <h1 className="text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-black text-white leading-[1.1] mb-4 tracking-tight drop-shadow-2xl">
-              {title ? (
-                <span className="block">{title}</span>
-              ) : (
-                <TranslatedText textKey="heroTitle" as="span" className="block" />
-              )}
-            </h1>
-
-            {/* Subtitle with orange accent */}
-            <h2 className="text-xl md:text-2xl lg:text-3xl font-light text-orange-400 mb-6">
-              {subtitle ? (
-                <span className="block">{subtitle}</span>
-              ) : (
-                <TranslatedText textKey="heroSubtitle" as="span" className="block" />
-              )}
-            </h2>
-
-            {/* Description */}
-            {(description || !title) && (
-              <p className="text-base md:text-lg lg:text-xl text-white/90 max-w-2xl leading-relaxed mb-8">
-                {description ? (
-                  <span className="block">{description}</span>
-                ) : (
-                  <TranslatedText textKey="heroDescription" as="span" className="block" />
-                )}
-              </p>
-            )}
-
-            {/* CTA Button */}
-            {showButton && (
-              <div>
-                <Button 
-                  size="lg" 
-                  className="h-14 px-10 bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg shadow-2xl hover:shadow-orange-900/70 hover:scale-105 transition-all duration-300"
-                  data-testid="button-hero-cta"
-                >
-                  {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
 
         {/* Navigation Controls - Bottom right corner */}
         {hasMultipleImages && (
