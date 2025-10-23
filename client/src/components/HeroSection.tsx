@@ -225,20 +225,32 @@ export default function HeroSection({
   }
 
 
+  // Ken Burns animation - different zoom/pan for each image
+  const kenBurnsAnimations = [
+    { from: 'scale(1) translate(0%, 0%)', to: 'scale(1.15) translate(-3%, -2%)' },
+    { from: 'scale(1.1) translate(2%, 3%)', to: 'scale(1) translate(0%, 0%)' },
+    { from: 'scale(1) translate(-2%, 2%)', to: 'scale(1.12) translate(1%, -1%)' },
+    { from: 'scale(1.08) translate(0%, -2%)', to: 'scale(1) translate(2%, 1%)' },
+  ];
+
+  const currentAnimation = kenBurnsAnimations[currentImageIndex % kenBurnsAnimations.length];
+
   return (
-    <div ref={heroRef} className="relative w-full bg-black overflow-hidden">
-      {/* Cinematic Widescreen Hero */}
+    <div ref={heroRef} className="relative w-full bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 overflow-hidden min-h-screen">
+      {/* Ken Burns Effect Hero */}
       
-      {/* Letterbox Container - 21:9 Aspect Ratio */}
-      <div className="relative w-full" style={{ paddingBottom: '42.857%', minHeight: '600px' }}>
+      <div className="relative w-full min-h-screen flex items-center justify-center">
         
-        {/* Background Image Layer */}
-        <div className="absolute inset-0">
+        {/* Animated Background Images */}
+        <div className="absolute inset-0 overflow-hidden">
           {currentImage && (
             <div 
-              className={`absolute inset-0 transition-opacity duration-1000 ${
+              className={`absolute inset-0 transition-opacity duration-[2000ms] ${
                 isAnimating ? 'opacity-0' : 'opacity-100'
               }`}
+              style={{
+                animation: isAnimating ? 'none' : 'kenBurns 20s ease-in-out infinite alternate',
+              }}
             >
               {currentImage?.imageUrl?.includes('.mp4') || currentImage?.imageUrl?.includes('.webm') || 
                  currentImage?.imageUrl?.includes('.mov') ? (
@@ -257,9 +269,6 @@ export default function HeroSection({
                     src={currentImage?.imageUrl || fallbackImage || '/images/temple-logo.jpeg'}
                     alt={currentImage?.altText || `${title} - Temple view`}
                     className="w-full h-full object-cover"
-                    style={{ 
-                      transform: `scale(${1 + scrollY * 0.05})`,
-                    }}
                     onLoad={() => setImageLoaded(true)}
                     onError={() => {
                       console.error('Failed to load hero image:', currentImage?.imageUrl || fallbackImage);
@@ -270,179 +279,191 @@ export default function HeroSection({
             </div>
           )}
           
-          {/* Cinematic overlays */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-black/80"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60"></div>
-          
-          {/* Film grain effect */}
-          <div className="absolute inset-0 opacity-10 mix-blend-overlay" 
-               style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 400 400\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'6.5\' numOctaves=\'3\' /%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\' /%3E%3C/svg%3E")' }}
-          ></div>
+          {/* Elegant gradient overlays */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-orange-900/30 via-transparent to-amber-900/30"></div>
         </div>
 
         {/* Content Container */}
-        <div className="absolute inset-0 flex items-center justify-center px-8 md:px-16 lg:px-24">
-          <div className="relative z-20 max-w-6xl w-full">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              
-              {/* Left Side - Main Content */}
-              <div className="text-white space-y-6">
-                {/* Om Symbol with glow */}
-                <div className="text-6xl md:text-7xl mb-4 animate-pulse drop-shadow-[0_0_30px_rgba(251,191,36,0.5)]">
-                  🕉️
-                </div>
-                
-                <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight drop-shadow-2xl">
-                  {title ? (
-                    <span className="block bg-gradient-to-r from-orange-300 via-amber-200 to-orange-400 bg-clip-text text-transparent">
-                      {title}
-                    </span>
-                  ) : (
-                    <TranslatedText 
-                      textKey="heroTitle" 
-                      as="span" 
-                      className="block bg-gradient-to-r from-orange-300 via-amber-200 to-orange-400 bg-clip-text text-transparent" 
-                    />
-                  )}
-                </h1>
-
-                <div className="h-1 w-32 bg-gradient-to-r from-orange-500 to-amber-500 rounded-full"></div>
-
-                <h2 className="text-2xl md:text-3xl lg:text-4xl font-light text-orange-100">
-                  {subtitle ? (
-                    <span className="block">{subtitle}</span>
-                  ) : (
-                    <TranslatedText textKey="heroSubtitle" as="span" className="block" />
-                  )}
-                </h2>
-
-                {(description || !title) && (
-                  <p className="text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl">
-                    {description ? (
-                      <span className="block">{description}</span>
-                    ) : (
-                      <TranslatedText textKey="heroDescription" as="span" className="block" />
-                    )}
-                  </p>
-                )}
-
-                {showButton && (
-                  <div className="pt-4">
-                    <Button 
-                      size="lg" 
-                      className="h-16 px-12 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold text-xl shadow-2xl shadow-orange-500/50 hover:shadow-orange-600/70 hover:scale-105 transition-all duration-300 border-2 border-orange-400/30"
-                      data-testid="button-hero-cta"
-                    >
-                      {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {/* Right Side - Image Preview Cards */}
-              {hasMultipleImages && (
-                <div className="hidden lg:grid grid-cols-2 gap-4">
-                  {validImages.slice(0, 4).map((image, index) => {
-                    const isActive = index === currentImageIndex;
-                    return (
-                      <button
-                        key={image.id || index}
-                        onClick={() => {
-                          if (index === currentImageIndex || isAnimating) return;
-                          setIsAnimating(true);
-                          setTimeout(() => setCurrentImageIndex(index), 300);
-                          setTimeout(() => setIsAnimating(false), 1000);
-                        }}
-                        disabled={isAnimating}
-                        className={`group relative aspect-video rounded-lg overflow-hidden transition-all duration-500 ${
-                          isActive 
-                            ? 'ring-4 ring-orange-500 shadow-2xl shadow-orange-500/50 scale-105' 
-                            : 'ring-2 ring-white/20 hover:ring-orange-400 hover:scale-105'
-                        } ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-                        data-testid={`preview-card-${index}`}
-                      >
-                        <FormattedImage
-                          src={image.imageUrl}
-                          alt={image.altText || `Preview ${index + 1}`}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
-                        <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-300 ${
-                          isActive ? 'opacity-50' : 'opacity-70 group-hover:opacity-50'
-                        }`}></div>
-                        
-                        {isActive && (
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="bg-orange-500 text-white px-4 py-2 rounded-full text-sm font-bold animate-pulse">
-                              Playing
-                            </div>
-                          </div>
-                        )}
-                        
-                        {image.title && (
-                          <div className="absolute bottom-2 left-2 right-2 text-white text-sm font-medium drop-shadow-lg truncate">
-                            {image.title}
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+        <div className="relative z-20 max-w-7xl mx-auto px-6 md:px-12 lg:px-16 py-20 text-center">
+          
+          {/* Main Content */}
+          <div className="space-y-8 mb-16">
+            {/* Om Symbol */}
+            <div 
+              className="text-7xl md:text-8xl lg:text-9xl mb-8 inline-block"
+              style={{
+                animation: 'float 6s ease-in-out infinite',
+                filter: 'drop-shadow(0 0 40px rgba(251, 191, 36, 0.6))',
+              }}
+            >
+              🕉️
             </div>
+            
+            <h1 className="text-5xl md:text-6xl lg:text-8xl font-bold text-white leading-tight mb-6 drop-shadow-2xl">
+              {title ? (
+                <span className="block">{title}</span>
+              ) : (
+                <TranslatedText textKey="heroTitle" as="span" className="block" />
+              )}
+            </h1>
+
+            {/* Decorative divider */}
+            <div className="flex items-center justify-center gap-4 mb-6">
+              <div className="h-px w-24 bg-gradient-to-r from-transparent to-orange-400"></div>
+              <div className="w-3 h-3 rounded-full bg-orange-500 shadow-lg shadow-orange-500/50"></div>
+              <div className="h-px w-24 bg-gradient-to-l from-transparent to-orange-400"></div>
+            </div>
+
+            <h2 className="text-2xl md:text-3xl lg:text-5xl font-light text-orange-100 mb-8">
+              {subtitle ? (
+                <span className="block">{subtitle}</span>
+              ) : (
+                <TranslatedText textKey="heroSubtitle" as="span" className="block" />
+              )}
+            </h2>
+
+            {(description || !title) && (
+              <p className="text-xl md:text-2xl text-white/95 max-w-4xl mx-auto leading-relaxed mb-10 drop-shadow-lg">
+                {description ? (
+                  <span className="block">{description}</span>
+                ) : (
+                  <TranslatedText textKey="heroDescription" as="span" className="block" />
+                )}
+              </p>
+            )}
+
+            {showButton && (
+              <div className="pt-6">
+                <Button 
+                  size="lg" 
+                  className="h-20 px-16 bg-orange-600 hover:bg-orange-700 text-white font-bold text-2xl shadow-2xl shadow-orange-900/50 hover:shadow-orange-900/70 hover:scale-110 transition-all duration-500 rounded-full"
+                  data-testid="button-hero-cta"
+                >
+                  {buttonText ? buttonText : <TranslatedText textKey="heroCTA" />}
+                </Button>
+              </div>
+            )}
           </div>
+
+          {/* Image Thumbnails */}
+          {hasMultipleImages && (
+            <div className="flex items-center justify-center gap-4 flex-wrap max-w-4xl mx-auto">
+              {validImages.map((image, index) => {
+                const isActive = index === currentImageIndex;
+                return (
+                  <button
+                    key={image.id || index}
+                    onClick={() => {
+                      if (index === currentImageIndex || isAnimating) return;
+                      setIsAnimating(true);
+                      setTimeout(() => setCurrentImageIndex(index), 500);
+                      setTimeout(() => setIsAnimating(false), 2000);
+                    }}
+                    disabled={isAnimating}
+                    className={`group relative overflow-hidden rounded-xl transition-all duration-500 ${
+                      isActive 
+                        ? 'ring-4 ring-orange-500 shadow-2xl shadow-orange-500/50 w-32 h-24 md:w-40 md:h-28' 
+                        : 'ring-2 ring-white/30 hover:ring-orange-400 w-24 h-16 md:w-28 md:h-20 hover:scale-110'
+                    } ${isAnimating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                    data-testid={`thumbnail-${index}`}
+                  >
+                    <FormattedImage
+                      src={image.imageUrl}
+                      alt={image.altText || `Thumbnail ${index + 1}`}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-125"
+                    />
+                    <div className={`absolute inset-0 bg-gradient-to-t from-black/70 to-transparent transition-opacity duration-300 ${
+                      isActive ? 'opacity-30' : 'opacity-60 group-hover:opacity-40'
+                    }`}></div>
+                    
+                    {isActive && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-orange-500/20 backdrop-blur-sm">
+                        <div className="w-3 h-3 rounded-full bg-orange-500 animate-pulse shadow-lg shadow-orange-500/50"></div>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Bottom Navigation Bar */}
+        {/* Navigation Arrows - Side positioned */}
         {hasMultipleImages && (
-          <div className="absolute bottom-8 left-0 right-0 z-30 flex items-center justify-center gap-6 lg:gap-8">
+          <>
             <button
               onClick={prevImage}
               disabled={isAnimating}
-              className={`${
-                isAnimating ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:scale-110 hover:bg-orange-600'
-              } bg-white/10 backdrop-blur-md border-2 border-white/30 text-white p-3 rounded-full shadow-2xl transition-all duration-300`}
+              className={`absolute left-6 md:left-12 top-1/2 -translate-y-1/2 z-30 ${
+                isAnimating ? 'cursor-not-allowed opacity-20' : 'cursor-pointer hover:scale-125'
+              } bg-white/20 backdrop-blur-lg border border-white/40 text-white p-4 md:p-5 rounded-full shadow-2xl transition-all duration-300 hover:bg-orange-600/80`}
               aria-label="Previous image"
               data-testid="button-prev-image"
             >
-              <ChevronLeft className="w-6 h-6" strokeWidth={3} />
+              <ChevronLeft className="w-8 h-8" strokeWidth={2.5} />
             </button>
-            
-            <div className="flex space-x-3 bg-black/60 backdrop-blur-md px-6 py-3 rounded-full border border-white/20">
-              {validImages.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => {
-                    if (index === currentImageIndex || isAnimating) return;
-                    setIsAnimating(true);
-                    setTimeout(() => setCurrentImageIndex(index), 300);
-                    setTimeout(() => setIsAnimating(false), 1000);
-                  }}
-                  disabled={isAnimating}
-                  className={`transition-all duration-500 ${
-                    index === currentImageIndex 
-                      ? 'w-12 h-3 bg-orange-500' 
-                      : 'w-3 h-3 bg-white/40 hover:bg-white/80'
-                  } rounded-full ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-                  aria-label={`Go to image ${index + 1}`}
-                  data-testid={`button-dot-${index}`}
-                />
-              ))}
-            </div>
 
             <button
               onClick={nextImage}
               disabled={isAnimating}
-              className={`${
-                isAnimating ? 'cursor-not-allowed opacity-30' : 'cursor-pointer hover:scale-110 hover:bg-orange-600'
-              } bg-white/10 backdrop-blur-md border-2 border-white/30 text-white p-3 rounded-full shadow-2xl transition-all duration-300`}
+              className={`absolute right-6 md:right-12 top-1/2 -translate-y-1/2 z-30 ${
+                isAnimating ? 'cursor-not-allowed opacity-20' : 'cursor-pointer hover:scale-125'
+              } bg-white/20 backdrop-blur-lg border border-white/40 text-white p-4 md:p-5 rounded-full shadow-2xl transition-all duration-300 hover:bg-orange-600/80`}
               aria-label="Next image"
               data-testid="button-next-image"
             >
-              <ChevronRight className="w-6 h-6" strokeWidth={3} />
+              <ChevronRight className="w-8 h-8" strokeWidth={2.5} />
             </button>
+          </>
+        )}
+
+        {/* Progress indicator dots - Bottom */}
+        {hasMultipleImages && (
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 bg-black/40 backdrop-blur-lg px-6 py-3 rounded-full border border-white/20">
+            {validImages.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => {
+                  if (index === currentImageIndex || isAnimating) return;
+                  setIsAnimating(true);
+                  setTimeout(() => setCurrentImageIndex(index), 500);
+                  setTimeout(() => setIsAnimating(false), 2000);
+                }}
+                disabled={isAnimating}
+                className={`transition-all duration-700 ${
+                  index === currentImageIndex 
+                    ? 'w-10 h-3 bg-orange-500 shadow-lg shadow-orange-500/50' 
+                    : 'w-3 h-3 bg-white/50 hover:bg-white/90 hover:scale-125'
+                } rounded-full ${isAnimating ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                aria-label={`Go to image ${index + 1}`}
+                data-testid={`button-dot-${index}`}
+              />
+            ))}
           </div>
         )}
       </div>
+
+      {/* CSS Keyframes for Ken Burns effect */}
+      <style>{`
+        @keyframes kenBurns {
+          0% {
+            transform: ${currentAnimation.from};
+          }
+          100% {
+            transform: ${currentAnimation.to};
+          }
+        }
+        
+        @keyframes float {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          50% {
+            transform: translateY(-20px);
+          }
+        }
+      `}</style>
     </div>
   );
 }
