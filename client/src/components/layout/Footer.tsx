@@ -189,7 +189,7 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">Follow Us</h3>
             <div className="flex flex-col gap-3">
               <a 
-                href="https://facebook.com" 
+                href="https://facebook.com/poornaprajna.vidyapeethapratishthana" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-blue-600 transition-colors"
@@ -207,7 +207,7 @@ export default function Footer() {
                 <span className="text-sm">Instagram</span>
               </a>
               <a 
-                href="https://youtube.com" 
+                href="https://www.youtube.com/@ppvp_bangalore" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-red-600 transition-colors"
