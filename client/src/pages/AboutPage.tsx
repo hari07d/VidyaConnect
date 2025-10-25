@@ -57,7 +57,7 @@ export default function AboutPage() {
           </Card>
 
           {/* Origin */}
-          <Card className="border-orange-200">
+          <Card id="origin" className="border-orange-200 scroll-mt-20">
             <CardHeader>
               <CardTitle className="text-xl sm:text-2xl text-orange-800 flex items-center gap-2">
                 <Sparkles className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -80,7 +80,7 @@ export default function AboutPage() {
           </Card>
 
           {/* Guru Parampara */}
-          <Card className="border-orange-200">
+          <Card id="guru-parampara" className="border-orange-200 scroll-mt-20">
             <CardHeader>
               <CardTitle className="text-xl sm:text-2xl text-orange-800 flex items-center gap-2">
                 <UserCircle className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -118,7 +118,7 @@ export default function AboutPage() {
           </Card>
 
           {/* Samsthana Pratima */}
-          <Card className="border-orange-200">
+          <Card id="samsthana-pratima" className="border-orange-200 scroll-mt-20">
             <CardHeader>
               <CardTitle className="text-xl sm:text-2xl text-orange-800 flex items-center gap-2">
                 <Church className="h-5 w-5 sm:h-6 sm:w-6" />
