@@ -591,13 +591,23 @@ export default function HomePage() {
                   <CardContent className="p-6">
                     <div className="flex items-center space-x-4">
                       <MapPin className="h-6 w-6 text-orange-600" />
-                      <div>
+                      <div className="flex-1">
                         <h3 className="font-medium text-orange-800">
                           <TranslatedText textKey="location" />
                         </h3>
                         <p className="text-sm text-orange-600">
                           <TranslatedText textKey="templeAddress" defaultText="123 Temple Street, City, State" />
                         </p>
+                        <a 
+                          href="https://maps.app.goo.gl/EhxMf4NzApVih4Hp6?g_st=aw" 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 mt-2 text-xs text-orange-700 hover:text-orange-900 hover:underline font-medium"
+                          data-testid="link-home-location-map"
+                        >
+                          <MapPin className="h-3 w-3" />
+                          View on Google Maps
+                        </a>
                       </div>
                     </div>
                   </CardContent>
