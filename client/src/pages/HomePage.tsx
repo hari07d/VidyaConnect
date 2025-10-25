@@ -185,7 +185,7 @@ export default function HomePage() {
             </div>
           ) : heroImages && heroImages.length > 0 ? (
             // Use database images
-            <div className="rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
+            <div className="shadow-lg">
               <HeroSection
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
                 subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}

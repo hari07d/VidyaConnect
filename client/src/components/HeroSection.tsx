@@ -61,10 +61,15 @@ export default function HeroSection({
       });
       if (!response.ok) return [];
       const data = await response.json() as HeroTickerMessage[];
-      return data.filter(msg => msg.isActive).sort((a, b) => a.position - b.position);
+      console.log("Ticker messages raw data:", data);
+      const filtered = data.filter(msg => msg.isActive).sort((a, b) => a.position - b.position);
+      console.log("Ticker messages filtered:", filtered);
+      return filtered;
     },
     staleTime: 60000,
   });
+  
+  console.log("Ticker messages in component:", tickerMessages);
     // Filter and validate images
   const validImages = useMemo(() => {
     if (!heroImages || heroImages.length === 0) {
@@ -241,10 +246,10 @@ export default function HeroSection({
 
 
   return (
-    <div ref={heroRef} className="relative w-full bg-black overflow-hidden">
+    <div ref={heroRef} className="relative w-full bg-black">
       {/* Premium Full-Frame Cinematic Hero */}
       
-      <div className="relative w-full h-[70vh] md:h-[80vh] lg:h-[90vh]">
+      <div className="relative w-full h-[70vh] md:h-[80vh] lg:h-[90vh] rounded-t-lg sm:rounded-t-xl overflow-hidden">
         
         {/* Ultra-wide Background Image with Ken Burns Effect */}
         <div className="absolute inset-0 overflow-hidden">
@@ -412,7 +417,7 @@ export default function HeroSection({
 
       {/* Scrolling Ticker Messages */}
       {tickerMessages.length > 0 && (
-        <div className="relative overflow-hidden border-t border-orange-500/30" data-testid="ticker-container">
+        <div className="relative overflow-hidden border-t border-orange-500/30 rounded-b-lg sm:rounded-b-xl" data-testid="ticker-container">
           {tickerMessages.map((ticker, index) => (
             <div 
               key={ticker.id}
