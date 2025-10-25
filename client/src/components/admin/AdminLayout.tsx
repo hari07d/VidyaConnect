@@ -155,8 +155,66 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
 
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className="flex flex-col flex-1">
+    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[240px_1fr]">
+      <aside className="bg-muted/50 border-r hidden md:block p-6">
+        <div className="flex flex-col h-full">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Admin Dashboard</h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={startTour}
+                className="hover:bg-primary/10"
+              >
+                <HelpCircle className="h-5 w-5" />
+              </Button>
+            </div>
+            {username && (
+              <p className="text-sm text-muted-foreground">
+                Logged in as: {username}
+              </p>
+            )}
+            <nav className="space-y-2">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location === item.href;
+                return (
+                  <Link key={item.href} href={item.href}>
+                    <div
+                      data-tour={item.tourId}
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-accent cursor-pointer ${
+                        isActive ? "bg-accent" : ""
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      {item.label}
+                    </div>
+                  </Link>
+                );
+              })}
+              
+              {/* Seva Categories Header */}
+              <div className="pt-4 pb-2">
+                <h3 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Seva Categories
+                </h3>
+              </div>
+            </nav>
+          </div>
+          <div className="mt-auto">
+            <Button
+              variant="ghost"
+              className="w-full justify-start gap-2"
+              onClick={handleLogout}
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </aside>
+      <main className="flex flex-col">
         <div className="border-b p-4">
           <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
             <GlobalSearch />
