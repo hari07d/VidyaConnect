@@ -58,38 +58,38 @@ export default function Navbar() {
         <div className="flex items-center justify-between py-1.5 px-2 sm:py-3 sm:px-4 relative">
           <div className="flex items-center gap-1.5 sm:gap-4 lg:gap-6">
             <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
+              <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
               <div className="relative bg-white rounded-full p-0.5 w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20 lg:w-28 lg:h-28 flex items-center justify-center">
                 <img 
-                  src="/images/krishna.jpg"
-                  alt="Sri Krishna"
-                  className="w-full h-full object-cover rounded-full border-2 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
+                  src="/images/temple-logo.jpeg"
+                  alt="Temple Logo"
+                  className="w-full h-full object-cover rounded-full border-2 border-orange-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
               </div>
             </div>
-            <div className="bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-1.5 py-1 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-blue-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-[140px] sm:max-w-sm lg:max-w-none">
+            <div className="bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-1.5 py-1 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-orange-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-[140px] sm:max-w-sm lg:max-w-none">
               <span 
-                className="block text-[10px] sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 transition-all duration-500 leading-tight truncate" 
+                className="block text-[10px] sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-red-600 to-pink-600 transition-all duration-500 leading-tight truncate" 
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
                   fontWeight: '900'
                 }}
               >
-                <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
+                <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
               </span>
               <div className="flex items-center gap-0.5 sm:gap-2 lg:gap-3 mt-0.5 sm:mt-1">
                 <SunAnimation />
                 <span 
-                  className="text-[9px] sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-blue-600 leading-tight truncate" 
+                  className="text-[9px] sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600 leading-tight truncate" 
                   style={{ 
                     fontFamily: 'Noto Sans Devanagari, sans-serif', 
                     letterSpacing: '0.02em',
                     fontWeight: '700'
                   }}
                 >
-                  <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
+                  <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
                 </span>
               </div>
             </div>
@@ -131,35 +131,35 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-4 lg:gap-6">
-            <div className="flex flex-col items-end bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-1.5 py-1 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-orange-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-[120px] sm:max-w-xs lg:max-w-none">
+            <div className="flex flex-col items-end bg-white/95 backdrop-blur-md rounded-lg sm:rounded-xl px-1.5 py-1 sm:px-4 sm:py-3 lg:px-6 lg:py-4 border border-blue-200 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-1 max-w-[120px] sm:max-w-xs lg:max-w-none">
               <span 
-                className="block text-[10px] sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-l from-orange-600 via-red-600 to-pink-600 transition-all duration-500 leading-tight truncate"
+                className="block text-[10px] sm:text-sm md:text-lg lg:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-l from-blue-600 via-indigo-600 to-purple-600 transition-all duration-500 leading-tight truncate"
                 style={{ 
                   fontFamily: 'Cinzel, serif', 
                   letterSpacing: '0.05em',
                   fontWeight: '900'
                 }}
               >
-                <TranslatedText textKey="templeMainName" defaultText="Sri Pejawara Adhokshaja Matha" />
+                <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
-                className="text-[9px] sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-l from-amber-600 to-orange-600 mt-0.5 sm:mt-1 leading-tight truncate"
+                className="text-[9px] sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-l from-indigo-600 to-blue-600 mt-0.5 sm:mt-1 leading-tight truncate"
                 style={{ 
                   fontFamily: 'Noto Sans Devanagari, sans-serif', 
                   letterSpacing: '0.02em',
                   fontWeight: '700'
                 }}
               >
-                <TranslatedText textKey="templeMainNameSanskrit" defaultText="श्री पेजावर अधोक्षज मठः" />
+                <TranslatedText textKey="vidyapeethNameSanskrit" defaultText="पूर्णप्रज्ञ विद्यापीठम्" />
               </span>
             </div>
             <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-500 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
               <div className="relative bg-white rounded-full p-0.5 w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20 lg:w-28 lg:h-28 flex items-center justify-center">
                 <img 
-                  src="/images/temple-logo.jpeg"
-                  alt="Temple Logo"
-                  className="w-full h-full object-cover rounded-full border-2 border-orange-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
+                  src="/images/krishna.jpg"
+                  alt="Sri Krishna"
+                  className="w-full h-full object-cover rounded-full border-2 border-blue-300 transition-all duration-500 group-hover:scale-110 shadow-2xl"
                   style={{ filter: 'brightness(1.1) contrast(1.1) saturate(1.2)' }}
                 />
               </div>
