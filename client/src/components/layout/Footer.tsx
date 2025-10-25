@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { MapPin, Church, BookOpen, Flame, Sun, FileText, Crown, Info, ExternalLink } from "lucide-react";
+import { MapPin, Church, BookOpen, Flame, Sun, FileText, Crown, Info, ExternalLink, Clock, Bell } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -133,7 +133,7 @@ export default function Footer() {
       {/* Traditional Footer */}
       <div className="bg-muted/50 py-8">
         <div className="container">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
             <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2">
@@ -144,12 +144,34 @@ export default function Footer() {
             </ul>
           </div>
           <div>
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Clock className="h-5 w-5" />
+              Temple Timings
+            </h3>
+            <div className="space-y-2 text-sm">
+              <p>Morning: 6:00 AM - 12:00 PM</p>
+              <p>Evening: 4:00 PM - 8:00 PM</p>
+              <p className="text-muted-foreground mt-3">All days of the week</p>
+            </div>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Bell className="h-5 w-5" />
+              Latest Updates
+            </h3>
+            <div className="space-y-2 text-sm">
+              <p>Check our calendar for upcoming festivals and special events</p>
+              <Link href="/activities" className="text-primary hover:underline block mt-2">
+                View All Activities →
+              </Link>
+            </div>
+          </div>
+          <div>
             <h3 className="text-lg font-semibold mb-4">Contact Info</h3>
-            <address className="not-italic">
+            <address className="not-italic text-sm space-y-1">
               <p>Poornaprajna Vidyapeetha</p>
               <p>Dr.Sri Vishwesha Theertha Swamiji Road</p>
-              <p>Vidyapeetha Circle</p>
-              <p>Katriguppa</p>
+              <p>Vidyapeetha Circle, Katriguppa</p>
               <p>Bangalore-560070</p>
             </address>
             <a 
@@ -161,10 +183,6 @@ export default function Footer() {
               <MapPin className="h-4 w-4" />
               View on Google Maps
             </a>
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Connect With Us</h3>
-            <p>Follow us on social media for updates and events.</p>
           </div>
         </div>
         <Separator className="my-8" />
