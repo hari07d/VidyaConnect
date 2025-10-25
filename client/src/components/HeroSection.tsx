@@ -400,53 +400,43 @@ export default function HeroSection({
         )}
       </div>
 
-      {/* Scrolling Ticker Messages - Enhanced Visibility */}
+      {/* Single Continuous Scrolling Ticker */}
       {tickerMessages.length > 0 && (
         <div className="relative w-full overflow-hidden rounded-b-lg sm:rounded-b-xl shadow-2xl" data-testid="ticker-container">
-          {tickerMessages.map((ticker, index) => (
+          <div 
+            className={`relative ${tickerMessages[0].backgroundColor} ${tickerMessages[0].textColor} py-4 md:py-5 overflow-hidden whitespace-nowrap shadow-inner`}
+            data-testid="ticker-main"
+            style={{ minHeight: '56px' }}
+          >
+            {/* Top gradient border */}
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-yellow-400/70 to-transparent"></div>
+            
+            {/* Scrolling content with all messages */}
             <div 
-              key={ticker.id}
-              className={`relative ${ticker.backgroundColor} ${ticker.textColor} py-4 md:py-5 overflow-hidden whitespace-nowrap shadow-inner`}
-              data-testid={`ticker-${ticker.id}`}
-              style={{ minHeight: '56px' }}
+              className={`inline-block animate-scroll-ticker ticker-speed-${tickerMessages[0].speed || 50}`}
             >
-              {/* Top gradient border */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-yellow-400/70 to-transparent"></div>
-              
-              {/* Scrolling content with better visibility */}
-              <div 
-                className={`inline-block animate-scroll-ticker ticker-speed-${ticker.speed || 50}`}
-              >
-                <span className="inline-block px-16 font-extrabold text-lg md:text-2xl tracking-wider" style={{ 
-                  textShadow: '0 2px 8px rgba(0,0,0,0.6), 0 0 20px rgba(255,215,0,0.3)',
-                  letterSpacing: '0.05em'
-                }}>
-                  ✦ {ticker.message}
+              {/* Repeat the entire sequence of messages multiple times for continuous scroll */}
+              {[1, 2, 3, 4].map((repetition) => (
+                <span key={repetition}>
+                  {tickerMessages.map((ticker, index) => (
+                    <span 
+                      key={`${repetition}-${ticker.id}`}
+                      className="inline-block px-16 font-extrabold text-lg md:text-2xl tracking-wider" 
+                      style={{ 
+                        textShadow: '0 2px 8px rgba(0,0,0,0.6), 0 0 20px rgba(255,215,0,0.3)',
+                        letterSpacing: '0.05em'
+                      }}
+                    >
+                      ✦ {ticker.message}
+                    </span>
+                  ))}
                 </span>
-                <span className="inline-block px-16 font-extrabold text-lg md:text-2xl tracking-wider" style={{ 
-                  textShadow: '0 2px 8px rgba(0,0,0,0.6), 0 0 20px rgba(255,215,0,0.3)',
-                  letterSpacing: '0.05em'
-                }}>
-                  ✦ {ticker.message}
-                </span>
-                <span className="inline-block px-16 font-extrabold text-lg md:text-2xl tracking-wider" style={{ 
-                  textShadow: '0 2px 8px rgba(0,0,0,0.6), 0 0 20px rgba(255,215,0,0.3)',
-                  letterSpacing: '0.05em'
-                }}>
-                  ✦ {ticker.message}
-                </span>
-                <span className="inline-block px-16 font-extrabold text-lg md:text-2xl tracking-wider" style={{ 
-                  textShadow: '0 2px 8px rgba(0,0,0,0.6), 0 0 20px rgba(255,215,0,0.3)',
-                  letterSpacing: '0.05em'
-                }}>
-                  ✦ {ticker.message}
-                </span>
-              </div>
-              
-              {/* Bottom gradient border */}
-              <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-yellow-400/70 to-transparent"></div>
+              ))}
             </div>
-          ))}
+            
+            {/* Bottom gradient border */}
+            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-yellow-400/70 to-transparent"></div>
+          </div>
         </div>
       )}
       
