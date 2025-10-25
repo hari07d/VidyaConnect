@@ -128,9 +128,10 @@ export default function ContactPage() {
               <h3 className="font-semibold mb-2">Address</h3>
               <address className="not-italic text-muted-foreground">
                 Poornaprajna Vidyapeetha<br />
-                123 Temple Street<br />
-                Bangalore, Karnataka<br />
-                India
+                Dr.Sri Vishwesha Theertha Swamiji Road<br />
+                Vidyapeetha Circle<br />
+                Katriguppa<br />
+                Bangalore-560070
               </address>
             </div>
             <div>
