@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, FileText, Heart, Users, BookOpen, Building2, Sparkles, UserCircle, Church } from "lucide-react";
+import { Download, FileText, Heart, Users, BookOpen, Building2 } from "lucide-react";
 import TranslatedText from "@/components/TranslatedText";
 
 export default function AboutPage() {
@@ -52,96 +52,6 @@ export default function AboutPage() {
                 Today, Purnaprajna Vidyapeetha stands as a testament to this vision, having trained 
                 scholars who have become Ascetics, Vice Chancellors, Philosophical and Spiritual Guides, 
                 Astrologers, Teachers, and Yajniks guiding society.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Origin */}
-          <Card id="origin" className="border-orange-200 scroll-mt-20">
-            <CardHeader>
-              <CardTitle className="text-xl sm:text-2xl text-orange-800 flex items-center gap-2">
-                <Sparkles className="h-5 w-5 sm:h-6 sm:w-6" />
-                <TranslatedText textKey="origin" defaultText="Origin" />
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 sm:space-y-4 text-sm sm:text-base">
-              <p className="text-gray-700">
-                Poornaprajna Vidyapeetha traces its origins to the sacred vision of preserving and propagating 
-                the ancient Vedic knowledge system. Founded in 1956 by His Holiness Padma Vibhushan Sri Vishwesha 
-                Teertha Swamiji, the institution was established at a time when traditional Indian education systems 
-                were facing decline in the post-independence era.
-              </p>
-              <p className="text-gray-700">
-                The foundation of this Vidyapeetha was laid with the divine blessings of the Dvaita philosophy 
-                propagated by Sri Madhvacharya. It stands as a beacon of traditional learning, combining spiritual 
-                wisdom with modern educational methodologies to serve the society while preserving our ancient heritage.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Guru Parampara */}
-          <Card id="guru-parampara" className="border-orange-200 scroll-mt-20">
-            <CardHeader>
-              <CardTitle className="text-xl sm:text-2xl text-orange-800 flex items-center gap-2">
-                <UserCircle className="h-5 w-5 sm:h-6 sm:w-6" />
-                <TranslatedText textKey="guruParampara" defaultText="Guru Parampara" />
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 sm:space-y-4 text-sm sm:text-base">
-              <p className="text-gray-700">
-                The sacred lineage of spiritual masters (Guru Parampara) is the foundation of our institution. 
-                This unbroken chain of knowledge transmission begins from Lord Sri Krishna through Brahma, 
-                Vayudeva, and continues through Sri Madhvacharya, the founder of Dvaita philosophy.
-              </p>
-              <div className="bg-orange-50 p-4 rounded-lg border border-orange-200">
-                <h3 className="font-semibold text-orange-700 mb-3">The Sacred Lineage:</h3>
-                <ul className="space-y-2 text-gray-700">
-                  <li className="flex items-start gap-2">
-                    <span className="text-orange-600 font-bold">•</span>
-                    <span>Sri Madhvacharya (1238-1317) - Founder of Dvaita Vedanta</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-orange-600 font-bold">•</span>
-                    <span>The lineage continues through the Pejawara Matha tradition</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-orange-600 font-bold">•</span>
-                    <span>His Holiness Sri Vishwesha Teertha Swamiji - Current Pontiff and Founder of Vidyapeetha</span>
-                  </li>
-                </ul>
-              </div>
-              <p className="text-gray-700">
-                This unbroken spiritual lineage ensures the authentic transmission of Vedic wisdom and maintains 
-                the purity of philosophical teachings that guide our institution's educational approach.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Samsthana Pratima */}
-          <Card id="samsthana-pratima" className="border-orange-200 scroll-mt-20">
-            <CardHeader>
-              <CardTitle className="text-xl sm:text-2xl text-orange-800 flex items-center gap-2">
-                <Church className="h-5 w-5 sm:h-6 sm:w-6" />
-                <TranslatedText textKey="samsthanaPratima" defaultText="Samsthana Pratima" />
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 sm:space-y-4 text-sm sm:text-base">
-              <p className="text-gray-700">
-                The Samsthana Pratima (presiding deity) holds a sacred place in our institution, serving as 
-                the spiritual cornerstone of all activities conducted at Poornaprajna Vidyapeetha. The divine 
-                presence guides and blesses all students, teachers, and devotees who seek knowledge and spiritual growth.
-              </p>
-              <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-4 rounded-lg border border-orange-200">
-                <h3 className="font-semibold text-orange-700 mb-2">Sacred Deities:</h3>
-                <p className="text-gray-700">
-                  The institution is blessed with the divine presence of Lord Sri Krishna and other sacred deities 
-                  worshipped according to the Dvaita tradition. Daily pujas and rituals are performed to invoke 
-                  divine blessings for the welfare of students and the propagation of Vedic knowledge.
-                </p>
-              </div>
-              <p className="text-gray-700">
-                The Samsthana Pratima represents not just a physical deity, but the embodiment of the institution's 
-                spiritual mission - to enlighten minds while nurturing souls through the eternal wisdom of our scriptures.
               </p>
             </CardContent>
           </Card>
