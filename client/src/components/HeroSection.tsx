@@ -417,26 +417,36 @@ export default function HeroSection({
 
       {/* Scrolling Ticker Messages */}
       {tickerMessages.length > 0 && (
-        <div className="relative overflow-hidden border-t border-orange-500/30 rounded-b-lg sm:rounded-b-xl" data-testid="ticker-container">
+        <div className="relative overflow-hidden rounded-b-lg sm:rounded-b-xl" data-testid="ticker-container">
           {tickerMessages.map((ticker, index) => (
             <div 
               key={ticker.id}
-              className={`${ticker.backgroundColor} ${ticker.textColor} py-2 overflow-hidden whitespace-nowrap`}
+              className={`relative ${ticker.backgroundColor} ${ticker.textColor} py-3 md:py-4 overflow-hidden whitespace-nowrap`}
               data-testid={`ticker-${ticker.id}`}
             >
+              {/* Decorative border with gradient */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-400/50 to-transparent"></div>
+              
+              {/* Animated content */}
               <div 
                 className={`inline-block animate-scroll-ticker ticker-speed-${ticker.speed || 50}`}
               >
-                <span className="inline-block px-8 font-semibold text-sm md:text-base">
-                  {ticker.message}
+                <span className="inline-block px-12 font-bold text-base md:text-lg tracking-wide" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
+                  ✦ {ticker.message}
                 </span>
-                <span className="inline-block px-8 font-semibold text-sm md:text-base">
-                  {ticker.message}
+                <span className="inline-block px-12 font-bold text-base md:text-lg tracking-wide" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
+                  ✦ {ticker.message}
                 </span>
-                <span className="inline-block px-8 font-semibold text-sm md:text-base">
-                  {ticker.message}
+                <span className="inline-block px-12 font-bold text-base md:text-lg tracking-wide" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
+                  ✦ {ticker.message}
+                </span>
+                <span className="inline-block px-12 font-bold text-base md:text-lg tracking-wide" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
+                  ✦ {ticker.message}
                 </span>
               </div>
+              
+              {/* Subtle bottom glow effect */}
+              <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-yellow-400/30 to-transparent"></div>
             </div>
           ))}
         </div>
