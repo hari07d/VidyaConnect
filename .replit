@@ -35,6 +35,10 @@ localPort = 37021
 externalPort = 3003
 
 [[ports]]
+localPort = 37217
+externalPort = 8000
+
+[[ports]]
 localPort = 38845
 externalPort = 3002
 
@@ -45,6 +49,10 @@ externalPort = 5000
 [[ports]]
 localPort = 45485
 externalPort = 4200
+
+[[ports]]
+localPort = 46727
+externalPort = 6800
 
 [workflows]
 runButton = "Dev Server"
