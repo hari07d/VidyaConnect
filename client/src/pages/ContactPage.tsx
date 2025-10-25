@@ -147,7 +147,7 @@ export default function ContactPage() {
             </div>
             <div>
               <h3 className="font-semibold mb-2">Phone</h3>
-              <p className="text-muted-foreground">+91 1234567890</p>
+              <p className="text-muted-foreground">+91 7892380257</p>
             </div>
             <div>
               <h3 className="font-semibold mb-2">Email</h3>

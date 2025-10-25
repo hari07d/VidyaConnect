@@ -657,9 +657,7 @@ export default function HomePage() {
                       <h3 className="font-medium text-orange-800">
                         <TranslatedText textKey="phone" />
                       </h3>
-                      <p className="text-sm text-orange-600">
-                        <TranslatedText textKey="phoneNumber" defaultText="+1 (555) 123-4567" />
-                      </p>
+                      <p className="text-sm text-orange-600">+91 7892380257</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-4">
