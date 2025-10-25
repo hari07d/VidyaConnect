@@ -19,9 +19,10 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4">Contact Info</h3>
             <address className="not-italic">
               <p>Poornaprajna Vidyapeetha</p>
-              <p>123 Temple Street</p>
-              <p>Bangalore, Karnataka</p>
-              <p>India</p>
+              <p>Dr.Sri Vishwesha Theertha Swamiji Road</p>
+              <p>Vidyapeetha Circle</p>
+              <p>Katriguppa</p>
+              <p>Bangalore-560070</p>
             </address>
           </div>
           <div>
