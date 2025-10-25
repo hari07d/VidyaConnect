@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { MapPin, Church, BookOpen, Flame, Sun, FileText, Crown, Info, ExternalLink, Clock, Bell } from "lucide-react";
+import { SiFacebook, SiInstagram, SiYoutube, SiTwitter } from "react-icons/si";
 
 export default function Footer() {
   return (
@@ -133,7 +134,7 @@ export default function Footer() {
       {/* Traditional Footer */}
       <div className="bg-muted/50 py-8">
         <div className="container px-6 md:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-8">
           <div className="pl-4 md:pl-6">
             <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2">
@@ -183,6 +184,47 @@ export default function Footer() {
               <MapPin className="h-4 w-4" />
               View on Google Maps
             </a>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold mb-4">Follow Us</h3>
+            <div className="flex flex-col gap-3">
+              <a 
+                href="https://facebook.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-blue-600 transition-colors"
+              >
+                <SiFacebook className="h-5 w-5" />
+                <span className="text-sm">Facebook</span>
+              </a>
+              <a 
+                href="https://instagram.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-pink-600 transition-colors"
+              >
+                <SiInstagram className="h-5 w-5" />
+                <span className="text-sm">Instagram</span>
+              </a>
+              <a 
+                href="https://youtube.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-red-600 transition-colors"
+              >
+                <SiYoutube className="h-5 w-5" />
+                <span className="text-sm">YouTube</span>
+              </a>
+              <a 
+                href="https://twitter.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-blue-400 transition-colors"
+              >
+                <SiTwitter className="h-5 w-5" />
+                <span className="text-sm">Twitter</span>
+              </a>
+            </div>
           </div>
         </div>
         <Separator className="my-8" />
