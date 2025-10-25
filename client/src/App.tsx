@@ -8,6 +8,9 @@ import Footer from "@/components/layout/Footer";
 import { SkipToContent } from "@/components/SkipToContent";
 import HomePage from "@/pages/HomePage";
 import AboutPage from "@/pages/AboutPage";
+import OriginPage from "@/pages/OriginPage";
+import GuruParamparaPage from "@/pages/GuruParamparaPage";
+import SamsthanaPratimaPage from "@/pages/SamsthanaPratimaPage";
 import TemplePage from "@/pages/TemplePage";
 import EducationPage from "@/pages/EducationPage";
 import SocialActivitiesPage from "@/pages/SocialActivitiesPage";
@@ -332,6 +335,9 @@ function Router() {
                 <Switch>
                   <Route path="/" component={HomePage} />
                   <Route path="/about" component={AboutPage} />
+                  <Route path="/origin" component={OriginPage} />
+                  <Route path="/guru-parampara" component={GuruParamparaPage} />
+                  <Route path="/samsthana-pratima" component={SamsthanaPratimaPage} />
                   <Route path="/social-service" component={AboutPage} />
                   <Route path="/temple" component={TemplePage} />
                   <Route path="/education" component={EducationPage} />
