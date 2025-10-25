@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MapPin } from "lucide-react";
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -133,6 +134,16 @@ export default function ContactPage() {
                 Katriguppa<br />
                 Bangalore-560070
               </address>
+              <a 
+                href="https://share.google/Nj0vLXgQyxVdJXaJI" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 mt-3 text-primary hover:underline"
+                data-testid="link-google-maps"
+              >
+                <MapPin className="h-4 w-4" />
+                View on Google Maps
+              </a>
             </div>
             <div>
               <h3 className="font-semibold mb-2">Phone</h3>

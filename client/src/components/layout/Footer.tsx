@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Separator } from "@/components/ui/separator";
+import { MapPin } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -24,6 +25,15 @@ export default function Footer() {
               <p>Katriguppa</p>
               <p>Bangalore-560070</p>
             </address>
+            <a 
+              href="https://share.google/Nj0vLXgQyxVdJXaJI" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 mt-3 text-sm text-primary hover:underline"
+            >
+              <MapPin className="h-4 w-4" />
+              View on Google Maps
+            </a>
           </div>
           <div>
             <h3 className="text-lg font-semibold mb-4">Connect With Us</h3>
