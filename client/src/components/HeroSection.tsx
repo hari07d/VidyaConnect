@@ -249,7 +249,7 @@ export default function HeroSection({
     <div ref={heroRef} className="relative w-full">
       {/* Premium Full-Frame Cinematic Hero */}
       
-      <div className="relative w-full h-[60vh] rounded-t-lg sm:rounded-t-xl overflow-hidden">
+      <div className="relative w-full h-[60vh] overflow-hidden">
         
         {/* Ultra-wide Background Image with Ken Burns Effect */}
         <div className="absolute inset-0 overflow-hidden">
@@ -402,7 +402,7 @@ export default function HeroSection({
 
       {/* Scrolling Ticker Messages - Enhanced Visibility */}
       {tickerMessages.length > 0 && (
-        <div className="relative w-full overflow-hidden rounded-b-lg sm:rounded-b-xl shadow-2xl" data-testid="ticker-container">
+        <div className="relative w-full overflow-hidden shadow-2xl" data-testid="ticker-container">
           {tickerMessages.map((ticker, index) => (
             <div 
               key={ticker.id}
