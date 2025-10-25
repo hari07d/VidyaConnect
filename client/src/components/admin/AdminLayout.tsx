@@ -159,6 +159,22 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       <aside className="bg-muted/50 border-r hidden md:block p-6">
         <div className="flex flex-col h-full">
           <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Admin Dashboard</h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={startTour}
+                className="hover:bg-primary/10"
+              >
+                <HelpCircle className="h-5 w-5" />
+              </Button>
+            </div>
+            {username && (
+              <p className="text-sm text-muted-foreground">
+                Logged in as: {username}
+              </p>
+            )}
             <nav className="space-y-2">
               {navItems.map((item) => {
                 const Icon = item.icon;
