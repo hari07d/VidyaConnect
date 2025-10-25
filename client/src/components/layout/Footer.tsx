@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { MapPin, Church, BookOpen, Flame, Sun, FileText, Crown, Info, ExternalLink, Clock, Bell } from "lucide-react";
-import { SiFacebook, SiInstagram, SiYoutube, SiTwitter } from "react-icons/si";
+import { SiFacebook, SiInstagram, SiYoutube, SiX } from "react-icons/si";
 
 export default function Footer() {
   return (
@@ -221,8 +221,8 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-blue-400 transition-colors"
               >
-                <SiTwitter className="h-5 w-5" />
-                <span className="text-sm">Twitter</span>
+                <SiX className="h-5 w-5" />
+                <span className="text-sm">X (Twitter)</span>
               </a>
             </div>
           </div>
