@@ -190,7 +190,6 @@ export default function HomePage() {
                 title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
                 subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
                 images={heroImages}
-                height="sm"
                 showButton={false}
               />
             </div>
