@@ -174,26 +174,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Hero Image Section - Full Width */}
-      <section className="bg-[#FFF8E7]">
-        {heroLoading ? (
-          <div className="animate-pulse relative overflow-hidden bg-gray-300 h-[60vh]">
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-orange-600 text-sm sm:text-base">Loading hero images...</div>
+      {/* Hero Image Section */}
+      <section className="bg-[#FFF8E7] py-3 sm:py-6 px-3 sm:px-4">
+        <div className="hero-container max-w-[1400px] mx-auto">
+          {heroLoading ? (
+            <div className="animate-pulse relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg bg-gray-300 h-[250px] sm:h-[450px]">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-orange-600 text-sm sm:text-base">Loading hero images...</div>
+              </div>
             </div>
-          </div>
-        ) : heroImages && heroImages.length > 0 ? (
-          // Use database images
-          <HeroSection
-            title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
-            subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
-            images={heroImages}
-            showButton={false}
-          />
-        ) : (
-          // Show placeholder when no images are available
-          <div className="relative overflow-hidden bg-gradient-to-r from-orange-100 to-orange-50 p-4 sm:p-8 text-center h-[60vh] flex items-center justify-center">
-            <div>
+          ) : heroImages && heroImages.length > 0 ? (
+            // Use database images
+            <div className="shadow-lg">
+              <HeroSection
+                title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
+                subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
+                images={heroImages}
+                showButton={false}
+              />
+            </div>
+          ) : (
+            // Show placeholder when no images are available
+            <div className="relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg bg-gradient-to-r from-orange-100 to-orange-50 p-4 sm:p-8 text-center">
               <h2 className="text-xl sm:text-3xl font-bold mb-3 sm:mb-4 text-orange-800">
                 <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </h2>
@@ -201,8 +203,8 @@ export default function HomePage() {
                 <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
               </p>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
       {/* Quick Links Grid */}
