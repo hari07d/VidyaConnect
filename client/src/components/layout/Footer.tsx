@@ -26,7 +26,7 @@ export default function Footer() {
               <p>Bangalore-560070</p>
             </address>
             <a 
-              href="https://share.google/Nj0vLXgQyxVdJXaJI" 
+              href="https://maps.app.goo.gl/EhxMf4NzApVih4Hp6?g_st=aw" 
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 mt-3 text-sm text-primary hover:underline"
