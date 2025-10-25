@@ -487,15 +487,25 @@ export default function HeroSection({
           display: inline-block;
         }
         
+        .ticker-speed-5 { animation-duration: 200s; }
         .ticker-speed-10 { animation-duration: 100s; }
+        .ticker-speed-15 { animation-duration: 67s; }
         .ticker-speed-20 { animation-duration: 50s; }
+        .ticker-speed-25 { animation-duration: 40s; }
         .ticker-speed-30 { animation-duration: 33s; }
+        .ticker-speed-35 { animation-duration: 29s; }
         .ticker-speed-40 { animation-duration: 25s; }
+        .ticker-speed-45 { animation-duration: 22s; }
         .ticker-speed-50 { animation-duration: 20s; }
+        .ticker-speed-55 { animation-duration: 18s; }
         .ticker-speed-60 { animation-duration: 16s; }
+        .ticker-speed-65 { animation-duration: 15s; }
         .ticker-speed-70 { animation-duration: 14s; }
+        .ticker-speed-75 { animation-duration: 13s; }
         .ticker-speed-80 { animation-duration: 12s; }
+        .ticker-speed-85 { animation-duration: 12s; }
         .ticker-speed-90 { animation-duration: 11s; }
+        .ticker-speed-95 { animation-duration: 11s; }
         .ticker-speed-100 { animation-duration: 10s; }
         .ticker-speed-150 { animation-duration: 7s; }
         .ticker-speed-200 { animation-duration: 5s; }
