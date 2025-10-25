@@ -249,7 +249,7 @@ export default function HeroSection({
     <div ref={heroRef} className="relative w-full">
       {/* Premium Full-Frame Cinematic Hero */}
       
-      <div className="relative w-full h-[60vh] rounded-t-lg sm:rounded-t-xl overflow-hidden">
+      <div className="relative w-full h-[85vh] rounded-t-lg sm:rounded-t-xl overflow-hidden">
         
         {/* Ultra-wide Background Image with Ken Burns Effect */}
         <div className="absolute inset-0 overflow-hidden">
