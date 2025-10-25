@@ -44,6 +44,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Schedule, Program, Activity, HeroImage } from "@shared/schema";
 
 // Helper function to get translated value with proper fallback
@@ -680,6 +681,193 @@ export default function HomePage() {
               </Card>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Quick Links Section */}
+      <section className="py-12 px-4 bg-gradient-to-br from-orange-50 to-amber-50">
+        <div className="container max-w-[1400px] mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-orange-800 mb-2">Quick Links</h2>
+            <p className="text-orange-600">Explore our temple services and resources</p>
+          </div>
+
+          <Tabs defaultValue="about" className="w-full">
+            <TabsList className="grid w-full grid-cols-4 mb-8 bg-white border border-orange-200">
+              <TabsTrigger 
+                value="about" 
+                className="data-[state=active]:bg-orange-500 data-[state=active]:text-white"
+                data-testid="tab-about"
+              >
+                <Info className="h-4 w-4 mr-2" />
+                About & Info
+              </TabsTrigger>
+              <TabsTrigger 
+                value="services" 
+                className="data-[state=active]:bg-orange-500 data-[state=active]:text-white"
+                data-testid="tab-services"
+              >
+                <Heart className="h-4 w-4 mr-2" />
+                Services
+              </TabsTrigger>
+              <TabsTrigger 
+                value="programs" 
+                className="data-[state=active]:bg-orange-500 data-[state=active]:text-white"
+                data-testid="tab-programs"
+              >
+                <BookOpen className="h-4 w-4 mr-2" />
+                Programs
+              </TabsTrigger>
+              <TabsTrigger 
+                value="resources" 
+                className="data-[state=active]:bg-orange-500 data-[state=active]:text-white"
+                data-testid="tab-resources"
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Resources
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="about" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <Building2 className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">About Temple</h3>
+                    <p className="text-sm text-gray-600 mb-4">Learn about our heritage and history</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/about">Learn More</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <MapPin className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Visit Us</h3>
+                    <p className="text-sm text-gray-600 mb-4">Find directions and timings</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/contact">Get Directions</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <Phone className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Contact</h3>
+                    <p className="text-sm text-gray-600 mb-4">Get in touch with us</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/contact">Contact Us</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="services" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <SevaIcon className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Seva Booking</h3>
+                    <p className="text-sm text-gray-600 mb-4">Book temple sevas and pujas</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/seva-booking">Book Now</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <DonationIcon className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Donations</h3>
+                    <p className="text-sm text-gray-600 mb-4">Contribute to temple activities</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/donations">Donate Now</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <Church className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Live Stream</h3>
+                    <p className="text-sm text-gray-600 mb-4">Watch live temple darshan</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/live-stream">Watch Live</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="programs" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <BookOpen className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Education</h3>
+                    <p className="text-sm text-gray-600 mb-4">Vedic studies and learning programs</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/education">Explore Programs</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <Users className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Social Activities</h3>
+                    <p className="text-sm text-gray-600 mb-4">Community service and events</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/social-activities">View Activities</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <CalendarDays className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Events Calendar</h3>
+                    <p className="text-sm text-gray-600 mb-4">Upcoming festivals and celebrations</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/temple">View Calendar</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="resources" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <FileText className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Downloads</h3>
+                    <p className="text-sm text-gray-600 mb-4">Brochures and information sheets</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/about">View Downloads</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <Bell className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-800 mb-2">Notifications</h3>
+                    <p className="text-sm text-gray-600 mb-4">Stay updated with announcements</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/notifications">View Updates</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+                <Card className="border-orange-200 hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <Heart className="h-8 w-8 text-orange-600 mb-3" />
+                    <h3 className="font-semibold text-orange-808 mb-2">Devotee Portal</h3>
+                    <p className="text-sm text-gray-600 mb-4">Register and manage your profile</p>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/devotee-registration">Register Now</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </section>
     </div>
