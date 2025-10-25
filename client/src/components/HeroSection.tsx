@@ -400,21 +400,6 @@ export default function HeroSection({
         )}
       </div>
 
-      {/* Enhanced info bar with cinematic glow */}
-      {currentImage?.title && (
-        <div className="relative bg-gradient-to-r from-orange-900/30 via-orange-900/20 to-transparent px-8 md:px-16 lg:px-24 py-5 border-t border-orange-500/30 backdrop-blur-sm">
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/20"></div>
-          <p className="relative text-orange-400 font-semibold text-sm uppercase tracking-[0.2em] drop-shadow-lg">
-            <span className="inline-block animate-pulse-glow">{currentImage.title}</span>
-            {currentImage.description && (
-              <span className="text-white/70 font-normal ml-4 normal-case tracking-normal text-xs md:text-sm">
-                {currentImage.description}
-              </span>
-            )}
-          </p>
-        </div>
-      )}
-
       {/* Scrolling Ticker Messages - Enhanced Visibility */}
       {tickerMessages.length > 0 && (
         <div className="relative w-full overflow-hidden rounded-b-lg sm:rounded-b-xl shadow-2xl" data-testid="ticker-container">
