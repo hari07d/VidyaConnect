@@ -32,8 +32,16 @@ export default function Footer() {
                 <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Info">
                   <Info className="h-4 w-4" />
                 </Button>
-                <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Download">
-                  <ExternalLink className="h-4 w-4" />
+                <Button 
+                  size="sm" 
+                  variant="secondary" 
+                  className="rounded-full w-8 h-8 p-0" 
+                  title="Download"
+                  asChild
+                >
+                  <a href="https://poornaprajnavidyapeetha.org/" target="_blank" rel="noopener noreferrer" data-testid="link-poornaprajna-app">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
                 </Button>
               </div>
             </div>
