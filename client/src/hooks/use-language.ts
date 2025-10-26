@@ -35,7 +35,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     // Temple Names in Navbar
     templeMainName: 'Sri Pejawara Adhokshaja Matha',
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
-    vidyapeethName: 'Poornaprajna Pathashala',
+    vidyapeethName: 'Poornaprajna Vidyapeetha',
     vidyapeethNameSanskrit: 'पूर्णप्रज्ञ पाठशाला',
     vidyapeethTagline: 'A center of excellence in Vedic education and spiritual guidance',
     
