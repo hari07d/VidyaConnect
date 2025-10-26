@@ -7,7 +7,7 @@ import { SiFacebook, SiInstagram, SiYoutube, SiX } from "react-icons/si";
 export default function Footer() {
   return (
     <footer>
-      {/* Poornaprajna Vidyapeetha Apps Section */}
+      {/* Poornaprajna Pathashala Apps Section */}
       <section className="py-8 sm:py-12 px-3 sm:px-4 bg-gradient-to-b from-blue-600 to-indigo-700 relative overflow-hidden">
         {/* Decorative wave */}
         <div className="absolute bottom-0 left-0 right-0 h-16 sm:h-24 bg-white opacity-10" style={{
@@ -16,7 +16,7 @@ export default function Footer() {
         
         <div className="container max-w-[1400px] mx-auto relative z-10">
           <h2 className="text-2xl sm:text-3xl font-bold mb-8 sm:mb-12 text-white text-center">
-            Poornaprajna Vidyapeetha Apps
+            Poornaprajna Pathashala Apps
           </h2>
           
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 sm:gap-8">
@@ -26,12 +26,12 @@ export default function Footer() {
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-2">
                   <img 
                     src="/attached_assets/ppvp_logo.png" 
-                    alt="Poornaprajna Vidyapeetha Logo" 
+                    alt="Poornaprajna Pathashala Logo" 
                     className="w-full h-full object-contain"
                   />
                 </div>
               </div>
-              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Sri Pejawara Matha App</p>
+              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Poornaprajna App</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Info">
                   <Info className="h-4 w-4" />
@@ -182,9 +182,9 @@ export default function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">Contact Info</h3>
             <address className="not-italic text-sm space-y-1">
-              <p>Poornaprajna Vidyapeetha</p>
+              <p>Poornaprajna Pathashala</p>
               <p>Dr.Sri Vishwesha Theertha Swamiji Road</p>
-              <p>Vidyapeetha Circle, Katriguppa</p>
+              <p>Pathashala Circle, Katriguppa</p>
               <p>Bangalore-560070</p>
             </address>
             <a 
@@ -241,7 +241,7 @@ export default function Footer() {
         </div>
         <Separator className="my-8" />
         <p className="text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Poornaprajna Vidyapeetha. All rights reserved.
+          © {new Date().getFullYear()} Poornaprajna Pathashala. All rights reserved.
         </p>
         </div>
       </div>
