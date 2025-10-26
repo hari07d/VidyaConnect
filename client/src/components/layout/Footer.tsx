@@ -31,7 +31,7 @@ export default function Footer() {
                   />
                 </div>
               </div>
-              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Poornaprajna App</p>
+              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Poornaprajna Patashala</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Info">
                   <Info className="h-4 w-4" />
