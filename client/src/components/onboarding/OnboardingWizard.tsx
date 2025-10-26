@@ -89,7 +89,7 @@ export function OnboardingProvider({ children }: OnboardingProviderProps) {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { language } = useLanguage();
+  const { currentLanguage } = useLanguage();
 
   // Fetch user onboarding data
   const { data: userData, isLoading } = useQuery<UserOnboarding | null>({
@@ -178,8 +178,9 @@ export function OnboardingProvider({ children }: OnboardingProviderProps) {
   const updatePreferences = (preferences: Record<string, any>) => {
     if (!userId || !userData) return;
     
+    const currentPreferences = (userData.preferences || {}) as Record<string, any>;
     const updatedPreferences = {
-      ...userData.preferences,
+      ...currentPreferences,
       ...preferences
     };
     
@@ -218,7 +219,7 @@ export function OnboardingProvider({ children }: OnboardingProviderProps) {
     
     if (userId) {
       // Update the current step and add it to completed steps if not already there
-      const completedSteps = userData?.completedSteps || [];
+      const completedSteps = (userData?.completedSteps || []) as string[];
       const previousStep = currentStep;
       
       if (previousStep && !completedSteps.includes(previousStep)) {
@@ -254,7 +255,7 @@ export function OnboardingProvider({ children }: OnboardingProviderProps) {
         isActive,
         progress,
         userId,
-        userData,
+        userData: userData || null,
         updatePreferences,
       }}
     >
@@ -266,7 +267,7 @@ export function OnboardingProvider({ children }: OnboardingProviderProps) {
           onComplete={completeOnboarding}
           progress={progress}
           updatePreferences={updatePreferences}
-          userData={userData}
+          userData={userData || null}
           stepNumber={currentStep ? stepToNumber[currentStep] : 1}
         />
       )}
@@ -297,7 +298,7 @@ function OnboardingDialog({
   const [email, setEmail] = useState("");
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
-  const { language } = useLanguage();
+  const { currentLanguage } = useLanguage();
 
   // Load data from user preferences if available
   useEffect(() => {
@@ -516,12 +517,12 @@ function OnboardingDialog({
                   value={name} 
                   onChange={(e) => setName(e.target.value)} 
                   placeholder={
-                    language === "en" ? "Enter your name" :
-                    language === "hi" ? "अपना नाम दर्ज करें" :
-                    language === "kn" ? "ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ" :
-                    language === "ta" ? "உங்கள் பெயரை உள்ளிடவும்" :
-                    language === "te" ? "మీ పేరు నమోదు చేయండి" :
-                    language === "sa" ? "तव नाम लिख" : "Enter your name"
+                    currentLanguage === "en" ? "Enter your name" :
+                    currentLanguage === "hi" ? "अपना नाम दर्ज करें" :
+                    currentLanguage === "kn" ? "ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ" :
+                    currentLanguage === "ta" ? "உங்கள் பெயரை உள்ளிடவும்" :
+                    currentLanguage === "te" ? "మీ పేరు నమోదు చేయండి" :
+                    currentLanguage === "sa" ? "तव नाम लिख" : "Enter your name"
                   }
                 />
               </div>
@@ -542,12 +543,12 @@ function OnboardingDialog({
                   value={email} 
                   onChange={(e) => setEmail(e.target.value)} 
                   placeholder={
-                    language === "en" ? "your@email.com" :
-                    language === "hi" ? "आपका@ईमेल.com" :
-                    language === "kn" ? "ನಿಮ್ಮ@ಇಮೇಲ್.com" :
-                    language === "ta" ? "உங்கள்@மின்னஞ்சல்.com" :
-                    language === "te" ? "మీ@ఇమెయిల్.com" :
-                    language === "sa" ? "तव@ईमेल्.com" : "your@email.com"
+                    currentLanguage === "en" ? "your@email.com" :
+                    currentLanguage === "hi" ? "आपका@ईमेल.com" :
+                    currentLanguage === "kn" ? "ನಿಮ್ಮ@ಇಮೇಲ್.com" :
+                    currentLanguage === "ta" ? "உங்கள்@மின்னஞ்சல்.com" :
+                    currentLanguage === "te" ? "మీ@ఇమెయిల్.com" :
+                    currentLanguage === "sa" ? "तव@ईमेल्.com" : "your@email.com"
                   }
                 />
               </div>
@@ -591,7 +592,7 @@ function OnboardingDialog({
                     className="flex items-center cursor-pointer"
                   >
                     {interest.icon}
-                    {interest.label[language as keyof typeof interest.label] || interest.label.en}
+                    {interest.label[currentLanguage as keyof typeof interest.label] || interest.label.en}
                   </Label>
                 </div>
               ))}
@@ -630,7 +631,7 @@ function OnboardingDialog({
                     onCheckedChange={() => toggleGoal(goal.id)}
                   />
                   <Label htmlFor={goal.id} className="cursor-pointer">
-                    {goal.label[language as keyof typeof goal.label] || goal.label.en}
+                    {goal.label[currentLanguage as keyof typeof goal.label] || goal.label.en}
                   </Label>
                 </div>
               ))}
