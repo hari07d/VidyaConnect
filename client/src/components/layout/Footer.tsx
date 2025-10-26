@@ -23,8 +23,12 @@ export default function Footer() {
             {/* App 1: Main Temple App */}
             <div className="flex flex-col items-center group">
               <div className="relative mb-3">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Church className="h-10 w-10 sm:h-12 sm:w-12 text-orange-600" />
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-2">
+                  <img 
+                    src="/attached_assets/ppvp_logo.png" 
+                    alt="Poornaprajna Vidyapeetha Logo" 
+                    className="w-full h-full object-contain"
+                  />
                 </div>
               </div>
               <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Poornaprajna App</p>
