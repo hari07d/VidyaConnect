@@ -506,6 +506,30 @@ export default function EnhancedAuthPage() {
             </TabsList>
 
             <TabsContent value="login" className="space-y-6">
+              {/* Social Login with Replit Auth */}
+              <div className="space-y-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full h-12 border-2 border-orange-300 hover:border-orange-500 hover:bg-orange-50 transition-all duration-300 text-base font-medium"
+                  onClick={() => window.location.href = '/api/login'}
+                  data-testid="button-replit-auth"
+                >
+                  <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+                  </svg>
+                  Continue with Social Login
+                </Button>
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-orange-200" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-white px-2 text-gray-500">Or continue with email/phone</span>
+                  </div>
+                </div>
+              </div>
+
               {/* Regular Login Form */}
               <Form {...loginForm}>
                 <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-6">
@@ -660,6 +684,30 @@ export default function EnhancedAuthPage() {
             </TabsContent>
 
             <TabsContent value="register" className="space-y-6">
+              {/* Social Login with Replit Auth */}
+              <div className="space-y-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full h-12 border-2 border-orange-300 hover:border-orange-500 hover:bg-orange-50 transition-all duration-300 text-base font-medium"
+                  onClick={() => window.location.href = '/api/login'}
+                  data-testid="button-replit-auth-register"
+                >
+                  <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+                  </svg>
+                  Sign Up with Social Login
+                </Button>
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-orange-200" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-white px-2 text-gray-500">Or register with email/phone</span>
+                  </div>
+                </div>
+              </div>
+
               <Form {...registrationForm}>
                 <form onSubmit={registrationForm.handleSubmit(onRegistrationSubmit)} className="space-y-6">
                   <FormField
