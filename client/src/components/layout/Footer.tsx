@@ -80,20 +80,32 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* App 3: Daily Prayers */}
+            {/* App 3: VVSRI */}
             <div className="flex flex-col items-center group">
               <div className="relative mb-3">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Flame className="h-10 w-10 sm:h-12 sm:w-12 text-orange-600" />
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-2">
+                  <img 
+                    src="/attached_assets/vvsri_logo.jpeg" 
+                    alt="VVSRI Logo" 
+                    className="w-full h-full object-contain"
+                  />
                 </div>
               </div>
-              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Daily Prayers</p>
+              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">VVSRI Delhi</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Info">
                   <Info className="h-4 w-4" />
                 </Button>
-                <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Download">
-                  <ExternalLink className="h-4 w-4" />
+                <Button 
+                  size="sm" 
+                  variant="secondary" 
+                  className="rounded-full w-8 h-8 p-0" 
+                  title="Visit"
+                  asChild
+                >
+                  <a href="https://vvsri.org/" target="_blank" rel="noopener noreferrer" data-testid="link-vvsri">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
                 </Button>
               </div>
             </div>
