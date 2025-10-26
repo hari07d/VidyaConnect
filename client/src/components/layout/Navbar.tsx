@@ -146,7 +146,7 @@ export default function Navbar() {
                   fontWeight: '900'
                 }}
               >
-                <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Pathashala" />
+                <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
               </span>
               <span 
                 className="text-[9px] sm:text-xs md:text-sm lg:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-l from-indigo-600 to-blue-600 mt-0.5 sm:mt-1 leading-tight truncate"

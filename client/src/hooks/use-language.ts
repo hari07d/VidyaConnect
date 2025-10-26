@@ -35,8 +35,8 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     // Temple Names in Navbar
     templeMainName: 'Sri Pejawara Adhokshaja Matha',
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
-    vidyapeethName: 'Poornaprajna Pathashala',
-    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ पाठशाला',
+    vidyapeethName: 'Poornaprajna Vidyapeetha',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'A center of excellence in Vedic education and spiritual guidance',
     
     // Live Stream related
@@ -324,8 +324,8 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     // Temple Names in Navbar
     templeMainName: 'ಶ್ರೀ ಪೇಜಾವರ ಅಧೋಕ್ಷಜ ಮಠ',
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
-    vidyapeethName: 'ಪೂರ್ಣಪ್ರಜ್ಞ ಪಾಠಶಾಲೆ',
-    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ पाठशाला',
+    vidyapeethName: 'ಪೂರ್ಣಪ್ರಜ್ಞ ವಿದ್ಯಾಪೀಠ',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'ವೈದಿಕ ಶಿಕ್ಷಣ ಮತ್ತು ಆಧ್ಯಾತ್ಮಿಕ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಉತ್ಕೃಷ್ಟತೆಯ ಕೇಂದ್ರ',
     
     // Live Stream related
@@ -478,8 +478,8 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     // Temple Names in Navbar
     templeMainName: 'శ్రీ పేజావర అధోక్షజ మఠం',
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
-    vidyapeethName: 'పూర్ణప్రజ్ఞ పాఠశాల',
-    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ पाठशाला',
+    vidyapeethName: 'పూర్ణప్రజ్ఞ విద్యాపీఠం',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'వైదిక విద్య మరియు ఆధ్యాత్మిక మార్గదర్శకత్వంలో ఉన్నత కేంద్రం',
     
     // Live Stream related
@@ -595,8 +595,8 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     // Temple Names in Navbar
     templeMainName: 'ஸ்ரீ பேஜாவர அதோக்ஷஜ மடம்',
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
-    vidyapeethName: 'பூர்ணப்ரஜ்ஞ பாடசாலை',
-    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ पाठशाला',
+    vidyapeethName: 'பூர்ணப்ரஜ்ஞ வித்யாபீடம்',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'வேத கல்வி மற்றும் ஆன்மீக வழிகாட்டுதலில் சிறந்த மையம்',
     
     // Live Stream related
@@ -712,8 +712,8 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     // Temple Names in Navbar
     templeMainName: 'श्री पेजावर अधोक्षज मठ',
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
-    vidyapeethName: 'पूर्णप्रज्ञ पाठशाला',
-    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ पाठशाला',
+    vidyapeethName: 'पूर्णप्रज्ञ विद्यापीठ',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'वैदिक शिक्षा और आध्यात्मिक मार्गदर्शन में उत्कृष्टता का केंद्र',
     
     // Live Stream related
@@ -829,8 +829,8 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     // Temple Names in Navbar
     templeMainName: 'श्री पेजावर अधोक्षज मठः',
     templeMainNameSanskrit: 'श्री पेजावर अधोक्षज मठः',
-    vidyapeethName: 'पूर्णप्रज्ञ पाठशाला',
-    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ पाठशाला',
+    vidyapeethName: 'पूर्णप्रज्ञ विद्यापीठम्',
+    vidyapeethNameSanskrit: 'पूर्णप्रज्ञ विद्यापीठम्',
     vidyapeethTagline: 'वैदिक शिक्षायां आध्यात्मिक मार्गदर्शने च उत्कृष्टतायाः केन्द्रम्',
     
     // Live Stream related

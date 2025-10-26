@@ -45,7 +45,7 @@ export default function GuruParamparaPage() {
 
             <h3 className="text-xl font-semibold mt-6 mb-3">Continuing the Legacy</h3>
             <p>
-              Today, Poornaprajna Pathashala continues this sacred tradition under the guidance of our 
+              Today, Poornaprajna Vidyapeetha continues this sacred tradition under the guidance of our 
               current spiritual leadership, ensuring that the flame of knowledge passed down through countless 
               generations continues to illuminate the path for future seekers.
             </p>

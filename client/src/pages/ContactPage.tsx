@@ -128,9 +128,9 @@ export default function ContactPage() {
             <div>
               <h3 className="font-semibold mb-2">Address</h3>
               <address className="not-italic text-muted-foreground">
-                Poornaprajna Pathashala<br />
+                Poornaprajna Vidyapeetha<br />
                 Dr.Sri Vishwesha Theertha Swamiji Road<br />
-                Pathashala Circle<br />
+                Vidyapeetha Circle<br />
                 Katriguppa<br />
                 Bangalore-560070
               </address>
