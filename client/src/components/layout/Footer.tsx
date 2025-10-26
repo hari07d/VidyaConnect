@@ -23,11 +23,11 @@ export default function Footer() {
             {/* App 1: Main Temple App */}
             <div className="flex flex-col items-center group">
               <div className="relative mb-3">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-2">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-3">
                   <img 
                     src="/attached_assets/ppvp_logo.png" 
                     alt="Poornaprajna Pathashala Logo" 
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
               </div>
@@ -53,11 +53,11 @@ export default function Footer() {
             {/* App 2: PPSM Research */}
             <div className="flex flex-col items-center group">
               <div className="relative mb-3">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-2">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-3">
                   <img 
                     src="/attached_assets/image_1761462355004.png" 
                     alt="PPSM Logo" 
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
               </div>
@@ -83,11 +83,11 @@ export default function Footer() {
             {/* App 3: VVSRI */}
             <div className="flex flex-col items-center group">
               <div className="relative mb-3">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-2">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden p-3">
                   <img 
                     src="/attached_assets/vvsri_logo.jpeg" 
                     alt="VVSRI Logo" 
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
               </div>
