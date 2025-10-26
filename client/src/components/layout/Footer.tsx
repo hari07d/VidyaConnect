@@ -50,20 +50,28 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* App 2: Vedic Learning */}
+            {/* App 2: PPSM Research */}
             <div className="flex flex-col items-center group">
               <div className="relative mb-3">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                   <BookOpen className="h-10 w-10 sm:h-12 sm:w-12 text-orange-600" />
                 </div>
               </div>
-              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Vedic Learning</p>
+              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">PPSM Research</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Info">
                   <Info className="h-4 w-4" />
                 </Button>
-                <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Download">
-                  <ExternalLink className="h-4 w-4" />
+                <Button 
+                  size="sm" 
+                  variant="secondary" 
+                  className="rounded-full w-8 h-8 p-0" 
+                  title="Visit"
+                  asChild
+                >
+                  <a href="https://ppsm.res.in/" target="_blank" rel="noopener noreferrer" data-testid="link-ppsm-research">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
                 </Button>
               </div>
             </div>
@@ -104,38 +112,54 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* App 5: Stotra Collection */}
+            {/* App 5: Publications */}
             <div className="flex flex-col items-center group">
               <div className="relative mb-3">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                   <FileText className="h-10 w-10 sm:h-12 sm:w-12 text-orange-600" />
                 </div>
               </div>
-              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Stotra Collection</p>
+              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Publications</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Info">
                   <Info className="h-4 w-4" />
                 </Button>
-                <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Download">
-                  <ExternalLink className="h-4 w-4" />
+                <Button 
+                  size="sm" 
+                  variant="secondary" 
+                  className="rounded-full w-8 h-8 p-0" 
+                  title="Visit"
+                  asChild
+                >
+                  <a href="https://ppsm.res.in/ppsm_publications.php" target="_blank" rel="noopener noreferrer" data-testid="link-publications">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
                 </Button>
               </div>
             </div>
 
-            {/* App 6: Spiritual Guidance */}
+            {/* App 6: Prajna Journals */}
             <div className="flex flex-col items-center group">
               <div className="relative mb-3">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Crown className="h-10 w-10 sm:h-12 sm:w-12 text-orange-600" />
                 </div>
               </div>
-              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Spiritual Guidance</p>
+              <p className="text-white text-xs sm:text-sm font-medium text-center mb-3">Prajna Journals</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Info">
                   <Info className="h-4 w-4" />
                 </Button>
-                <Button size="sm" variant="secondary" className="rounded-full w-8 h-8 p-0" title="Download">
-                  <ExternalLink className="h-4 w-4" />
+                <Button 
+                  size="sm" 
+                  variant="secondary" 
+                  className="rounded-full w-8 h-8 p-0" 
+                  title="Visit"
+                  asChild
+                >
+                  <a href="https://ppsm.res.in/journals.php" target="_blank" rel="noopener noreferrer" data-testid="link-journals">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
                 </Button>
               </div>
             </div>
