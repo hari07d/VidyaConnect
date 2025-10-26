@@ -203,7 +203,7 @@ export default function Footer() {
             </h3>
             <div className="space-y-2 text-sm">
               <p>Morning: 6:00 AM - 12:00 PM</p>
-              <p>Evening: 4:00 PM - 8:00 PM</p>
+              <p>Evening: 5:00 PM - 8:00 PM</p>
               <p className="text-muted-foreground mt-3">All days of the week</p>
             </div>
           </div>
