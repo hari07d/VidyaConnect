@@ -165,7 +165,7 @@ export default function HomePage() {
         <div className="container max-w-[1400px] mx-auto">
           <div className="text-center space-y-2 sm:space-y-4">
             <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-orange-800">
-              <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
+              <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Pathashala" />
             </h1>
             <p className="text-sm sm:text-lg text-orange-700/80 max-w-3xl mx-auto px-2">
               <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
@@ -187,7 +187,7 @@ export default function HomePage() {
             // Use database images
             <div className="shadow-lg">
               <HeroSection
-                title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />}
+                title={<TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Pathashala" />}
                 subtitle={<TranslatedText textKey="spiritualJourneyBegins" defaultText="Your Spiritual Journey Begins Here" />}
                 images={heroImages}
                 showButton={false}
@@ -197,7 +197,7 @@ export default function HomePage() {
             // Show placeholder when no images are available
             <div className="relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg bg-gradient-to-r from-orange-100 to-orange-50 p-4 sm:p-8 text-center">
               <h2 className="text-xl sm:text-3xl font-bold mb-3 sm:mb-4 text-orange-800">
-                <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Vidyapeetha" />
+                <TranslatedText textKey="vidyapeethName" defaultText="Poornaprajna Pathashala" />
               </h2>
               <p className="text-sm sm:text-xl text-orange-700 max-w-3xl mx-auto">
                 <TranslatedText textKey="vidyapeethTagline" defaultText="A center of excellence in Vedic education and spiritual guidance" />
