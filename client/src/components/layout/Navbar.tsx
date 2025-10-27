@@ -1,4 +1,4 @@
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import {
   NavigationMenu,
   NavigationMenuList,
@@ -45,10 +45,6 @@ export default function Navbar() {
   const { currentLanguage } = useLanguage();
   const { t } = useTranslation();
   const { user, isAuthenticated, logout } = useUserAuth();
-  const [location] = useLocation();
-  
-  // Check if we're on the home page
-  const isHomePage = location === '/';
 
   // Debug translations
   useEffect(() => {
@@ -275,12 +271,9 @@ export default function Navbar() {
                 <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/donations">
                     <Button 
-                      variant={isHomePage ? "default" : "ghost"} 
+                      variant="default" 
                       size="sm" 
-                      className={isHomePage 
-                        ? "w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500 text-white hover:bg-orange-600 transition-all duration-300 shadow-md border border-amber-300 animate-pulse flex items-center gap-1.5"
-                        : "w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5 flex items-center gap-1.5"
-                      }
+                      className="w-full md:w-auto h-8 px-4 text-sm font-medium bg-orange-500 text-white hover:bg-orange-600 transition-all duration-300 shadow-md border border-amber-300 animate-pulse flex items-center gap-1.5"
                     >
                       <Gift className="h-4 w-4" />
                       <TranslatedText textKey="donations" defaultText="Donations" />
