@@ -400,8 +400,25 @@ export function setupAuth(app: Express) {
 
   app.post("/api/users/logout", (req, res) => {
     console.log("User logout request received");
+    // Clear regular session user
     req.session.user = undefined;
-    res.sendStatus(200);
+    
+    // Also logout from Passport (OAuth)
+    req.logout((err) => {
+      if (err) {
+        console.error("Logout error:", err);
+      }
+      // Destroy the entire session
+      req.session.destroy((err) => {
+        if (err) {
+          console.error("Session destroy error:", err);
+          return res.status(500).json({ message: "Failed to logout" });
+        }
+        res.clearCookie('connect.sid');
+        console.log("User logged out successfully");
+        res.sendStatus(200);
+      });
+    });
   });
 
   // Get current authenticated user (OAuth or regular session)

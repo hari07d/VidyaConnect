@@ -88,14 +88,30 @@ export default function EnhancedAuthPage() {
 
   // Redirect if already authenticated
   useEffect(() => {
-    fetch('/api/user')
-      .then(res => res.ok ? res.json() : null)
-      .then(user => {
-        if (user) {
-          setLocation('/');
+    const checkAuth = async () => {
+      try {
+        // Wait a bit to ensure logout has completed if user just logged out
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        const res = await fetch('/api/user', { 
+          credentials: 'include',
+          cache: 'no-cache' // Prevent cached responses
+        });
+        
+        if (res.ok) {
+          const user = await res.json();
+          if (user) {
+            console.log('User already authenticated, redirecting to home');
+            setLocation('/');
+          }
         }
-      })
-      .catch(() => {});
+      } catch (err) {
+        // User is not authenticated, stay on login page
+        console.log('Not authenticated, showing login page');
+      }
+    };
+    
+    checkAuth();
   }, [setLocation]);
 
   // Form instances
