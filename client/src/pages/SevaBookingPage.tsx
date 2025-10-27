@@ -164,20 +164,10 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
     queryKey: ["/api/devotees"],
   });
 
-  // State for devotee search and management
-  const [devoteeSearchQuery, setDevoteeSearchQuery] = useState("");
-  const [showDevoteeSearch, setShowDevoteeSearch] = useState(false);
-
-  // Filter devotees based on search
-  const filteredDevotees = fetchedDevotees.filter(devotee =>
-    devotee.name.toLowerCase().includes(devoteeSearchQuery.toLowerCase()) ||
-    (devotee.mobileNumber && devotee.mobileNumber.includes(devoteeSearchQuery))
-  );
-
-  // Combine filtered devotees with "New Devotee" option
+  // Combine all devotees with "New Devotee" option
   const devotees = [
     { id: -1, name: "🆕 Register New Devotee", devoteeGroup: "new" },
-    ...filteredDevotees
+    ...fetchedDevotees
   ];
 
   const [isNewDevotee, setIsNewDevotee] = useState(false);
@@ -898,47 +888,6 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                               <div className="animate-spin h-3 w-3 border border-orange-300 border-t-transparent rounded-full"></div>
                             )}
                           </FormLabel>
-                          
-                          {/* Devotee Search Toggle */}
-                          <div className="flex gap-2">
-                            <Button
-                              type="button"
-                              variant={showDevoteeSearch ? "default" : "outline"}
-                              size="sm"
-                              onClick={() => setShowDevoteeSearch(!showDevoteeSearch)}
-                              className="text-xs"
-                            >
-                              <Search className="h-3 w-3 mr-1" />
-                              {showDevoteeSearch ? "Hide Search" : "Search Devotees"}
-                            </Button>
-                            <Badge variant="outline" className="text-xs">
-                              {fetchedDevotees.length} devotees
-                            </Badge>
-                          </div>
-                          
-                          {/* Devotee Search */}
-                          {showDevoteeSearch && (
-                            <div className="space-y-2 p-3 border border-orange-200 rounded-md bg-orange-50/50">
-                              <Label htmlFor="devotee-search" className="text-xs">
-                                Search by name or mobile number
-                              </Label>
-                              <div className="relative">
-                                <Search className="absolute left-2 top-2.5 h-3 w-3 text-orange-500" />
-                                <Input
-                                  id="devotee-search"
-                                  placeholder="Type to search devotees..."
-                                  value={devoteeSearchQuery}
-                                  onChange={(e) => setDevoteeSearchQuery(e.target.value)}
-                                  className="pl-7 text-sm"
-                                />
-                              </div>
-                              {devoteeSearchQuery && (
-                                <p className="text-xs text-orange-600">
-                                  Found {filteredDevotees.length} devotee{filteredDevotees.length !== 1 ? 's' : ''}
-                                </p>
-                              )}
-                            </div>
-                          )}
                           
                           <Select
                             onValueChange={(value) => {
