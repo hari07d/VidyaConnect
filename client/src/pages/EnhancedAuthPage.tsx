@@ -86,6 +86,18 @@ export default function EnhancedAuthPage() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
+  // Redirect if already authenticated
+  useEffect(() => {
+    fetch('/api/user')
+      .then(res => res.ok ? res.json() : null)
+      .then(user => {
+        if (user) {
+          setLocation('/');
+        }
+      })
+      .catch(() => {});
+  }, [setLocation]);
+
   // Form instances
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
