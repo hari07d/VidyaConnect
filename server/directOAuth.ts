@@ -85,24 +85,36 @@ export async function setupDirectOAuth(app: Express) {
     // Google auth routes
     app.get(
       "/api/auth/google",
+      (req, res, next) => {
+        const expectedCallback = getCallbackURL("google", req);
+        console.log(`🔵 Google OAuth initiated from: ${req.protocol}://${req.hostname}`);
+        console.log(`📍 Expected callback URL: ${expectedCallback}`);
+        console.log(`⚙️  Configured callback URL: https://pejawaravishwa.org/api/auth/google/callback`);
+        next();
+      },
       passport.authenticate("google", { 
         scope: ["profile", "email"],
-        session: true 
+        session: true
       })
     );
 
     app.get(
       "/api/auth/google/callback",
+      (req, res, next) => {
+        console.log(`🔵 Google callback route HIT! URL: ${req.url}, Query:`, req.query);
+        next();
+      },
       passport.authenticate("google", { 
         failureRedirect: "/login",
         session: true 
       }),
       (req, res) => {
+        console.log("✅ Google OAuth successful, redirecting to /");
         res.redirect("/");
       }
     );
 
-    console.log("✓ Google OAuth configured");
+    console.log("✓ Google OAuth configured - callback route registered at /api/auth/google/callback");
   } else {
     console.log("⚠ Google OAuth not configured (missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET)");
   }
