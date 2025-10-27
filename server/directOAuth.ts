@@ -62,12 +62,18 @@ export async function setupDirectOAuth(app: Express) {
 
   // Google OAuth Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    // Determine callback URL from environment or use dynamic fallback
+    const googleCallbackURL = process.env.GOOGLE_OAUTH_CALLBACK_URL || 
+      (process.env.REPLIT_DOMAINS 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}/api/auth/google/callback`
+        : 'http://localhost:5000/api/auth/google/callback');
+    
     passport.use(
       new GoogleStrategy(
         {
           clientID: process.env.GOOGLE_CLIENT_ID,
           clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-          callbackURL: "https://pejawaravishwa.org/api/auth/google/callback",
+          callbackURL: googleCallbackURL,
           passReqToCallback: true,
         },
         async (req, accessToken, refreshToken, profile, done) => {
@@ -86,10 +92,8 @@ export async function setupDirectOAuth(app: Express) {
     app.get(
       "/api/auth/google",
       (req, res, next) => {
-        const expectedCallback = getCallbackURL("google", req);
         console.log(`🔵 Google OAuth initiated from: ${req.protocol}://${req.hostname}`);
-        console.log(`📍 Expected callback URL: ${expectedCallback}`);
-        console.log(`⚙️  Configured callback URL: https://pejawaravishwa.org/api/auth/google/callback`);
+        console.log(`⚙️  Configured callback URL: ${googleCallbackURL}`);
         next();
       },
       passport.authenticate("google", { 
@@ -114,7 +118,7 @@ export async function setupDirectOAuth(app: Express) {
       }
     );
 
-    console.log("✓ Google OAuth configured - callback route registered at /api/auth/google/callback");
+    console.log(`✓ Google OAuth configured - callback URL: ${googleCallbackURL}`);
   } else {
     console.log("⚠ Google OAuth not configured (missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET)");
   }
