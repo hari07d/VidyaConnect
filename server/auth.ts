@@ -404,6 +404,45 @@ export function setupAuth(app: Express) {
     res.sendStatus(200);
   });
 
+  // Get current authenticated user (OAuth or regular session)
+  app.get("/api/user", async (req, res) => {
+    try {
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          // Return OAuth user data
+          return res.json({
+            id: oauthData.oauthUser.id,
+            email: oauthData.oauthUser.email,
+            name: oauthData.oauthUser.name,
+            profileImageUrl: oauthData.oauthUser.profileImageUrl,
+            provider: oauthData.provider,
+            isOAuth: true
+          });
+        }
+      }
+      
+      // Check if regular session user
+      if (req.session.user) {
+        const user = await storage.getUserById(req.session.user.id);
+        if (user) {
+          const { password: _, ...userResponse } = user;
+          return res.json({
+            ...userResponse,
+            isOAuth: false
+          });
+        }
+      }
+      
+      // Not authenticated
+      return res.status(401).json({ message: "Not authenticated" });
+    } catch (error) {
+      console.error("Get current user error:", error);
+      res.status(500).json({ message: "Failed to get current user" });
+    }
+  });
+
   app.get("/api/users/profile/:id", async (req, res) => {
     try {
       const userId = parseInt(req.params.id);
