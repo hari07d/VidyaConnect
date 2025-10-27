@@ -9,10 +9,18 @@ import { randomUUID } from "crypto";
 
 // Helper function to get callback URL based on environment
 function getCallbackURL(provider: string, req?: Request): string {
-  if (process.env.NODE_ENV === "production" && process.env.REPLIT_DOMAINS) {
-    const domain = req ? req.hostname : process.env.REPLIT_DOMAINS.split(",")[0];
+  // Always use the request hostname if available (for custom domains)
+  if (req && req.hostname) {
+    const protocol = req.protocol || 'https';
+    return `${protocol}://${req.hostname}/api/auth/${provider}/callback`;
+  }
+  
+  // Fallback to REPLIT_DOMAINS if no request
+  if (process.env.REPLIT_DOMAINS) {
+    const domain = process.env.REPLIT_DOMAINS.split(",")[0];
     return `https://${domain}/api/auth/${provider}/callback`;
   }
+  
   return `http://localhost:5000/api/auth/${provider}/callback`;
 }
 
@@ -59,7 +67,7 @@ export async function setupDirectOAuth(app: Express) {
         {
           clientID: process.env.GOOGLE_CLIENT_ID,
           clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-          callbackURL: getCallbackURL("google"),
+          callbackURL: "https://pejawaravishwa.org/api/auth/google/callback",
           passReqToCallback: true,
         },
         async (req, accessToken, refreshToken, profile, done) => {
