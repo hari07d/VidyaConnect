@@ -44,18 +44,53 @@ export function useUserAuth() {
 
   // Check for existing authentication on load
   useEffect(() => {
-    const storedUser = localStorage.getItem("temple_user");
-    if (storedUser) {
+    const checkAuth = async () => {
       try {
-        const userData = JSON.parse(storedUser);
-        setUser(userData);
-        setIsAuthenticated(true);
+        // First check server-side session (OAuth or regular session)
+        const response = await fetch("/api/user", {
+          credentials: "include",
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+          setIsAuthenticated(true);
+          // Sync to localStorage for offline access
+          localStorage.setItem("temple_user", JSON.stringify(userData));
+        } else {
+          // Server says not authenticated, check localStorage as fallback
+          const storedUser = localStorage.getItem("temple_user");
+          if (storedUser) {
+            try {
+              const userData = JSON.parse(storedUser);
+              setUser(userData);
+              setIsAuthenticated(true);
+            } catch (error) {
+              console.error("Error parsing stored user data:", error);
+              localStorage.removeItem("temple_user");
+            }
+          }
+        }
       } catch (error) {
-        console.error("Error parsing stored user data:", error);
-        localStorage.removeItem("temple_user");
+        console.error("Error checking authentication:", error);
+        // Fallback to localStorage on network error
+        const storedUser = localStorage.getItem("temple_user");
+        if (storedUser) {
+          try {
+            const userData = JSON.parse(storedUser);
+            setUser(userData);
+            setIsAuthenticated(true);
+          } catch (error) {
+            console.error("Error parsing stored user data:", error);
+            localStorage.removeItem("temple_user");
+          }
+        }
+      } finally {
+        setIsLoading(false);
       }
-    }
-    setIsLoading(false);
+    };
+    
+    checkAuth();
   }, []);
 
   const register = async (userData: UserRegistration): Promise<User> => {
