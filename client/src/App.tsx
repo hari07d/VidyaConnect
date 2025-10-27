@@ -412,7 +412,6 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <OnboardingProvider>
         <AccessibilityProvider>
           <PrivacyProvider>
             <WelcomeScreen show={showWelcome} onClose={handleCloseWelcome} />
@@ -423,7 +422,6 @@ function App() {
             <Toaster />
           </PrivacyProvider>
         </AccessibilityProvider>
-      </OnboardingProvider>
     </QueryClientProvider>
   );
 }
