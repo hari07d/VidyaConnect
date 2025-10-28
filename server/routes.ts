@@ -676,10 +676,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user's seva bookings
   app.get("/api/my-seva-bookings", async (req: any, res) => {
     try {
-      const userId = req.session?.userId;
+      let userId: string | undefined;
+      
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          userId = oauthData.oauthUser.id;
+        }
+      }
+      
+      // If not OAuth, check regular session
+      if (!userId && req.session?.user) {
+        userId = req.session.user.id;
+      }
+      
+      // Also check legacy userId field
+      if (!userId && req.session?.userId) {
+        userId = req.session.userId;
+      }
+      
       if (!userId) {
         return res.status(401).json({ message: "Not authenticated" });
       }
+      
       // Get all devotees linked to this user
       const devotees = await storage.getDevoteesByUserId(userId);
       const devoteeIds = devotees.map(d => d.id);
