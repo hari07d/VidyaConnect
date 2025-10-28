@@ -276,8 +276,9 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
 
       console.log("Creating new devotee:", devoteeDetails);
       
-      // Create the new devotee
+      // Create the new devotee with userId link
       const newDevoteeResponse = await apiRequest("POST", "/api/devotees", {
+        userId: user?.id, // Link devotee to current user
         name: devoteeDetails.name,
         mobileNumber: devoteeDetails.mobileNumber || "",
         devoteeGroup: "new",

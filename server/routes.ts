@@ -676,9 +676,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user's seva bookings
   app.get("/api/my-seva-bookings", async (req: any, res) => {
     try {
-      const userId = req.session?.userId || 1;
-      // For demo, return user's seva bookings (implement based on your booking system)
-      const bookings = await storage.getSevaBookingsByDevoteeId(userId);
+      const userId = req.session?.userId;
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      // Get all devotees linked to this user
+      const devotees = await storage.getDevoteesByUserId(userId);
+      const devoteeIds = devotees.map(d => d.id);
+      
+      // Get all bookings for these devotees
+      const bookings = [];
+      for (const devoteeId of devoteeIds) {
+        const devoteeBookings = await storage.getSevaBookingsByDevoteeId(devoteeId);
+        bookings.push(...devoteeBookings);
+      }
+      
       res.json(bookings);
     } catch (error) {
       console.error("Error fetching seva bookings:", error);

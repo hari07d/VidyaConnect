@@ -354,6 +354,7 @@ export const fitnessRecommendations = pgTable("fitness_recommendations", {
 // Temple Devotees/Users
 export const devotees = pgTable("devotees", {
   id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }), // Link to OAuth users
   name: text("name").notNull(),
   email: text("email"),
   dateOfBirth: date("date_of_birth"),

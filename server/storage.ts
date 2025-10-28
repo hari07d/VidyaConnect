@@ -401,6 +401,7 @@ export interface IStorage {
   deleteDevotee(id: number): Promise<void>;
   getDevoteesByGroup(group: string): Promise<Devotee[]>;
   searchDevotees(query: string): Promise<Devotee[]>;
+  getDevoteesByUserId(userId: string): Promise<Devotee[]>;
 
   // My Profile related methods
   getSevaBookingsByDevoteeId(devoteeId: number): Promise<SevaBooking[]>;
@@ -1705,6 +1706,12 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(asc(devotees.name));
+  }
+
+  async getDevoteesByUserId(userId: string): Promise<Devotee[]> {
+    return await db.select().from(devotees)
+      .where(and(eq(devotees.userId, userId), eq(devotees.isActive, true)))
+      .orderBy(desc(devotees.createdAt));
   }
 
   // My Profile related methods
