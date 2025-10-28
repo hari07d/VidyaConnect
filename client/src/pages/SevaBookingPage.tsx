@@ -159,18 +159,7 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
     return belongsToEnabledGroup && matchesGroup && matchesSearch;
   });
 
-  // Fetch devotees from the API
-  const { data: fetchedDevotees = [], isLoading: isLoadingDevotees } = useQuery<any[]>({
-    queryKey: ["/api/devotees"],
-  });
-
-  // Combine all devotees with "New Devotee" option
-  const devotees = [
-    { id: -1, name: "🆕 Register New Devotee", devoteeGroup: "new" },
-    ...fetchedDevotees
-  ];
-
-  const [isNewDevotee, setIsNewDevotee] = useState(false);
+  // State for devotee details
   const [devoteeDetails, setDevoteeDetails] = useState({
     name: "",
     mobileNumber: "",
@@ -238,7 +227,6 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
         description: "Your seva has been scheduled successfully.",
       });
       form.reset();
-      setIsNewDevotee(false);
       setDevoteeDetails({ name: "", mobileNumber: "" });
       queryClient.invalidateQueries({ queryKey: ["/api/seva-bookings"] });
     },
@@ -276,47 +264,44 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
         return;
       }
 
-      // Check if this is a new devotee
-      if (isNewDevotee && devoteeDetails.name) {
-        console.log("Creating new devotee:", devoteeDetails);
-        
-        // First create the new devotee
-        const newDevoteeResponse = await apiRequest("POST", "/api/devotees", {
-          name: devoteeDetails.name,
-          mobileNumber: devoteeDetails.mobileNumber || "",
-          devoteeGroup: "new",
-          rashi: "Unknown",
-          nakshatra: "Unknown", 
-          gotra: "Unknown"
-        });
-        
-        if (!newDevoteeResponse.ok) {
-          const errorData = await newDevoteeResponse.json().catch(() => ({}));
-          throw new Error(errorData.message || "Failed to create new devotee");
-        }
-        
-        const newDevotee = await newDevoteeResponse.json();
-        console.log("New devotee created:", newDevotee);
-        
-        // Update the values with the new devotee ID
-        values.devoteeId = newDevotee.id;
-        
-        // Show success message for devotee creation
-        toast({
-          title: "New devotee registered",
-          description: "Successfully registered devotee. Processing booking...",
-        });
-      }
-
-      // Validate devotee selection
-      if (!values.devoteeId) {
+      // Validate devotee name is provided
+      if (!devoteeDetails.name) {
         toast({
           title: "Validation Error",
-          description: "Please select a devotee or enter new devotee details.",
+          description: "Please enter devotee name.",
           variant: "destructive",
         });
         return;
       }
+
+      console.log("Creating new devotee:", devoteeDetails);
+      
+      // Create the new devotee
+      const newDevoteeResponse = await apiRequest("POST", "/api/devotees", {
+        name: devoteeDetails.name,
+        mobileNumber: devoteeDetails.mobileNumber || "",
+        devoteeGroup: "new",
+        rashi: "Unknown",
+        nakshatra: "Unknown", 
+        gotra: "Unknown"
+      });
+      
+      if (!newDevoteeResponse.ok) {
+        const errorData = await newDevoteeResponse.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to create new devotee");
+      }
+      
+      const newDevotee = await newDevoteeResponse.json();
+      console.log("New devotee created:", newDevotee);
+      
+      // Update the values with the new devotee ID
+      values.devoteeId = newDevotee.id;
+      
+      // Show success message for devotee creation
+      toast({
+        title: "Devotee registered",
+        description: "Processing booking...",
+      });
 
       console.log("Submitting booking with final values:", values);
       
@@ -876,98 +861,45 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
                       )}
                     />
 
-                    <FormField
-                      control={form.control}
-                      name="devoteeId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-orange-600" />
-                            Select Devotee
-                            {isLoadingDevotees && (
-                              <div className="animate-spin h-3 w-3 border border-orange-300 border-t-transparent rounded-full"></div>
-                            )}
-                          </FormLabel>
-                          
-                          <Select
-                            onValueChange={(value) => {
-                              const selectedId = Number(value);
-                              field.onChange(selectedId);
-                              setIsNewDevotee(selectedId === -1);
-                            }}
-                            value={field.value?.toString()}
-                          >
-                            <FormControl>
-                              <SelectTrigger className="border-orange-200">
-                                <SelectValue placeholder="Choose a devotee..." />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="max-h-60">
-                              {devotees.map((devotee) => (
-                                <SelectItem key={devotee.id} value={devotee.id.toString()}>
-                                  <div className="flex items-center justify-between w-full">
-                                    <span className="font-medium">{devotee.name}</span>
-                                    {devotee.id !== -1 && (
-                                      <div className="flex items-center gap-2 ml-2">
-                                        {devotee.mobileNumber && (
-                                          <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
-                                            {devotee.mobileNumber}
-                                          </span>
-                                        )}
-                                        {devotee.devoteeGroup && (
-                                          <Badge variant="secondary" className="text-xs">
-                                            {devotee.devoteeGroup}
-                                          </Badge>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    {isNewDevotee && (
-                      <>
-                        <div className="space-y-4 border p-3 rounded-md border-orange-200 bg-orange-50">
-                          <h4 className="text-sm font-medium">New Devotee Details</h4>
-                          
-                          <div className="grid gap-3">
-                            <div className="space-y-2">
-                              <Label htmlFor="devotee-name">Devotee Name</Label>
-                              <Input 
-                                id="devotee-name"
-                                placeholder="Enter devotee name" 
-                                value={devoteeDetails.name}
-                                onChange={(e) => setDevoteeDetails({...devoteeDetails, name: e.target.value})}
-                              />
-                            </div>
-                            
-                            <div className="space-y-2">
-                              <Label htmlFor="devotee-mobile">Mobile Number</Label>
-                              <Input 
-                                id="devotee-mobile"
-                                placeholder="Enter mobile number" 
-                                value={devoteeDetails.mobileNumber}
-                                onChange={(e) => setDevoteeDetails({...devoteeDetails, mobileNumber: e.target.value})}
-                              />
-                            </div>
-                          </div>
-                          
-                          <p className="text-xs text-muted-foreground">
-                            Note: For more detailed registration, please visit the{" "}
-                            <Link href="/devotee/register" className="text-orange-600 hover:underline">
-                              Devotee Registration
-                            </Link>{" "}
-                            page.
-                          </p>
+                    {/* Devotee Details */}
+                    <div className="space-y-4 border p-3 rounded-md border-orange-200 bg-orange-50">
+                      <h4 className="text-sm font-medium flex items-center gap-2">
+                        <Users className="h-4 w-4 text-orange-600" />
+                        Devotee Details
+                      </h4>
+                      
+                      <div className="grid gap-3">
+                        <div className="space-y-2">
+                          <Label htmlFor="devotee-name">Devotee Name *</Label>
+                          <Input 
+                            id="devotee-name"
+                            placeholder="Enter devotee name" 
+                            value={devoteeDetails.name}
+                            onChange={(e) => setDevoteeDetails({...devoteeDetails, name: e.target.value})}
+                            data-testid="input-devotee-name"
+                          />
                         </div>
-                      </>
-                    )}
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="devotee-mobile">Mobile Number</Label>
+                          <Input 
+                            id="devotee-mobile"
+                            placeholder="Enter mobile number" 
+                            value={devoteeDetails.mobileNumber}
+                            onChange={(e) => setDevoteeDetails({...devoteeDetails, mobileNumber: e.target.value})}
+                            data-testid="input-devotee-mobile"
+                          />
+                        </div>
+                      </div>
+                      
+                      <p className="text-xs text-muted-foreground">
+                        Note: For more detailed registration, please visit the{" "}
+                        <Link href="/devotee/register" className="text-orange-600 hover:underline">
+                          Devotee Registration
+                        </Link>{" "}
+                        page.
+                      </p>
+                    </div>
 
                     <FormField
                       control={form.control}
