@@ -678,25 +678,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       let userId: string | undefined;
       
+      console.log("=== MY SEVA BOOKINGS DEBUG ===");
+      console.log("req.isAuthenticated:", req.isAuthenticated?.());
+      console.log("req.user:", req.user);
+      console.log("req.session:", req.session);
+      
       // Check if authenticated via Passport (OAuth)
       if (req.isAuthenticated && req.isAuthenticated()) {
         const oauthData = req.user as any;
+        console.log("OAuth data:", oauthData);
         if (oauthData?.oauthUser) {
           userId = oauthData.oauthUser.id;
+          console.log("Found OAuth userId:", userId);
         }
       }
       
       // If not OAuth, check regular session
       if (!userId && req.session?.user) {
         userId = req.session.user.id;
+        console.log("Found session userId:", userId);
       }
       
       // Also check legacy userId field
       if (!userId && req.session?.userId) {
         userId = req.session.userId;
+        console.log("Found legacy userId:", userId);
       }
       
+      console.log("Final userId:", userId);
+      
       if (!userId) {
+        console.log("❌ No userId found - returning 401");
         return res.status(401).json({ message: "Not authenticated" });
       }
       
