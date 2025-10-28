@@ -297,12 +297,6 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
       // Update the values with the new devotee ID
       values.devoteeId = newDevotee.id;
       
-      // Show success message for devotee creation
-      toast({
-        title: "Devotee registered",
-        description: "Processing booking...",
-      });
-
       console.log("Submitting booking with final values:", values);
       
       // Submit the booking
