@@ -58,7 +58,7 @@ import { useLocation } from "wouter";
 const bookingFormSchema = insertSevaBookingSchema.extend({
   sevaDate: z.date(),
   bookingDate: z.date().default(() => new Date()),
-  devoteeId: z.number(),
+  devoteeId: z.number().optional(),
   status: z.string().default("pending"),
 });
 
