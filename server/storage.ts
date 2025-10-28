@@ -9,6 +9,7 @@ import {
   replitAuthUsers,
   oauthUsers,
   sessions,
+  sevaGroups,
   sevaTypes, 
   sevaItems, 
   sevaBookings, 
@@ -107,6 +108,8 @@ import {
   type User,
   type InsertUser,
   type UserLogin,
+  type SevaGroup,
+  type InsertSevaGroup,
   type SevaType,
   type InsertSevaType,
   type InsertSevaItem,
@@ -259,6 +262,13 @@ export interface IStorage {
   getFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
   generateFitnessRecommendations(userId: string): Promise<FitnessRecommendation[]>;
 
+
+  // Seva Groups Management
+  getAllSevaGroups(): Promise<SevaGroup[]>;
+  createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup>;
+  updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup>;
+  deleteSevaGroup(id: number): Promise<void>;
+  toggleSevaGroupEnabled(id: number, isEnabled: boolean): Promise<SevaGroup>;
 
   // Seva Types Management
   createSevaType(sevaType: InsertSevaType, adminId: number): Promise<SevaType>;
@@ -1018,6 +1028,37 @@ export class DatabaseStorage implements IStorage {
     return recommendations;
   }
 
+  // Seva Groups Management
+  async getAllSevaGroups(): Promise<SevaGroup[]> {
+    return await db.select().from(sevaGroups)
+      .where(eq(sevaGroups.isEnabled, true))
+      .orderBy(asc(sevaGroups.name));
+  }
+
+  async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
+    const [newGroup] = await db.insert(sevaGroups).values(group).returning();
+    return newGroup;
+  }
+
+  async updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup> {
+    const [updated] = await db.update(sevaGroups)
+      .set(group)
+      .where(eq(sevaGroups.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteSevaGroup(id: number): Promise<void> {
+    await db.delete(sevaGroups).where(eq(sevaGroups.id, id));
+  }
+
+  async toggleSevaGroupEnabled(id: number, isEnabled: boolean): Promise<SevaGroup> {
+    const [updated] = await db.update(sevaGroups)
+      .set({ isEnabled })
+      .where(eq(sevaGroups.id, id))
+      .returning();
+    return updated;
+  }
 
   // Seva Types Management
   async createSevaType(sevaType: InsertSevaType, adminId: number): Promise<SevaType> {

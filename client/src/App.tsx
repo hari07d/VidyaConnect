@@ -30,7 +30,6 @@ import AdminLayout from "@/components/admin/AdminLayout";
 import { withAdminAuth } from "@/lib/adminAuth";
 import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
-import { OnboardingProvider } from "@/components/onboarding/OnboardingWizard";
 
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import OnlinePujaBookingPage from "@/pages/OnlinePujaBookingPage";
