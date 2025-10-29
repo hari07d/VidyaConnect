@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertSevaBookingSchema, type SevaItem } from "@shared/schema";
+import { insertSevaBookingSchema, type SevaItem, type SevaGroup } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -40,7 +40,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { format } from "date-fns";
-import { CalendarIcon, Church, Clock, IndianRupee, Sparkles, Search } from "lucide-react";
+import { CalendarIcon, Church, Clock, IndianRupee, Sparkles, Filter, Search } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import { useUserAuth } from "@/hooks/useUserAuth";
 
@@ -59,6 +59,7 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
   const { toast } = useToast();
   const { user, isLoading, isAuthenticated } = useUserAuth();
   const [, setLocation] = useLocation();
+  const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSevaItem, setSelectedSevaItem] = useState<SevaItem | null>(null);
 
@@ -75,18 +76,29 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
     }
   }, [isLoading, isAuthenticated, toast, setLocation]);
 
+  // Fetch seva groups
+  const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
+    queryKey: ["/api/seva-groups"],
+  });
+
   // Fetch seva items
   const { data: allSevaItems = [], isLoading: isLoadingItems } = useQuery<SevaItem[]>({
     queryKey: ["/api/seva-items"],
   });
 
-  // Filter seva items by search only
+  // Get enabled seva groups only
+  const enabledSevaGroups = sevaGroups.filter(group => group.isEnabled);
+  const enabledGroupIds = new Set(enabledSevaGroups.map(group => group.id));
+
+  // Filter seva items
   const filteredSevaItems = allSevaItems.filter((item) => {
+    const belongsToEnabledGroup = enabledGroupIds.has(item.groupId);
+    const matchesGroup = selectedGroup ? item.groupId === selectedGroup : true;
     const matchesSearch = searchQuery
       ? item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.sevaType.toLowerCase().includes(searchQuery.toLowerCase())
       : true;
-    return matchesSearch;
+    return belongsToEnabledGroup && matchesGroup && matchesSearch;
   });
 
   const form = useForm<z.infer<typeof bookingFormSchema>>({
@@ -236,7 +248,7 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
           </p>
         </div>
 
-        {/* Search Section */}
+        {/* Filter Section */}
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -247,6 +259,22 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
               className="pl-10 border-orange-200 focus-visible:ring-orange-500"
               data-testid="input-search-seva"
             />
+          </div>
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-gray-500" />
+            <Select value={selectedGroup?.toString() || "all"} onValueChange={(value) => setSelectedGroup(value === "all" ? null : Number(value))}>
+              <SelectTrigger className="w-full md:w-48 border-orange-200">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {enabledSevaGroups.map((group) => (
+                  <SelectItem key={group.id} value={group.id.toString()}>
+                    {group.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 

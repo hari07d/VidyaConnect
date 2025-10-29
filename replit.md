@@ -3,9 +3,6 @@
 ## Overview
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
-## Recent Changes (October 29, 2025)
-- **Seva Groups Manager**: Comprehensive CRUD manager for seva categories/groups with modern card-based UI, status toggling, and admin controls. Includes full database integration with foreign key relationships.
-
 ## Recent Changes (October 23, 2025)
 - **Hero Scrolling Ticker Messages**: Implemented scrolling text/ticker functionality in the hero section with full admin controls for managing announcements, including customizable colors, speed, and positioning. CSP-compliant CSS animation system.
 

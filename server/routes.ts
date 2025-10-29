@@ -1050,10 +1050,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  // Seva Group Management Routes (Admin Only)
-  // Note: No public /api/seva-groups endpoint - seva groups are admin-only organizational tools
-  
-  app.get("/api/admin/seva-groups", authenticateAdmin, async (_req, res) => {
+  // Add Seva Group Management Routes
+  app.get("/api/seva-groups", async (_req, res) => {
     try {
       const groups = await storage.getAllSevaGroups();
       res.json(groups);
@@ -1064,12 +1062,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
-      // Get admin ID from either req.user (passport) or req.session.admin (session-based)
-      const adminId = req.user?.id || req.session?.admin?.id || 1;
-      
+      if (!req.user?.id) {
+        console.log("No admin ID in session");
+        return res.status(401).json({ message: "Admin ID not found in session" });
+      }
+
       console.log("Creating seva group:", {
-        adminId,
-        userSource: req.user?.id ? 'passport' : req.session?.admin?.id ? 'session' : 'fallback',
+        adminId: req.user.id,
         requestBody: req.body
       });
 
@@ -1085,7 +1084,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: req.body.name,
         description: req.body.description,
         images: []
-      }, adminId);
+      }, req.user?.id || 1);
 
       console.log("Successfully created seva group:", group);
       res.json(group);

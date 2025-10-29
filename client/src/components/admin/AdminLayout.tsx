@@ -85,12 +85,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       tourId: "seva-types",
     },
     {
-      href: "/admin/seva-groups",
-      icon: BookOpen,
-      label: "Seva Groups",
-      tourId: "seva-groups",
-    },
-    {
       href: "/admin/annadana-seva",
       icon: Utensils,
       label: "Annadana Seva",

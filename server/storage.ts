@@ -265,7 +265,6 @@ export interface IStorage {
 
   // Seva Groups Management
   getAllSevaGroups(): Promise<SevaGroup[]>;
-  getSevaGroupById(id: number): Promise<SevaGroup | null>;
   createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup>;
   updateSevaGroup(id: number, group: InsertSevaGroup): Promise<SevaGroup>;
   deleteSevaGroup(id: number): Promise<void>;
@@ -1037,16 +1036,8 @@ export class DatabaseStorage implements IStorage {
       .orderBy(asc(sevaGroups.name));
   }
 
-  async getSevaGroupById(id: number): Promise<SevaGroup | null> {
-    const [sevaGroup] = await db.select().from(sevaGroups).where(eq(sevaGroups.id, id));
-    return sevaGroup || null;
-  }
-
   async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
-    const [newGroup] = await db.insert(sevaGroups).values({
-      ...group,
-      createdBy: adminId,
-    }).returning();
+    const [newGroup] = await db.insert(sevaGroups).values(group).returning();
     return newGroup;
   }
 

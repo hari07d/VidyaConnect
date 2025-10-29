@@ -41,7 +41,6 @@ import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { PrivacyProvider } from "@/contexts/PrivacyContext";
 import SevaItemsManager from "@/pages/admin/SevaItemsManager";
 import SevaTypesManager from "@/pages/admin/SevaTypesManager";
-import SevaGroupsManager from "@/pages/admin/SevaGroupsManager";
 import SevaBookingsManager from "@/pages/admin/SevaBookingsManager";
 import DonationsManager from "@/pages/admin/DonationsManager";
 import ProjectsManager from "@/pages/admin/ProjectsManager";
@@ -130,13 +129,6 @@ function Router() {
           </AdminLayout>
         </Route>
 
-        <Route path="/admin/seva-groups">
-          <AdminLayout>
-            <Switch>
-              <Route component={withAdminAuth(SevaGroupsManager)} />
-            </Switch>
-          </AdminLayout>
-        </Route>
 
         <Route path="/admin/annadana-seva">
           <AdminLayout>
@@ -314,8 +306,6 @@ function Router() {
             </Switch>
           </AdminLayout>
         </Route>
-
-        {/* Default Admin Dashboard Route - Must be LAST among admin routes */}
         <Route path="/admin">
           <AdminLayout>
             <Switch>
@@ -409,20 +399,11 @@ function Router() {
 
 function App() {
   const [showWelcome, setShowWelcome] = useState(false);
-  const [location] = useLocation();
 
   useEffect(() => {
-    // Only show welcome screen on homepage, not on admin routes or auth pages
-    const isHomePage = location === '/';
-    const isAdminRoute = location.startsWith('/admin');
-    const isAuthRoute = location.startsWith('/users/') || location.startsWith('/auth');
-    
-    if (isHomePage && !isAdminRoute && !isAuthRoute) {
-      setShowWelcome(true);
-    } else {
-      setShowWelcome(false);
-    }
-  }, [location]);
+    // Show welcome screen on every visit
+    setShowWelcome(true);
+  }, []);
 
   const handleCloseWelcome = () => {
     setShowWelcome(false);

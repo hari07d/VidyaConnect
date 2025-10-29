@@ -389,7 +389,7 @@ export const sevaGroups = pgTable("seva_groups", {
   isEnabled: boolean("is_enabled").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-  createdBy: integer("created_by").references(() => adminUsers.id),
+  createdBy: serial("created_by").references(() => adminUsers.id),
 });
 
 // Seva Types (Administrative Management)
@@ -1258,9 +1258,7 @@ export type FitnessRecommendation = typeof fitnessRecommendations.$inferSelect;
 
 // Export types for the new tables
 export type Devotee = typeof devotees.$inferSelect;
-export type SevaGroup = Omit<typeof sevaGroups.$inferSelect, 'images'> & {
-  images: string[];
-};
+export type SevaGroup = typeof sevaGroups.$inferSelect;
 export type SevaItem = typeof sevaItems.$inferSelect;
 export type SevaBooking = typeof sevaBookings.$inferSelect;
 export type Donation = typeof donations.$inferSelect;

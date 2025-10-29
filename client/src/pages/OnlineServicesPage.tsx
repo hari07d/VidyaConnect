@@ -76,6 +76,17 @@ function ServiceCard({ title, description, icon: Icon, href, isPremium, isNew }:
 }
 
 export default function OnlineServicesPage() {
+  // Fetch seva groups
+  const { data: sevaGroups = [] } = useQuery<any[]>({
+    queryKey: ["/api/seva-groups"],
+  });
+
+  // Get enabled seva groups only
+  const enabledSevaGroups = sevaGroups.filter(group => group.isEnabled);
+  
+  // Get set of enabled group IDs for efficient lookup
+  const enabledGroupIds = new Set(enabledSevaGroups.map(group => group.id));
+  
   // Fetch available seva items
   const { data: allSevaItems = [], isLoading } = useQuery<SevaItem[]>({
     queryKey: ["/api/seva-items"],
@@ -106,6 +117,9 @@ export default function OnlineServicesPage() {
       return data;
     },
   });
+  
+  // Filter to only show items from enabled groups
+  const sevaItems = allSevaItems.filter(item => enabledGroupIds.has(item.groupId));
 
   return (
     <div className="min-h-screen bg-amber-50">
@@ -151,8 +165,8 @@ export default function OnlineServicesPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {isLoading ? (
                     <p className="col-span-3 text-center py-8 text-muted-foreground">Loading seva items...</p>
-                  ) : allSevaItems.length > 0 ? (
-                    allSevaItems.slice(0, 3).map((item) => (
+                  ) : sevaItems.length > 0 ? (
+                    sevaItems.slice(0, 3).map((item) => (
                       <Card key={item.id} className="hover:shadow-md transition-all duration-300 hover:border-orange-200 bg-white">
                         <CardHeader className="p-4 pb-2">
                           <CardTitle className="text-lg font-medium text-orange-800">{item.name}</CardTitle>
