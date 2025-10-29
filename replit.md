@@ -3,7 +3,10 @@
 ## Overview
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
-## Recent Changes (October 23, 2025)
+## Recent Changes (October 29, 2025)
+- **Seva Groups Manager**: Implemented comprehensive admin interface for managing seva categories/groups with CRUD operations, image upload support (JSONB array), enable/disable toggles, and sorting functionality. Located at `/admin/seva-groups` with Church icon in admin navigation.
+
+## Previous Changes (October 23, 2025)
 - **Hero Scrolling Ticker Messages**: Implemented scrolling text/ticker functionality in the hero section with full admin controls for managing announcements, including customizable colors, speed, and positioning. CSP-compliant CSS animation system.
 
 ## User Preferences
@@ -38,7 +41,7 @@ Preferred communication style: Simple, everyday language.
 - **Database**: PostgreSQL (configured for Neon Database)
 - **ORM**: Drizzle ORM with type-safe schema definitions
 - **Migrations**: Drizzle Kit
-- **Schema**: Comprehensive, covering spiritual journey tracking (personalized dashboards, activity logging, milestones, achievements, wellness metrics) and temple services (live streaming, seva booking, donation management, event calendar, educational programs), devotee management (registration, family members, profiles, achievements, levels), and hero section features (hero images, ticker messages).
+- **Schema**: Comprehensive, covering spiritual journey tracking (personalized dashboards, activity logging, milestones, achievements, wellness metrics) and temple services (live streaming, seva booking, donation management, event calendar, educational programs), devotee management (registration, family members, profiles, achievements, levels), seva organization (seva_groups table with multilingual support, images JSONB array, enable/disable, sorting), and hero section features (hero images, ticker messages).
 
 ### System Design Choices
 - **Multi-Language Support**: Supports 6 languages (English, Hindi, Kannada, Telugu, Tamil, Sanskrit) with font optimization for Indic scripts, dynamic switching, and persistent preferences.
