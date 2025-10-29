@@ -1050,16 +1050,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  // Add Seva Group Management Routes
-  app.get("/api/seva-groups", async (_req, res) => {
-    try {
-      const groups = await storage.getAllSevaGroups();
-      res.json(groups);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch seva groups" });
-    }
-  });
-
+  // Seva Group Management Routes (Admin Only)
+  // Note: No public /api/seva-groups endpoint - seva groups are admin-only organizational tools
+  
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
       // Get admin ID from either req.user (passport) or req.session.admin (session-based)
