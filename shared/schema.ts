@@ -389,7 +389,7 @@ export const sevaGroups = pgTable("seva_groups", {
   isEnabled: boolean("is_enabled").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-  createdBy: serial("created_by").references(() => adminUsers.id),
+  createdBy: integer("created_by").references(() => adminUsers.id),
 });
 
 // Seva Types (Administrative Management)

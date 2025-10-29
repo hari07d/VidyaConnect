@@ -1062,13 +1062,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-groups", authenticateAdmin, async (req, res) => {
     try {
-      if (!req.user?.id) {
-        console.log("No admin ID in session");
-        return res.status(401).json({ message: "Admin ID not found in session" });
-      }
-
+      // Get admin ID from either req.user (passport) or req.session.admin (session-based)
+      const adminId = req.user?.id || req.session?.admin?.id || 1;
+      
       console.log("Creating seva group:", {
-        adminId: req.user.id,
+        adminId,
+        userSource: req.user?.id ? 'passport' : req.session?.admin?.id ? 'session' : 'fallback',
         requestBody: req.body
       });
 
@@ -1084,7 +1083,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: req.body.name,
         description: req.body.description,
         images: []
-      }, req.user?.id || 1);
+      }, adminId);
 
       console.log("Successfully created seva group:", group);
       res.json(group);
