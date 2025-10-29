@@ -314,6 +314,8 @@ function Router() {
             </Switch>
           </AdminLayout>
         </Route>
+
+        {/* Default Admin Dashboard Route - Must be LAST among admin routes */}
         <Route path="/admin">
           <AdminLayout>
             <Switch>
