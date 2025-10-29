@@ -44,7 +44,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Pencil, Trash2, CheckCircle2, XCircle, Church } from "lucide-react";
+import { Plus, Pencil, Trash2, CheckCircle2, XCircle, Church, Upload, X, Image as ImageIcon } from "lucide-react";
 
 const sevaGroupFormSchema = insertSevaGroupSchema.extend({
   images: z.array(z.string()).default([]),
@@ -59,6 +59,7 @@ export default function SevaGroupsManager() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<SevaGroup | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   // Fetch seva groups
   const { data: sevaGroups = [], isLoading } = useQuery<SevaGroup[]>({
@@ -231,6 +232,52 @@ export default function SevaGroupsManager() {
     toggleStatusMutation.mutate(id);
   };
 
+  // Upload image handler
+  const handleImageUpload = async (file: File, form: typeof addForm | typeof editForm) => {
+    try {
+      setIsUploading(true);
+      
+      // Create FormData and upload
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to upload image');
+      }
+      
+      const data = await response.json();
+      
+      // Add the uploaded image URL to the images array
+      const currentImages = form.getValues('images') || [];
+      form.setValue('images', [...currentImages, data.url]);
+      
+      toast({
+        title: "Success",
+        description: "Image uploaded successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to upload image",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  // Remove image from form
+  const handleRemoveImage = (index: number, form: typeof addForm | typeof editForm) => {
+    const currentImages = form.getValues('images') || [];
+    const updatedImages = currentImages.filter((_, i) => i !== index);
+    form.setValue('images', updatedImages);
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -292,6 +339,86 @@ export default function SevaGroupsManager() {
                         </FormItem>
                       )}
                     />
+                    
+                    {/* Image Upload Section */}
+                    <FormField
+                      control={addForm.control}
+                      name="images"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Images</FormLabel>
+                          <FormControl>
+                            <div className="space-y-4">
+                              {/* Display uploaded images */}
+                              {field.value && field.value.length > 0 && (
+                                <div className="grid grid-cols-3 gap-4">
+                                  {field.value.map((imageUrl, index) => (
+                                    <div key={index} className="relative group">
+                                      <img
+                                        src={imageUrl}
+                                        alt={`Group image ${index + 1}`}
+                                        className="w-full h-32 object-cover rounded-lg border"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveImage(index, addForm)}
+                                        className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                        data-testid={`button-remove-image-${index}`}
+                                      >
+                                        <X className="h-4 w-4" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              
+                              {/* Upload button */}
+                              <div className="flex items-center gap-2">
+                                <Input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      handleImageUpload(file, addForm);
+                                      e.target.value = ''; // Reset input
+                                    }
+                                  }}
+                                  className="hidden"
+                                  id="add-image-upload"
+                                  data-testid="input-image-upload"
+                                />
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => document.getElementById('add-image-upload')?.click()}
+                                  disabled={isUploading}
+                                  className="w-full"
+                                  data-testid="button-upload-image"
+                                >
+                                  {isUploading ? (
+                                    <>
+                                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-orange-600 mr-2"></div>
+                                      Uploading...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Upload className="mr-2 h-4 w-4" />
+                                      Add Image
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                              <FormDescription>
+                                Upload images for this seva group (optional)
+                              </FormDescription>
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
                     <FormField
                       control={addForm.control}
                       name="isEnabled"
@@ -357,6 +484,7 @@ export default function SevaGroupsManager() {
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Description</TableHead>
+                    <TableHead>Images</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Created</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -368,6 +496,30 @@ export default function SevaGroupsManager() {
                       <TableCell className="font-medium">{group.name}</TableCell>
                       <TableCell className="max-w-md">
                         <div className="truncate">{group.description}</div>
+                      </TableCell>
+                      <TableCell>
+                        {group.images && group.images.length > 0 ? (
+                          <div className="flex -space-x-2">
+                            {group.images.slice(0, 3).map((imageUrl, idx) => (
+                              <img
+                                key={idx}
+                                src={imageUrl}
+                                alt={`${group.name} image ${idx + 1}`}
+                                className="w-10 h-10 rounded-full border-2 border-white object-cover"
+                              />
+                            ))}
+                            {group.images.length > 3 && (
+                              <div className="w-10 h-10 rounded-full border-2 border-white bg-gray-200 flex items-center justify-center text-xs font-medium text-gray-600">
+                                +{group.images.length - 3}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1 text-gray-400 text-sm">
+                            <ImageIcon className="h-4 w-4" />
+                            <span>No images</span>
+                          </div>
+                        )}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
@@ -463,6 +615,86 @@ export default function SevaGroupsManager() {
                   </FormItem>
                 )}
               />
+              
+              {/* Image Upload Section */}
+              <FormField
+                control={editForm.control}
+                name="images"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Images</FormLabel>
+                    <FormControl>
+                      <div className="space-y-4">
+                        {/* Display uploaded images */}
+                        {field.value && field.value.length > 0 && (
+                          <div className="grid grid-cols-3 gap-4">
+                            {field.value.map((imageUrl, index) => (
+                              <div key={index} className="relative group">
+                                <img
+                                  src={imageUrl}
+                                  alt={`Group image ${index + 1}`}
+                                  className="w-full h-32 object-cover rounded-lg border"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveImage(index, editForm)}
+                                  className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                  data-testid={`button-remove-edit-image-${index}`}
+                                >
+                                  <X className="h-4 w-4" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        
+                        {/* Upload button */}
+                        <div className="flex items-center gap-2">
+                          <Input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                handleImageUpload(file, editForm);
+                                e.target.value = ''; // Reset input
+                              }
+                            }}
+                            className="hidden"
+                            id="edit-image-upload"
+                            data-testid="input-edit-image-upload"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => document.getElementById('edit-image-upload')?.click()}
+                            disabled={isUploading}
+                            className="w-full"
+                            data-testid="button-upload-edit-image"
+                          >
+                            {isUploading ? (
+                              <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-orange-600 mr-2"></div>
+                                Uploading...
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="mr-2 h-4 w-4" />
+                                Add Image
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                        <FormDescription>
+                          Upload images for this seva group (optional)
+                        </FormDescription>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
               <FormField
                 control={editForm.control}
                 name="isEnabled"

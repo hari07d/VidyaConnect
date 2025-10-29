@@ -1258,7 +1258,9 @@ export type FitnessRecommendation = typeof fitnessRecommendations.$inferSelect;
 
 // Export types for the new tables
 export type Devotee = typeof devotees.$inferSelect;
-export type SevaGroup = typeof sevaGroups.$inferSelect;
+export type SevaGroup = Omit<typeof sevaGroups.$inferSelect, 'images'> & {
+  images: string[];
+};
 export type SevaItem = typeof sevaItems.$inferSelect;
 export type SevaBooking = typeof sevaBookings.$inferSelect;
 export type Donation = typeof donations.$inferSelect;
