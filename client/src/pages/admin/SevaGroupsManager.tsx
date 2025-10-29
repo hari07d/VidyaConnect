@@ -61,9 +61,9 @@ export default function SevaGroupsManager() {
   const [selectedGroup, setSelectedGroup] = useState<SevaGroup | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
-  // Fetch seva groups
+  // Fetch seva groups (admin-only endpoint)
   const { data: sevaGroups = [], isLoading } = useQuery<SevaGroup[]>({
-    queryKey: ["/api/seva-groups"],
+    queryKey: ["/api/admin/seva-groups"],
   });
 
   // Form for add dialog
@@ -99,7 +99,7 @@ export default function SevaGroupsManager() {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
       toast({
         title: "Success",
         description: "Seva group created successfully",
@@ -127,7 +127,7 @@ export default function SevaGroupsManager() {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
       toast({
         title: "Success",
         description: "Seva group updated successfully",
@@ -154,7 +154,7 @@ export default function SevaGroupsManager() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
       toast({
         title: "Success",
         description: "Seva group deleted successfully",
@@ -182,7 +182,7 @@ export default function SevaGroupsManager() {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/seva-groups"] });
       toast({
         title: "Success",
         description: "Seva group status updated successfully",

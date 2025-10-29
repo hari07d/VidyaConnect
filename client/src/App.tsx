@@ -409,11 +409,20 @@ function Router() {
 
 function App() {
   const [showWelcome, setShowWelcome] = useState(false);
+  const [location] = useLocation();
 
   useEffect(() => {
-    // Show welcome screen on every visit
-    setShowWelcome(true);
-  }, []);
+    // Only show welcome screen on homepage, not on admin routes or auth pages
+    const isHomePage = location === '/';
+    const isAdminRoute = location.startsWith('/admin');
+    const isAuthRoute = location.startsWith('/users/') || location.startsWith('/auth');
+    
+    if (isHomePage && !isAdminRoute && !isAuthRoute) {
+      setShowWelcome(true);
+    } else {
+      setShowWelcome(false);
+    }
+  }, [location]);
 
   const handleCloseWelcome = () => {
     setShowWelcome(false);
