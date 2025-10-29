@@ -1043,7 +1043,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createSevaGroup(group: InsertSevaGroup, adminId: number): Promise<SevaGroup> {
-    const [newGroup] = await db.insert(sevaGroups).values(group).returning();
+    const [newGroup] = await db.insert(sevaGroups).values({
+      ...group,
+      createdBy: adminId,
+    }).returning();
     return newGroup;
   }
 
