@@ -405,6 +405,7 @@ export const sevaTypes = pgTable("seva_types", {
   status: text("status").default("available"), // available, quota_full, quota_not_released, filling_fast, not_available
   availableSlots: integer("available_slots").default(0),
   totalSlots: integer("total_slots").default(0),
+  imageUrl: text("image_url"), // Image for the seva type
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

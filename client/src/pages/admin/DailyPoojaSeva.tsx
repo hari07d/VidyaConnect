@@ -14,7 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { insertSevaTypeSchema, type InsertSevaType, type SevaType } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit2, Trash2, Clock, Users, MoreHorizontal, Star } from "lucide-react";
+import { Plus, Edit2, Trash2, Clock, Users, MoreHorizontal, Star, Upload, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const formSchema = insertSevaTypeSchema;
@@ -30,6 +30,8 @@ const statusConfig = {
 export default function DailyPoojaSeva() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingSevaType, setEditingSevaType] = useState<SevaType | null>(null);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<InsertSevaType>({
@@ -51,13 +53,33 @@ export default function DailyPoojaSeva() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertSevaType) => {
-      const res = await apiRequest("POST", "/api/seva-types", data);
+      let imageUrl = data.imageUrl;
+      
+      // Upload image if selected
+      if (selectedImage) {
+        const formData = new FormData();
+        formData.append('image', selectedImage);
+        
+        const uploadRes = await fetch('/api/upload-image', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (uploadRes.ok) {
+          const uploadData = await uploadRes.json();
+          imageUrl = uploadData.url;
+        }
+      }
+      
+      const res = await apiRequest("POST", "/api/seva-types", { ...data, imageUrl });
       return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });
       setIsDialogOpen(false);
       form.reset();
+      setSelectedImage(null);
+      setImagePreview(null);
       toast({
         title: "Success",
         description: "Daily Pooja Seva created successfully",
@@ -74,7 +96,25 @@ export default function DailyPoojaSeva() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, ...data }: { id: number } & Partial<InsertSevaType>) => {
-      const res = await apiRequest("PATCH", `/api/seva-types/${id}`, data);
+      let imageUrl = data.imageUrl;
+      
+      // Upload image if selected
+      if (selectedImage) {
+        const formData = new FormData();
+        formData.append('image', selectedImage);
+        
+        const uploadRes = await fetch('/api/upload-image', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (uploadRes.ok) {
+          const uploadData = await uploadRes.json();
+          imageUrl = uploadData.url;
+        }
+      }
+      
+      const res = await apiRequest("PATCH", `/api/seva-types/${id}`, { ...data, imageUrl });
       return await res.json();
     },
     onSuccess: () => {
@@ -82,6 +122,8 @@ export default function DailyPoojaSeva() {
       setIsDialogOpen(false);
       setEditingSevaType(null);
       form.reset();
+      setSelectedImage(null);
+      setImagePreview(null);
       toast({
         title: "Success",
         description: "Daily Pooja Seva updated successfully",
@@ -145,10 +187,30 @@ export default function DailyPoojaSeva() {
     }
   };
 
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setSelectedImage(null);
+    setImagePreview(null);
+  };
+
   const handleEdit = (sevaType: SevaType) => {
     setEditingSevaType(sevaType);
     form.setValue("name", sevaType.name);
     form.setValue("status", sevaType.status || "available");
+    if (sevaType.imageUrl) {
+      setImagePreview(sevaType.imageUrl);
+    }
     setIsDialogOpen(true);
   };
 
@@ -166,6 +228,8 @@ export default function DailyPoojaSeva() {
       status: "available"
     });
     setEditingSevaType(null);
+    setSelectedImage(null);
+    setImagePreview(null);
   };
 
   if (isLoading) {
@@ -249,6 +313,50 @@ export default function DailyPoojaSeva() {
                     </FormItem>
                   )}
                 />
+                
+                {/* Image Upload */}
+                <div className="space-y-2">
+                  <FormLabel>Seva Image</FormLabel>
+                  <div className="flex flex-col gap-4">
+                    {imagePreview ? (
+                      <div className="relative w-full h-48 rounded-lg overflow-hidden border-2 border-dashed border-gray-300">
+                        <img 
+                          src={imagePreview} 
+                          alt="Preview" 
+                          className="w-full h-full object-cover"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          className="absolute top-2 right-2"
+                          onClick={handleRemoveImage}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center w-full">
+                        <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                            <Upload className="w-10 h-10 mb-3 text-gray-400" />
+                            <p className="mb-2 text-sm text-gray-500">
+                              <span className="font-semibold">Click to upload</span> or drag and drop
+                            </p>
+                            <p className="text-xs text-gray-500">PNG, JPG or WEBP (MAX. 5MB)</p>
+                          </div>
+                          <input
+                            type="file"
+                            className="hidden"
+                            accept="image/*"
+                            onChange={handleImageSelect}
+                          />
+                        </label>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                
                 <DialogFooter>
                   <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
                     {editingSevaType ? "Update Seva" : "Create Seva"}
@@ -320,6 +428,7 @@ export default function DailyPoojaSeva() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Image</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Active</TableHead>
@@ -329,6 +438,19 @@ export default function DailyPoojaSeva() {
               <TableBody>
                 {dailyPoojaSevas.map((seva) => (
                   <TableRow key={seva.id}>
+                    <TableCell>
+                      {seva.imageUrl ? (
+                        <img 
+                          src={seva.imageUrl} 
+                          alt={seva.name}
+                          className="w-16 h-16 object-cover rounded-lg"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                          <Clock className="h-6 w-6 text-gray-400" />
+                        </div>
+                      )}
+                    </TableCell>
                     <TableCell>
                       <div className="font-medium">{seva.name}</div>
                     </TableCell>
