@@ -248,6 +248,88 @@ export default function SevaBookingPage({ sevaItemId }: SevaBookingPageProps) {
           </p>
         </div>
 
+        {/* Seva Groups Section */}
+        {enabledSevaGroups.length > 0 && (
+          <div className="mb-10">
+            <h3 className="text-xl font-semibold text-orange-900 mb-6 flex items-center gap-2">
+              <Church className="h-5 w-5 text-orange-600" />
+              Seva Categories
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {/* All Categories Button */}
+              <Card
+                className={`group cursor-pointer transition-all duration-300 hover:shadow-lg ${
+                  selectedGroup === null
+                    ? 'border-2 border-orange-500 bg-gradient-to-br from-orange-50 to-amber-50 shadow-md'
+                    : 'border border-orange-200 hover:border-orange-400'
+                }`}
+                onClick={() => setSelectedGroup(null)}
+                data-testid="card-group-all"
+              >
+                <CardContent className="p-4 text-center">
+                  <div className="aspect-square rounded-lg bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center mb-3">
+                    <Sparkles className={`h-8 w-8 ${selectedGroup === null ? 'text-orange-600' : 'text-orange-500 group-hover:text-orange-600'}`} />
+                  </div>
+                  <h4 className={`font-semibold text-sm ${selectedGroup === null ? 'text-orange-900' : 'text-orange-800'}`}>
+                    All Sevas
+                  </h4>
+                  <p className="text-xs text-orange-600 mt-1">
+                    {allSevaItems.filter(item => enabledGroupIds.has(item.groupId)).length} sevas
+                  </p>
+                </CardContent>
+              </Card>
+
+              {/* Seva Group Cards */}
+              {enabledSevaGroups.map((group) => {
+                const groupSevasCount = allSevaItems.filter(item => item.groupId === group.id).length;
+                const groupImage = group.images && Array.isArray(group.images) && group.images.length > 0 
+                  ? group.images[0] 
+                  : null;
+
+                return (
+                  <Card
+                    key={group.id}
+                    className={`group cursor-pointer transition-all duration-300 hover:shadow-lg ${
+                      selectedGroup === group.id
+                        ? 'border-2 border-orange-500 bg-gradient-to-br from-orange-50 to-amber-50 shadow-md'
+                        : 'border border-orange-200 hover:border-orange-400'
+                    }`}
+                    onClick={() => setSelectedGroup(group.id)}
+                    data-testid={`card-group-${group.id}`}
+                  >
+                    <CardContent className="p-4 text-center">
+                      <div className="aspect-square rounded-lg overflow-hidden mb-3 bg-gradient-to-br from-orange-100 to-amber-100">
+                        {groupImage ? (
+                          <img
+                            src={groupImage}
+                            alt={group.name}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Church className={`h-8 w-8 ${selectedGroup === group.id ? 'text-orange-600' : 'text-orange-500 group-hover:text-orange-600'}`} />
+                          </div>
+                        )}
+                      </div>
+                      <h4 className={`font-semibold text-sm ${selectedGroup === group.id ? 'text-orange-900' : 'text-orange-800'}`}>
+                        {group.name}
+                      </h4>
+                      {group.description && (
+                        <p className="text-xs text-orange-600 mt-1 line-clamp-2">
+                          {group.description}
+                        </p>
+                      )}
+                      <p className="text-xs text-orange-600 mt-1">
+                        {groupSevasCount} seva{groupSevasCount !== 1 ? 's' : ''}
+                      </p>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Filter Section */}
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="relative flex-1">
