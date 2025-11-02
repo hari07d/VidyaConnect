@@ -34,7 +34,6 @@ import {
   Music,
   Star,
   Clock,
-  FolderTree,
 } from "lucide-react";
 import { TourProvider, useTour } from "./TourProvider";
 import { useAdminAuth } from "@/lib/adminAuth";
@@ -84,12 +83,6 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
       icon: Crown,
       label: "Seva Types",
       tourId: "seva-types",
-    },
-    {
-      href: "/admin/service-groups",
-      icon: FolderTree,
-      label: "Service Groups",
-      tourId: "service-groups",
     },
     {
       href: "/admin/annadana-seva",
