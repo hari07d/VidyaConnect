@@ -250,31 +250,41 @@ export default function OnlinePujaBookingPage() {
                         {seva.name}
                       </CardTitle>
                       
-                      <div className="flex items-center gap-4 text-sm">
-                        <div className="flex items-center gap-1 text-gray-600">
-                          <Clock className="h-4 w-4" />
-                          <span>{seva.duration}</span>
+                      {seva.category !== 'daily_pooja' && (
+                        <div className="flex items-center gap-4 text-sm">
+                          {seva.duration && (
+                            <div className="flex items-center gap-1 text-gray-600">
+                              <Clock className="h-4 w-4" />
+                              <span>{seva.duration}</span>
+                            </div>
+                          )}
+                          {seva.price && (
+                            <div className="flex items-center gap-1 font-bold text-orange-600">
+                              <IndianRupee className="h-4 w-4" />
+                              <span>{seva.price}</span>
+                            </div>
+                          )}
                         </div>
-                        <div className="flex items-center gap-1 font-bold text-orange-600">
-                          <IndianRupee className="h-4 w-4" />
-                          <span>{seva.price}</span>
-                        </div>
-                      </div>
+                      )}
                     </CardHeader>
                     
                     <CardContent className="px-6 pb-6 space-y-4">
-                      <p className="text-sm text-gray-600 line-clamp-2">
-                        {seva.description}
-                      </p>
+                      {seva.category !== 'daily_pooja' && seva.description && (
+                        <p className="text-sm text-gray-600 line-clamp-2">
+                          {seva.description}
+                        </p>
+                      )}
                       
-                      <div className="bg-orange-50 rounded-lg p-3 text-xs">
-                        <div className="flex justify-between items-center">
-                          <span className="text-gray-600">Available Slots</span>
-                          <span className="font-semibold text-orange-700">
-                            {seva.availableSlots} / {seva.totalSlots}
-                          </span>
+                      {seva.category !== 'daily_pooja' && (
+                        <div className="bg-orange-50 rounded-lg p-3 text-xs">
+                          <div className="flex justify-between items-center">
+                            <span className="text-gray-600">Available Slots</span>
+                            <span className="font-semibold text-orange-700">
+                              {seva.availableSlots} / {seva.totalSlots}
+                            </span>
+                          </div>
                         </div>
-                      </div>
+                      )}
                       
                       {seva.requirements && (
                         <div className="flex items-start gap-2 text-xs text-gray-600">
