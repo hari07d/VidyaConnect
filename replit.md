@@ -3,10 +3,11 @@
 ## Overview
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
-## Recent Changes (October 29, 2025)
-- **Seva Groups Manager**: Implemented comprehensive admin interface for managing seva categories/groups with CRUD operations, image upload support (JSONB array), enable/disable toggles, and sorting functionality. Located at `/admin/seva-groups` with Church icon in admin navigation.
+## Recent Changes (November 2, 2025)
+- **Seva Groups Visual Cards**: Added clickable seva group cards to the public seva booking page (/online-services/seva-booking). Devotees can now visually browse and filter sevas by clicking on category cards displayed in a responsive grid layout (2-5 columns). Each card shows group name, description, seva count, and image (if uploaded). Features "All Sevas" card for clearing filters, active state highlighting with orange borders, and smooth hover effects. Integrates seamlessly with existing search and dropdown filters.
 
-## Previous Changes (October 23, 2025)
+## Previous Changes (October 29, 2025)
+- **Seva Groups Manager**: Implemented comprehensive admin interface for managing seva categories/groups with CRUD operations, image upload support (JSONB array), enable/disable toggles, and sorting functionality. Located at `/admin/seva-groups` with Church icon in admin navigation.
 - **Hero Scrolling Ticker Messages**: Implemented scrolling text/ticker functionality in the hero section with full admin controls for managing announcements, including customizable colors, speed, and positioning. CSP-compliant CSS animation system.
 
 ## User Preferences
