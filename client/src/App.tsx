@@ -41,6 +41,7 @@ import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { PrivacyProvider } from "@/contexts/PrivacyContext";
 import SevaItemsManager from "@/pages/admin/SevaItemsManager";
 import SevaTypesManager from "@/pages/admin/SevaTypesManager";
+import ServiceGroupsManager from "@/pages/admin/ServiceGroupsManager";
 import SevaBookingsManager from "@/pages/admin/SevaBookingsManager";
 import DonationsManager from "@/pages/admin/DonationsManager";
 import ProjectsManager from "@/pages/admin/ProjectsManager";
@@ -129,6 +130,13 @@ function Router() {
           </AdminLayout>
         </Route>
 
+        <Route path="/admin/service-groups">
+          <AdminLayout>
+            <Switch>
+              <Route component={withAdminAuth(ServiceGroupsManager)} />
+            </Switch>
+          </AdminLayout>
+        </Route>
 
         <Route path="/admin/annadana-seva">
           <AdminLayout>
