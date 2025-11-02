@@ -58,7 +58,7 @@ interface SevaType {
 // Form schema
 const sevaTypeSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  description: z.string().min(1, "Description is required"),
+  description: z.string().optional(),
   category: z.enum(["vedic_chanting", "annadana", "daily_pooja", "special_occasion"]),
 });
 
@@ -353,19 +353,21 @@ export default function SevaTypesManager() {
                     )}
                   />
                 </div>
-                <FormField
-                  control={createForm.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Enter seva description" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {createForm.watch("category") !== "daily_pooja" && (
+                  <FormField
+                    control={createForm.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="Enter seva description" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 <div className="flex justify-end gap-2">
                   <Button
                     type="button"
@@ -469,9 +471,11 @@ export default function SevaTypesManager() {
                     <TableCell>
                       <div>
                         <div className="font-medium">{seva.name}</div>
-                        <div className="text-sm text-muted-foreground line-clamp-2">
-                          {seva.description}
-                        </div>
+                        {seva.category !== 'daily_pooja' && seva.description && (
+                          <div className="text-sm text-muted-foreground line-clamp-2">
+                            {seva.description}
+                          </div>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell>
@@ -570,19 +574,21 @@ export default function SevaTypesManager() {
                   )}
                 />
               </div>
-              <FormField
-                control={editForm.control}
-                name="description"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Description</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Enter seva description" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {editForm.watch("category") !== "daily_pooja" && (
+                <FormField
+                  control={editForm.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Enter seva description" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"
