@@ -36,12 +36,7 @@ export default function DailyPoojaSeva() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      description: "",
       category: "daily_pooja",
-      price: "0",
-      duration: "",
-      requirements: "",
-      availableSlots: 1,
       isActive: true,
       status: "available"
     }
@@ -153,13 +148,7 @@ export default function DailyPoojaSeva() {
   const handleEdit = (sevaType: SevaType) => {
     setEditingSevaType(sevaType);
     form.setValue("name", sevaType.name);
-    form.setValue("description", sevaType.description);
-    form.setValue("price", sevaType.price);
-    form.setValue("duration", sevaType.duration);
-    form.setValue("requirements", sevaType.requirements || "");
-    form.setValue("benefits", sevaType.benefits || "");
-    form.setValue("status", sevaType.status);
-    form.setValue("availableSlots", sevaType.availableSlots || 1);
+    form.setValue("status", sevaType.status || "available");
     setIsDialogOpen(true);
   };
 
@@ -172,12 +161,7 @@ export default function DailyPoojaSeva() {
   const resetForm = () => {
     form.reset({
       name: "",
-      description: "",
       category: "daily_pooja",
-      price: "0",
-      duration: "",
-      requirements: "",
-      availableSlots: 1,
       isActive: true,
       status: "available"
     });
@@ -228,104 +212,14 @@ export default function DailyPoojaSeva() {
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Seva Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter seva name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="price"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Price (₹)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter price" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
                 <FormField
                   control={form.control}
-                  name="description"
+                  name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>Seva Name</FormLabel>
                       <FormControl>
-                        <Textarea 
-                          placeholder="Enter seva description"
-                          className="min-h-[100px]"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="duration"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Duration</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., 30 minutes" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Availability Status</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select status" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="available">Available</SelectItem>
-                            <SelectItem value="quota_full">Quota is Full</SelectItem>
-                            <SelectItem value="quota_not_released">Quota Not Released</SelectItem>
-                            <SelectItem value="filling_fast">Filling Fast</SelectItem>
-                            <SelectItem value="not_available">Slot Not Available</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <FormField
-                  control={form.control}
-                  name="availableSlots"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Available Slots</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="number" 
-                          placeholder="Currently available slots"
-                          {...field}
-                          value={field.value || 0}
-                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                        />
+                        <Input placeholder="Enter seva name" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -333,36 +227,24 @@ export default function DailyPoojaSeva() {
                 />
                 <FormField
                   control={form.control}
-                  name="requirements"
+                  name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Requirements (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Any specific requirements for this seva"
-                          className="min-h-[80px]"
-                          {...field}
-                          value={field.value || ""}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="benefits"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Spiritual Benefits (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Spiritual benefits and significance"
-                          className="min-h-[80px]"
-                          {...field}
-                          value={field.value || ""}
-                        />
-                      </FormControl>
+                      <FormLabel>Availability Status</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="available">Available</SelectItem>
+                          <SelectItem value="quota_full">Quota is Full</SelectItem>
+                          <SelectItem value="quota_not_released">Quota Not Released</SelectItem>
+                          <SelectItem value="filling_fast">Filling Fast</SelectItem>
+                          <SelectItem value="not_available">Slot Not Available</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -379,7 +261,7 @@ export default function DailyPoojaSeva() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Daily Pooja Sevas</CardTitle>
@@ -411,17 +293,6 @@ export default function DailyPoojaSeva() {
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Available Slots</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {dailyPoojaSevas.reduce((sum, seva) => sum + (seva.availableSlots || 0), 0)}
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Daily Pooja Sevas Table */}
@@ -450,10 +321,7 @@ export default function DailyPoojaSeva() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead>Duration</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Available Slots</TableHead>
                   <TableHead>Active</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -462,26 +330,14 @@ export default function DailyPoojaSeva() {
                 {dailyPoojaSevas.map((seva) => (
                   <TableRow key={seva.id}>
                     <TableCell>
-                      <div>
-                        <div className="font-medium">{seva.name}</div>
-                        <div className="text-sm text-muted-foreground line-clamp-2">
-                          {seva.description}
-                        </div>
-                      </div>
+                      <div className="font-medium">{seva.name}</div>
                     </TableCell>
-                    <TableCell>₹{seva.price}</TableCell>
-                    <TableCell>{seva.duration}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <div className={`w-3 h-3 rounded-full ${statusConfig[seva.status as keyof typeof statusConfig]?.dotColor || 'bg-gray-500'}`}></div>
                         <Badge className={statusConfig[seva.status as keyof typeof statusConfig]?.color || 'bg-gray-100 text-gray-800'}>
                           {statusConfig[seva.status as keyof typeof statusConfig]?.label || seva.status}
                         </Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        {seva.availableSlots || 0}
                       </div>
                     </TableCell>
                     <TableCell>
