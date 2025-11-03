@@ -53,26 +53,40 @@ export default function DailyPoojaSeva() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertSevaType) => {
-      let imageUrl = data.imageUrl;
-      
-      // Upload image if selected
-      if (selectedImage) {
-        const formData = new FormData();
-        formData.append('image', selectedImage);
+      try {
+        let imageUrl = data.imageUrl;
         
-        const uploadRes = await fetch('/api/upload-image', {
-          method: 'POST',
-          body: formData,
-        });
-        
-        if (uploadRes.ok) {
+        // Upload image if selected
+        if (selectedImage) {
+          const formData = new FormData();
+          formData.append('image', selectedImage);
+          
+          const uploadRes = await fetch('/api/upload-image', {
+            method: 'POST',
+            body: formData,
+          });
+          
+          if (!uploadRes.ok) {
+            throw new Error('Image upload failed');
+          }
+          
           const uploadData = await uploadRes.json();
           imageUrl = uploadData.url;
         }
+        
+        const res = await apiRequest("POST", "/api/admin/seva-types", { ...data, imageUrl });
+        
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error('Server error:', errorText);
+          throw new Error(`Server error: ${res.status}`);
+        }
+        
+        return await res.json();
+      } catch (error) {
+        console.error('Create mutation error:', error);
+        throw error;
       }
-      
-      const res = await apiRequest("POST", "/api/admin/seva-types", { ...data, imageUrl });
-      return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });
@@ -180,6 +194,9 @@ export default function DailyPoojaSeva() {
   });
 
   const onSubmit = (data: InsertSevaType) => {
+    console.log('Form submitted with data:', data);
+    console.log('Form errors:', form.formState.errors);
+    
     if (editingSevaType) {
       updateMutation.mutate({ id: editingSevaType.id, ...data });
     } else {
