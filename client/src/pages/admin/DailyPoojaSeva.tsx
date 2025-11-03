@@ -292,7 +292,14 @@ export default function DailyPoojaSeva() {
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
+                console.error('Form validation errors:', errors);
+                toast({
+                  title: "Form Validation Error",
+                  description: `Please check: ${Object.keys(errors).join(', ')}`,
+                  variant: "destructive"
+                });
+              })} className="space-y-4">
                 <FormField
                   control={form.control}
                   name="name"
@@ -314,7 +321,7 @@ export default function DailyPoojaSeva() {
                       <FormLabel>Availability Status</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger data-testid="select-status">
                             <SelectValue placeholder="Select status" />
                           </SelectTrigger>
                         </FormControl>
@@ -348,6 +355,7 @@ export default function DailyPoojaSeva() {
                           size="sm"
                           className="absolute top-2 right-2"
                           onClick={handleRemoveImage}
+                          data-testid="button-remove-image"
                         >
                           <X className="h-4 w-4" />
                         </Button>
@@ -367,6 +375,7 @@ export default function DailyPoojaSeva() {
                             className="hidden"
                             accept="image/*"
                             onChange={handleImageSelect}
+                            data-testid="input-image-upload"
                           />
                         </label>
                       </div>
@@ -375,7 +384,7 @@ export default function DailyPoojaSeva() {
                 </div>
                 
                 <DialogFooter>
-                  <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+                  <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending} data-testid="button-submit-seva">
                     {editingSevaType ? "Update Seva" : "Create Seva"}
                   </Button>
                 </DialogFooter>
