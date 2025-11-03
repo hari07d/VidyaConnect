@@ -396,7 +396,7 @@ export const sevaGroups = pgTable("seva_groups", {
 export const sevaTypes = pgTable("seva_types", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  description: text("description").notNull(),
+  description: text("description"),
   category: text("category").notNull(), // special_occasion, vedic_chanting, annadana
   price: decimal("price", { precision: 10, scale: 2 }).default("0"),
   duration: text("duration").default(""),
