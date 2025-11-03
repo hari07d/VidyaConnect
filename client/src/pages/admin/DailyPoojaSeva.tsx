@@ -193,14 +193,27 @@ export default function DailyPoojaSeva() {
     },
   });
 
-  const onSubmit = (data: InsertSevaType) => {
-    console.log('Form submitted with data:', data);
+  const onSubmit = async (data: InsertSevaType) => {
+    console.log('=== FORM SUBMISSION STARTED ===');
+    console.log('Form data:', data);
     console.log('Form errors:', form.formState.errors);
+    console.log('Form valid:', form.formState.isValid);
+    console.log('Selected image:', selectedImage);
     
-    if (editingSevaType) {
-      updateMutation.mutate({ id: editingSevaType.id, ...data });
-    } else {
-      createMutation.mutate(data);
+    try {
+      if (editingSevaType) {
+        updateMutation.mutate({ id: editingSevaType.id, ...data });
+      } else {
+        console.log('Calling createMutation.mutate...');
+        createMutation.mutate(data);
+      }
+    } catch (error) {
+      console.error('Submit error:', error);
+      toast({
+        title: "Submission Error",
+        description: String(error),
+        variant: "destructive"
+      });
     }
   };
 
