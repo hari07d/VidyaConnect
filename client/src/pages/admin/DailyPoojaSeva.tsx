@@ -71,7 +71,7 @@ export default function DailyPoojaSeva() {
         }
       }
       
-      const res = await apiRequest("POST", "/api/seva-types", { ...data, imageUrl });
+      const res = await apiRequest("POST", "/api/admin/seva-types", { ...data, imageUrl });
       return await res.json();
     },
     onSuccess: () => {
@@ -114,7 +114,7 @@ export default function DailyPoojaSeva() {
         }
       }
       
-      const res = await apiRequest("PATCH", `/api/seva-types/${id}`, { ...data, imageUrl });
+      const res = await apiRequest("PATCH", `/api/admin/seva-types/${id}`, { ...data, imageUrl });
       return await res.json();
     },
     onSuccess: () => {
@@ -140,7 +140,7 @@ export default function DailyPoojaSeva() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/seva-types/${id}`);
+      await apiRequest("DELETE", `/api/admin/seva-types/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });
@@ -160,7 +160,7 @@ export default function DailyPoojaSeva() {
 
   const toggleStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: string }) => {
-      const res = await apiRequest("PATCH", `/api/seva-types/${id}`, { status });
+      const res = await apiRequest("PATCH", `/api/admin/seva-types/${id}`, { status });
       return await res.json();
     },
     onSuccess: () => {
