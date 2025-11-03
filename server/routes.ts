@@ -101,36 +101,6 @@ const authenticateAdmin = async (
       userInfo: req.user ? { id: req.user.id, username: req.user.username } : null
     });
 
-    // Temporary LiveStream management bypass for development/testing
-    if (req.path.includes('/livestream')) {
-      console.log("BYPASS: LiveStream admin authentication bypassed for development");
-      return next();
-    }
-
-    // Temporary Hero Images management bypass for development/testing
-    if (req.path.includes('/hero-images')) {
-      console.log("[ALERT] BYPASS: Hero Images admin authentication bypassed for development");
-      return next();
-    }
-
-    // Temporary Gallery management bypass for development/testing
-    if (req.path.includes('/gallery')) {
-      console.log("[ALERT] BYPASS: Gallery admin authentication bypassed for development");
-      return next();
-    }
-
-    // Temporary Video management bypass for development/testing
-    if (req.path.includes('/videos')) {
-      console.log("[ALERT] BYPASS: Video management admin authentication bypassed for development");
-      return next();
-    }
-
-    // Seva booking bypass for public access
-    if (req.path === '/api/seva-bookings' && req.method === 'POST') {
-      console.log("BYPASS: Seva booking allowed for public access");
-      return next();
-    }
-
     // Check passport authentication first (most reliable)
     if (req.isAuthenticated && req.isAuthenticated() && req.user) {
       console.log("✓ User authenticated via passport:", req.user.username);
@@ -153,21 +123,6 @@ const authenticateAdmin = async (
     console.error("Authentication error:", error);
     res.status(500).json({ message: "Authentication error" });
   }
-};
-
-// Emergency bypass authentication - use this for notifications to avoid auth problems
-const bypassAuthentication = (
-  _req: Request,
-  _res: Response,
-  next: NextFunction
-) => {
-  console.log("[ALERT] EMERGENCY: Authentication check bypassed");
-  // Add a default admin user session
-  _req.session.admin = {
-    id: 1,
-    username: "admin"
-  };
-  return next();
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -198,11 +153,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const upload = multer({ storage: uploadStorage });
 
-  // File upload endpoint with enhanced error handling (BYPASS AUTH FOR DEVELOPMENT)
-  app.post('/api/admin/upload', (req, res, next) => {
-    console.log("[ALERT] BYPASS: File upload authentication bypassed for development");
-    next();
-  }, upload.single('file'), (req, res) => {
+  // File upload endpoint with enhanced error handling
+  app.post('/api/admin/upload', authenticateAdmin, upload.single('file'), (req, res) => {
     try {
       if (!req.file) {
         console.error('No file in request');
@@ -246,63 +198,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'File upload failed', error: error instanceof Error ? error.message : String(error) });
     }
   });
-  // Debug endpoint to reset admin password (remove in production)
-  app.get("/api/reset-admin-password", async (req, res) => {
-    try {
-      console.log("RESET: Resetting default admin password");
-      const admin = await storage.resetDefaultAdminPassword();
-      if (admin) {
-        res.json({ 
-          message: "Admin password reset successfully", 
-          username: "admin",
-          password: "password"
-        });
-      } else {
-        res.status(404).json({ message: "Admin user not found" });
-      }
-    } catch (error) {
-      console.error("Error resetting admin password:", error);
-      res.status(500).json({ message: "Failed to reset admin password" });
-    }
-  });
-
-  // Debug endpoint to create test user (remove in production)
-  app.get("/api/create-test-user", async (req, res) => {
-    try {
-      console.log("Creating test user...");
-      const hashedPassword = await bcryptjs.hash("password", 10);
-      
-      // Check if test user already exists
-      const existingUser = await storage.getUserByEmail("test@temple.com");
-      if (existingUser) {
-        return res.json({ 
-          message: "Test user already exists", 
-          email: "test@temple.com",
-          password: "password"
-        });
-      }
-
-      // Create test user
-      const testUser = await storage.createUser({
-        email: "test@temple.com",
-        password: hashedPassword,
-        name: "Test User",
-        mobileNumber: "1234567890"
-      });
-
-      console.log("Test user created successfully");
-      res.json({ 
-        message: "Test user created successfully", 
-        email: "test@temple.com",
-        password: "password",
-        user: { id: testUser.id, email: testUser.email, name: testUser.name }
-      });
-    } catch (error) {
-      console.error("Error creating test user:", error);
-      res.status(500).json({ message: "Failed to create test user" });
-    }
-  });
-
 
   // NOTE: Admin login/logout routes are handled in auth.ts
 
