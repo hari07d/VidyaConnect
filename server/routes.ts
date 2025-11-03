@@ -2033,7 +2033,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/hero-images", authenticateAdmin, async (req, res) => {
     try {
-      console.log("[ALERT] BYPASS: Hero Images admin authentication bypassed for development");
       console.log("Hero image creation request body:", req.body);
 
       const data = insertHeroImageSchema.parse(req.body);
@@ -2662,8 +2661,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin: Create notification - EMERGENCY VERSION WITHOUT AUTH
-  app.post("/api/admin/notifications", bypassAuthentication, async (req, res) => {
+  // Admin: Create notification
+  app.post("/api/admin/notifications", authenticateAdmin, async (req, res) => {
     try {
       console.log("EMERGENCY NOTIFICATION CREATION: Starting with data:", req.body);
 
@@ -2915,18 +2914,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/livestream/settings", async (req, res) => {
+  app.post("/api/admin/livestream/settings", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream settings creation");
-
       const result = insertLiveStreamSettingsSchema.safeParse(req.body);
       if (!result.success) {
         return res.status(400).json({ error: result.error.message });
       }
 
-      // Using admin ID 1 for development
-      const newSettings = await storage.createLiveStreamSettings(result.data, 1);
+      const adminId = req.user?.id || req.session?.admin?.id || 1;
+      const newSettings = await storage.createLiveStreamSettings(result.data, adminId);
       res.status(201).json(newSettings);
     } catch (error) {
       console.error("Error creating livestream settings:", error);
@@ -2934,11 +2930,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/livestream/settings/:id", async (req, res) => {
+  app.put("/api/admin/livestream/settings/:id", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream settings update");
-
       const id = parseInt(req.params.id, 10);
       const settings = await storage.getLiveStreamSettingsById(id);
       if (!settings) {
@@ -2958,11 +2951,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/livestream/settings/:id", async (req, res) => {
+  app.delete("/api/admin/livestream/settings/:id", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream settings deletion");
-
       const id = parseInt(req.params.id, 10);
       const settings = await storage.getLiveStreamSettingsById(id);
       if (!settings) {
@@ -2994,11 +2984,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/livestream/channels", async (req, res) => {
+  app.post("/api/admin/livestream/channels", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream channel creation");
-
       const result = insertLiveStreamChannelSchema.safeParse(req.body);
       if (!result.success) {
         return res.status(400).json({ error: result.error.message });
@@ -3032,11 +3019,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/livestream/channels/:id", async (req, res) => {
+  app.put("/api/admin/livestream/channels/:id", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream channel update");
-
       const id = parseInt(req.params.id, 10);
       const channel = await storage.getLiveStreamChannelById(id);
       if (!channel) {
@@ -3064,11 +3048,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/livestream/channels/:id", async (req, res) => {
+  app.delete("/api/admin/livestream/channels/:id", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream channel deletion");
-
       const id = parseInt(req.params.id, 10);
       const channel = await storage.getLiveStreamChannelById(id);
       if (!channel) {
@@ -3100,11 +3081,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/livestream/schedules", async (req, res) => {
+  app.post("/api/admin/livestream/schedules", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream schedule creation");
-
       const result = insertLiveStreamScheduleSchema.safeParse(req.body);
       if (!result.success) {
         return res.status(400).json({ error: result.error.message });
@@ -3138,11 +3116,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/livestream/schedules/:id", async (req, res) => {
+  app.put("/api/admin/livestream/schedules/:id", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream schedule update");
-
       const id = parseInt(req.params.id, 10);
       const schedule = await storage.getLiveStreamScheduleById(id);
       if (!schedule) {
@@ -3170,11 +3145,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/livestream/schedules/:id", async (req, res) => {
+  app.delete("/api/admin/livestream/schedules/:id", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream schedule deletion");
-
       const id = parseInt(req.params.id, 10);
       const schedule = await storage.getLiveStreamScheduleById(id);
       if (!schedule) {
@@ -3206,11 +3178,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/livestream/deities", async (req, res) => {
+  app.post("/api/admin/livestream/deities", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream deity creation");
-
       const result = insertLiveStreamDeitySchema.safeParse(req.body);
       if (!result.success) {
         return res.status(400).json({ error: result.error.message });
@@ -3244,11 +3213,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/livestream/deities/:id", async (req, res) => {
+  app.put("/api/admin/livestream/deities/:id", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream deity update");
-
       const id = parseInt(req.params.id, 10);
       const deity = await storage.getLiveStreamDeityById(id);
       if (!deity) {
@@ -3276,11 +3242,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/livestream/deities/:id", async (req, res) => {
+  app.delete("/api/admin/livestream/deities/:id", authenticateAdmin, async (req, res) => {
     try {
-      // For development, bypassing authentication checks
-      console.log("[ALERT] BYPASS: Authentication bypassed for livestream deity deletion");
-
       const id = parseInt(req.params.id, 10);
       const deity = await storage.getLiveStreamDeityById(id);
       if (!deity) {
@@ -3735,10 +3698,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Apply manual crop to a hero image (BYPASS AUTH FOR DEVELOPMENT)
-  app.post("/api/hero-images/:id/manual-crop", async (req, res) => {
+  // Apply manual crop to a hero image
+  app.post("/api/hero-images/:id/manual-crop", authenticateAdmin, async (req, res) => {
     try {
-      console.log("[ALERT] BYPASS: Manual crop authentication bypassed for development");
       
       const heroImageId = parseInt(req.params.id);
       const { cropArea } = req.body;
@@ -4275,9 +4237,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for welcome screen management
-  app.put("/api/admin/welcome/settings", async (req, res) => {
+  app.put("/api/admin/welcome/settings", authenticateAdmin, async (req, res) => {
     try {
-      console.log("[ALERT] BYPASS: Welcome settings authentication bypassed for development");
       
       const updatedSettings = {
         ...req.body,
@@ -4294,9 +4255,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get all quotes for admin management
-  app.get("/api/admin/welcome/quotes", async (_req, res) => {
+  app.get("/api/admin/welcome/quotes", authenticateAdmin, async (_req, res) => {
     try {
-      console.log("[ALERT] BYPASS: Welcome quotes admin authentication bypassed for development");
       
       const quotes = [
         {
@@ -4397,9 +4357,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create new welcome quote
-  app.post("/api/admin/welcome/quotes", async (req, res) => {
+  app.post("/api/admin/welcome/quotes", authenticateAdmin, async (req, res) => {
     try {
-      console.log("[ALERT] BYPASS: Welcome quote creation authentication bypassed for development");
       
       const newQuote = {
         id: Date.now(),
@@ -4418,9 +4377,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update welcome quote
-  app.put("/api/admin/welcome/quotes/:id", async (req, res) => {
+  app.put("/api/admin/welcome/quotes/:id", authenticateAdmin, async (req, res) => {
     try {
-      console.log("[ALERT] BYPASS: Welcome quote update authentication bypassed for development");
       
       const updatedQuote = {
         id: parseInt(req.params.id),
@@ -4436,9 +4394,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete welcome quote
-  app.delete("/api/admin/welcome/quotes/:id", async (req, res) => {
+  app.delete("/api/admin/welcome/quotes/:id", authenticateAdmin, async (req, res) => {
     try {
-      console.log("[ALERT] BYPASS: Welcome quote deletion authentication bypassed for development");
       
       res.json({ message: "Welcome quote deleted successfully" });
     } catch (error) {
@@ -4448,9 +4405,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Reorder welcome quotes
-  app.put("/api/admin/welcome/quotes/reorder", async (req, res) => {
+  app.put("/api/admin/welcome/quotes/reorder", authenticateAdmin, async (req, res) => {
     try {
-      console.log("[ALERT] BYPASS: Welcome quote reordering authentication bypassed for development");
       
       const { reorderedQuotes } = req.body;
       
