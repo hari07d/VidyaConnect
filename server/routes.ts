@@ -93,17 +93,24 @@ const authenticateAdmin = async (
   next: NextFunction
 ) => {
   try {
+    const userObj = req.user as any;
+    
     console.log("Checking admin authentication:", {
       sessionId: req.sessionID,
       adminInfo: req.session?.admin,
       isAuthenticated: req.isAuthenticated?.(),
       hasUser: !!req.user,
-      userInfo: req.user ? { id: req.user.id, username: req.user.username } : null
+      userType: userObj?.provider ? 'oauth' : 'admin',
+      userInfo: userObj ? (userObj.provider ? { provider: userObj.provider, oauthUserId: userObj.oauthUser?.id } : { id: userObj.id, username: userObj.username }) : null
     });
 
     // Check passport authentication first (most reliable)
     if (req.isAuthenticated && req.isAuthenticated() && req.user) {
-      console.log("✓ User authenticated via passport:", req.user.username);
+      if (userObj.provider) {
+        console.log("✓ OAuth user authenticated via passport:", userObj.provider, userObj.oauthUser?.email);
+      } else {
+        console.log("✓ Admin user authenticated via passport:", userObj.username);
+      }
       return next();
     }
 
@@ -1083,12 +1090,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/seva-types", authenticateAdmin, async (req, res) => {
     try {
-      if (!req.user?.id) {
-        return res.status(401).json({ message: "Admin ID not found in session" });
+      const userObj = req.user as any;
+      
+      // Get user ID from either admin user or OAuth user
+      let userId: number;
+      if (userObj?.provider) {
+        // OAuth user - use a default admin ID or get from linked account
+        const oauthUser = await storage.getOAuthUser(userObj.oauthUser.id);
+        userId = oauthUser?.linkedUserId || 1; // Default to 1 if no linked account
+      } else if (userObj?.id) {
+        // Regular admin user
+        userId = userObj.id;
+      } else {
+        return res.status(401).json({ message: "User ID not found in session" });
       }
 
       const data = insertSevaTypeSchema.parse(req.body);
-      const sevaType = await storage.createSevaType(data, req.user.id);
+      const sevaType = await storage.createSevaType(data, userId);
       res.json(sevaType);
     } catch (error) {
       if (error instanceof z.ZodError) {
