@@ -64,6 +64,7 @@ import TranslationTestPage from "@/pages/TranslationTestPage";
 import AccessibilityTestPage from "@/pages/AccessibilityTestPage";
 import GalleryPage from "@/pages/GalleryPage";
 import MoodMusicPage from "@/pages/MoodMusicPage";
+import DailyPoojaPage from "@/pages/DailyPoojaPage";
 import PageTransition from "@/components/PageTransition";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import MobileOptimizedLayout from "@/components/mobile/MobileOptimizedLayout";
@@ -352,6 +353,7 @@ function Router() {
                   <Route path="/online-services" component={OnlineServicesPage} />
                   <Route path="/services" component={OnlineServicesPage} />
                   <Route path="/online-puja" component={OnlinePujaBookingPage} />
+                  <Route path="/daily-pooja" component={DailyPoojaPage} />
                   <Route path="/seva-booking" component={() => <SevaBookingPage />} />
                   <Route path="/seva-booking/:id">
                     {(params: { id?: string }) => <SevaBookingPage sevaItemId={params.id ? Number(params.id) : undefined} />}
