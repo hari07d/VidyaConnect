@@ -93,6 +93,9 @@ export default function SevaItemsManager() {
     queryKey: ["/api/seva-groups"],
   });
 
+  // Filter seva types to get only daily_pooja category (these are managed in Seva Group admin page)
+  const dailyPoojaSevaTypes = sevaTypes.filter(st => st.category === "daily_pooja");
+
   const form = useForm<SevaItemFormData>({
     resolver: zodResolver(sevaItemSchema),
     defaultValues: {
@@ -302,6 +305,12 @@ export default function SevaItemsManager() {
     return sevaType ? sevaType.name : 'Unknown Seva Type';
   };
 
+  // Get the name of the seva group for an item (from daily_pooja seva types)
+  const getSevaGroupName = (groupId: number) => {
+    const sevaType = dailyPoojaSevaTypes.find(st => st.id === groupId);
+    return sevaType ? sevaType.name : 'Unknown Group';
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -348,9 +357,9 @@ export default function SevaItemsManager() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {sevaGroups.map((group) => (
-                          <SelectItem key={group.id} value={group.id.toString()}>
-                            {group.name}
+                        {dailyPoojaSevaTypes.map((sevaType) => (
+                          <SelectItem key={sevaType.id} value={sevaType.id.toString()}>
+                            {sevaType.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -462,6 +471,7 @@ export default function SevaItemsManager() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
+                <TableHead>Seva Group</TableHead>
                 <TableHead>Seva Type</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Amount</TableHead>
@@ -473,6 +483,7 @@ export default function SevaItemsManager() {
               {sevaItems.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>{item.name}</TableCell>
+                  <TableCell>{getSevaGroupName(item.groupId || 0)}</TableCell>
                   <TableCell>{getSevaTypeName(item.sevaTypeId || 0)}</TableCell>
                   <TableCell>{item.sevaType}</TableCell>
                   <TableCell>₹{item.amount}</TableCell>
@@ -545,9 +556,9 @@ export default function SevaItemsManager() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {sevaGroups.map((group) => (
-                          <SelectItem key={group.id} value={group.id.toString()}>
-                            {group.name}
+                        {dailyPoojaSevaTypes.map((sevaType) => (
+                          <SelectItem key={sevaType.id} value={sevaType.id.toString()}>
+                            {sevaType.name}
                           </SelectItem>
                         ))}
                       </SelectContent>

@@ -416,7 +416,7 @@ export const sevaTypes = pgTable("seva_types", {
 export const sevaItems = pgTable("seva_items", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  groupId: integer("group_id").references(() => sevaGroups.id),
+  groupId: integer("group_id").references(() => sevaTypes.id),
   sevaTypeId: integer("seva_type_id").references(() => sevaTypes.id),
   sevaType: text("seva_type").notNull(),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
