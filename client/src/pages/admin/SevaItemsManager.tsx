@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import type { SevaItem, SevaType } from "@shared/schema";
+import type { SevaItem, SevaType, SevaGroup } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -62,6 +62,7 @@ import { Edit, Trash2 } from "lucide-react";
 
 const sevaItemSchema = z.object({
   name: z.string().min(1, "Name is required"),
+  groupId: z.string().min(1, "Seva Group is required"),
   sevaType: z.string().min(1, "Seva type is required"),
   amount: z.string().min(1, "Amount is required"),
   sevaTime: z.string().min(1, "Seva time is required"),
@@ -88,10 +89,15 @@ export default function SevaItemsManager() {
     queryKey: ["/api/seva-types"],
   });
 
+  const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
+    queryKey: ["/api/seva-groups"],
+  });
+
   const form = useForm<SevaItemFormData>({
     resolver: zodResolver(sevaItemSchema),
     defaultValues: {
       name: "",
+      groupId: "",
       sevaType: "",
       amount: "",
       sevaTime: "",
@@ -104,6 +110,7 @@ export default function SevaItemsManager() {
     resolver: zodResolver(sevaItemSchema),
     defaultValues: {
       name: "",
+      groupId: "",
       sevaType: "",
       amount: "",
       sevaTime: "",
@@ -123,6 +130,7 @@ export default function SevaItemsManager() {
         },
         body: JSON.stringify({
           ...values,
+          groupId: parseInt(values.groupId),
           sevaTypeId: parseInt(values.sevaTypeId)
         }),
         credentials: 'include'
@@ -169,6 +177,7 @@ export default function SevaItemsManager() {
     setSelectedItem(item);
     editForm.reset({
       name: item.name,
+      groupId: item.groupId?.toString() || "",
       sevaType: item.sevaType,
       amount: item.amount.toString(),
       sevaTime: item.sevaTime,
@@ -196,6 +205,7 @@ export default function SevaItemsManager() {
         },
         body: JSON.stringify({
           ...values,
+          groupId: parseInt(values.groupId),
           sevaTypeId: parseInt(values.sevaTypeId)
         }),
         credentials: 'include'
@@ -318,6 +328,33 @@ export default function SevaItemsManager() {
                     <FormControl>
                       <Input placeholder="Enter item name" {...field} />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="groupId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Seva Group</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a seva group" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {sevaGroups.map((group) => (
+                          <SelectItem key={group.id} value={group.id.toString()}>
+                            {group.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -488,6 +525,33 @@ export default function SevaItemsManager() {
                     <FormControl>
                       <Input placeholder="Enter item name" {...field} />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editForm.control}
+                name="groupId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Seva Group</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a seva group" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {sevaGroups.map((group) => (
+                          <SelectItem key={group.id} value={group.id.toString()}>
+                            {group.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

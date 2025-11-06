@@ -416,7 +416,7 @@ export const sevaTypes = pgTable("seva_types", {
 export const sevaItems = pgTable("seva_items", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  groupId: serial("group_id").references(() => sevaGroups.id),
+  groupId: integer("group_id").references(() => sevaGroups.id),
   sevaTypeId: integer("seva_type_id").references(() => sevaTypes.id),
   sevaType: text("seva_type").notNull(),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
@@ -424,7 +424,7 @@ export const sevaItems = pgTable("seva_items", {
   instructions: text("instructions"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-  createdBy: serial("created_by").references(() => adminUsers.id),
+  createdBy: integer("created_by").references(() => adminUsers.id),
 });
 
 // Seva Bookings
@@ -931,6 +931,7 @@ export const insertSevaGroupSchema = createInsertSchema(sevaGroups).pick({
 
 export const insertSevaItemSchema = createInsertSchema(sevaItems).pick({
   name: true,
+  groupId: true,
   sevaTypeId: true,
   sevaType: true,
   amount: true,
