@@ -32,8 +32,7 @@ import {
   Wheat,
   Flower2
 } from "lucide-react";
-import type { SevaItem, HeroImage } from "@shared/schema";
-import HeroSection from "@/components/HeroSection";
+import type { SevaItem } from "@shared/schema";
 
 interface ServiceCardProps {
   title: string;
@@ -92,57 +91,11 @@ export default function OnlineServicesPage() {
     queryKey: ["/api/seva-items"],
   });
   
-  // Fetch hero images for the services page
-  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<HeroImage[]>({
-    queryKey: ["/api/hero-images", "services"],
-    queryFn: async () => {
-      console.log("Fetching hero images for services page");
-      // First try services page, then fallback to seva (for compatibility)
-      const res = await fetch("/api/hero-images?page=services");
-      if (!res.ok) throw new Error("Failed to fetch hero images");
-      const data = await res.json();
-      console.log("Hero images fetched for services page:", data);
-      
-      // If no services images found, try seva as fallback
-      if (data.length === 0) {
-        console.log("No services images found, trying seva images as fallback");
-        const sevaRes = await fetch("/api/hero-images?page=seva");
-        if (sevaRes.ok) {
-          const sevaData = await sevaRes.json();
-          console.log("Seva images fetched as fallback:", sevaData);
-          return sevaData;
-        }
-      }
-      
-      return data;
-    },
-  });
-  
   // Filter to only show items from enabled groups
   const sevaItems = allSevaItems.filter(item => enabledGroupIds.has(item.groupId));
 
   return (
     <div className="min-h-screen bg-amber-50">
-      {isLoadingHeroImages ? (
-        <div className="animate-pulse h-[30vh] bg-gray-300"></div>
-      ) : heroImages.length > 0 ? (
-        <HeroSection
-          title="Online Temple Services"
-          subtitle="Connect with the divine from anywhere through our comprehensive online services"
-          images={heroImages}
-          height="sm"
-          showButton={false}
-        />
-      ) : (
-        <HeroSection
-          title="Online Temple Services"
-          subtitle="Connect with the divine from anywhere through our comprehensive online services"
-          imageUrl="/attached_assets/FB_IMG_1621519563855.jpg"
-          height="sm"
-          showButton={false}
-        />
-      )}
-
       <div className="container py-8 max-w-7xl mx-auto">
         <Tabs defaultValue="all" className="space-y-8">
           <div className="flex justify-between items-center">
