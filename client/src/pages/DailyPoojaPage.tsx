@@ -27,6 +27,7 @@ import {
   Calendar,
   Info
 } from "lucide-react";
+import HeroSection from "@/components/HeroSection";
 import { FormattedImage } from "@/components/ui/formatted-image";
 
 export default function DailyPoojaPage() {
@@ -59,6 +60,13 @@ export default function DailyPoojaPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50 via-white to-amber-50/30">
+      <HeroSection
+        title="Daily Pooja Sevas"
+        subtitle="Participate in our daily temple rituals and divine ceremonies"
+        imageUrl="/images/daily-pooja-bg.jpg"
+        height="sm"
+      />
+
       <div className="container py-12 max-w-7xl mx-auto px-4">
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-orange-100 px-4 py-2 rounded-full mb-4">
