@@ -147,7 +147,7 @@ export default function HomePage() {
 
   const quickLinks: QuickLink[] = [
     // Exact sequence as requested by user
-    { icon: Sun, labelKey: "dailyPujaSevas", defaultLabel: "Daily Pooja Seva", href: "/daily-pooja" },
+    { icon: Sun, labelKey: "dailyPujaSevas", defaultLabel: "Daily Pooja Seva", href: "/seva-booking?category=daily-puja" },
     { icon: Crown, labelKey: "specialOccasionSevas", defaultLabel: "Special Occasion Sevas", href: "/seva-booking?category=festival" },
     { icon: DonationIcon, labelKey: "donations", defaultLabel: "Donations", href: "/donations" },
     { icon: Heart, labelKey: "eHundi", defaultLabel: "e-Hundi", href: "/donations?type=hundi" },
