@@ -31,6 +31,7 @@ import { withAdminAuth } from "@/lib/adminAuth";
 import OnboardingPage from "@/pages/OnboardingPage";
 import { SurveyModal } from "@/components/feedback/SurveyModal";
 
+import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import OnlinePujaBookingPage from "@/pages/OnlinePujaBookingPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
 import DonationPage from "@/pages/DonationPage";
@@ -348,6 +349,8 @@ function Router() {
                   <Route path="/preferences" component={UserPreferencesPage} />
                   <Route path="/fitness" component={FitnessPage} />
 
+                  <Route path="/online-services" component={OnlineServicesPage} />
+                  <Route path="/services" component={OnlineServicesPage} />
                   <Route path="/online-puja" component={OnlinePujaBookingPage} />
                   <Route path="/seva-booking" component={() => <SevaBookingPage />} />
                   <Route path="/seva-booking/:id">

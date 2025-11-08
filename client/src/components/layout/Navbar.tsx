@@ -232,6 +232,13 @@ export default function Navbar() {
                   </DropdownMenu>
                 </NavigationMenuItem>
                 <NavigationMenuItem className="w-full md:w-auto">
+                  <Link href="/online-services">
+                    <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
+                      <TranslatedText textKey="navOnlineServices" />
+                    </Button>
+                  </Link>
+                </NavigationMenuItem>
+                <NavigationMenuItem className="w-full md:w-auto">
                   <Link href="/live-stream">
                     <Button variant="ghost" size="sm" className="w-full md:w-auto h-8 px-2 text-sm font-medium text-gray-800 hover:text-gray-900 transition-all duration-300 hover:bg-primary/5">
                       <TranslatedText textKey="liveStream" />

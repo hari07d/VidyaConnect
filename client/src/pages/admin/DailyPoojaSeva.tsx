@@ -59,9 +59,9 @@ export default function DailyPoojaSeva() {
         // Upload image if selected
         if (selectedImage) {
           const formData = new FormData();
-          formData.append('file', selectedImage);
+          formData.append('image', selectedImage);
           
-          const uploadRes = await fetch('/api/admin/upload', {
+          const uploadRes = await fetch('/api/upload-image', {
             method: 'POST',
             body: formData,
           });
@@ -115,9 +115,9 @@ export default function DailyPoojaSeva() {
       // Upload image if selected
       if (selectedImage) {
         const formData = new FormData();
-        formData.append('file', selectedImage);
+        formData.append('image', selectedImage);
         
-        const uploadRes = await fetch('/api/admin/upload', {
+        const uploadRes = await fetch('/api/upload-image', {
           method: 'POST',
           body: formData,
         });
