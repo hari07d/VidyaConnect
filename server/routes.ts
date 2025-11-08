@@ -2494,7 +2494,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validFrom: now,
         validUntil: nextWeek,
         createdAt: now,
-        createdBy: 1 // Hardcoded admin ID
+        createdBy: req.session?.admin?.id || 1
       };
 
       // Store directly in map
@@ -2570,7 +2570,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validFrom: new Date(validFrom),
         validUntil: new Date(validUntil),
         createdAt: new Date(),
-        createdBy: 1 // Hardcoded admin ID
+        createdBy: req.session?.admin?.id || 1
       };
 
       // Store directly in map
@@ -2739,7 +2739,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validFrom: now,
         validUntil: nextWeek,
         createdAt: now,
-        createdBy: 1 // Admin ID
+        createdBy: req.session?.admin?.id || 1
       };
 
       // Store it directly in the notifications map
@@ -2781,7 +2781,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: req.body.status || "active",
         validFrom: new Date(req.body.validFrom || new Date()),
         validUntil: req.body.validUntil ? new Date(req.body.validUntil) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Default to 7 days
-        createdBy: 1 // Hardcoded admin ID
+        createdBy: req.session?.admin?.id || 1
       });
 
       console.log("EMERGENCY NOTIFICATION CREATION: Success!", notification);
