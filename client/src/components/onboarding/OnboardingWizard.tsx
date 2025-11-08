@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import Joyride, { Step, CallBackProps, STATUS } from "react-joyride";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
@@ -22,27 +22,7 @@ import { Progress } from "@/components/ui/progress";
 import { useLanguage } from "@/hooks/use-language";
 import TranslatedText from "@/components/TranslatedText";
 import { Flower2, Leaf, Sparkles, Heart, Sun, Info } from "lucide-react";
-
-// Define user onboarding steps
-export type OnboardingStep = 
-  | "welcome" 
-  | "profile" 
-  | "interests" 
-  | "journey-goals" 
-  | "guided-tour"
-  | "completed";
-
-interface OnboardingContextType {
-  startOnboarding: (userId: string) => void;
-  completeOnboarding: () => void;
-  goToStep: (step: OnboardingStep) => void;
-  currentStep: OnboardingStep;
-  isActive: boolean;
-  progress: number;
-  userId: string | null;
-  userData: UserOnboarding | null;
-  updatePreferences: (preferences: Record<string, any>) => void;
-}
+import { OnboardingStep, OnboardingContextType, OnboardingProviderProps } from "./types";
 
 const OnboardingContext = createContext<OnboardingContextType>({
   startOnboarding: () => {},
@@ -57,10 +37,6 @@ const OnboardingContext = createContext<OnboardingContextType>({
 });
 
 export const useOnboarding = () => useContext(OnboardingContext);
-
-interface OnboardingProviderProps {
-  children: ReactNode;
-}
 
 // Map steps to progress percentages
 const stepToProgress: Record<OnboardingStep, number> = {
