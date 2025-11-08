@@ -74,7 +74,8 @@ export function OnboardingProvider({ children }: OnboardingProviderProps) {
       if (!userId) return null;
       try {
         const res = await apiRequest('GET', `/api/onboarding/${userId}`);
-        return await res.json();
+        const data = await res.json();
+        return data as UserOnboarding;
       } catch (error) {
         console.error("Error fetching onboarding data:", error);
         return null;
