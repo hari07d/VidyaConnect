@@ -46,16 +46,6 @@ export default function Navbar() {
   const { t } = useTranslation();
   const { user, isAuthenticated, logout } = useUserAuth();
 
-  // Debug translations
-  useEffect(() => {
-    console.log("Current language:", currentLanguage);
-    console.log("Temple name translation:", t("templeMainName"));
-    console.log("Temple Sanskrit name translation:", t("templeMainNameSanskrit"));
-    console.log("Vidyapeeth name translation:", t("vidyapeethName"));
-    console.log("Vidyapeeth Sanskrit name translation:", t("vidyapeethNameSanskrit"));
-    console.log("Vidyapeeth tagline translation:", t("vidyapeethTagline"));
-  }, [currentLanguage, t]);
-
   const combinedGradient = `${timeTheme.gradient} ${seasonTheme.gradient}`;
 
   return (

@@ -72,19 +72,11 @@ export default function UserNotifications() {
     return saved ? JSON.parse(saved) : [];
   });
 
-  // Fetch notifications with logging
-  const { data: notifications = [], isLoading, isError, error } = useQuery<Notification[]>({
+  // Fetch notifications
+  const { data: notifications = [], isLoading, isError } = useQuery<Notification[]>({
     queryKey: ["/api/notifications"],
     refetchInterval: 5 * 60 * 1000, // Refetch every 5 minutes
   });
-
-  // Log notification data for debugging
-  useEffect(() => {
-    console.log("Notifications from API:", notifications);
-    console.log("isLoading:", isLoading);
-    console.log("isError:", isError);
-    if (isError) console.error("Query error:", error);
-  }, [notifications, isLoading, isError, error]);
 
   // Filter out dismissed notifications and sort by date (newest first)
   const activeNotifications = notifications
