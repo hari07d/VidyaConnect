@@ -49,8 +49,7 @@ import {
   IndianRupee,
   ArrowUpDown
 } from "lucide-react";
-import type { SevaItem, HeroImage, SevaType } from "@shared/schema";
-import HeroSection from "@/components/HeroSection";
+import type { SevaItem, SevaType } from "@shared/schema";
 
 interface ServiceCardProps {
   title: string;
@@ -127,24 +126,6 @@ export default function OnlineServicesPage() {
 
   const { data: sevaTypes = [] } = useQuery<SevaType[]>({
     queryKey: ["/api/seva-types"],
-  });
-  
-  const { data: heroImages = [], isLoading: isLoadingHeroImages } = useQuery<HeroImage[]>({
-    queryKey: ["/api/hero-images", "services"],
-    queryFn: async () => {
-      const res = await fetch("/api/hero-images?page=services");
-      if (!res.ok) throw new Error("Failed to fetch hero images");
-      const data = await res.json();
-      
-      if (data.length === 0) {
-        const sevaRes = await fetch("/api/hero-images?page=seva");
-        if (sevaRes.ok) {
-          return await sevaRes.json();
-        }
-      }
-      
-      return data;
-    },
   });
 
   const sevaTypeMap = useMemo(() => {
@@ -241,27 +222,11 @@ export default function OnlineServicesPage() {
 
   return (
     <div className="min-h-screen bg-amber-50">
-      {isLoadingHeroImages ? (
-        <div className="animate-pulse h-[30vh] bg-gray-300"></div>
-      ) : heroImages.length > 0 ? (
-        <HeroSection
-          title="Online Temple Services"
-          subtitle="Connect with the divine from anywhere through our comprehensive online services"
-          images={heroImages}
-          height="sm"
-          showButton={false}
-        />
-      ) : (
-        <HeroSection
-          title="Online Temple Services"
-          subtitle="Connect with the divine from anywhere through our comprehensive online services"
-          imageUrl="/attached_assets/FB_IMG_1621519563855.jpg"
-          height="sm"
-          showButton={false}
-        />
-      )}
-
       <div className="container py-8 max-w-7xl mx-auto px-4">
+        <div className="mb-8 text-center">
+          <h1 className="text-4xl font-bold text-orange-800 mb-2">Online Temple Services</h1>
+          <p className="text-muted-foreground">Connect with the divine from anywhere through our comprehensive online services</p>
+        </div>
         <div className="mb-8 space-y-4">
           <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
             <div className="flex-1 w-full md:max-w-md">
