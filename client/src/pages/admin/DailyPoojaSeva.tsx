@@ -96,7 +96,7 @@ export default function DailyPoojaSeva() {
       setImagePreview(null);
       toast({
         title: "Success",
-        description: "Daily Pooja Seva created successfully",
+        description: "Seva Group created successfully",
       });
     },
     onError: (error: Error) => {
@@ -140,7 +140,7 @@ export default function DailyPoojaSeva() {
       setImagePreview(null);
       toast({
         title: "Success",
-        description: "Daily Pooja Seva updated successfully",
+        description: "Seva Group updated successfully",
       });
     },
     onError: (error: Error) => {
@@ -160,7 +160,7 @@ export default function DailyPoojaSeva() {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });
       toast({
         title: "Success",
-        description: "Daily Pooja Seva deleted successfully",
+        description: "Seva Group deleted successfully",
       });
     },
     onError: (error: Error) => {
@@ -245,7 +245,7 @@ export default function DailyPoojaSeva() {
   };
 
   const handleDelete = (id: number) => {
-    if (confirm("Are you sure you want to delete this Daily Pooja Seva?")) {
+    if (confirm("Are you sure you want to delete this Seva Group?")) {
       deleteMutation.mutate(id);
     }
   };
@@ -276,7 +276,7 @@ export default function DailyPoojaSeva() {
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-2">
             <Clock className="h-8 w-8 text-green-600" />
-            Daily Pooja Seva Management
+            Seva Group Management
           </h1>
           <p className="text-muted-foreground">
             Manage daily temple pooja sevas and rituals
@@ -289,18 +289,18 @@ export default function DailyPoojaSeva() {
           <DialogTrigger asChild>
             <Button>
               <Plus className="h-4 w-4 mr-2" />
-              Add Daily Pooja Seva
+              Add Seva Group
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>
-                {editingSevaType ? "Edit Daily Pooja Seva" : "Create New Daily Pooja Seva"}
+                {editingSevaType ? "Edit Seva Group" : "Create New Seva Group"}
               </DialogTitle>
               <DialogDescription>
                 {editingSevaType 
-                  ? "Update the daily pooja seva details" 
-                  : "Add a new daily pooja seva to the temple services"
+                  ? "Update the seva group details" 
+                  : "Add a new seva group to the temple services"
                 }
               </DialogDescription>
             </DialogHeader>
@@ -411,7 +411,7 @@ export default function DailyPoojaSeva() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Daily Pooja Sevas</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Seva Groups</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -442,10 +442,10 @@ export default function DailyPoojaSeva() {
         </Card>
       </div>
 
-      {/* Daily Pooja Sevas Table */}
+      {/* Seva Groups Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Daily Pooja Sevas</CardTitle>
+          <CardTitle>Seva Groups</CardTitle>
           <CardDescription>
             Manage daily temple pooja sevas and their availability
           </CardDescription>
@@ -454,13 +454,13 @@ export default function DailyPoojaSeva() {
           {dailyPoojaSevas.length === 0 ? (
             <div className="text-center py-8">
               <Clock className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No Daily Pooja Sevas</h3>
+              <h3 className="text-lg font-semibold mb-2">No Seva Groups</h3>
               <p className="text-muted-foreground mb-4">
-                Get started by creating your first daily pooja seva.
+                Get started by creating your first seva group.
               </p>
               <Button onClick={() => setIsDialogOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Daily Pooja Seva
+                Add Seva Group
               </Button>
             </div>
           ) : (
