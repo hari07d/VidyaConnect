@@ -12,7 +12,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -107,7 +106,6 @@ const categoryIcons: Record<string, LucideIcon> = {
 
 export default function OnlineServicesPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [priceRange, setPriceRange] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("name");
@@ -135,29 +133,17 @@ export default function OnlineServicesPage() {
   }, [sevaTypes]);
   
   const sevaItems = useMemo(() => {
-    return allSevaItems.filter(item => enabledGroupIds.has(item.groupId));
-  }, [allSevaItems, enabledGroupIds]);
-
-  const categoriesWithCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      all: sevaItems.length,
-      daily_pooja: 0,
-      vedic_chanting: 0,
-      annadana: 0,
-      special_occasion: 0,
-    };
-
-    sevaItems.forEach(item => {
+    return allSevaItems.filter(item => {
+      if (!enabledGroupIds.has(item.groupId)) return false;
+      
+      // Only show Daily Pooja sevas
       if (item.sevaTypeId) {
         const sevaType = sevaTypeMap.get(item.sevaTypeId);
-        if (sevaType?.category) {
-          counts[sevaType.category] = (counts[sevaType.category] || 0) + 1;
-        }
+        return sevaType?.category === "daily_pooja";
       }
+      return false;
     });
-
-    return counts;
-  }, [sevaItems, sevaTypeMap]);
+  }, [allSevaItems, enabledGroupIds, sevaTypeMap]);
 
   const filteredAndSortedSevas = useMemo(() => {
     let filtered = [...sevaItems];
@@ -169,14 +155,6 @@ export default function OnlineServicesPage() {
         item.sevaType?.toLowerCase().includes(query) ||
         item.instructions?.toLowerCase().includes(query)
       );
-    }
-
-    if (selectedCategory !== "all") {
-      filtered = filtered.filter(item => {
-        if (!item.sevaTypeId) return false;
-        const sevaType = sevaTypeMap.get(item.sevaTypeId);
-        return sevaType?.category === selectedCategory;
-      });
     }
 
     if (priceRange !== "all") {
@@ -208,17 +186,16 @@ export default function OnlineServicesPage() {
     });
 
     return filtered;
-  }, [sevaItems, searchQuery, selectedCategory, priceRange, sortBy, sevaTypeMap]);
+  }, [sevaItems, searchQuery, priceRange, sortBy, sevaTypeMap]);
 
   const clearFilters = () => {
     setSearchQuery("");
-    setSelectedCategory("all");
     setSelectedDate("");
     setPriceRange("all");
     setSortBy("name");
   };
 
-  const hasActiveFilters = searchQuery || selectedCategory !== "all" || selectedDate || priceRange !== "all" || sortBy !== "name";
+  const hasActiveFilters = searchQuery || selectedDate || priceRange !== "all" || sortBy !== "name";
 
   return (
     <div className="min-h-screen bg-amber-50">
@@ -259,7 +236,7 @@ export default function OnlineServicesPage() {
                 data-testid="button-toggle-filters"
               >
                 <SlidersHorizontal className="h-4 w-4" />
-                Filters {hasActiveFilters && `(${[searchQuery, selectedCategory !== "all", selectedDate, priceRange !== "all", sortBy !== "name"].filter(Boolean).length})`}
+                Filters {hasActiveFilters && `(${[searchQuery, selectedDate, priceRange !== "all", sortBy !== "name"].filter(Boolean).length})`}
               </Button>
 
               {hasActiveFilters && (
@@ -278,26 +255,7 @@ export default function OnlineServicesPage() {
 
           {showFilters && (
             <Card className="p-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="category-filter" className="flex items-center gap-2">
-                    <Filter className="h-4 w-4" />
-                    Category
-                  </Label>
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger id="category-filter" data-testid="select-category">
-                      <SelectValue placeholder="All Categories" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Categories ({categoriesWithCounts.all})</SelectItem>
-                      <SelectItem value="daily_pooja">Daily Pooja ({categoriesWithCounts.daily_pooja})</SelectItem>
-                      <SelectItem value="vedic_chanting">Vedic Chanting ({categoriesWithCounts.vedic_chanting})</SelectItem>
-                      <SelectItem value="annadana">Annadana ({categoriesWithCounts.annadana})</SelectItem>
-                      <SelectItem value="special_occasion">Special Occasion ({categoriesWithCounts.special_occasion})</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="price-filter" className="flex items-center gap-2">
                     <IndianRupee className="h-4 w-4" />
@@ -354,49 +312,18 @@ export default function OnlineServicesPage() {
           )}
         </div>
 
-        <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="space-y-8">
-          <TabsList className="w-full grid grid-cols-2 md:grid-cols-5 h-auto">
-            <TabsTrigger value="all" className="flex flex-col gap-1 py-2" data-testid="tab-all">
-              <Sparkles className="h-4 w-4" />
-              <span>All Services</span>
-              <Badge variant="secondary" className="text-xs">{categoriesWithCounts.all}</Badge>
-            </TabsTrigger>
-            <TabsTrigger value="daily_pooja" className="flex flex-col gap-1 py-2" data-testid="tab-daily-pooja">
-              <Sun className="h-4 w-4" />
-              <span>Daily Pooja</span>
-              <Badge variant="secondary" className="text-xs">{categoriesWithCounts.daily_pooja}</Badge>
-            </TabsTrigger>
-            <TabsTrigger value="vedic_chanting" className="flex flex-col gap-1 py-2" data-testid="tab-vedic-chanting">
-              <BookOpen className="h-4 w-4" />
-              <span>Vedic Chanting</span>
-              <Badge variant="secondary" className="text-xs">{categoriesWithCounts.vedic_chanting}</Badge>
-            </TabsTrigger>
-            <TabsTrigger value="annadana" className="flex flex-col gap-1 py-2" data-testid="tab-annadana">
-              <Wheat className="h-4 w-4" />
-              <span>Annadana</span>
-              <Badge variant="secondary" className="text-xs">{categoriesWithCounts.annadana}</Badge>
-            </TabsTrigger>
-            <TabsTrigger value="special_occasion" className="flex flex-col gap-1 py-2" data-testid="tab-special-occasion">
-              <Crown className="h-4 w-4" />
-              <span>Special Occasion</span>
-              <Badge variant="secondary" className="text-xs">{categoriesWithCounts.special_occasion}</Badge>
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value={selectedCategory} className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-2xl font-bold text-orange-800">
-                  {selectedCategory === "all" ? "All Sevas" : categoryLabels[selectedCategory]}
-                </h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Showing {filteredAndSortedSevas.length} {filteredAndSortedSevas.length === 1 ? 'seva' : 'sevas'}
-                  {searchQuery && ` matching "${searchQuery}"`}
-                </p>
-              </div>
+        <div className="space-y-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-2xl font-bold text-orange-800">Daily Pooja</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                Showing {filteredAndSortedSevas.length} {filteredAndSortedSevas.length === 1 ? 'seva' : 'sevas'}
+                {searchQuery && ` matching "${searchQuery}"`}
+              </p>
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {isLoading ? (
                 <div className="col-span-full text-center py-12">
                   <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-orange-600 border-r-transparent"></div>
@@ -487,9 +414,8 @@ export default function OnlineServicesPage() {
                   </div>
                 </div>
               )}
-            </div>
-          </TabsContent>
-        </Tabs>
+          </div>
+        </div>
 
         <section className="mt-12 space-y-6">
           <div className="text-center mb-8">
