@@ -692,9 +692,10 @@ export default function OnlineServicesPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-orange-700">
-                    {selectedCategory !== "all" && categoryIcons[selectedCategory] && (
-                      <>{categoryIcons[selectedCategory]({ className: "h-7 w-7" })}</>
-                    )}
+                    {selectedCategory !== "all" && (() => {
+                      const Icon = categoryIcons[selectedCategory];
+                      return Icon && <Icon className="h-7 w-7" />;
+                    })()}
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-orange-800">
