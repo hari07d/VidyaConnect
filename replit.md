@@ -4,6 +4,7 @@
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
 ## Recent Changes (November 10, 2025)
+- **Daily Pooja Category - Seva Groups Display**: Modified the Online Services page to display seva groups instead of individual items for the Daily Pooja category. This provides a better organizational structure where users can browse by group and then view items within each group.
 - **Ultra-Advanced Online Services Page**: Complete redesign with cutting-edge UX features:
   - **Featured Sevas Section**: Top 3 sevas displayed in premium gradient cards
   - **Category Filter Tabs**: Quick navigation tabs with icons, labels, and real-time counts for each category (All Sevas, Daily Pooja, Vedic Chanting, Annadana, Special Occasion)

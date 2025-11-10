@@ -355,6 +355,20 @@ export default function OnlineServicesPage() {
     return stats;
   }, [sevaItems, sevaTypeMap]);
 
+  const dailyPoojaGroups = useMemo(() => {
+    const dailyPoojaItems = sevaItems.filter(item => {
+      if (item.sevaTypeId) {
+        const sevaType = sevaTypeMap.get(item.sevaTypeId);
+        return sevaType?.category === "daily_pooja";
+      }
+      return false;
+    });
+
+    const groupIdsSet = new Set(dailyPoojaItems.map(item => item.groupId));
+    
+    return enabledSevaGroups.filter(group => groupIdsSet.has(group.id));
+  }, [sevaItems, sevaTypeMap, enabledSevaGroups]);
+
   const statistics = useMemo(() => {
     const totalSevas = sevaItems.length;
     const avgPrice = sevaItems.reduce((sum, item) => sum + parseFloat(item.amount), 0) / totalSevas;
@@ -420,6 +434,59 @@ export default function OnlineServicesPage() {
   };
 
   const hasActiveFilters = searchQuery || selectedDate || priceRange !== "all" || sortBy !== "name" || selectedCategory !== "all";
+
+  const renderGroupCard = (group: any) => {
+    const groupItems = sevaItems.filter(item => item.groupId === group.id);
+    const images = Array.isArray(group.images) ? group.images : [];
+    const firstImage = images.length > 0 ? images[0] : null;
+    
+    return (
+      <Card 
+        key={group.id} 
+        className="hover:shadow-xl transition-all duration-300 hover:border-orange-300 hover:scale-[1.02] bg-white flex flex-col overflow-hidden group"
+        data-testid={`card-group-${group.id}`}
+      >
+        <div className="relative h-48 bg-gradient-to-br from-orange-100 via-amber-100 to-orange-200 flex items-center justify-center overflow-hidden">
+          {firstImage ? (
+            <img 
+              src={firstImage} 
+              alt={group.name}
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            />
+          ) : (
+            <Sun className="h-20 w-20 text-orange-600 opacity-80 group-hover:scale-110 transition-transform duration-300" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+          <div className="absolute bottom-3 left-3 right-3">
+            <h4 className="text-white font-bold text-lg drop-shadow-lg">{group.name}</h4>
+          </div>
+        </div>
+        
+        <CardContent className="p-5 flex-1 flex flex-col">
+          <p className="text-sm text-muted-foreground mb-4 line-clamp-2 flex-1">
+            {group.description}
+          </p>
+          
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
+            <div className="flex items-center gap-1">
+              <LayoutGrid className="h-3.5 w-3.5" />
+              <span>{groupItems.length} seva{groupItems.length !== 1 ? 's' : ''}</span>
+            </div>
+          </div>
+
+          <Link href={`/seva-group/${group.id}`} className="w-full">
+            <Button 
+              className="w-full bg-orange-600 hover:bg-orange-700 font-medium gap-2"
+              data-testid={`button-view-group-${group.id}`}
+            >
+              <Eye className="h-4 w-4" />
+              View Sevas
+            </Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
+  };
 
   const renderSevaCard = (item: SevaItem) => {
     const sevaType = item.sevaTypeId ? sevaTypeMap.get(item.sevaTypeId) : null;
@@ -905,6 +972,12 @@ export default function OnlineServicesPage() {
           ) : selectedCategory === "all" && Object.keys(sevasByCategory).length > 0 ? (
             Object.entries(sevasByCategory).map(([category, categorySevas]) => {
               const CategoryIcon = categoryIcons[category] || Sun;
+              const isDailyPooja = category === "daily_pooja";
+              const displayItems = isDailyPooja ? dailyPoojaGroups : categorySevas;
+              const countLabel = isDailyPooja 
+                ? `${dailyPoojaGroups.length} ${dailyPoojaGroups.length === 1 ? 'group' : 'groups'}`
+                : `${categorySevas.length} ${categorySevas.length === 1 ? 'seva' : 'sevas'}`;
+              
               return (
                 <div key={category} className="space-y-6">
                   <div className="flex items-center justify-between">
@@ -915,7 +988,7 @@ export default function OnlineServicesPage() {
                       <div>
                         <h3 className="text-2xl font-bold text-orange-800">{categoryLabels[category]}</h3>
                         <p className="text-sm text-muted-foreground mt-1">
-                          {categoryDescriptions[category]} • {categorySevas.length} {categorySevas.length === 1 ? 'seva' : 'sevas'}
+                          {categoryDescriptions[category]} • {countLabel}
                         </p>
                       </div>
                     </div>
@@ -925,11 +998,36 @@ export default function OnlineServicesPage() {
                     ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" 
                     : "flex flex-col gap-4"
                   }>
-                    {categorySevas.map(renderSevaCard)}
+                    {isDailyPooja 
+                      ? dailyPoojaGroups.map(renderGroupCard)
+                      : categorySevas.map(renderSevaCard)
+                    }
                   </div>
                 </div>
               );
             })
+          ) : selectedCategory === "daily_pooja" && dailyPoojaGroups.length > 0 ? (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-orange-700">
+                    <Sun className="h-7 w-7" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold text-orange-800">
+                      {categoryLabels["daily_pooja"]}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {categoryDescriptions["daily_pooja"]} • {dailyPoojaGroups.length} {dailyPoojaGroups.length === 1 ? 'group' : 'groups'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {dailyPoojaGroups.map(renderGroupCard)}
+              </div>
+            </div>
           ) : filteredAndSortedSevas.length > 0 ? (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
