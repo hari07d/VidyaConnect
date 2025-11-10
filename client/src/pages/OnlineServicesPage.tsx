@@ -136,10 +136,10 @@ export default function OnlineServicesPage() {
     return allSevaItems.filter(item => {
       if (!enabledGroupIds.has(item.groupId)) return false;
       
-      // Only show Daily Pooja sevas
+      // Show all sevas from all categories
       if (item.sevaTypeId) {
         const sevaType = sevaTypeMap.get(item.sevaTypeId);
-        return sevaType?.category === "daily_pooja";
+        return sevaType !== undefined;
       }
       return false;
     });
@@ -187,6 +187,24 @@ export default function OnlineServicesPage() {
 
     return filtered;
   }, [sevaItems, searchQuery, priceRange, sortBy, sevaTypeMap]);
+
+  const sevasByCategory = useMemo(() => {
+    const grouped: Record<string, SevaItem[]> = {};
+    
+    filteredAndSortedSevas.forEach(item => {
+      if (item.sevaTypeId) {
+        const sevaType = sevaTypeMap.get(item.sevaTypeId);
+        if (sevaType?.category) {
+          if (!grouped[sevaType.category]) {
+            grouped[sevaType.category] = [];
+          }
+          grouped[sevaType.category].push(item);
+        }
+      }
+    });
+    
+    return grouped;
+  }, [filteredAndSortedSevas, sevaTypeMap]);
 
   const clearFilters = () => {
     setSearchQuery("");
@@ -312,109 +330,120 @@ export default function OnlineServicesPage() {
           )}
         </div>
 
-        <div className="space-y-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-2xl font-bold text-orange-800">Daily Pooja</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                Showing {filteredAndSortedSevas.length} {filteredAndSortedSevas.length === 1 ? 'seva' : 'sevas'}
-                {searchQuery && ` matching "${searchQuery}"`}
-              </p>
+        <div className="space-y-12">
+          {isLoading ? (
+            <div className="text-center py-12">
+              <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-orange-600 border-r-transparent"></div>
+              <p className="mt-4 text-muted-foreground">Loading seva items...</p>
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {isLoading ? (
-                <div className="col-span-full text-center py-12">
-                  <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-orange-600 border-r-transparent"></div>
-                  <p className="mt-4 text-muted-foreground">Loading seva items...</p>
-                </div>
-              ) : filteredAndSortedSevas.length > 0 ? (
-                filteredAndSortedSevas.map((item) => {
-                  const sevaType = item.sevaTypeId ? sevaTypeMap.get(item.sevaTypeId) : null;
-                  const CategoryIcon = sevaType?.category ? categoryIcons[sevaType.category] || Sun : Sun;
-                  
-                  return (
-                    <Card 
-                      key={item.id} 
-                      className="hover:shadow-lg transition-all duration-300 hover:border-orange-300 bg-white flex flex-col"
-                      data-testid={`card-seva-${item.id}`}
-                    >
-                      <CardHeader className="p-5 pb-3">
-                        <div className="flex justify-between items-start mb-2">
-                          <div className="h-12 w-12 rounded-lg bg-orange-100 flex items-center justify-center text-orange-700">
-                            <CategoryIcon className="h-6 w-6" />
-                          </div>
-                          {sevaType?.category && (
-                            <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">
-                              {categoryLabels[sevaType.category]}
-                            </Badge>
-                          )}
-                        </div>
-                        <CardTitle className="text-xl font-semibold text-orange-800">{item.name}</CardTitle>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                          <Clock className="h-4 w-4" />
-                          <span>{item.sevaTime}</span>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-5 pt-2 flex-1">
-                        <div className="flex justify-between items-center mb-3">
-                          <Badge variant="outline" className="bg-orange-50 border-orange-200 text-orange-700 font-medium">
-                            {item.sevaType}
-                          </Badge>
-                          <div className="flex items-center gap-1 text-lg font-bold text-orange-700">
-                            <IndianRupee className="h-4 w-4" />
-                            {item.amount}
-                          </div>
-                        </div>
-                        <p className="text-sm text-muted-foreground line-clamp-3">
-                          {item.instructions || "No special instructions provided."}
+          ) : Object.keys(sevasByCategory).length > 0 ? (
+            Object.entries(sevasByCategory).map(([category, categorySevas]) => {
+              const CategoryIcon = categoryIcons[category] || Sun;
+              return (
+                <div key={category} className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-lg bg-orange-100 flex items-center justify-center text-orange-700">
+                        <CategoryIcon className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <h3 className="text-2xl font-bold text-orange-800">{categoryLabels[category]}</h3>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {categorySevas.length} {categorySevas.length === 1 ? 'seva' : 'sevas'}
                         </p>
-                      </CardContent>
-                      <CardFooter className="p-5 pt-0">
-                        <Link href={`/seva-booking/${item.id}`} className="w-full">
-                          <Button 
-                            className="w-full bg-orange-600 hover:bg-orange-700 font-medium"
-                            data-testid={`button-book-seva-${item.id}`}
-                          >
-                            Book Now
-                          </Button>
-                        </Link>
-                      </CardFooter>
-                    </Card>
-                  );
-                })
-              ) : (
-                <div className="col-span-full text-center py-16">
-                  <div className="bg-white rounded-lg p-8 shadow-sm border border-orange-100 max-w-md mx-auto">
-                    <Church className="h-16 w-16 text-orange-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">No Sevas Found</h3>
-                    <p className="text-muted-foreground mb-2">
-                      {searchQuery 
-                        ? `No sevas match your search "${searchQuery}"`
-                        : "No seva items available in this category at the moment."
-                      }
-                    </p>
-                    <p className="text-sm text-orange-600">
-                      {hasActiveFilters 
-                        ? "Try adjusting your filters or search criteria."
-                        : "Please check back later or contact the temple administration."
-                      }
-                    </p>
-                    {hasActiveFilters && (
-                      <Button
-                        onClick={clearFilters}
-                        variant="outline"
-                        className="mt-4"
-                        data-testid="button-clear-filters-empty"
-                      >
-                        Clear Filters
-                      </Button>
-                    )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {categorySevas.map((item) => {
+                      const sevaType = item.sevaTypeId ? sevaTypeMap.get(item.sevaTypeId) : null;
+                      const ItemCategoryIcon = sevaType?.category ? categoryIcons[sevaType.category] || Sun : Sun;
+                      
+                      return (
+                        <Card 
+                          key={item.id} 
+                          className="hover:shadow-lg transition-all duration-300 hover:border-orange-300 bg-white flex flex-col"
+                          data-testid={`card-seva-${item.id}`}
+                        >
+                          <CardHeader className="p-5 pb-3">
+                            <div className="flex justify-between items-start mb-2">
+                              <div className="h-12 w-12 rounded-lg bg-orange-100 flex items-center justify-center text-orange-700">
+                                <ItemCategoryIcon className="h-6 w-6" />
+                              </div>
+                              {sevaType?.category && (
+                                <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">
+                                  {categoryLabels[sevaType.category]}
+                                </Badge>
+                              )}
+                            </div>
+                            <CardTitle className="text-xl font-semibold text-orange-800">{item.name}</CardTitle>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                              <Clock className="h-4 w-4" />
+                              <span>{item.sevaTime}</span>
+                            </div>
+                          </CardHeader>
+                          <CardContent className="p-5 pt-2 flex-1">
+                            <div className="flex justify-between items-center mb-3">
+                              <Badge variant="outline" className="bg-orange-50 border-orange-200 text-orange-700 font-medium">
+                                {item.sevaType}
+                              </Badge>
+                              <div className="flex items-center gap-1 text-lg font-bold text-orange-700">
+                                <IndianRupee className="h-4 w-4" />
+                                {item.amount}
+                              </div>
+                            </div>
+                            <p className="text-sm text-muted-foreground line-clamp-3">
+                              {item.instructions || "No special instructions provided."}
+                            </p>
+                          </CardContent>
+                          <CardFooter className="p-5 pt-0">
+                            <Link href={`/seva-booking/${item.id}`} className="w-full">
+                              <Button 
+                                className="w-full bg-orange-600 hover:bg-orange-700 font-medium"
+                                data-testid={`button-book-seva-${item.id}`}
+                              >
+                                Book Now
+                              </Button>
+                            </Link>
+                          </CardFooter>
+                        </Card>
+                      );
+                    })}
                   </div>
                 </div>
-              )}
-          </div>
+              );
+            })
+          ) : (
+            <div className="text-center py-16">
+              <div className="bg-white rounded-lg p-8 shadow-sm border border-orange-100 max-w-md mx-auto">
+                <Church className="h-16 w-16 text-orange-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Sevas Found</h3>
+                <p className="text-muted-foreground mb-2">
+                  {searchQuery 
+                    ? `No sevas match your search "${searchQuery}"`
+                    : "No seva items available at the moment."
+                  }
+                </p>
+                <p className="text-sm text-orange-600">
+                  {hasActiveFilters 
+                    ? "Try adjusting your filters or search criteria."
+                    : "Please check back later or contact the temple administration."
+                  }
+                </p>
+                {hasActiveFilters && (
+                  <Button
+                    onClick={clearFilters}
+                    variant="outline"
+                    className="mt-4"
+                    data-testid="button-clear-filters-empty"
+                  >
+                    Clear Filters
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <section className="mt-12 space-y-6">

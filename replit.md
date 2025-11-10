@@ -3,7 +3,10 @@
 ## Overview
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
-## Recent Changes (November 2, 2025)
+## Recent Changes (November 10, 2025)
+- **Online Services Page Category Display**: Fixed Online Services page to show all seva categories (Daily Pooja, Annadana, Vedic Chanting, Special Occasion) grouped and displayed separately, instead of filtering to only Daily Pooja sevas. Each category section now has its own icon, heading, and seva count.
+
+## Previous Changes (November 2, 2025)
 - **Daily Pooja Seva Image Upload**: Added image upload functionality to Daily Pooja Seva management, allowing admins to upload and manage images for each daily pooja service. Simplified the admin interface to show only essential fields (name, status, image, active status).
 
 ## Previous Changes (October 23, 2025)
