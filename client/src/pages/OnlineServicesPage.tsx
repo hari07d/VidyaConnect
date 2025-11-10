@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
 import { 
   Church, 
   Heart, 
@@ -57,9 +58,18 @@ import {
   TrendingUp,
   Eye,
   Info,
-  LayoutGrid
+  LayoutGrid,
+  Share2,
+  Copy,
+  Check,
+  Scale,
+  BarChart3,
+  MessageCircle,
+  Percent
 } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import type { SevaItem, SevaType } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
 
 interface ServiceCardProps {
   title: string;
@@ -123,6 +133,7 @@ const categoryDescriptions: Record<string, string> = {
 };
 
 export default function OnlineServicesPage() {
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [priceRange, setPriceRange] = useState<string>("all");
@@ -131,6 +142,95 @@ export default function OnlineServicesPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [quickViewSeva, setQuickViewSeva] = useState<SevaItem | null>(null);
+  const [favorites, setFavorites] = useState<number[]>([]);
+  const [showComparison, setShowComparison] = useState(false);
+  const [comparisonSevas, setComparisonSevas] = useState<number[]>([]);
+  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [shareSevaId, setShareSevaId] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [showStats, setShowStats] = useState(false);
+
+  // Load favorites from localStorage on mount
+  useEffect(() => {
+    const savedFavorites = localStorage.getItem("seva-favorites");
+    if (savedFavorites) {
+      try {
+        setFavorites(JSON.parse(savedFavorites));
+      } catch (e) {
+        console.error("Failed to parse favorites from localStorage", e);
+      }
+    }
+  }, []);
+
+  // Save favorites to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem("seva-favorites", JSON.stringify(favorites));
+  }, [favorites]);
+
+  const toggleFavorite = (sevaId: number) => {
+    setFavorites(prev => {
+      const isFavorite = prev.includes(sevaId);
+      if (isFavorite) {
+        toast({
+          title: "Removed from favorites",
+          description: "Seva removed from your wishlist",
+        });
+        return prev.filter(id => id !== sevaId);
+      } else {
+        toast({
+          title: "Added to favorites",
+          description: "Seva saved to your wishlist",
+        });
+        return [...prev, sevaId];
+      }
+    });
+  };
+
+  const toggleComparison = (sevaId: number) => {
+    setComparisonSevas(prev => {
+      if (prev.includes(sevaId)) {
+        return prev.filter(id => id !== sevaId);
+      } else if (prev.length >= 3) {
+        toast({
+          title: "Maximum reached",
+          description: "You can compare up to 3 sevas at a time",
+          variant: "destructive",
+        });
+        return prev;
+      } else {
+        return [...prev, sevaId];
+      }
+    });
+  };
+
+  const shareSevaUrl = (sevaId: number) => {
+    setShareSevaId(sevaId);
+    setShowShareDialog(true);
+  };
+
+  const copyShareLink = () => {
+    if (shareSevaId) {
+      const url = `${window.location.origin}/seva-booking/${shareSevaId}`;
+      navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast({
+        title: "Link copied!",
+        description: "Share this link with others",
+      });
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const shareWhatsApp = () => {
+    if (shareSevaId) {
+      const seva = sevaItems.find(s => s.id === shareSevaId);
+      if (seva) {
+        const url = `${window.location.origin}/seva-booking/${shareSevaId}`;
+        const text = `Check out this seva: ${seva.name} - ₹${seva.amount}\n${url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      }
+    }
+  };
 
   const { data: sevaGroups = [] } = useQuery<any[]>({
     queryKey: ["/api/seva-groups"],
@@ -255,6 +355,62 @@ export default function OnlineServicesPage() {
     return stats;
   }, [sevaItems, sevaTypeMap]);
 
+  const statistics = useMemo(() => {
+    const totalSevas = sevaItems.length;
+    const avgPrice = sevaItems.reduce((sum, item) => sum + parseFloat(item.amount), 0) / totalSevas;
+    const highestPrice = Math.max(...sevaItems.map(item => parseFloat(item.amount)));
+    const lowestPrice = Math.min(...sevaItems.map(item => parseFloat(item.amount)));
+    const popularSevas = sevaItems.filter(item => parseFloat(item.amount) > 2000).length;
+    const affordableSevas = sevaItems.filter(item => parseFloat(item.amount) <= 500).length;
+    
+    return {
+      total: totalSevas,
+      avgPrice: avgPrice.toFixed(0),
+      highest: highestPrice,
+      lowest: lowestPrice,
+      popular: popularSevas,
+      affordable: affordableSevas,
+      favorites: favorites.length,
+    };
+  }, [sevaItems, favorites.length]);
+
+  const getRelatedSevas = (seva: SevaItem) => {
+    const sevaType = seva.sevaTypeId ? sevaTypeMap.get(seva.sevaTypeId) : null;
+    if (!sevaType?.category) return [];
+
+    const price = parseFloat(seva.amount);
+    const priceMin = price * 0.7;
+    const priceMax = price * 1.3;
+
+    return sevaItems
+      .filter(item => {
+        if (item.id === seva.id) return false;
+        const itemType = item.sevaTypeId ? sevaTypeMap.get(item.sevaTypeId) : null;
+        const itemPrice = parseFloat(item.amount);
+        
+        return (
+          itemType?.category === sevaType.category ||
+          (itemPrice >= priceMin && itemPrice <= priceMax)
+        );
+      })
+      .sort((a, b) => {
+        const aType = a.sevaTypeId ? sevaTypeMap.get(a.sevaTypeId) : null;
+        const aPrice = parseFloat(a.amount);
+        const aPriceDiff = Math.abs(aPrice - price);
+        const aSameCategory = aType?.category === sevaType.category;
+        
+        const bType = b.sevaTypeId ? sevaTypeMap.get(b.sevaTypeId) : null;
+        const bPrice = parseFloat(b.amount);
+        const bPriceDiff = Math.abs(bPrice - price);
+        const bSameCategory = bType?.category === sevaType.category;
+        
+        if (aSameCategory && !bSameCategory) return -1;
+        if (!aSameCategory && bSameCategory) return 1;
+        return aPriceDiff - bPriceDiff;
+      })
+      .slice(0, 3);
+  };
+
   const clearFilters = () => {
     setSearchQuery("");
     setSelectedDate("");
@@ -362,6 +518,32 @@ export default function OnlineServicesPage() {
       >
         <div className="relative h-32 bg-gradient-to-br from-orange-100 via-amber-100 to-orange-200 flex items-center justify-center overflow-hidden">
           <ItemCategoryIcon className="h-16 w-16 text-orange-600 opacity-80 group-hover:scale-110 transition-transform duration-300" />
+          <div className="absolute top-2 left-2 flex gap-1">
+            <Button
+              size="sm"
+              variant="secondary"
+              className={`h-8 w-8 p-0 rounded-full shadow-lg ${favorites.includes(item.id) ? 'bg-red-100 hover:bg-red-200' : 'bg-white/90 hover:bg-white'}`}
+              onClick={(e) => {
+                e.preventDefault();
+                toggleFavorite(item.id);
+              }}
+              data-testid={`button-favorite-${item.id}`}
+            >
+              <Heart className={`h-4 w-4 ${favorites.includes(item.id) ? 'fill-red-500 text-red-500' : 'text-gray-600'}`} />
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="h-8 w-8 p-0 rounded-full bg-white/90 hover:bg-white shadow-lg"
+              onClick={(e) => {
+                e.preventDefault();
+                shareSevaUrl(item.id);
+              }}
+              data-testid={`button-share-${item.id}`}
+            >
+              <Share2 className="h-4 w-4 text-gray-600" />
+            </Button>
+          </div>
           <div className="absolute top-2 right-2 flex flex-col gap-1">
             {isPopular && (
               <Badge className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 gap-1 shadow-lg">
@@ -403,25 +585,40 @@ export default function OnlineServicesPage() {
             <span>{item.amount}</span>
           </div>
         </CardContent>
-        <CardFooter className="p-5 pt-0 flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() => setQuickViewSeva(item)}
-            className="flex-1 gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
-            data-testid={`button-quick-view-${item.id}`}
-          >
-            <Eye className="h-4 w-4" />
-            View
-          </Button>
-          <Link href={`/seva-booking/${item.id}`} className="flex-1">
-            <Button 
-              className="w-full bg-orange-600 hover:bg-orange-700 font-medium gap-2"
-              data-testid={`button-book-seva-${item.id}`}
+        <CardFooter className="p-5 pt-0 flex flex-col gap-2">
+          <div className="flex items-center gap-2 mb-1">
+            <input
+              type="checkbox"
+              id={`compare-${item.id}`}
+              checked={comparisonSevas.includes(item.id)}
+              onChange={() => toggleComparison(item.id)}
+              className="h-4 w-4 rounded border-orange-300 text-orange-600 focus:ring-orange-500"
+              data-testid={`checkbox-compare-${item.id}`}
+            />
+            <label htmlFor={`compare-${item.id}`} className="text-xs text-muted-foreground cursor-pointer select-none">
+              Compare
+            </label>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setQuickViewSeva(item)}
+              className="flex-1 gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+              data-testid={`button-quick-view-${item.id}`}
             >
-              <Gift className="h-4 w-4" />
-              Book
+              <Eye className="h-4 w-4" />
+              View
             </Button>
-          </Link>
+            <Link href={`/seva-booking/${item.id}`} className="flex-1">
+              <Button 
+                className="w-full bg-orange-600 hover:bg-orange-700 font-medium gap-2"
+                data-testid={`button-book-seva-${item.id}`}
+              >
+                <Gift className="h-4 w-4" />
+                Book
+              </Button>
+            </Link>
+          </div>
         </CardFooter>
       </Card>
     );
@@ -570,13 +767,59 @@ export default function OnlineServicesPage() {
               </div>
 
               <Button
+                variant="outline"
+                onClick={() => setShowStats(true)}
+                className="gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                data-testid="button-show-statistics"
+              >
+                <BarChart3 className="h-4 w-4" />
+                <span className="hidden sm:inline">Stats</span>
+              </Button>
+
+              {comparisonSevas.length > 0 && (
+                <Button
+                  onClick={() => setShowComparison(true)}
+                  className="gap-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 relative"
+                  data-testid="button-show-comparison"
+                >
+                  <Scale className="h-4 w-4" />
+                  Compare ({comparisonSevas.length})
+                  <Badge className="absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center bg-red-500 text-white text-xs border-2 border-white">
+                    {comparisonSevas.length}
+                  </Badge>
+                </Button>
+              )}
+
+              {favorites.length > 0 && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedCategory("all");
+                    const favSevas = sevaItems.filter(s => favorites.includes(s.id));
+                    if (favSevas.length > 0) {
+                      toast({
+                        title: "Favorites filter",
+                        description: `Showing ${favSevas.length} favorited sevas`,
+                      });
+                    }
+                  }}
+                  className="gap-2 border-red-200 text-red-600 hover:bg-red-50"
+                  data-testid="button-show-favorites"
+                >
+                  <Heart className="h-4 w-4 fill-red-500" />
+                  <span className="hidden sm:inline">{favorites.length}</span>
+                </Button>
+              )}
+
+              <Button
                 variant={showFilters ? "default" : "outline"}
                 onClick={() => setShowFilters(!showFilters)}
                 className={showFilters ? "gap-2 bg-orange-600 hover:bg-orange-700" : "gap-2 border-orange-200"}
                 data-testid="button-toggle-filters"
               >
                 <SlidersHorizontal className="h-4 w-4" />
-                Filters {hasActiveFilters && `(${[searchQuery, selectedDate, priceRange !== "all", sortBy !== "name", selectedCategory !== "all"].filter(Boolean).length})`}
+                <span className="hidden sm:inline">Filters</span>
+                {hasActiveFilters && ` (${[searchQuery, selectedDate, priceRange !== "all", sortBy !== "name", selectedCategory !== "all"].filter(Boolean).length})`}
               </Button>
 
               {hasActiveFilters && (
@@ -587,7 +830,7 @@ export default function OnlineServicesPage() {
                   data-testid="button-clear-all-filters"
                 >
                   <X className="h-4 w-4" />
-                  Clear All
+                  <span className="hidden sm:inline">Clear All</span>
                 </Button>
               )}
             </div>
@@ -839,6 +1082,34 @@ export default function OnlineServicesPage() {
                   {quickViewSeva.instructions || "No special instructions provided."}
                 </p>
               </div>
+
+              {(() => {
+                const relatedSevas = getRelatedSevas(quickViewSeva);
+                return relatedSevas.length > 0 && (
+                  <div className="space-y-3 pt-4 border-t">
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-orange-600" />
+                      You Might Also Like
+                    </Label>
+                    <div className="grid grid-cols-1 gap-2">
+                      {relatedSevas.map(related => (
+                        <Card key={related.id} className="p-3 hover:shadow-md transition-all hover:border-orange-200 cursor-pointer" onClick={() => setQuickViewSeva(related)}>
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex-1">
+                              <div className="font-medium text-sm text-orange-800">{related.name}</div>
+                              <div className="text-xs text-muted-foreground">{related.sevaTime}</div>
+                            </div>
+                            <div className="flex items-center gap-1 font-bold text-orange-700">
+                              <IndianRupee className="h-3.5 w-3.5" />
+                              {related.amount}
+                            </div>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
           <DialogFooter className="gap-2">
@@ -850,14 +1121,214 @@ export default function OnlineServicesPage() {
               Close
             </Button>
             {quickViewSeva && (
-              <Link href={`/seva-booking/${quickViewSeva.id}`}>
-                <Button className="bg-orange-600 hover:bg-orange-700 gap-2">
-                  <Gift className="h-4 w-4" />
-                  Book This Seva
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    shareSevaUrl(quickViewSeva.id);
+                    setQuickViewSeva(null);
+                  }}
+                  className="gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                >
+                  <Share2 className="h-4 w-4" />
+                  Share
                 </Button>
-              </Link>
+                <Link href={`/seva-booking/${quickViewSeva.id}`}>
+                  <Button className="bg-orange-600 hover:bg-orange-700 gap-2">
+                    <Gift className="h-4 w-4" />
+                    Book This Seva
+                  </Button>
+                </Link>
+              </>
             )}
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showShareDialog} onOpenChange={setShowShareDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Share2 className="h-5 w-5 text-orange-600" />
+              Share Seva
+            </DialogTitle>
+            <DialogDescription>
+              Share this seva with friends and family
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="flex gap-2">
+              <Input 
+                value={shareSevaId ? `${window.location.origin}/seva-booking/${shareSevaId}` : ""}
+                readOnly
+                className="flex-1"
+              />
+              <Button onClick={copyShareLink} variant="outline" size="icon">
+                {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+              </Button>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={shareWhatsApp} className="flex-1 gap-2 bg-green-600 hover:bg-green-700">
+                <SiWhatsapp className="h-5 w-5" />
+                WhatsApp
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showComparison} onOpenChange={setShowComparison}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Scale className="h-5 w-5 text-orange-600" />
+              Compare Sevas ({comparisonSevas.length}/3)
+            </DialogTitle>
+            <DialogDescription>
+              Side-by-side comparison of selected sevas
+            </DialogDescription>
+          </DialogHeader>
+          {comparisonSevas.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left p-3 font-semibold text-orange-800">Feature</th>
+                    {comparisonSevas.map(id => {
+                      const seva = sevaItems.find(s => s.id === id);
+                      return seva && (
+                        <th key={id} className="p-3 text-left">
+                          <div className="font-semibold text-orange-800">{seva.name}</div>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b hover:bg-orange-50">
+                    <td className="p-3 font-medium">Amount</td>
+                    {comparisonSevas.map(id => {
+                      const seva = sevaItems.find(s => s.id === id);
+                      return seva && (
+                        <td key={id} className="p-3">
+                          <div className="flex items-center gap-1 font-bold text-orange-700">
+                            <IndianRupee className="h-4 w-4" />
+                            {seva.amount}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr className="border-b hover:bg-orange-50">
+                    <td className="p-3 font-medium">Time</td>
+                    {comparisonSevas.map(id => {
+                      const seva = sevaItems.find(s => s.id === id);
+                      return seva && <td key={id} className="p-3">{seva.sevaTime}</td>;
+                    })}
+                  </tr>
+                  <tr className="border-b hover:bg-orange-50">
+                    <td className="p-3 font-medium">Type</td>
+                    {comparisonSevas.map(id => {
+                      const seva = sevaItems.find(s => s.id === id);
+                      return seva && <td key={id} className="p-3">{seva.sevaType}</td>;
+                    })}
+                  </tr>
+                  <tr className="border-b hover:bg-orange-50">
+                    <td className="p-3 font-medium">Category</td>
+                    {comparisonSevas.map(id => {
+                      const seva = sevaItems.find(s => s.id === id);
+                      const sevaType = seva?.sevaTypeId ? sevaTypeMap.get(seva.sevaTypeId) : null;
+                      return seva && (
+                        <td key={id} className="p-3">
+                          {sevaType?.category ? categoryLabels[sevaType.category] : "-"}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr className="border-b hover:bg-orange-50">
+                    <td className="p-3 font-medium">Instructions</td>
+                    {comparisonSevas.map(id => {
+                      const seva = sevaItems.find(s => s.id === id);
+                      return seva && (
+                        <td key={id} className="p-3 text-xs text-muted-foreground max-w-xs">
+                          {seva.instructions || "No special instructions"}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  <tr className="hover:bg-orange-50">
+                    <td className="p-3 font-medium">Action</td>
+                    {comparisonSevas.map(id => {
+                      const seva = sevaItems.find(s => s.id === id);
+                      return seva && (
+                        <td key={id} className="p-3">
+                          <Link href={`/seva-booking/${id}`}>
+                            <Button size="sm" className="bg-orange-600 hover:bg-orange-700 w-full">
+                              Book Now
+                            </Button>
+                          </Link>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              Select sevas to compare by checking the "Compare" checkbox on seva cards
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setComparisonSevas([])}>Clear All</Button>
+            <Button onClick={() => setShowComparison(false)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showStats} onOpenChange={setShowStats}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-orange-600" />
+              Seva Statistics & Insights
+            </DialogTitle>
+            <DialogDescription>
+              Overview of available sevas and your favorites
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <Card className="p-4 bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200">
+              <div className="text-2xl font-bold text-orange-800">{statistics.total}</div>
+              <div className="text-sm text-muted-foreground">Total Sevas</div>
+            </Card>
+            <Card className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
+              <div className="text-2xl font-bold text-green-800 flex items-center gap-1">
+                <IndianRupee className="h-5 w-5" />
+                {statistics.avgPrice}
+              </div>
+              <div className="text-sm text-muted-foreground">Avg Price</div>
+            </Card>
+            <Card className="p-4 bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200">
+              <div className="text-2xl font-bold text-blue-800">{statistics.popular}</div>
+              <div className="text-sm text-muted-foreground">Popular Sevas</div>
+            </Card>
+            <Card className="p-4 bg-gradient-to-br from-purple-50 to-violet-50 border-purple-200">
+              <div className="text-2xl font-bold text-purple-800">{statistics.affordable}</div>
+              <div className="text-sm text-muted-foreground">Affordable</div>
+            </Card>
+            <Card className="p-4 bg-gradient-to-br from-red-50 to-pink-50 border-red-200">
+              <div className="text-2xl font-bold text-red-800">{statistics.favorites}</div>
+              <div className="text-sm text-muted-foreground">Your Favorites</div>
+            </Card>
+            <Card className="p-4 bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200">
+              <div className="text-2xl font-bold text-amber-800 flex items-center gap-1">
+                <IndianRupee className="h-5 w-5" />
+                {statistics.highest}
+              </div>
+              <div className="text-sm text-muted-foreground">Highest Price</div>
+            </Card>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
