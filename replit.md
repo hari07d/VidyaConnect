@@ -4,13 +4,18 @@
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
 ## Recent Changes (November 10, 2025)
-- **Advanced Online Services Page**: Complete redesign with modern UX features:
+- **Ultra-Advanced Online Services Page**: Complete redesign with cutting-edge UX features:
   - **Featured Sevas Section**: Top 3 sevas displayed in premium gradient cards
   - **Category Filter Tabs**: Quick navigation tabs with icons, labels, and real-time counts for each category (All Sevas, Daily Pooja, Vedic Chanting, Annadana, Special Occasion)
   - **View Mode Toggle**: Switch between Grid view (card layout) and List view (horizontal layout) for different browsing preferences
   - **Quick View Modal**: Preview seva details in a dialog without navigating away, with instant booking option
   - **Enhanced Seva Cards**: Gradient headers, smart badges (Popular for sevas >₹2000, New for recent additions), hover animations, and improved visual hierarchy
   - **Advanced Search & Filters**: Real-time search across all seva fields, collapsible filter panel with price range, date, and sorting options
+  - **Favorites/Wishlist System**: Save sevas for later with heart icon, localStorage persistence, and favorites counter in toolbar
+  - **Comparison Tool**: Select up to 3 sevas to compare side-by-side in detailed comparison table showing amount, time, type, category, and instructions
+  - **Share Functionality**: Share sevas via copy link or WhatsApp with dedicated share buttons on cards and Quick View
+  - **Related Sevas Recommendations**: Smart algorithm shows up to 3 similar sevas based on category match and price similarity (±30%) in Quick View modal
+  - **Statistics Dashboard**: Visual insights panel showing total sevas, average price, popular sevas count, affordable options, favorites count, and highest price with color-coded gradient cards
   - **Responsive Design**: Fully mobile-optimized with adaptive layouts and touch-friendly interactions
   - **Database Schema Fix**: Corrected seva_items foreign key constraint (group_id now properly references seva_groups.id instead of seva_types.id)
   - **Sample Data**: Created sevas for Annadana (4), Vedic Chanting (3), and Special Occasion (4) categories to populate all category sections
