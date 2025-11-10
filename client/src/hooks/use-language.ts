@@ -260,7 +260,7 @@ export const translations: Record<Language, Record<string, TranslationValue>> = 
     specialOccasionSevas: 'Special Occasion Sevas',
     vedicChantingSevas: 'Vedic Chanting Sevas', 
     foodOfferingSevas: 'Annadana Seva',
-    dailyPujaSevas: 'Daily Pooja Seva',
+    dailyPujaSevas: 'Seva Group',
     
     // Temple Statistics
     templeStatistics: 'Temple Statistics',

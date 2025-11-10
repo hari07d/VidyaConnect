@@ -99,7 +99,7 @@ function AdminLayoutContent({ children }: AdminLayoutProps) {
     {
       href: "/admin/daily-pooja-seva",
       icon: Clock,
-      label: "Daily Pooja Seva",
+      label: "Seva Group",
       tourId: "daily-pooja-seva",
     },
     {

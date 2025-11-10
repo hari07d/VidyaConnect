@@ -74,7 +74,7 @@ const categoryIcons = {
 const categoryLabels = {
   vedic_chanting: "Vedic Chanting Sevas",
   annadana: "Annadana Seva",
-  daily_pooja: "Daily Pooja Seva",
+  daily_pooja: "Seva Group",
   special_occasion: "Special Occasion",
 };
 
