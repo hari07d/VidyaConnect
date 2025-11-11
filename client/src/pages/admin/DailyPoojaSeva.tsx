@@ -110,26 +110,40 @@ export default function DailyPoojaSeva() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, ...data }: { id: number } & Partial<InsertSevaType>) => {
-      let imageUrl = data.imageUrl;
-      
-      // Upload image if selected
-      if (selectedImage) {
-        const formData = new FormData();
-        formData.append('image', selectedImage);
+      try {
+        let imageUrl = data.imageUrl;
         
-        const uploadRes = await fetch('/api/upload-image', {
-          method: 'POST',
-          body: formData,
-        });
-        
-        if (uploadRes.ok) {
+        // Upload image if selected
+        if (selectedImage) {
+          const formData = new FormData();
+          formData.append('image', selectedImage);
+          
+          const uploadRes = await fetch('/api/upload-image', {
+            method: 'POST',
+            body: formData,
+          });
+          
+          if (!uploadRes.ok) {
+            throw new Error('Image upload failed');
+          }
+          
           const uploadData = await uploadRes.json();
           imageUrl = uploadData.url;
         }
+        
+        const res = await apiRequest("PATCH", `/api/admin/seva-types/${id}`, { ...data, imageUrl });
+        
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error('Server error:', errorText);
+          throw new Error(`Server error: ${res.status}`);
+        }
+        
+        return await res.json();
+      } catch (error) {
+        console.error('Update mutation error:', error);
+        throw error;
       }
-      
-      const res = await apiRequest("PATCH", `/api/admin/seva-types/${id}`, { ...data, imageUrl });
-      return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/seva-types"] });

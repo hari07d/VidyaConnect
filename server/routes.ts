@@ -1206,13 +1206,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/admin/seva-types/:id", authenticateAdmin, async (req, res) => {
     try {
-      const data = insertSevaTypeSchema.parse(req.body);
+      const data = insertSevaTypeSchema.partial().parse(req.body);
       const sevaType = await storage.updateSevaType(Number(req.params.id), data);
       res.json(sevaType);
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
+        console.error("Error updating seva type:", error);
         res.status(500).json({ message: "Failed to update seva type" });
       }
     }
