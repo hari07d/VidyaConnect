@@ -442,8 +442,10 @@ export default function OnlineServicesPage() {
     let imageUrl = null;
     if (groupItems.length > 0) {
       const firstItem = groupItems[0];
+      console.log('[GROUP CARD DEBUG] Group:', group.name, 'First Item:', firstItem.name, 'SevaTypeId:', firstItem.sevaTypeId);
       if (firstItem.sevaTypeId) {
         const sevaType = sevaTypeMap.get(firstItem.sevaTypeId);
+        console.log('[GROUP CARD DEBUG] SevaType:', sevaType?.name, 'ImageUrl:', sevaType?.imageUrl);
         imageUrl = sevaType?.imageUrl || null;
       }
     }
@@ -452,7 +454,10 @@ export default function OnlineServicesPage() {
     if (!imageUrl) {
       const images = Array.isArray(group.images) ? group.images : [];
       imageUrl = images.length > 0 ? images[0] : null;
+      console.log('[GROUP CARD DEBUG] Using fallback images:', imageUrl);
     }
+    
+    console.log('[GROUP CARD DEBUG] Final imageUrl for group', group.name, ':', imageUrl);
     
     return (
       <Card 
