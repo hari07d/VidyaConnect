@@ -437,8 +437,22 @@ export default function OnlineServicesPage() {
 
   const renderGroupCard = (group: any) => {
     const groupItems = sevaItems.filter(item => item.groupId === group.id);
-    const images = Array.isArray(group.images) ? group.images : [];
-    const firstImage = images.length > 0 ? images[0] : null;
+    
+    // Get image from seva_type through seva_items
+    let imageUrl = null;
+    if (groupItems.length > 0) {
+      const firstItem = groupItems[0];
+      if (firstItem.sevaTypeId) {
+        const sevaType = sevaTypeMap.get(firstItem.sevaTypeId);
+        imageUrl = sevaType?.imageUrl || null;
+      }
+    }
+    
+    // Fallback to group.images if available
+    if (!imageUrl) {
+      const images = Array.isArray(group.images) ? group.images : [];
+      imageUrl = images.length > 0 ? images[0] : null;
+    }
     
     return (
       <Card 
@@ -447,9 +461,9 @@ export default function OnlineServicesPage() {
         data-testid={`card-group-${group.id}`}
       >
         <div className="relative h-48 bg-gradient-to-br from-orange-100 via-amber-100 to-orange-200 flex items-center justify-center overflow-hidden">
-          {firstImage ? (
+          {imageUrl ? (
             <img 
-              src={firstImage} 
+              src={imageUrl} 
               alt={group.name}
               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
             />
