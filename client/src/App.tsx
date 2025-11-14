@@ -34,6 +34,7 @@ import { SurveyModal } from "@/components/feedback/SurveyModal";
 import OnlineServicesPage from "@/pages/OnlineServicesPage";
 import OnlinePujaBookingPage from "@/pages/OnlinePujaBookingPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
+import SevaGroupPage from "@/pages/SevaGroupPage";
 import DailyPoojaBooking from "@/pages/DailyPoojaBooking";
 import DonationPage from "@/pages/DonationPage";
 import LiveStreamPage from "@/pages/LiveStreamPage";
@@ -356,6 +357,9 @@ function Router() {
                   <Route path="/seva-booking" component={() => <SevaBookingPage />} />
                   <Route path="/seva-booking/:id">
                     {(params: { id?: string }) => <SevaBookingPage sevaItemId={params.id ? Number(params.id) : undefined} />}
+                  </Route>
+                  <Route path="/seva-group/:id">
+                    {(params: { id?: string }) => <SevaGroupPage />}
                   </Route>
                   <Route path="/daily-pooja-booking" component={DailyPoojaBooking} />
                   <Route path="/donations" component={DonationPage} />

@@ -1439,11 +1439,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "At least one seva item must be selected" });
       }
 
-      // Validate seva items exist
+      // Validate seva items exist and have valid IDs
       for (const item of sevaItems) {
-        const sevaItem = await storage.getSevaItemById(Number(item.sevaItemId));
+        if (!item.sevaItemId || isNaN(Number(item.sevaItemId))) {
+          console.error("Invalid seva item ID:", item);
+          return res.status(400).json({ 
+            message: "Invalid seva item ID", 
+            details: `Seva item must have a valid numeric ID. Received: ${JSON.stringify(item)}` 
+          });
+        }
+        
+        const sevaItemId = Number(item.sevaItemId);
+        const sevaItem = await storage.getSevaItemById(sevaItemId);
         if (!sevaItem) {
-          return res.status(400).json({ message: `Seva item with ID ${item.sevaItemId} not found` });
+          return res.status(400).json({ message: `Seva item with ID ${sevaItemId} not found` });
         }
       }
 
