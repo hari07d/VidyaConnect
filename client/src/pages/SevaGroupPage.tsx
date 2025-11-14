@@ -28,13 +28,15 @@ export default function SevaGroupPage() {
   const params = useParams();
   const groupId = params.id ? parseInt(params.id) : 0;
 
-  const { data: group, isLoading: groupLoading } = useQuery<SevaGroup>({
-    queryKey: ["/api/seva-groups", groupId],
-    enabled: groupId > 0,
+  const { data: groups = [] } = useQuery<SevaGroup[]>({
+    queryKey: ["/api/seva-groups"],
   });
 
+  const group = groups.find(g => g.id === groupId);
+  const groupLoading = false;
+
   const { data: sevaItems = [], isLoading: itemsLoading } = useQuery<SevaItem[]>({
-    queryKey: ["/api/seva-items/group", groupId],
+    queryKey: [`/api/seva-items/group/${groupId}`],
     enabled: groupId > 0,
   });
 
