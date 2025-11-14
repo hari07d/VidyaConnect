@@ -1248,61 +1248,78 @@ export default function OnlineServicesPage() {
       </div>
 
       <Dialog open={!!quickViewSeva} onOpenChange={() => setQuickViewSeva(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-2xl text-orange-800 flex items-center gap-3">
-              {quickViewSeva?.sevaTypeId && (() => {
-                const sevaType = sevaTypeMap.get(quickViewSeva.sevaTypeId);
-                const Icon = sevaType?.category ? categoryIcons[sevaType.category] || Info : Info;
-                return <Icon className="h-6 w-6" />;
-              })()}
-              {quickViewSeva?.name}
-            </DialogTitle>
-            <DialogDescription>
-              Quick preview of seva details
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 -mx-6 -mt-6 mb-6 p-8">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.2),transparent_50%)]"></div>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.15),transparent_50%)]"></div>
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-4">
+                {quickViewSeva?.sevaTypeId && (() => {
+                  const sevaType = sevaTypeMap.get(quickViewSeva.sevaTypeId);
+                  const Icon = sevaType?.category ? categoryIcons[sevaType.category] || Info : Info;
+                  return (
+                    <div className="h-16 w-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white shadow-2xl border border-white/30">
+                      <Icon className="h-9 w-9 drop-shadow-lg" />
+                    </div>
+                  );
+                })()}
+                <div className="flex-1">
+                  <DialogTitle className="text-3xl font-black text-white mb-1 drop-shadow-lg">
+                    {quickViewSeva?.name}
+                  </DialogTitle>
+                  <DialogDescription className="text-white/90 text-base drop-shadow">
+                    Quick preview of seva details
+                  </DialogDescription>
+                </div>
+              </div>
+            </div>
+          </div>
           {quickViewSeva && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Seva Time</Label>
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Clock className="h-4 w-4 text-orange-600" />
-                    {quickViewSeva.sevaTime}
+            <div className="space-y-6 px-1">
+              <div className="grid grid-cols-2 gap-5">
+                <Card className="p-5 bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200 shadow-md">
+                  <Label className="text-xs font-bold text-orange-800 mb-3 block">SEVA TIME</Label>
+                  <div className="flex items-center gap-3 text-base font-black text-gray-900">
+                    <div className="h-10 w-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                      <Clock className="h-5 w-5 text-orange-600" />
+                    </div>
+                    <span>{quickViewSeva.sevaTime}</span>
                   </div>
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Amount</Label>
-                  <div className="flex items-center gap-1 text-xl font-bold text-orange-700">
-                    <IndianRupee className="h-5 w-5" />
-                    {quickViewSeva.amount}
+                </Card>
+                <Card className="p-5 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 shadow-md">
+                  <Label className="text-xs font-bold text-green-800 mb-3 block">AMOUNT</Label>
+                  <div className="flex items-center gap-2 text-2xl font-black text-gray-900">
+                    <IndianRupee className="h-7 w-7 text-green-600" />
+                    <span>{quickViewSeva.amount}</span>
                   </div>
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Duration</Label>
-                  <Badge variant="outline" className="bg-orange-50 border-orange-200 text-orange-700">
+                </Card>
+                <Card className="p-5 bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-200 shadow-md">
+                  <Label className="text-xs font-bold text-blue-800 mb-3 block">DURATION</Label>
+                  <Badge variant="outline" className="bg-white border-blue-300 text-blue-800 text-sm px-4 py-2 font-black">
                     {quickViewSeva.sevaType}
                   </Badge>
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Category</Label>
+                </Card>
+                <Card className="p-5 bg-gradient-to-br from-purple-50 to-violet-50 border-2 border-purple-200 shadow-md">
+                  <Label className="text-xs font-bold text-purple-800 mb-3 block">CATEGORY</Label>
                   {quickViewSeva.sevaTypeId && (() => {
                     const sevaType = sevaTypeMap.get(quickViewSeva.sevaTypeId);
                     return sevaType?.category ? (
-                      <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">
+                      <Badge className="bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm px-4 py-2 font-black">
                         {categoryLabels[sevaType.category]}
                       </Badge>
                     ) : null;
                   })()}
-                </div>
+                </Card>
               </div>
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">Instructions</Label>
-                <p className="text-sm text-muted-foreground p-4 bg-orange-50 rounded-lg border border-orange-100">
+              <Card className="p-6 bg-gradient-to-br from-gray-50 to-orange-50/30 border-2 border-orange-200 shadow-lg">
+                <Label className="text-sm font-black text-orange-900 mb-3 flex items-center gap-2">
+                  <FileText className="h-5 w-5" />
+                  Special Instructions
+                </Label>
+                <p className="text-base text-gray-700 leading-relaxed font-medium">
                   {quickViewSeva.instructions || "No special instructions provided."}
                 </p>
-              </div>
+              </Card>
 
               {(() => {
                 const relatedSevas = getRelatedSevas(quickViewSeva);
