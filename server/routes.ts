@@ -1404,6 +1404,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Daily Pooja Multi-Seva Booking endpoint
+  app.post("/api/daily-pooja-bookings", async (req, res) => {
+    try {
+      console.log("Daily Pooja booking request received:", req.body);
+      
+      const { 
+        sevaKarthaName, 
+        gotra, 
+        rashi, 
+        nakshatra, 
+        whatsappNumber, 
+        sevaDate, 
+        bookingDate, 
+        paymentType, 
+        sevaItems, 
+        totalAmount 
+      } = req.body;
+      
+      // Validate required fields
+      if (!sevaKarthaName) {
+        return res.status(400).json({ message: "Seva Kartha Name is required" });
+      }
+      if (!gotra || !rashi || !nakshatra) {
+        return res.status(400).json({ message: "Gotra, Rashi, and Nakshatra are required" });
+      }
+      if (!whatsappNumber) {
+        return res.status(400).json({ message: "WhatsApp number is required" });
+      }
+      if (!sevaDate) {
+        return res.status(400).json({ message: "Seva date is required" });
+      }
+      if (!sevaItems || sevaItems.length === 0) {
+        return res.status(400).json({ message: "At least one seva item must be selected" });
+      }
+
+      // Validate seva items exist
+      for (const item of sevaItems) {
+        const sevaItem = await storage.getSevaItemById(Number(item.sevaItemId));
+        if (!sevaItem) {
+          return res.status(400).json({ message: `Seva item with ID ${item.sevaItemId} not found` });
+        }
+      }
+
+      // For multi-seva bookings, create a single booking entry with all items
+      const bookingData = {
+        sevaKarthaName,
+        gotra,
+        rashi,
+        nakshatra,
+        whatsappNumber,
+        sevaDate,
+        bookingDate: bookingDate || new Date().toISOString().split('T')[0],
+        sevaTime: sevaItems[0].sevaTime, // Use first item's time
+        amount: totalAmount,
+        totalAmount,
+        paymentType,
+        sevaItems: sevaItems, // Store as JSONB array
+        status: 'pending'
+      };
+      
+      console.log("Creating daily pooja booking with data:", bookingData);
+      
+      const booking = await storage.createSevaBooking(bookingData);
+      console.log("Daily Pooja booking created successfully:", booking);
+      
+      res.status(201).json({
+        ...booking,
+        message: "Daily Pooja seva booking created successfully"
+      });
+    } catch (error) {
+      console.error("Error creating Daily Pooja booking:", error);
+      
+      if (error instanceof z.ZodError) {
+        const errorMessages = error.errors.map(err => `${err.path.join('.')}: ${err.message}`).join(', ');
+        res.status(400).json({ 
+          message: "Invalid data", 
+          errors: error.errors,
+          details: errorMessages
+        });
+      } else {
+        res.status(500).json({ 
+          message: "Failed to create Daily Pooja booking",
+          error: error instanceof Error ? error.message : "Unknown error"
+        });
+      }
+    }
+  });
+
   app.patch("/api/seva-bookings/:id", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSevaBookingSchema.parse(req.body);
