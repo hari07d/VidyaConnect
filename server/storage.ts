@@ -1129,6 +1129,11 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(sevaItems).orderBy(asc(sevaItems.name));
   }
 
+  async getSevaItemsByGroup(groupId: number): Promise<SevaItem[]> {
+    return await db.select().from(sevaItems)
+      .where(eq(sevaItems.groupId, groupId))
+      .orderBy(asc(sevaItems.name));
+  }
 
   async updateSevaItem(id: number, item: InsertSevaItem): Promise<SevaItem> {
     const [updated] = await db.update(sevaItems)
