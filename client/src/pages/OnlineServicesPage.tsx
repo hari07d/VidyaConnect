@@ -707,101 +707,115 @@ export default function OnlineServicesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
-      <div className="relative bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 py-12 md:py-20 mb-8 shadow-xl">
-        <div className="absolute inset-0 bg-black/10"></div>
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMzLjMxNCAwIDYgMi42ODYgNiA2cy0yLjY4NiA2LTYgNi02LTIuNjg2LTYtNiAyLjY4Ni02IDYtNnoiIHN0cm9rZT0iI0ZGRiIgc3Ryb2tlLW9wYWNpdHk9Ii4wNSIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9nPjwvc3ZnPg==')] opacity-30"></div>
-        <div className="container max-w-7xl mx-auto px-4 relative z-10">
-          <div className="text-center text-white">
-            <div className="inline-flex items-center gap-3 mb-4 bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full border border-white/30">
-              <Sparkles className="h-6 w-6 animate-pulse" />
-              <span className="text-sm font-semibold tracking-wide uppercase">Sacred Services</span>
+    <div className="min-h-screen bg-white">
+      <div className="relative bg-gradient-to-br from-orange-50 via-white to-amber-50 border-b-4 border-orange-500">
+        <div className="container max-w-7xl mx-auto px-4 py-16 md:py-24">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 mb-6 px-4 py-2 bg-orange-100 text-orange-800 rounded-full text-sm font-semibold">
+              <Church className="h-4 w-4" />
+              Sacred Temple Services
             </div>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 drop-shadow-2xl">
-              Online Temple Services
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+              Book Your <span className="text-orange-600">Divine</span> Experience
             </h1>
-            <p className="text-xl md:text-2xl text-white/95 max-w-3xl mx-auto font-light leading-relaxed">
-              Connect with the divine from anywhere through our comprehensive online services
+            <p className="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed">
+              Connect with spiritual traditions through our comprehensive online seva booking platform
             </p>
+            <div className="flex flex-wrap gap-6 justify-center text-sm">
+              <div className="flex items-center gap-2 text-gray-700">
+                <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
+                  <Check className="h-5 w-5 text-orange-600" />
+                </div>
+                <span className="font-medium">Instant Booking</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-700">
+                <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
+                  <Check className="h-5 w-5 text-orange-600" />
+                </div>
+                <span className="font-medium">Secure Payments</span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-700">
+                <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
+                  <Check className="h-5 w-5 text-orange-600" />
+                </div>
+                <span className="font-medium">Live Updates</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
       <div className="container py-0 max-w-7xl mx-auto px-4">
 
         {featuredSevas.length > 0 && (
-          <div className="mb-12 -mt-20 relative z-20">
-            <div className="text-center mb-6">
-              <div className="inline-flex items-center gap-3 mb-3 bg-gradient-to-r from-orange-100 to-amber-100 px-6 py-2 rounded-full border border-orange-200 shadow-sm">
-                <Star className="h-5 w-5 text-orange-600 fill-orange-600 animate-pulse" />
-                <h2 className="text-lg font-bold text-orange-800 tracking-wide">FEATURED SEVAS</h2>
+          <div className="py-16 -mt-16 relative z-20">
+            <div className="max-w-6xl mx-auto">
+              <div className="mb-10">
+                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Popular Sevas</h2>
+                <p className="text-gray-600 text-lg">Most booked spiritual services this month</p>
               </div>
-              <p className="text-muted-foreground">Most sought-after spiritual services</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {featuredSevas.map(seva => {
-                const sevaType = seva.sevaTypeId ? sevaTypeMap.get(seva.sevaTypeId) : null;
-                const Icon = sevaType?.category ? categoryIcons[sevaType.category] || Star : Star;
-                return (
-                  <Card key={seva.id} className="relative bg-white border-0 shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-105 overflow-hidden group">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-400/20 to-transparent rounded-bl-full"></div>
-                    <div className="absolute inset-0 bg-gradient-to-br from-orange-50/50 to-amber-50/50"></div>
-                    <CardHeader className="relative pb-4 pt-6">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform duration-300">
-                          <Icon className="h-8 w-8 text-white" />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {featuredSevas.map(seva => {
+                  const sevaType = seva.sevaTypeId ? sevaTypeMap.get(seva.sevaTypeId) : null;
+                  const Icon = sevaType?.category ? categoryIcons[sevaType.category] || Star : Star;
+                  return (
+                    <Card key={seva.id} className="group border-2 border-gray-200 hover:border-orange-500 transition-all duration-300 hover:shadow-2xl bg-white overflow-hidden">
+                      <div className="relative h-48 bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center">
+                        <Icon className="h-20 w-20 text-white/90 group-hover:scale-110 transition-transform duration-300" />
+                        <div className="absolute top-4 right-4">
+                          <Badge className="bg-white/95 text-orange-800 border-0 px-3 py-1.5 font-bold">
+                            <Star className="h-3.5 w-3.5 mr-1 inline fill-orange-500" />
+                            Featured
+                          </Badge>
                         </div>
-                        <Badge className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 shadow-md px-3 py-1">
-                          <Star className="h-3 w-3 mr-1 inline" />
-                          Featured
-                        </Badge>
                       </div>
-                      <CardTitle className="text-2xl font-bold text-orange-900 line-clamp-2 leading-tight">{seva.name}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="relative pb-4">
-                      <div className="flex items-center gap-2 text-sm text-orange-700 mb-4 bg-orange-50 px-3 py-2 rounded-lg">
-                        <Clock className="h-4 w-4" />
-                        <span className="font-medium">{seva.sevaTime}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-4xl font-bold text-orange-600 mb-1">
-                        <IndianRupee className="h-8 w-8" />
-                        {seva.amount}
-                      </div>
-                      <p className="text-xs text-muted-foreground">{seva.sevaType}</p>
-                    </CardContent>
-                    <CardFooter className="relative pt-0 pb-6">
-                      <Link href={`/seva-booking/${seva.id}`} className="w-full">
-                        <Button className="w-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-semibold py-6 shadow-lg hover:shadow-xl transition-all duration-300">
-                          <Gift className="h-5 w-5 mr-2" />
-                          Book This Seva
-                        </Button>
-                      </Link>
-                    </CardFooter>
-                  </Card>
-                );
-              })}
+                      <CardHeader className="p-6">
+                        <CardTitle className="text-xl font-bold text-gray-900 mb-3 line-clamp-2 leading-snug">{seva.name}</CardTitle>
+                        <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-3 py-2 rounded-lg">
+                          <Clock className="h-4 w-4 text-orange-600" />
+                          <span>{seva.sevaTime}</span>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="px-6 pb-4">
+                        <div className="flex items-baseline gap-2 mb-4">
+                          <IndianRupee className="h-7 w-7 text-orange-600" />
+                          <span className="text-4xl font-bold text-gray-900">{seva.amount}</span>
+                        </div>
+                        <p className="text-sm text-gray-500 font-medium">{seva.sevaType}</p>
+                      </CardContent>
+                      <CardFooter className="p-6 pt-0">
+                        <Link href={`/seva-booking/${seva.id}`} className="w-full">
+                          <Button className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold h-12 shadow-md hover:shadow-lg transition-all duration-300">
+                            <Gift className="h-5 w-5 mr-2" />
+                            Book Now
+                          </Button>
+                        </Link>
+                      </CardFooter>
+                    </Card>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
 
-        <div className="mb-10 space-y-6">
-          <div>
-            <h3 className="text-2xl font-bold text-orange-800 mb-2 flex items-center gap-2">
-              <LayoutGrid className="h-6 w-6" />
-              Browse by Category
-            </h3>
-            <p className="text-muted-foreground mb-5">Select a category to view specific sevas</p>
+        <div className="py-12 bg-gray-50">
+          <div className="max-w-6xl mx-auto">
+            <div className="mb-8">
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Browse Services</h2>
+              <p className="text-gray-600 text-lg">Explore our complete range of temple offerings</p>
+            </div>
             <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto gap-3 bg-transparent p-0">
+              <TabsList className="flex flex-wrap gap-3 h-auto bg-transparent p-0 mb-10">
                 <TabsTrigger 
                   value="all" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-600 data-[state=active]:to-amber-600 data-[state=active]:text-white data-[state=active]:shadow-lg bg-white border-2 border-orange-200 hover:border-orange-300 h-auto py-4 px-4 transition-all duration-300"
+                  className="data-[state=active]:bg-orange-600 data-[state=active]:text-white data-[state=active]:shadow-md bg-white text-gray-700 border border-gray-300 hover:border-orange-400 rounded-lg px-6 py-3 transition-all duration-200"
                   data-testid="tab-category-all"
                 >
-                  <div className="flex flex-col items-center gap-2 w-full">
-                    <LayoutGrid className="h-6 w-6" />
-                    <div className="text-center w-full">
-                      <div className="font-semibold text-sm">All Sevas</div>
-                      <div className="text-xs opacity-80 mt-1">{sevaItems.length} total</div>
+                  <div className="flex items-center gap-3">
+                    <LayoutGrid className="h-5 w-5" />
+                    <div>
+                      <div className="font-semibold">All Services</div>
+                      <div className="text-xs opacity-80">{sevaItems.length} total</div>
                     </div>
                   </div>
                 </TabsTrigger>
@@ -812,14 +826,14 @@ export default function OnlineServicesPage() {
                     <TabsTrigger 
                       key={key} 
                       value={key}
-                      className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-600 data-[state=active]:to-amber-600 data-[state=active]:text-white data-[state=active]:shadow-lg bg-white border-2 border-orange-200 hover:border-orange-300 h-auto py-4 px-4 transition-all duration-300"
+                      className="data-[state=active]:bg-orange-600 data-[state=active]:text-white data-[state=active]:shadow-md bg-white text-gray-700 border border-gray-300 hover:border-orange-400 rounded-lg px-6 py-3 transition-all duration-200"
                       data-testid={`tab-category-${key}`}
                     >
-                      <div className="flex flex-col items-center gap-2 w-full">
-                        <Icon className="h-6 w-6" />
-                        <div className="text-center w-full">
-                          <div className="font-semibold text-sm">{label}</div>
-                          <div className="text-xs opacity-80 mt-1">{count} seva{count !== 1 ? 's' : ''}</div>
+                      <div className="flex items-center gap-3">
+                        <Icon className="h-5 w-5" />
+                        <div>
+                          <div className="font-semibold">{label}</div>
+                          <div className="text-xs opacity-80">{count} seva{count !== 1 ? 's' : ''}</div>
                         </div>
                       </div>
                     </TabsTrigger>
@@ -827,9 +841,8 @@ export default function OnlineServicesPage() {
                 })}
               </TabsList>
             </Tabs>
-          </div>
 
-          <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between bg-white p-6 rounded-2xl shadow-md border-2 border-orange-100">
+            <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between bg-white p-6 rounded-2xl shadow-md border-2 border-orange-100">
             <div className="flex-1 w-full md:max-w-lg">
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-orange-400" />
@@ -942,9 +955,9 @@ export default function OnlineServicesPage() {
                 </Button>
               )}
             </div>
-          </div>
+            </div>
 
-          {showFilters && (
+            {showFilters && (
             <Card className="p-6 border-2 border-orange-200 shadow-lg bg-gradient-to-br from-white to-orange-50/30">
               <div className="flex items-center gap-2 mb-5">
                 <SlidersHorizontal className="h-5 w-5 text-orange-600" />
@@ -1005,10 +1018,11 @@ export default function OnlineServicesPage() {
                 </div>
               </div>
             </Card>
-          )}
+            )}
+          </div>
         </div>
 
-        <div className="space-y-12">
+        <div className="space-y-12 pb-12">
           {isLoading ? (
             <div className="text-center py-12">
               <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-orange-600 border-r-transparent"></div>
