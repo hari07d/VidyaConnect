@@ -795,15 +795,27 @@ export default function OnlineServicesPage() {
                   const sevaType = seva.sevaTypeId ? sevaTypeMap.get(seva.sevaTypeId) : null;
                   const Icon = sevaType?.category ? categoryIcons[sevaType.category] || Star : Star;
                   return (
-                    <Card key={seva.id} className="group border-0 shadow-2xl hover:shadow-3xl transition-all duration-500 hover:-translate-y-2 bg-white overflow-hidden">
-                      <div className="relative h-56 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 flex items-center justify-center overflow-hidden">
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_70%)]"></div>
-                        <Icon className="h-24 w-24 text-white drop-shadow-2xl group-hover:scale-125 transition-transform duration-500 relative z-10" />
-                        <div className="absolute top-5 right-5">
-                          <Badge className="bg-white text-orange-700 border-0 px-4 py-2 font-black text-sm shadow-xl">
-                            <Star className="h-4 w-4 mr-1.5 inline fill-orange-500" />
-                            FEATURED
-                          </Badge>
+                    <Card key={seva.id} className="group border-0 shadow-2xl hover:shadow-3xl transition-all duration-700 hover:-translate-y-3 hover:scale-[1.02] bg-white overflow-hidden relative">
+                      <div className="absolute inset-0 bg-gradient-to-br from-orange-100/20 via-transparent to-amber-100/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                      <div className="relative h-72 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 flex items-center justify-center overflow-hidden">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.2),transparent_70%)]"></div>
+                        <div className="absolute inset-0 opacity-20" style={{backgroundImage: "url('data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3z' fill='%23ffffff' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E')"}}></div>
+                        <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-white/10 blur-3xl group-hover:scale-125 transition-transform duration-700"></div>
+                        <div className="absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-amber-300/10 blur-3xl group-hover:scale-125 transition-transform duration-700"></div>
+                        <div className="relative">
+                          <div className="absolute inset-0 bg-white/30 rounded-full blur-2xl group-hover:blur-3xl transition-all duration-500"></div>
+                          <div className="relative h-40 w-40 rounded-full bg-white/15 backdrop-blur-sm border-3 border-white/40 flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-700">
+                            <Icon className="h-20 w-20 text-white drop-shadow-2xl" />
+                          </div>
+                        </div>
+                        <div className="absolute top-6 right-6">
+                          <div className="relative">
+                            <div className="absolute inset-0 bg-white blur-lg opacity-75"></div>
+                            <Badge className="relative bg-white text-orange-700 border-0 px-5 py-2.5 font-black text-base shadow-2xl">
+                              <Star className="h-5 w-5 mr-2 inline fill-orange-500" />
+                              FEATURED
+                            </Badge>
+                          </div>
                         </div>
                       </div>
                       <CardHeader className="p-7 pb-5">
