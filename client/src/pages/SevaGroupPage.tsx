@@ -162,7 +162,7 @@ export default function SevaGroupPage() {
                         <IndianRupee className="h-5 w-5" />
                         {item.amount}
                       </div>
-                      <Link href={`/seva-booking/${item.id}`}>
+                      <Link href="/daily-pooja-booking">
                         <Button 
                           size="sm" 
                           className="bg-orange-600 hover:bg-orange-700 font-medium"
