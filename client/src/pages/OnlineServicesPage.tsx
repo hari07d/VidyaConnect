@@ -597,12 +597,20 @@ export default function OnlineServicesPage() {
         className="group border-0 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 bg-white flex flex-col overflow-hidden animate-float-up"
         data-testid={`card-seva-${item.id}`}
       >
-        <div className="relative h-56 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 flex items-center justify-center overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.15),transparent_70%)]"></div>
-          <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.05)_25%,rgba(255,255,255,0.05)_50%,transparent_50%,transparent_75%,rgba(255,255,255,0.05)_75%,rgba(255,255,255,0.05))] bg-[length:60px_60px] opacity-30"></div>
-          <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/10 blur-3xl"></div>
-          <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-amber-300/10 blur-3xl"></div>
-          <ItemCategoryIcon className="h-24 w-24 text-white drop-shadow-2xl group-hover:scale-125 group-hover:rotate-6 transition-all duration-500 relative z-10" />
+        <div className="relative h-64 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.2),transparent_70%)]"></div>
+          <div className="absolute inset-0 opacity-30" style={{backgroundImage: "url('data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.15'%3E%3Cpath d='M50 50c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0-5.523-4.477-10-10-10zm-10 10c0-5.523-4.477-10-10-10s-10 4.477-10 10 4.477 10 10 10c0-5.523 4.477-10 10-10zm-30 0c0-5.523-4.477-10-10-10v20c5.523 0 10-4.477 10-10z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')"}}></div>
+          <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-white/15 blur-3xl group-hover:scale-110 transition-transform duration-700"></div>
+          <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-amber-300/15 blur-3xl group-hover:scale-110 transition-transform duration-700"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-32 w-32 rounded-full bg-white/10 blur-2xl"></div>
+          <div className="relative z-10 flex flex-col items-center gap-4">
+            <div className="relative">
+              <div className="absolute inset-0 bg-white/20 rounded-3xl blur-xl group-hover:blur-2xl transition-all duration-500"></div>
+              <div className="relative h-32 w-32 rounded-3xl bg-white/10 backdrop-blur-sm border-2 border-white/30 flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                <ItemCategoryIcon className="h-16 w-16 text-white drop-shadow-2xl" />
+              </div>
+            </div>
+          </div>
           <div className="absolute top-4 left-4 flex gap-2">
             <Button
               size="sm"
@@ -718,21 +726,31 @@ export default function OnlineServicesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-orange-50/30 via-white to-amber-50/20 relative">
+      <div className="absolute inset-0 opacity-[0.03]" style={{backgroundImage: "url('data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ff8800' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')"}}></div>
       <div className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.08),transparent_50%)]"></div>
-        <div className="container max-w-7xl mx-auto px-4 py-20 md:py-32 relative">
+        <div className="absolute inset-0 opacity-20" style={{backgroundImage: "url('data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E')"}}></div>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.15),transparent_50%)]"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,255,255,0.12),transparent_50%)]"></div>
+        <div className="absolute top-10 left-10 w-40 h-40 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-10 right-10 w-48 h-48 bg-amber-300/10 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1.5s'}}></div>
+        <div className="absolute top-1/2 left-1/4 w-32 h-32 bg-orange-400/5 rounded-full blur-2xl animate-pulse" style={{animationDelay: '0.75s'}}></div>
+        <div className="container max-w-7xl mx-auto px-4 py-20 md:py-32 relative z-10">
           <div className="max-w-5xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 mb-8 px-6 py-3 bg-white/20 backdrop-blur-sm text-white rounded-full text-sm font-bold border border-white/30 shadow-2xl">
-              <Church className="h-5 w-5" />
+            <div className="inline-flex items-center gap-3 mb-10 px-8 py-4 bg-white/25 backdrop-blur-md text-white rounded-full text-base font-black border-2 border-white/40 shadow-2xl">
+              <div className="h-8 w-8 rounded-full bg-white/30 flex items-center justify-center">
+                <Church className="h-5 w-5" />
+              </div>
               Sacred Temple Services
             </div>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-8 leading-tight tracking-tight drop-shadow-2xl">
+            <h1 className="text-6xl md:text-7xl lg:text-8xl font-black text-white mb-10 leading-tight tracking-tight drop-shadow-2xl">
               Experience Divine <br className="hidden md:block" />
-              <span className="bg-gradient-to-r from-amber-200 to-yellow-100 bg-clip-text text-transparent">Blessings</span>
+              <span className="relative inline-block">
+                <span className="absolute inset-0 blur-2xl bg-gradient-to-r from-amber-300 to-yellow-200 opacity-50"></span>
+                <span className="relative bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-200 bg-clip-text text-transparent">Blessings</span>
+              </span>
             </h1>
-            <p className="text-xl md:text-2xl text-white/95 mb-12 leading-relaxed font-medium max-w-3xl mx-auto drop-shadow-lg">
+            <p className="text-2xl md:text-3xl text-white/95 mb-14 leading-relaxed font-semibold max-w-3xl mx-auto drop-shadow-xl">
               Connect with ancient spiritual traditions through our premium online seva booking platform
             </p>
             <div className="flex flex-wrap gap-8 justify-center">
