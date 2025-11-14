@@ -594,12 +594,15 @@ export default function OnlineServicesPage() {
     return (
       <Card 
         key={item.id} 
-        className="group border-0 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-1 bg-white flex flex-col overflow-hidden"
+        className="group border-0 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 bg-white flex flex-col overflow-hidden animate-float-up"
         data-testid={`card-seva-${item.id}`}
       >
-        <div className="relative h-52 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 flex items-center justify-center overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_70%)]"></div>
-          <ItemCategoryIcon className="h-20 w-20 text-white drop-shadow-xl group-hover:scale-125 transition-transform duration-500 relative z-10" />
+        <div className="relative h-56 bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.15),transparent_70%)]"></div>
+          <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.05)_25%,rgba(255,255,255,0.05)_50%,transparent_50%,transparent_75%,rgba(255,255,255,0.05)_75%,rgba(255,255,255,0.05))] bg-[length:60px_60px] opacity-30"></div>
+          <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/10 blur-3xl"></div>
+          <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-amber-300/10 blur-3xl"></div>
+          <ItemCategoryIcon className="h-24 w-24 text-white drop-shadow-2xl group-hover:scale-125 group-hover:rotate-6 transition-all duration-500 relative z-10" />
           <div className="absolute top-4 left-4 flex gap-2">
             <Button
               size="sm"
@@ -641,30 +644,38 @@ export default function OnlineServicesPage() {
             )}
           </div>
         </div>
-        <CardHeader className="p-6 pb-4">
-          <CardTitle className="text-xl font-black text-gray-900 line-clamp-2 mb-3 leading-tight">{item.name}</CardTitle>
-          <div className="flex items-center gap-3 text-sm text-gray-700 bg-gradient-to-br from-gray-50 to-orange-50 px-4 py-2.5 rounded-xl border border-orange-100">
-            <Clock className="h-5 w-5 text-orange-600 flex-shrink-0" />
-            <span className="truncate font-semibold">{item.sevaTime}</span>
+        <CardHeader className="p-7 pb-5 relative">
+          <div className="absolute top-0 right-0 h-32 w-32 bg-gradient-to-br from-orange-100/30 to-transparent rounded-bl-[100px]"></div>
+          <CardTitle className="text-2xl font-black text-gray-900 line-clamp-2 mb-4 leading-tight relative z-10">{item.name}</CardTitle>
+          <div className="flex items-center gap-3 text-sm text-gray-700 bg-gradient-to-r from-orange-50 via-amber-50 to-orange-50 px-5 py-3 rounded-2xl border-2 border-orange-200 shadow-inner relative z-10">
+            <div className="h-10 w-10 rounded-xl bg-white shadow-sm flex items-center justify-center flex-shrink-0">
+              <Clock className="h-5 w-5 text-orange-600" />
+            </div>
+            <span className="truncate font-bold text-base">{item.sevaTime}</span>
           </div>
         </CardHeader>
-        <CardContent className="p-6 pt-0 flex-1">
-          <div className="flex flex-wrap gap-2 mb-4">
-            <Badge variant="outline" className="bg-orange-50 border-orange-300 text-orange-800 text-xs font-bold px-3 py-1">
+        <CardContent className="p-7 pt-0 flex-1">
+          <div className="flex flex-wrap gap-2.5 mb-5">
+            <Badge variant="outline" className="bg-gradient-to-r from-orange-50 to-amber-50 border-2 border-orange-300 text-orange-900 text-xs font-black px-4 py-1.5 shadow-sm">
               {item.sevaType}
             </Badge>
             {sevaType?.category && (
-              <Badge className="bg-gradient-to-r from-orange-600 to-amber-600 text-white text-xs font-bold px-3 py-1">
+              <Badge className="bg-gradient-to-r from-orange-600 to-amber-600 text-white text-xs font-black px-4 py-1.5 shadow-md">
                 {categoryLabels[sevaType.category]}
               </Badge>
             )}
           </div>
-          <p className="text-sm text-gray-600 line-clamp-2 mb-4 leading-relaxed">
-            {item.instructions || "Book this special seva to receive divine blessings"}
-          </p>
-          <div className="flex items-baseline gap-2 mb-2">
-            <IndianRupee className="h-7 w-7 text-orange-600" />
-            <span className="text-4xl font-black bg-gradient-to-br from-orange-600 to-amber-600 bg-clip-text text-transparent">{item.amount}</span>
+          <div className="bg-gradient-to-br from-gray-50 to-orange-50/30 p-4 rounded-2xl mb-5 border border-orange-100">
+            <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed font-medium">
+              {item.instructions || "Book this special seva to receive divine blessings from the temple"}
+            </p>
+          </div>
+          <div className="relative inline-block">
+            <div className="absolute inset-0 bg-gradient-to-r from-orange-400 to-amber-400 blur-lg opacity-30 rounded-2xl"></div>
+            <div className="relative flex items-baseline gap-2 bg-gradient-to-br from-orange-50 to-amber-50 px-5 py-3 rounded-2xl border-2 border-orange-300">
+              <IndianRupee className="h-8 w-8 text-orange-600" />
+              <span className="text-5xl font-black bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 bg-clip-text text-transparent">{item.amount}</span>
+            </div>
           </div>
         </CardContent>
         <CardFooter className="p-6 pt-0 flex flex-col gap-3 border-t border-gray-100">
@@ -857,34 +868,37 @@ export default function OnlineServicesPage() {
 
             <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between bg-white p-6 rounded-2xl shadow-md border-2 border-orange-100">
             <div className="flex-1 w-full md:max-w-lg">
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-orange-400" />
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-400 to-amber-400 blur-md opacity-0 group-hover:opacity-20 transition-opacity duration-300 rounded-2xl"></div>
+                <div className="absolute left-5 top-1/2 -translate-y-1/2 h-10 w-10 rounded-xl bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center">
+                  <Search className="h-5 w-5 text-orange-600" />
+                </div>
                 <Input
                   placeholder="Search sevas by name, type, or description..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-12 pr-12 h-12 border-2 border-orange-200 focus-visible:ring-2 focus-visible:ring-orange-500 rounded-xl text-base"
+                  className="pl-16 pr-14 h-14 border-2 border-orange-300 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:border-orange-500 rounded-2xl text-base font-medium shadow-lg relative bg-white"
                   data-testid="input-search-seva"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute right-5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg bg-orange-100 hover:bg-orange-200 flex items-center justify-center transition-all"
                     data-testid="button-clear-search"
                   >
-                    <X className="h-5 w-5" />
+                    <X className="h-4 w-4 text-orange-700" />
                   </button>
                 )}
               </div>
             </div>
 
-            <div className="flex gap-2 flex-wrap items-center">
-              <div className="flex gap-1 bg-orange-100 p-1 rounded-lg">
+            <div className="flex gap-3 flex-wrap items-center">
+              <div className="flex gap-2 bg-gradient-to-r from-orange-100 to-amber-100 p-1.5 rounded-xl border-2 border-orange-200 shadow-md">
                 <Button
                   variant={viewMode === "grid" ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode("grid")}
-                  className={viewMode === "grid" ? "bg-orange-600 hover:bg-orange-700" : "hover:bg-orange-200"}
+                  className={viewMode === "grid" ? "bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 shadow-lg" : "hover:bg-white/80"}
                   data-testid="button-view-grid"
                 >
                   <Grid3x3 className="h-4 w-4" />
@@ -893,7 +907,7 @@ export default function OnlineServicesPage() {
                   variant={viewMode === "list" ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode("list")}
-                  className={viewMode === "list" ? "bg-orange-600 hover:bg-orange-700" : "hover:bg-orange-200"}
+                  className={viewMode === "list" ? "bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 shadow-lg" : "hover:bg-white/80"}
                   data-testid="button-view-list"
                 >
                   <List className="h-4 w-4" />
@@ -903,11 +917,13 @@ export default function OnlineServicesPage() {
               <Button
                 variant="outline"
                 onClick={() => setShowStats(true)}
-                className="gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                className="gap-2 border-2 border-orange-300 text-orange-700 hover:bg-gradient-to-r hover:from-orange-50 hover:to-amber-50 font-bold shadow-md"
                 data-testid="button-show-statistics"
               >
-                <BarChart3 className="h-4 w-4" />
-                <span className="hidden sm:inline">Stats</span>
+                <div className="h-6 w-6 rounded-lg bg-orange-100 flex items-center justify-center">
+                  <BarChart3 className="h-4 w-4 text-orange-600" />
+                </div>
+                <span className="hidden sm:inline">Analytics</span>
               </Button>
 
               {comparisonSevas.length > 0 && (
@@ -971,12 +987,16 @@ export default function OnlineServicesPage() {
             </div>
 
             {showFilters && (
-            <Card className="p-6 border-2 border-orange-200 shadow-lg bg-gradient-to-br from-white to-orange-50/30">
-              <div className="flex items-center gap-2 mb-5">
-                <SlidersHorizontal className="h-5 w-5 text-orange-600" />
-                <h4 className="font-bold text-orange-800 text-lg">Advanced Filters</h4>
+            <Card className="p-8 border-0 shadow-2xl bg-gradient-to-br from-white via-orange-50/20 to-amber-50/30 relative overflow-hidden">
+              <div className="absolute top-0 right-0 h-40 w-40 bg-gradient-to-br from-orange-200/30 to-transparent rounded-bl-[100px]"></div>
+              <div className="absolute bottom-0 left-0 h-32 w-32 bg-gradient-to-tr from-amber-200/20 to-transparent rounded-tr-[80px]"></div>
+              <div className="flex items-center gap-3 mb-6 relative z-10">
+                <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-orange-600 to-amber-600 flex items-center justify-center shadow-lg">
+                  <SlidersHorizontal className="h-6 w-6 text-white" />
+                </div>
+                <h4 className="font-black text-orange-900 text-2xl">Advanced Filters</h4>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
                 <div className="space-y-3">
                   <Label htmlFor="price-filter" className="flex items-center gap-2 text-orange-800 font-semibold">
                     <IndianRupee className="h-4 w-4" />
@@ -1037,9 +1057,32 @@ export default function OnlineServicesPage() {
 
         <div className="space-y-12 pb-12">
           {isLoading ? (
-            <div className="text-center py-12">
-              <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-orange-600 border-r-transparent"></div>
-              <p className="mt-4 text-muted-foreground text-lg">Loading seva items...</p>
+            <div className="space-y-12">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <Card key={i} className="overflow-hidden border-0 shadow-xl">
+                    <div className="h-52 bg-gradient-to-br from-gray-200 via-gray-300 to-gray-200 animate-pulse relative overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"></div>
+                    </div>
+                    <CardHeader className="p-6">
+                      <div className="h-6 bg-gray-200 rounded-lg animate-pulse mb-3 w-3/4"></div>
+                      <div className="h-10 bg-gray-100 rounded-xl animate-pulse"></div>
+                    </CardHeader>
+                    <CardContent className="p-6 pt-0 space-y-3">
+                      <div className="flex gap-2">
+                        <div className="h-6 w-20 bg-gray-200 rounded animate-pulse"></div>
+                        <div className="h-6 w-24 bg-gray-200 rounded animate-pulse"></div>
+                      </div>
+                      <div className="h-4 bg-gray-100 rounded animate-pulse w-full"></div>
+                      <div className="h-4 bg-gray-100 rounded animate-pulse w-2/3"></div>
+                      <div className="h-10 bg-gray-200 rounded-lg animate-pulse w-32"></div>
+                    </CardContent>
+                    <CardFooter className="p-6 pt-0 border-t border-gray-100">
+                      <div className="h-11 bg-gray-200 rounded-lg animate-pulse w-full"></div>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
             </div>
           ) : selectedCategory === "all" && Object.keys(sevasByCategory).length > 0 ? (
             Object.entries(sevasByCategory).map(([category, categorySevas]) => {
@@ -1051,18 +1094,25 @@ export default function OnlineServicesPage() {
                 : `${categorySevas.length} ${categorySevas.length === 1 ? 'seva' : 'sevas'}`;
               
               return (
-                <div key={category} className="space-y-6">
-                  <div className="flex items-center justify-between bg-gradient-to-r from-orange-100/50 via-amber-50/50 to-transparent p-5 rounded-2xl border-l-4 border-orange-500">
-                    <div className="flex items-center gap-4">
-                      <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white shadow-lg">
-                        <CategoryIcon className="h-9 w-9" />
+                <div key={category} className="space-y-8">
+                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-600 via-orange-500 to-amber-600 p-8 shadow-2xl">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(255,255,255,0.2),transparent_50%)]"></div>
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(255,255,255,0.15),transparent_50%)]"></div>
+                    <div className="relative z-10 flex items-center gap-6">
+                      <div className="h-20 w-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white shadow-2xl border border-white/30">
+                        <CategoryIcon className="h-12 w-12 drop-shadow-lg" />
                       </div>
-                      <div>
-                        <h3 className="text-3xl font-bold text-orange-900 mb-1">{categoryLabels[category]}</h3>
-                        <p className="text-sm text-muted-foreground flex items-center gap-2">
+                      <div className="flex-1">
+                        <h3 className="text-4xl font-black text-white mb-2 drop-shadow-lg tracking-tight">{categoryLabels[category]}</h3>
+                        <p className="text-white/95 text-base font-medium drop-shadow flex items-center gap-3">
                           <span>{categoryDescriptions[category]}</span>
-                          <span className="text-orange-600 font-semibold">• {countLabel}</span>
+                          <span className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full border border-white/30">
+                            {countLabel}
+                          </span>
                         </p>
+                      </div>
+                      <div className="hidden lg:block">
+                        <div className="h-24 w-24 rounded-full bg-white/10 backdrop-blur-sm border-4 border-white/20"></div>
                       </div>
                     </div>
                   </div>
