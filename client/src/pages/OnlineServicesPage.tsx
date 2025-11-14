@@ -442,10 +442,8 @@ export default function OnlineServicesPage() {
     let imageUrl = null;
     if (groupItems.length > 0) {
       const firstItem = groupItems[0];
-      console.log('[GROUP CARD DEBUG] Group:', group.name, 'First Item:', firstItem.name, 'SevaTypeId:', firstItem.sevaTypeId);
       if (firstItem.sevaTypeId) {
         const sevaType = sevaTypeMap.get(firstItem.sevaTypeId);
-        console.log('[GROUP CARD DEBUG] SevaType:', sevaType?.name, 'ImageUrl:', sevaType?.imageUrl);
         imageUrl = sevaType?.imageUrl || null;
       }
     }
@@ -454,10 +452,7 @@ export default function OnlineServicesPage() {
     if (!imageUrl) {
       const images = Array.isArray(group.images) ? group.images : [];
       imageUrl = images.length > 0 ? images[0] : null;
-      console.log('[GROUP CARD DEBUG] Using fallback images:', imageUrl);
     }
-    
-    console.log('[GROUP CARD DEBUG] Final imageUrl for group', group.name, ':', imageUrl);
     
     return (
       <Card 
@@ -599,109 +594,110 @@ export default function OnlineServicesPage() {
     return (
       <Card 
         key={item.id} 
-        className="hover:shadow-xl transition-all duration-300 hover:border-orange-300 hover:scale-[1.02] bg-white flex flex-col overflow-hidden group"
+        className="hover:shadow-2xl transition-all duration-500 hover:border-orange-400 hover:scale-[1.03] bg-white flex flex-col overflow-hidden group border-2"
         data-testid={`card-seva-${item.id}`}
       >
-        <div className="relative h-32 bg-gradient-to-br from-orange-100 via-amber-100 to-orange-200 flex items-center justify-center overflow-hidden">
-          <ItemCategoryIcon className="h-16 w-16 text-orange-600 opacity-80 group-hover:scale-110 transition-transform duration-300" />
-          <div className="absolute top-2 left-2 flex gap-1">
+        <div className="relative h-40 bg-gradient-to-br from-orange-400 via-amber-500 to-orange-600 flex items-center justify-center overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+          <ItemCategoryIcon className="h-20 w-20 text-white opacity-90 group-hover:scale-125 group-hover:rotate-6 transition-all duration-500" />
+          <div className="absolute top-3 left-3 flex gap-2">
             <Button
               size="sm"
               variant="secondary"
-              className={`h-8 w-8 p-0 rounded-full shadow-lg ${favorites.includes(item.id) ? 'bg-red-100 hover:bg-red-200' : 'bg-white/90 hover:bg-white'}`}
+              className={`h-9 w-9 p-0 rounded-full shadow-xl backdrop-blur-sm transition-all duration-300 ${favorites.includes(item.id) ? 'bg-red-100 hover:bg-red-200 scale-110' : 'bg-white/95 hover:bg-white'}`}
               onClick={(e) => {
                 e.preventDefault();
                 toggleFavorite(item.id);
               }}
               data-testid={`button-favorite-${item.id}`}
             >
-              <Heart className={`h-4 w-4 ${favorites.includes(item.id) ? 'fill-red-500 text-red-500' : 'text-gray-600'}`} />
+              <Heart className={`h-5 w-5 ${favorites.includes(item.id) ? 'fill-red-500 text-red-500' : 'text-gray-700'}`} />
             </Button>
             <Button
               size="sm"
               variant="secondary"
-              className="h-8 w-8 p-0 rounded-full bg-white/90 hover:bg-white shadow-lg"
+              className="h-9 w-9 p-0 rounded-full bg-white/95 hover:bg-white shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-110"
               onClick={(e) => {
                 e.preventDefault();
                 shareSevaUrl(item.id);
               }}
               data-testid={`button-share-${item.id}`}
             >
-              <Share2 className="h-4 w-4 text-gray-600" />
+              <Share2 className="h-5 w-5 text-gray-700" />
             </Button>
           </div>
-          <div className="absolute top-2 right-2 flex flex-col gap-1">
+          <div className="absolute top-3 right-3 flex flex-col gap-2">
             {isPopular && (
-              <Badge className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 gap-1 shadow-lg">
-                <TrendingUp className="h-3 w-3" />
+              <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 gap-1 shadow-xl px-3 py-1 font-semibold animate-pulse">
+                <TrendingUp className="h-4 w-4" />
                 Popular
               </Badge>
             )}
             {isNew && (
-              <Badge className="bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-0 gap-1 shadow-lg">
-                <Sparkles className="h-3 w-3" />
+              <Badge className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white border-0 gap-1 shadow-xl px-3 py-1 font-semibold">
+                <Sparkles className="h-4 w-4" />
                 New
               </Badge>
             )}
           </div>
         </div>
-        <CardHeader className="p-5 pb-3">
-          <CardTitle className="text-xl font-semibold text-orange-800 line-clamp-2 min-h-[3.5rem]">{item.name}</CardTitle>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2">
+        <CardHeader className="p-6 pb-4 bg-gradient-to-b from-orange-50/50 to-transparent">
+          <CardTitle className="text-xl font-bold text-orange-900 line-clamp-2 min-h-[3.5rem] leading-tight">{item.name}</CardTitle>
+          <div className="flex items-center gap-2 text-sm text-orange-700 mt-3 bg-orange-100 px-3 py-2 rounded-lg">
             <Clock className="h-4 w-4 flex-shrink-0" />
-            <span className="truncate">{item.sevaTime}</span>
+            <span className="truncate font-medium">{item.sevaTime}</span>
           </div>
         </CardHeader>
-        <CardContent className="p-5 pt-2 flex-1">
-          <div className="flex flex-wrap gap-2 mb-3">
-            <Badge variant="outline" className="bg-orange-50 border-orange-200 text-orange-700 font-medium">
+        <CardContent className="p-6 pt-2 flex-1 space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="outline" className="bg-orange-50 border-2 border-orange-300 text-orange-800 font-semibold px-3">
               {item.sevaType}
             </Badge>
             {sevaType?.category && (
-              <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">
+              <Badge className="bg-gradient-to-r from-orange-500 to-amber-600 text-white hover:from-orange-600 hover:to-amber-700 px-3 font-semibold">
                 {categoryLabels[sevaType.category]}
               </Badge>
             )}
           </div>
-          <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
+          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
             {item.instructions || "No special instructions provided."}
           </p>
-          <div className="flex items-center gap-1 text-2xl font-bold text-orange-700 mt-auto">
-            <IndianRupee className="h-5 w-5" />
+          <div className="flex items-center gap-2 text-3xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent pt-2">
+            <IndianRupee className="h-7 w-7 text-orange-600" />
             <span>{item.amount}</span>
           </div>
         </CardContent>
-        <CardFooter className="p-5 pt-0 flex flex-col gap-2">
-          <div className="flex items-center gap-2 mb-1">
+        <CardFooter className="p-6 pt-0 flex flex-col gap-3 border-t border-orange-100">
+          <div className="flex items-center gap-3">
             <input
               type="checkbox"
               id={`compare-${item.id}`}
               checked={comparisonSevas.includes(item.id)}
               onChange={() => toggleComparison(item.id)}
-              className="h-4 w-4 rounded border-orange-300 text-orange-600 focus:ring-orange-500"
+              className="h-5 w-5 rounded border-2 border-orange-400 text-orange-600 focus:ring-2 focus:ring-orange-500"
               data-testid={`checkbox-compare-${item.id}`}
             />
-            <label htmlFor={`compare-${item.id}`} className="text-xs text-muted-foreground cursor-pointer select-none">
-              Compare
+            <label htmlFor={`compare-${item.id}`} className="text-sm text-muted-foreground cursor-pointer select-none font-medium">
+              Add to comparison
             </label>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-3">
             <Button
               variant="outline"
               onClick={() => setQuickViewSeva(item)}
-              className="flex-1 gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+              className="flex-1 gap-2 border-2 border-orange-300 text-orange-700 hover:bg-orange-50 font-semibold h-11"
               data-testid={`button-quick-view-${item.id}`}
             >
-              <Eye className="h-4 w-4" />
-              View
+              <Eye className="h-5 w-5" />
+              Quick View
             </Button>
             <Link href={`/seva-booking/${item.id}`} className="flex-1">
               <Button 
-                className="w-full bg-orange-600 hover:bg-orange-700 font-medium gap-2"
+                className="w-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 font-bold gap-2 h-11 shadow-lg hover:shadow-xl transition-all duration-300"
                 data-testid={`button-book-seva-${item.id}`}
               >
-                <Gift className="h-4 w-4" />
-                Book
+                <Gift className="h-5 w-5" />
+                Book Now
               </Button>
             </Link>
           </div>
