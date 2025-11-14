@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -79,6 +79,24 @@ export default function DailyPoojaBooking() {
   const { data: sevaItems = [] } = useQuery<SevaItem[]>({
     queryKey: ["/api/seva-items"],
   });
+
+  // Pre-populate selected seva from URL parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const sevaId = urlParams.get('sevaId');
+    const groupId = urlParams.get('groupId');
+    const amount = urlParams.get('amount');
+    const sevaTime = urlParams.get('sevaTime');
+    
+    if (sevaId && groupId && amount && sevaTime) {
+      setSelectedSevas([{
+        sevaGroupId: parseInt(groupId),
+        sevaItemId: parseInt(sevaId),
+        amount: amount,
+        sevaTime: decodeURIComponent(sevaTime)
+      }]);
+    }
+  }, []);
 
   // Filter Daily Pooja groups
   const dailyPoojaGroups = sevaGroups.filter(group => {

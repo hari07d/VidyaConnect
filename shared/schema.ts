@@ -430,8 +430,8 @@ export const sevaItems = pgTable("seva_items", {
 // Seva Bookings
 export const sevaBookings = pgTable("seva_bookings", {
   id: serial("id").primaryKey(),
-  devoteeId: serial("devotee_id").references(() => devotees.id),
-  sevaItemId: serial("seva_item_id").references(() => sevaItems.id),
+  devoteeId: integer("devotee_id").references(() => devotees.id),
+  sevaItemId: integer("seva_item_id").references(() => sevaItems.id),
   bookingDate: date("booking_date").notNull(),
   sevaDate: date("seva_date").notNull(),
   sevaTime: text("seva_time").notNull(),
