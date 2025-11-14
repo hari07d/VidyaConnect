@@ -439,6 +439,15 @@ export const sevaBookings = pgTable("seva_bookings", {
   paymentType: text("payment_type").notNull(), // CC Avenue/CASH
   transactionId: text("transaction_id"), // Transaction ID or Cheque No
   status: text("status").notNull().default('pending'), // pending, confirmed, completed, cancelled
+  // Additional fields for direct booking without devotee registration
+  sevaKarthaName: text("seva_kartha_name"), // Name of person performing seva
+  gotra: text("gotra"), // Gotra
+  rashi: text("rashi"), // Rashi (zodiac sign)
+  nakshatra: text("nakshatra"), // Nakshatra (birth star)
+  whatsappNumber: varchar("whatsapp_number", { length: 15 }), // WhatsApp contact
+  // Support for multiple seva items in one booking
+  sevaItems: jsonb("seva_items"), // Array of seva item details [{sevaItemId, groupId, amount, sevaTime}]
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }), // Total amount for multi-seva bookings
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -947,6 +956,16 @@ export const insertSevaBookingSchema = createInsertSchema(sevaBookings).pick({
   amount: true,
   paymentType: true,
   transactionId: true,
+  sevaKarthaName: true,
+  gotra: true,
+  rashi: true,
+  nakshatra: true,
+  whatsappNumber: true,
+  sevaItems: true,
+  totalAmount: true,
+}).extend({
+  sevaKarthaName: z.string().min(2, "Name must be at least 2 characters").optional(),
+  whatsappNumber: z.string().regex(/^[+]?[0-9]{10,15}$/, "Please enter a valid WhatsApp number").optional(),
 });
 
 export const insertDonationSchema = createInsertSchema(donations).pick({
@@ -1472,3 +1491,28 @@ export const insertSevaTypeSchema = createInsertSchema(sevaTypes).omit({
 
 export type SevaType = typeof sevaTypes.$inferSelect;
 export type InsertSevaType = z.infer<typeof insertSevaTypeSchema>;
+
+// Constants for Daily Pooja Booking Dropdowns
+export const GOTRAS = [
+  "Kashyapa", "Bharadwaja", "Vishwamitra", "Jamadagni", "Gautama",
+  "Atri", "Vasishtha", "Angirasa", "Agastya", "Kaundinya",
+  "Kaushika", "Shandilya", "Mudgala", "Harita", "Vatsya",
+  "Parasara", "Gargya", "Katyayana", "Vatsa", "Mandavya",
+  "Other"
+] as const;
+
+export const RASHIS = [
+  "Mesha (Aries)", "Vrishabha (Taurus)", "Mithuna (Gemini)",
+  "Karka (Cancer)", "Simha (Leo)", "Kanya (Virgo)",
+  "Tula (Libra)", "Vrishchika (Scorpio)", "Dhanu (Sagittarius)",
+  "Makara (Capricorn)", "Kumbha (Aquarius)", "Meena (Pisces)"
+] as const;
+
+export const NAKSHATRAS = [
+  "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashirsha",
+  "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha",
+  "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati",
+  "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha",
+  "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha",
+  "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"
+] as const;
