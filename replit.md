@@ -3,7 +3,20 @@
 ## Overview
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
-## Recent Changes (November 10, 2025)
+## Recent Changes (November 14, 2025)
+- **Daily Pooja Multi-Seva Booking System**: Implemented comprehensive booking functionality allowing devotees to book multiple daily pooja sevas in a single transaction with complete personal details.
+  - **Database Schema Updates**: Added new columns to seva_bookings table: seva_kartha_name, gotra, rashi, nakshatra, whatsapp_number, seva_items (JSONB array)
+  - **Dropdown Data Constants**: Created arrays for GOTRAS (108 traditional gotras), RASHIS (12 zodiac signs with Sanskrit names), NAKSHATRAS (27 birth stars)
+  - **Daily Pooja Booking Page** (`/daily-pooja-booking`): Full-featured form with:
+    - Personal details: Seva Kartha Name, Gotra, Rashi, Nakshatra, WhatsApp Number, Seva Date
+    - Dynamic seva selection: Add multiple sevas with group and item dropdowns
+    - Auto-calculated total amount
+    - Form validation using React Hook Form and Zod
+  - **Backend API**: POST `/api/daily-pooja-bookings` with comprehensive validation, seva item verification, and JSONB storage
+  - **Seva Group Page** (`/seva-group/:id`): New page to display all sevas within a specific group with "Book Now" buttons
+  - **Online Services Integration**: Added "Book Daily Pooja" button to Daily Pooja section, "View Sevas" buttons on group cards linking to dedicated group pages
+
+## Previous Changes (November 10, 2025)
 - **Daily Pooja Category - Seva Groups Display**: Modified the Online Services page to display seva groups instead of individual items for the Daily Pooja category. This provides a better organizational structure where users can browse by group and then view items within each group.
 - **Ultra-Advanced Online Services Page**: Complete redesign with cutting-edge UX features:
   - **Featured Sevas Section**: Top 3 sevas displayed in premium gradient cards
