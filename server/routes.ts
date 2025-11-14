@@ -1458,6 +1458,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // For multi-seva bookings, create a single booking entry with all items
       const bookingData = {
+        devoteeId: null, // No devotee record needed for direct bookings
+        sevaItemId: Number(sevaItems[0].sevaItemId), // Use first item's ID
         sevaKarthaName,
         gotra,
         rashi,
