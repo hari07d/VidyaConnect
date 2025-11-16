@@ -720,16 +720,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Not authenticated" });
       }
       
-      // Get all devotees linked to this user
+      // Get all bookings for this user (both devotee-linked and direct bookings)
+      const bookings = [];
+      
+      // 1. Get devotee-linked bookings
       const devotees = await storage.getDevoteesByUserId(userId);
       const devoteeIds = devotees.map(d => d.id);
-      
-      // Get all bookings for these devotees
-      const bookings = [];
       for (const devoteeId of devoteeIds) {
         const devoteeBookings = await storage.getSevaBookingsByDevoteeId(devoteeId);
         bookings.push(...devoteeBookings);
       }
+      
+      // 2. Get direct bookings by userId (new daily pooja bookings without devotee)
+      const allBookings = await storage.getAllSevaBookings();
+      const userDirectBookings = allBookings.filter((b: any) => b.userId === userId);
+      bookings.push(...userDirectBookings);
+      
+      console.log(`Found ${bookings.length} total bookings for user ${userId}`);
       
       res.json(bookings);
     } catch (error) {
@@ -1405,9 +1412,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Daily Pooja Multi-Seva Booking endpoint
-  app.post("/api/daily-pooja-bookings", async (req, res) => {
+  app.post("/api/daily-pooja-bookings", async (req: any, res) => {
     try {
       console.log("Daily Pooja booking request received:", req.body);
+      
+      // Get logged-in user ID if authenticated
+      let userId: string | undefined;
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          userId = oauthData.oauthUser.id;
+        }
+      }
       
       const { 
         sevaKarthaName, 
@@ -1465,6 +1481,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         rashi,
         nakshatra,
         whatsappNumber,
+        userId, // Link to logged-in user if authenticated
         sevaDate,
         bookingDate: bookingDate || new Date().toISOString().split('T')[0],
         sevaTime: sevaItems[0].sevaTime, // Use first item's time

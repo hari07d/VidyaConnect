@@ -445,6 +445,7 @@ export const sevaBookings = pgTable("seva_bookings", {
   rashi: text("rashi"), // Rashi (zodiac sign)
   nakshatra: text("nakshatra"), // Nakshatra (birth star)
   whatsappNumber: varchar("whatsapp_number", { length: 15 }), // WhatsApp contact
+  userId: text("user_id"), // OAuth user ID for bookings made by logged-in users
   // Support for multiple seva items in one booking
   sevaItems: jsonb("seva_items"), // Array of seva item details [{sevaItemId, groupId, amount, sevaTime}]
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }), // Total amount for multi-seva bookings
