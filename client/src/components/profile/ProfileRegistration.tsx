@@ -156,8 +156,6 @@ export default function ProfileRegistration() {
   });
 
   const onSubmit = async (data: ProfileRegistrationForm) => {
-    console.log("Form submitted with data:", data);
-    console.log("Form errors:", form.formState.errors);
     await mutation.mutateAsync(data);
   };
 
