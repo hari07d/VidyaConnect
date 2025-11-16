@@ -1517,3 +1517,19 @@ export const NAKSHATRAS = [
   "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha",
   "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"
 ] as const;
+
+// Mapping of Rashi (Zodiac Signs) to their corresponding Nakshatras
+export const RASHI_NAKSHATRA_MAP: Record<string, readonly string[]> = {
+  "Mesha (Aries)": ["Ashwini", "Bharani", "Krittika"],
+  "Vrishabha (Taurus)": ["Krittika", "Rohini", "Mrigashirsha"],
+  "Mithuna (Gemini)": ["Mrigashirsha", "Ardra", "Punarvasu"],
+  "Karka (Cancer)": ["Punarvasu", "Pushya", "Ashlesha"],
+  "Simha (Leo)": ["Magha", "Purva Phalguni", "Uttara Phalguni"],
+  "Kanya (Virgo)": ["Uttara Phalguni", "Hasta", "Chitra"],
+  "Tula (Libra)": ["Chitra", "Swati", "Vishakha"],
+  "Vrishchika (Scorpio)": ["Vishakha", "Anuradha", "Jyeshtha"],
+  "Dhanu (Sagittarius)": ["Mula", "Purva Ashadha", "Uttara Ashadha"],
+  "Makara (Capricorn)": ["Uttara Ashadha", "Shravana", "Dhanishta"],
+  "Kumbha (Aquarius)": ["Dhanishta", "Shatabhisha", "Purva Bhadrapada"],
+  "Meena (Pisces)": ["Purva Bhadrapada", "Uttara Bhadrapada", "Revati"],
+} as const;

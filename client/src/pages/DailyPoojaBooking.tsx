@@ -16,7 +16,7 @@ import { Calendar as CalendarIcon, Plus, Trash2, Gift, IndianRupee, Check, Chevr
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { GOTRAS, RASHIS, NAKSHATRAS } from "@shared/schema";
+import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP } from "@shared/schema";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 interface SevaGroup {
@@ -135,6 +135,24 @@ export default function DailyPoojaBooking() {
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
   });
+
+  // Get filtered Nakshatras based on selected Rashi
+  const selectedRashi = form.watch("rashi");
+  const filteredNakshatras = selectedRashi 
+    ? RASHI_NAKSHATRA_MAP[selectedRashi] || NAKSHATRAS
+    : NAKSHATRAS;
+
+  // Clear Nakshatra if it's not valid for the selected Rashi
+  useEffect(() => {
+    const currentNakshatra = form.getValues("nakshatra");
+    if (selectedRashi && currentNakshatra) {
+      // Check if current Nakshatra is in the filtered list
+      const isValidNakshatra = filteredNakshatras.includes(currentNakshatra as any);
+      if (!isValidNakshatra) {
+        form.setValue("nakshatra", "");
+      }
+    }
+  }, [selectedRashi, filteredNakshatras, form]);
 
   const { data: sevaItems = [] } = useQuery<SevaItem[]>({
     queryKey: ["/api/seva-items"],
@@ -441,7 +459,7 @@ export default function DailyPoojaBooking() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {NAKSHATRAS.map((nakshatra) => (
+                              {filteredNakshatras.map((nakshatra) => (
                                 <SelectItem key={nakshatra} value={nakshatra}>
                                   {nakshatra}
                                 </SelectItem>

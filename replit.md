@@ -20,6 +20,12 @@ This full-stack temple management system serves a multi-lingual temple community
   - **Custom Gotra Protection**: Custom gotras are preserved during auto-fill and never overwritten
   - **Smart Auto-Fill**: Predefined gotras are overwritten by auto-fill, custom gotras are preserved
   - **User Feedback**: Toast message confirms when custom Gotra is preserved during auto-fill
+- **Rashi-Nakshatra Filtering**: Intelligent Nakshatra dropdown filtering based on selected Rashi (zodiac sign)
+  - **Dynamic Filtering**: When a Rashi is selected, only the 3 Nakshatras related to that zodiac sign are shown
+  - **All 12 Rashis Supported**: Complete mapping for Mesha through Meena with their corresponding Nakshatras
+  - **Auto-Clear Invalid Selections**: When Rashi changes, invalid Nakshatra selections are automatically cleared
+  - **Shared Nakshatras**: Some Nakshatras span adjacent Rashis (e.g., Krittika, Dhanishta) and remain valid when switching between them
+  - **Full Access Without Selection**: All 27 Nakshatras are available when no Rashi is selected
 
 ## Previous Changes (November 14, 2025)
 - **Daily Pooja Multi-Seva Booking System**: Implemented comprehensive booking functionality allowing devotees to book multiple daily pooja sevas in a single transaction with complete personal details.
