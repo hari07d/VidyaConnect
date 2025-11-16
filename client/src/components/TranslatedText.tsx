@@ -75,7 +75,9 @@ export default function TranslatedText({
     translatedText = languageTexts[currentLanguage] || en || '';
   } else if (textKey) {
     // New API: use textKey
-    translatedText = t(textKey) || defaultText || textKey;
+    const translated = t(textKey);
+    // If translation returns the key itself (no translation found), use defaultText
+    translatedText = (translated && translated !== textKey) ? translated : (defaultText || textKey);
   } else {
     // Fallback
     translatedText = defaultText || '';
