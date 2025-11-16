@@ -330,30 +330,67 @@ export default function DailyPoojaBooking() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white py-12 px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-orange-800 mb-2">Daily Pooja Booking</h1>
-          <p className="text-muted-foreground">Book your Daily Pooja sevas with us</p>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Animated Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
+        <div className="absolute inset-0 opacity-30">
+          <div className="absolute top-20 left-10 w-72 h-72 bg-orange-300 rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
+          <div className="absolute top-40 right-10 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
+          <div className="absolute bottom-20 left-1/2 w-72 h-72 bg-amber-300 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto relative z-10 py-12 px-4">
+        {/* Header with Decorative Elements */}
+        <div className="text-center mb-12 relative">
+          <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 w-24 h-24 bg-gradient-to-br from-orange-400 to-amber-500 rounded-full opacity-20 blur-2xl"></div>
+          <div className="inline-block mb-4 p-3 bg-gradient-to-br from-orange-500 to-amber-600 rounded-2xl shadow-lg">
+            <Gift className="h-12 w-12 text-white" />
+          </div>
+          <h1 className="text-5xl font-bold bg-gradient-to-r from-orange-600 via-amber-600 to-orange-700 bg-clip-text text-transparent mb-3">
+            Daily Pooja Booking
+          </h1>
+          <p className="text-lg text-gray-600 font-medium">Schedule your sacred seva offerings</p>
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <div className="h-1 w-12 bg-gradient-to-r from-transparent via-orange-400 to-transparent rounded-full"></div>
+            <div className="h-1 w-1 bg-orange-400 rounded-full"></div>
+            <div className="h-1 w-12 bg-gradient-to-r from-transparent via-orange-400 to-transparent rounded-full"></div>
+          </div>
         </div>
 
-        <Card className="shadow-lg">
-          <CardHeader className="bg-gradient-to-r from-orange-100 to-orange-50 border-b">
-            <CardTitle className="flex items-center gap-2 text-orange-800">
-              <Gift className="h-6 w-6" />
-              Booking Details
-            </CardTitle>
-            <CardDescription>Please fill in all required information</CardDescription>
+        <Card className="shadow-2xl border-0 overflow-hidden backdrop-blur-sm bg-white/90">
+          {/* Premium Gradient Header */}
+          <CardHeader className="relative bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white border-b-0 pb-8">
+            <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRjMC0yLjIxIDEuNzktNCA0LTRzNCAxLjc5IDQgNC0xLjc5IDQtNCA0LTQtMS43OS00LTR6bTAgMTZjMC0yLjIxIDEuNzktNCA0LTRzNCAxLjc5IDQgNC0xLjc5IDQtNCA0LTQtMS43OS00LTR6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-30"></div>
+            <div className="relative">
+              <CardTitle className="flex items-center gap-3 text-white text-2xl">
+                <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+                  <Gift className="h-7 w-7" />
+                </div>
+                Booking Details
+              </CardTitle>
+              <CardDescription className="text-orange-50 mt-2 text-base">
+                Complete the form below to reserve your sacred seva
+              </CardDescription>
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-white/40 to-transparent"></div>
           </CardHeader>
 
           <CardContent className="pt-6">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 {/* Personal Details Section */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-orange-800 border-b pb-2">Personal Details</h3>
+                <div className="space-y-6 p-6 rounded-2xl bg-gradient-to-br from-orange-50/50 to-amber-50/30 border border-orange-100">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="p-2 bg-gradient-to-br from-orange-500 to-amber-600 rounded-lg shadow-md">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <h3 className="text-xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">Personal Details</h3>
+                  </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Mobile Number - NOW FIRST */}
                     <FormField
                       control={form.control}
@@ -564,15 +601,19 @@ export default function DailyPoojaBooking() {
                 </div>
 
                 {/* Seva Selection Section */}
-                <div className="space-y-4">
+                <div className="space-y-6 p-6 rounded-2xl bg-gradient-to-br from-amber-50/50 to-orange-50/30 border border-amber-100">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-orange-800 border-b pb-2">Select Sevas</h3>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg shadow-md">
+                        <Gift className="h-5 w-5 text-white" />
+                      </div>
+                      <h3 className="text-xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">Select Sevas</h3>
+                    </div>
                     <Button
                       type="button"
-                      variant="outline"
                       size="sm"
                       onClick={addSeva}
-                      className="gap-2 border-orange-300 text-orange-700 hover:bg-orange-50"
+                      className="gap-2 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl"
                       data-testid="button-add-seva"
                     >
                       <Plus className="h-4 w-4" />
@@ -581,14 +622,14 @@ export default function DailyPoojaBooking() {
                   </div>
 
                   {selectedSevas.length === 0 && (
-                    <div className="text-center py-8 bg-orange-50 rounded-lg border border-orange-200">
+                    <div className="text-center py-12 px-6 bg-gradient-to-br from-white/80 to-orange-50/50 rounded-2xl border-2 border-dashed border-orange-300 backdrop-blur-sm">
                       <p className="text-muted-foreground">No sevas selected. Click "Add Seva" to begin.</p>
                     </div>
                   )}
 
                   {selectedSevas.map((seva, index) => (
-                    <Card key={index} className="bg-orange-50/50 border-orange-200">
-                      <CardContent className="pt-4">
+                    <Card key={index} className="bg-gradient-to-br from-white to-orange-50/30 border-2 border-orange-200/60 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.01]">
+                      <CardContent className="pt-6">
                         <div className="flex items-start gap-4">
                           <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
@@ -660,8 +701,13 @@ export default function DailyPoojaBooking() {
                 </div>
 
                 {/* Payment Section */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-orange-800 border-b pb-2">Payment Details</h3>
+                <div className="space-y-6 p-6 rounded-2xl bg-gradient-to-br from-green-50/50 to-emerald-50/30 border border-green-100">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="p-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg shadow-md">
+                      <IndianRupee className="h-5 w-5 text-white" />
+                    </div>
+                    <h3 className="text-xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">Payment Details</h3>
+                  </div>
 
                   <FormField
                     control={form.control}
@@ -684,25 +730,45 @@ export default function DailyPoojaBooking() {
                     )}
                   />
 
-                  <div className="bg-orange-100 border border-orange-300 rounded-lg p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-lg font-semibold text-orange-900">Total Amount:</span>
-                      <span className="text-2xl font-bold text-orange-700 flex items-center gap-1">
-                        <IndianRupee className="h-6 w-6" />
-                        {totalAmount.toFixed(2)}
-                      </span>
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 via-amber-500 to-orange-600 p-[2px] shadow-2xl">
+                    <div className="bg-gradient-to-br from-white to-orange-50 rounded-2xl p-6">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-gradient-to-br from-orange-500 to-amber-600 rounded-lg">
+                            <IndianRupee className="h-6 w-6 text-white" />
+                          </div>
+                          <span className="text-xl font-bold text-gray-700">Total Amount</span>
+                        </div>
+                        <span className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent flex items-center gap-2">
+                          ₹{totalAmount.toFixed(2)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex gap-4">
+                <div className="flex gap-4 pt-4">
                   <Button
                     type="submit"
-                    className="flex-1 bg-orange-600 hover:bg-orange-700"
+                    size="lg"
+                    className="flex-1 bg-gradient-to-r from-orange-600 via-amber-600 to-orange-700 hover:from-orange-700 hover:via-amber-700 hover:to-orange-800 text-white shadow-2xl hover:shadow-orange-500/50 transition-all duration-300 rounded-xl text-lg font-semibold py-6"
                     disabled={bookingMutation.isPending || selectedSevas.length === 0}
                     data-testid="button-submit-booking"
                   >
-                    {bookingMutation.isPending ? "Submitting..." : "Submit Booking"}
+                    {bookingMutation.isPending ? (
+                      <span className="flex items-center gap-2">
+                        <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Processing...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <Gift className="h-5 w-5" />
+                        Complete Booking & Pay
+                      </span>
+                    )}
                   </Button>
                 </div>
               </form>
