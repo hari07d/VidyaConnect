@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import React from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,11 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Plus, Trash2, Users, Edit, Save, UserPlus } from "lucide-react";
+import { Plus, Trash2, Users, Edit, Save, UserPlus, Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import TranslatedText from "@/components/TranslatedText";
+import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP, NAKSHATRA_RASHI_MAP } from "@shared/schema";
 
 // Family member schema
 const familyMemberSchema = z.object({
@@ -36,19 +40,21 @@ const relationOptions = [
   "Son-in-law", "Daughter-in-law", "Other"
 ];
 
-const rashiOptions = [
-  "Mesha (Aries)", "Vrishabha (Taurus)", "Mithuna (Gemini)", "Kataka (Cancer)",
-  "Simha (Leo)", "Kanya (Virgo)", "Tula (Libra)", "Vrishchika (Scorpio)",
-  "Dhanus (Sagittarius)", "Makara (Capricorn)", "Kumbha (Aquarius)", "Meena (Pisces)"
-];
+// Helper function to get filtered Nakshatras for a given Rashi
+const getFilteredNakshatras = (rashi: string | undefined, nakshatra: string | undefined) => {
+  if (rashi && !nakshatra) {
+    return RASHI_NAKSHATRA_MAP[rashi] || NAKSHATRAS;
+  }
+  return NAKSHATRAS;
+};
 
-const nakshatraOptions = [
-  "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu",
-  "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta",
-  "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha",
-  "Uttara Ashadha", "Shravana", "Dhanishtha", "Shatabhisha", "Purva Bhadrapada",
-  "Uttara Bhadrapada", "Revati"
-];
+// Helper function to get filtered Rashis for a given Nakshatra
+const getFilteredRashis = (nakshatra: string | undefined, rashi: string | undefined) => {
+  if (nakshatra && !rashi) {
+    return NAKSHATRA_RASHI_MAP[nakshatra] || RASHIS;
+  }
+  return RASHIS;
+};
 
 export default function FamilyMembersSection() {
   const { toast } = useToast();
@@ -81,6 +87,36 @@ export default function FamilyMembersSection() {
     control: form.control,
     name: "familyMembers",
   });
+
+  // Watch all family members for bidirectional Rashi-Nakshatra filtering
+  const watchedMembers = form.watch("familyMembers");
+
+  // Clear incompatible Rashi-Nakshatra combinations for each family member
+  useEffect(() => {
+    if (!watchedMembers) return;
+    
+    watchedMembers.forEach((member, index) => {
+      const { rashi, nakshatra } = member;
+      
+      // Clear Nakshatra if it's not valid for the selected Rashi
+      if (rashi && nakshatra) {
+        const validNakshatras = getFilteredNakshatras(rashi, undefined);
+        const isValidNakshatra = validNakshatras.includes(nakshatra as any);
+        if (!isValidNakshatra) {
+          form.setValue(`familyMembers.${index}.nakshatra`, "");
+        }
+      }
+      
+      // Clear Rashi if it's not valid for the selected Nakshatra
+      if (nakshatra && rashi) {
+        const validRashis = getFilteredRashis(nakshatra, undefined);
+        const isValidRashi = validRashis.includes(rashi as any);
+        if (!isValidRashi) {
+          form.setValue(`familyMembers.${index}.rashi`, "");
+        }
+      }
+    });
+  }, [watchedMembers, form]);
 
   const mutation = useMutation({
     mutationFn: async (data: FamilyMembersForm) => {
@@ -248,84 +284,158 @@ export default function FamilyMembersSection() {
 
                         <FormField
                           control={form.control}
-                          name={`familyMembers.${index}.rashi`}
+                          name={`familyMembers.${index}.gotra`}
                           render={({ field }) => (
-                            <FormItem>
+                            <FormItem className="flex flex-col">
                               <FormLabel>
-                                <TranslatedText textKey="rashi" defaultText="Rashi" />
+                                <TranslatedText textKey="gotra" defaultText="Gotra" />
                               </FormLabel>
-                              <Select 
-                                onValueChange={field.onChange} 
-                                defaultValue={field.value}
-                                disabled={!isEditing}
-                              >
-                                <FormControl>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select rashi" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  {rashiOptions.map((rashi) => (
-                                    <SelectItem key={rashi} value={rashi}>
-                                      {rashi}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <FormControl>
+                                    <Button
+                                      variant="outline"
+                                      role="combobox"
+                                      disabled={!isEditing}
+                                      className={cn(
+                                        "justify-between font-normal",
+                                        !field.value && "text-muted-foreground"
+                                      )}
+                                      data-testid={`select-gotra-${index}`}
+                                    >
+                                      {field.value || "Select or type your Gotra"}
+                                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                  </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-full p-0" align="start">
+                                  <Command>
+                                    <CommandInput 
+                                      placeholder="Search or type your Gotra..." 
+                                      onValueChange={(value) => {
+                                        // Allow typing custom gotra
+                                        if (value && !(GOTRAS as readonly string[]).includes(value)) {
+                                          field.onChange(value);
+                                        }
+                                      }}
+                                    />
+                                    <CommandList>
+                                      <CommandEmpty>
+                                        <div className="p-2 text-sm">
+                                          <p className="text-muted-foreground mb-2">No matching Gotra found.</p>
+                                          <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => {
+                                              const input = document.querySelector('[placeholder="Search or type your Gotra..."]') as HTMLInputElement;
+                                              if (input?.value) {
+                                                field.onChange(input.value);
+                                              }
+                                            }}
+                                            className="w-full"
+                                          >
+                                            Use custom Gotra
+                                          </Button>
+                                        </div>
+                                      </CommandEmpty>
+                                      <CommandGroup>
+                                        {GOTRAS.map((gotra) => (
+                                          <CommandItem
+                                            key={gotra}
+                                            value={gotra}
+                                            onSelect={() => {
+                                              field.onChange(gotra);
+                                            }}
+                                          >
+                                            <Check
+                                              className={cn(
+                                                "mr-2 h-4 w-4",
+                                                field.value === gotra ? "opacity-100" : "opacity-0"
+                                              )}
+                                            />
+                                            {gotra}
+                                          </CommandItem>
+                                        ))}
+                                      </CommandGroup>
+                                    </CommandList>
+                                  </Command>
+                                </PopoverContent>
+                              </Popover>
                               <FormMessage />
                             </FormItem>
                           )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name={`familyMembers.${index}.rashi`}
+                          render={({ field }) => {
+                            const currentMember = watchedMembers?.[index];
+                            const filteredRashis = getFilteredRashis(currentMember?.nakshatra, currentMember?.rashi);
+                            
+                            return (
+                              <FormItem>
+                                <FormLabel>
+                                  <TranslatedText textKey="rashi" defaultText="Rashi" />
+                                </FormLabel>
+                                <Select 
+                                  onValueChange={field.onChange} 
+                                  value={field.value}
+                                  disabled={!isEditing}
+                                >
+                                  <FormControl>
+                                    <SelectTrigger data-testid={`select-rashi-${index}`}>
+                                      <SelectValue placeholder="Select Rashi" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    {filteredRashis.map((rashi) => (
+                                      <SelectItem key={rashi} value={rashi}>
+                                        {rashi}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            );
+                          }}
                         />
 
                         <FormField
                           control={form.control}
                           name={`familyMembers.${index}.nakshatra`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>
-                                <TranslatedText textKey="nakshatra" defaultText="Nakshatra" />
-                              </FormLabel>
-                              <Select 
-                                onValueChange={field.onChange} 
-                                defaultValue={field.value}
-                                disabled={!isEditing}
-                              >
-                                <FormControl>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select nakshatra" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  {nakshatraOptions.map((nakshatra) => (
-                                    <SelectItem key={nakshatra} value={nakshatra}>
-                                      {nakshatra}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <FormField
-                          control={form.control}
-                          name={`familyMembers.${index}.gotra`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>
-                                <TranslatedText textKey="gotra" defaultText="Gotra" />
-                              </FormLabel>
-                              <FormControl>
-                                <Input 
-                                  placeholder="Enter gotra" 
-                                  {...field} 
+                          render={({ field }) => {
+                            const currentMember = watchedMembers?.[index];
+                            const filteredNakshatras = getFilteredNakshatras(currentMember?.rashi, currentMember?.nakshatra);
+                            
+                            return (
+                              <FormItem>
+                                <FormLabel>
+                                  <TranslatedText textKey="nakshatra" defaultText="Nakshatra" />
+                                </FormLabel>
+                                <Select 
+                                  onValueChange={field.onChange} 
+                                  value={field.value}
                                   disabled={!isEditing}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
+                                >
+                                  <FormControl>
+                                    <SelectTrigger data-testid={`select-nakshatra-${index}`}>
+                                      <SelectValue placeholder="Select Nakshatra" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    {filteredNakshatras.map((nakshatra) => (
+                                      <SelectItem key={nakshatra} value={nakshatra}>
+                                        {nakshatra}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            );
+                          }}
                         />
                       </div>
                     </CardContent>
