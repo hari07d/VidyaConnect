@@ -273,16 +273,46 @@ export default function DailyPoojaBooking() {
         status: "pending",
       };
 
-      return apiRequest("POST", "/api/daily-pooja-bookings", bookingData);
+      // Step 1: Create the booking first
+      const booking = await apiRequest("POST", "/api/daily-pooja-bookings", bookingData);
+
+      // Step 2: Initiate CC Avenue payment
+      const paymentData = {
+        orderId: `BOOKING_${booking.id}_${Date.now()}`,
+        amount: totalAmount.toFixed(2),
+        billingName: data.sevaKarthaName,
+        billingEmail: 'booking@temple.com', // Use temple email or collect from user
+        billingTel: data.whatsappNumber,
+        merchantParam1: booking.id.toString() // Pass booking ID to track payment
+      };
+
+      const paymentResponse = await apiRequest("POST", "/api/ccavenue/initiate-payment", paymentData);
+
+      return { booking, payment: paymentResponse };
     },
-    onSuccess: () => {
-      toast({
-        title: "Booking Successful",
-        description: "Your Daily Pooja seva booking has been submitted successfully!",
-      });
-      form.reset();
-      setSelectedSevas([]);
-      queryClient.invalidateQueries({ queryKey: ["/api/seva-bookings"] });
+    onSuccess: (response) => {
+      // Submit the encrypted payment data to CC Avenue gateway
+      const { payment } = response;
+      
+      // Create a hidden form and submit to CC Avenue
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = payment.gatewayUrl;
+
+      const inputEnc = document.createElement('input');
+      inputEnc.type = 'hidden';
+      inputEnc.name = 'encRequest';
+      inputEnc.value = payment.encRequest;
+      form.appendChild(inputEnc);
+
+      const inputAccess = document.createElement('input');
+      inputAccess.type = 'hidden';
+      inputAccess.name = 'access_code';
+      inputAccess.value = payment.accessCode;
+      form.appendChild(inputAccess);
+
+      document.body.appendChild(form);
+      form.submit();
     },
     onError: (error: any) => {
       toast({
