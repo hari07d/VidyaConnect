@@ -203,10 +203,38 @@ export default function ProfileRegistration() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* Personal Information Section - Only shown when editing */}
-            {isEditing && (
+        {/* View Mode - Single Line Display */}
+        {hasProfile && !isEditing && (
+          <div className="mb-6 p-4 bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg border border-orange-200">
+            <div className="text-center text-lg font-medium text-gray-800">
+              <span className="font-semibold text-orange-600">{form.watch('name')}</span>
+              {form.watch('gotra') && (
+                <>
+                  <span className="mx-2 text-gray-400">•</span>
+                  <span className="text-gray-700">{form.watch('gotra')}</span>
+                </>
+              )}
+              {form.watch('rashi') && (
+                <>
+                  <span className="mx-2 text-gray-400">•</span>
+                  <span className="text-gray-700">{form.watch('rashi')}</span>
+                </>
+              )}
+              {form.watch('nakshatra') && (
+                <>
+                  <span className="mx-2 text-gray-400">•</span>
+                  <span className="text-gray-700">{form.watch('nakshatra')}</span>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Show form only when editing or creating new profile */}
+        {(!hasProfile || isEditing) && (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              {/* Personal Information Section */}
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
                   <TranslatedText textKey="personalInformation" defaultText="Personal Information" />
@@ -296,10 +324,8 @@ export default function ProfileRegistration() {
               />
                 </div>
               </div>
-            )}
 
-            {/* Address Information Section - Only shown when editing */}
-            {isEditing && (
+              {/* Address Information Section */}
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
                   <TranslatedText textKey="addressInformation" defaultText="Address Information" />
@@ -405,14 +431,13 @@ export default function ProfileRegistration() {
               />
                 </div>
               </div>
-            )}
 
-            {/* Spiritual Information Section - Always visible */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
-                <TranslatedText textKey="spiritualInformation" defaultText="Spiritual Information" />
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Spiritual Information Section */}
+              <div className="space-y-4">
+                <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
+                  <TranslatedText textKey="spiritualInformation" defaultText="Spiritual Information" />
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
               <FormField
                 control={form.control}
@@ -560,33 +585,30 @@ export default function ProfileRegistration() {
                 )}
               />
 
-              {/* Special Notes - Only shown when editing */}
-              {isEditing && (
-                <FormField
-                  control={form.control}
-                  name="specialNotes"
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>
-                        <TranslatedText textKey="specialNotes" defaultText="Special Notes" />
-                      </FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Any special notes or requirements" 
-                          {...field} 
-                          disabled={!isEditing}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
+              {/* Special Notes */}
+              <FormField
+                control={form.control}
+                name="specialNotes"
+                render={({ field }) => (
+                  <FormItem className="sm:col-span-2">
+                    <FormLabel>
+                      <TranslatedText textKey="specialNotes" defaultText="Special Notes" />
+                    </FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Any special notes or requirements" 
+                        {...field} 
+                        disabled={!isEditing}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+                </div>
               </div>
-            </div>
 
-            {/* Action Buttons */}
-            {isEditing && (
+              {/* Action Buttons */}
               <div className="flex justify-end gap-3">
                 {hasProfile && (
                   <Button 
@@ -615,9 +637,9 @@ export default function ProfileRegistration() {
                   )}
                 </Button>
               </div>
-            )}
-          </form>
-        </Form>
+            </form>
+          </Form>
+        )}
       </CardContent>
     </Card>
   );
