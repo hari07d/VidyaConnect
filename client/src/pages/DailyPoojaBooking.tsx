@@ -16,7 +16,7 @@ import { Calendar as CalendarIcon, Plus, Trash2, Gift, IndianRupee, Check, Chevr
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP } from "@shared/schema";
+import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP, NAKSHATRA_RASHI_MAP } from "@shared/schema";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 interface SevaGroup {
@@ -138,9 +138,18 @@ export default function DailyPoojaBooking() {
 
   // Get filtered Nakshatras based on selected Rashi
   const selectedRashi = form.watch("rashi");
-  const filteredNakshatras = selectedRashi 
+  const selectedNakshatra = form.watch("nakshatra");
+  
+  // Only apply filtering when ONE field is selected, not both
+  // This prevents "locking" the user into compatible-only selections
+  const filteredNakshatras = selectedRashi && !selectedNakshatra
     ? RASHI_NAKSHATRA_MAP[selectedRashi] || NAKSHATRAS
     : NAKSHATRAS;
+
+  // Get filtered Rashis based on selected Nakshatra
+  const filteredRashis = selectedNakshatra && !selectedRashi
+    ? NAKSHATRA_RASHI_MAP[selectedNakshatra] || RASHIS
+    : RASHIS;
 
   // Clear Nakshatra if it's not valid for the selected Rashi
   useEffect(() => {
@@ -153,6 +162,18 @@ export default function DailyPoojaBooking() {
       }
     }
   }, [selectedRashi, filteredNakshatras, form]);
+
+  // Clear Rashi if it's not valid for the selected Nakshatra
+  useEffect(() => {
+    const currentRashi = form.getValues("rashi");
+    if (selectedNakshatra && currentRashi) {
+      // Check if current Rashi is in the filtered list
+      const isValidRashi = filteredRashis.includes(currentRashi as any);
+      if (!isValidRashi) {
+        form.setValue("rashi", "");
+      }
+    }
+  }, [selectedNakshatra, filteredRashis, form]);
 
   const { data: sevaItems = [] } = useQuery<SevaItem[]>({
     queryKey: ["/api/seva-items"],
@@ -434,7 +455,7 @@ export default function DailyPoojaBooking() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {RASHIS.map((rashi) => (
+                              {filteredRashis.map((rashi) => (
                                 <SelectItem key={rashi} value={rashi}>
                                   {rashi}
                                 </SelectItem>
