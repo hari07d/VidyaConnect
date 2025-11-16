@@ -274,7 +274,8 @@ export default function DailyPoojaBooking() {
       };
 
       // Step 1: Create the booking first
-      const booking = await apiRequest("POST", "/api/daily-pooja-bookings", bookingData);
+      const bookingRes = await apiRequest("POST", "/api/daily-pooja-bookings", bookingData);
+      const booking = await bookingRes.json();
 
       // Step 2: Initiate CC Avenue payment
       const paymentData = {
@@ -286,9 +287,10 @@ export default function DailyPoojaBooking() {
         merchantParam1: booking.id.toString() // Pass booking ID to track payment
       };
 
-      const paymentResponse = await apiRequest("POST", "/api/ccavenue/initiate-payment", paymentData);
+      const paymentRes = await apiRequest("POST", "/api/ccavenue/initiate-payment", paymentData);
+      const payment = await paymentRes.json();
 
-      return { booking, payment: paymentResponse };
+      return { booking, payment };
     },
     onSuccess: (response) => {
       // Submit the encrypted payment data to CC Avenue gateway
