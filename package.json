@@ -75,6 +75,7 @@
     "memoizee": "^0.4.17",
     "memorystore": "^1.6.7",
     "multer": "^1.4.5-lts.2",
+    "node-ccavenue": "^1.0.5",
     "nodemailer": "^7.0.6",
     "openid-client": "^6.7.1",
     "pannellum": "^2.5.6",
