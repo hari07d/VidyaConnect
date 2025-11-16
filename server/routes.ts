@@ -639,9 +639,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user's profile
   app.get("/api/my-profile", async (req: any, res) => {
     try {
-      // For demo purposes, use a mock user ID (in real app, get from session)
-      const userId = req.session?.userId || 1; 
-      const profile = await storage.getDevoteeById(userId);
+      const sessionUserId = req.session?.userId || "1";
+      
+      const allDevotees = await storage.getAllDevotees();
+      const profile = allDevotees.find(d => d.userId === sessionUserId || d.id.toString() === sessionUserId);
+      
       if (!profile) {
         return res.status(404).json({ message: "Profile not found" });
       }
@@ -652,13 +654,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create current user's profile
+  app.post("/api/my-profile", async (req: any, res) => {
+    try {
+      const sessionUserId = req.session?.userId || "1";
+      
+      const allDevotees = await storage.getAllDevotees();
+      const existingProfile = allDevotees.find(d => d.userId === sessionUserId);
+      
+      if (existingProfile) {
+        return res.status(400).json({ message: "Profile already exists" });
+      }
+      
+      const data = insertDevoteeSchema.parse({
+        ...req.body,
+        userId: sessionUserId,
+        devoteeGroup: req.body.devoteeGroup || "member"
+      });
+      
+      const profile = await storage.createDevotee(data);
+      res.status(201).json(profile);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        console.error("Error creating profile:", error);
+        res.status(500).json({ message: "Failed to create profile" });
+      }
+    }
+  });
+
   // Update current user's profile
   app.put("/api/my-profile", async (req: any, res) => {
     try {
-      const userId = req.session?.userId || 1;
+      const sessionUserId = req.session?.userId || "1";
+      
+      const allDevotees = await storage.getAllDevotees();
+      const profile = allDevotees.find(d => d.userId === sessionUserId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
       const data = insertDevoteeSchema.partial().parse(req.body);
-      const profile = await storage.updateDevotee(userId, data);
-      res.json(profile);
+      const updatedProfile = await storage.updateDevotee(profile.id, data);
+      res.json(updatedProfile);
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid data", errors: error.errors });

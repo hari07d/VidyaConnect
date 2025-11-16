@@ -112,9 +112,8 @@ export default function ProfileRegistration() {
 
   const mutation = useMutation({
     mutationFn: async (data: ProfileRegistrationForm) => {
-      const endpoint = hasProfile ? `/api/my-profile` : '/api/devotees';
       const method = hasProfile ? 'PUT' : 'POST';
-      const response = await apiRequest(endpoint, method, data);
+      const response = await apiRequest(method, '/api/my-profile', data);
       return response;
     },
     onSuccess: () => {
