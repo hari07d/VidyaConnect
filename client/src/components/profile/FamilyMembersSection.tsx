@@ -120,7 +120,7 @@ export default function FamilyMembersSection() {
 
   const mutation = useMutation({
     mutationFn: async (data: FamilyMembersForm) => {
-      const response = await apiRequest('/api/my-profile/family-members', 'PUT', data);
+      const response = await apiRequest('PUT', '/api/my-profile/family-members', data);
       return response;
     },
     onSuccess: () => {
