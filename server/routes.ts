@@ -1520,6 +1520,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get booking details by mobile number (for auto-fill)
+  app.get("/api/booking-details-by-mobile/:mobile", async (req, res) => {
+    try {
+      const mobile = req.params.mobile;
+      const allBookings = await storage.getAllSevaBookings();
+      
+      // Find the most recent booking for this mobile number
+      const userBookings = allBookings.filter((b: any) => b.whatsappNumber === mobile);
+      
+      if (userBookings.length === 0) {
+        return res.status(404).json({ message: "No previous bookings found for this number" });
+      }
+      
+      // Sort by booking date and get the most recent
+      const mostRecent = userBookings.sort((a: any, b: any) => {
+        const dateA = new Date(a.bookingDate || a.createdAt);
+        const dateB = new Date(b.bookingDate || b.createdAt);
+        return dateB.getTime() - dateA.getTime();
+      })[0];
+      
+      // Return only the details we need for auto-fill
+      res.json({
+        sevaKarthaName: mostRecent.sevaKarthaName,
+        gotra: mostRecent.gotra,
+        rashi: mostRecent.rashi,
+        nakshatra: mostRecent.nakshatra,
+      });
+    } catch (error) {
+      console.error("Error fetching booking details by mobile:", error);
+      res.status(500).json({ message: "Failed to fetch booking details" });
+    }
+  });
+
   app.patch("/api/seva-bookings/:id", authenticateAdmin, async (req, res) => {
     try {
       const data = insertSevaBookingSchema.parse(req.body);

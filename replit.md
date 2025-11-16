@@ -3,7 +3,19 @@
 ## Overview
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
-## Recent Changes (November 14, 2025)
+## Recent Changes (November 16, 2025)
+- **Daily Pooja Booking Auto-Fill Feature**: Implemented intelligent auto-fill functionality that populates booking details based on mobile number.
+  - **Form Reordering**: WhatsApp Number field now appears FIRST, followed by Seva Kartha Name
+  - **Auto-Fill API**: GET `/api/booking-details-by-mobile/:mobile` endpoint fetches previous booking details
+  - **Smart Auto-Complete**: When a valid mobile number (10-15 digits) is entered, the system automatically:
+    - Fetches the most recent booking for that number
+    - Auto-fills: Seva Kartha Name, Gotra, Rashi, and Nakshatra
+    - Shows "Details Loaded" toast notification
+  - **Privacy Protection**: Fields are cleared when switching to a different mobile number (prevents stale data leak)
+  - **Manual Entry Supported**: Users with no previous bookings can still enter details manually
+  - **User Tracking**: All bookings now linked to logged-in user's OAuth ID for profile page display
+
+## Previous Changes (November 14, 2025)
 - **Daily Pooja Multi-Seva Booking System**: Implemented comprehensive booking functionality allowing devotees to book multiple daily pooja sevas in a single transaction with complete personal details.
   - **Database Schema Updates**: Added new columns to seva_bookings table: seva_kartha_name, gotra, rashi, nakshatra, whatsapp_number, seva_items (JSONB array)
   - **Dropdown Data Constants**: Created arrays for GOTRAS (108 traditional gotras), RASHIS (12 zodiac signs with Sanskrit names), NAKSHATRAS (27 birth stars)

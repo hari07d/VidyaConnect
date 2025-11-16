@@ -59,6 +59,7 @@ type BookingFormData = z.infer<typeof bookingFormSchema>;
 export default function DailyPoojaBooking() {
   const { toast } = useToast();
   const [selectedSevas, setSelectedSevas] = useState<SelectedSeva[]>([]);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
   const form = useForm<BookingFormData>({
     resolver: zodResolver(bookingFormSchema),
@@ -71,6 +72,53 @@ export default function DailyPoojaBooking() {
       paymentType: "CASH",
     },
   });
+
+  // Auto-fill details when mobile number is entered
+  const handleMobileNumberChange = async (mobile: string) => {
+    // Update the form field
+    form.setValue("whatsappNumber", mobile);
+
+    // Clear all fields first (prevent stale data)
+    form.setValue("sevaKarthaName", "");
+    form.setValue("gotra", "");
+    form.setValue("rashi", "");
+    form.setValue("nakshatra", "");
+
+    // Check if mobile number is valid (10-15 digits)
+    const mobileRegex = /^[+]?[0-9]{10,15}$/;
+    if (!mobileRegex.test(mobile)) {
+      return; // Don't fetch if invalid
+    }
+
+    try {
+      setIsLoadingDetails(true);
+      const response = await fetch(`/api/booking-details-by-mobile/${mobile}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        
+        // Auto-fill the form fields only if found
+        form.setValue("sevaKarthaName", data.sevaKarthaName || "");
+        form.setValue("gotra", data.gotra || "");
+        form.setValue("rashi", data.rashi || "");
+        form.setValue("nakshatra", data.nakshatra || "");
+        
+        toast({
+          title: "Details Loaded",
+          description: "Your previous booking details have been auto-filled!",
+        });
+      } else {
+        // No previous booking found - fields already cleared above
+        console.log("No previous booking found for this mobile number");
+      }
+    } catch (error) {
+      // Silently fail - user can still enter details manually
+      // Fields already cleared above
+      console.log("No previous booking found for this mobile number");
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
 
   const { data: sevaGroups = [] } = useQuery<SevaGroup[]>({
     queryKey: ["/api/seva-groups"],
@@ -223,6 +271,31 @@ export default function DailyPoojaBooking() {
                   <h3 className="text-lg font-semibold text-orange-800 border-b pb-2">Personal Details</h3>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Mobile Number - NOW FIRST */}
+                    <FormField
+                      control={form.control}
+                      name="whatsappNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>WhatsApp Number *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="+91 9876543210" 
+                              {...field}
+                              onChange={(e) => handleMobileNumberChange(e.target.value)}
+                              data-testid="input-whatsapp-number"
+                              disabled={isLoadingDetails}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                          {isLoadingDetails && (
+                            <p className="text-xs text-muted-foreground">Loading your details...</p>
+                          )}
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Name - NOW SECOND */}
                     <FormField
                       control={form.control}
                       name="sevaKarthaName"
@@ -231,20 +304,6 @@ export default function DailyPoojaBooking() {
                           <FormLabel>Seva Kartha Name *</FormLabel>
                           <FormControl>
                             <Input placeholder="Enter full name" {...field} data-testid="input-seva-kartha-name" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="whatsappNumber"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>WhatsApp Number *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="+91 9876543210" {...field} data-testid="input-whatsapp-number" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
