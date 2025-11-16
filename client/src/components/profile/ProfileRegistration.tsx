@@ -186,10 +186,9 @@ export default function ProfileRegistration() {
           </div>
           {hasProfile && !isEditing && (
             <Button 
-              variant="outline" 
               size="sm" 
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
             >
               <Edit className="h-4 w-4" />
               <TranslatedText textKey="edit" defaultText="Edit" />
