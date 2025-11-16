@@ -82,14 +82,7 @@ export default function SevaBookingsManager() {
   // Create booking mutation
   const createMutation = useMutation({
     mutationFn: async (values: InsertSevaBooking) => {
-      const response = await apiRequest("/api/seva-bookings", {
-        method: "POST",
-        body: JSON.stringify(values),
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create booking");
-      }
+      const response = await apiRequest("POST", "/api/seva-bookings", values);
       return response.json();
     },
     onSuccess: () => {
@@ -112,14 +105,7 @@ export default function SevaBookingsManager() {
   // Update booking mutation
   const updateMutation = useMutation({
     mutationFn: async ({ id, values }: { id: number; values: InsertSevaBooking }) => {
-      const response = await apiRequest(`/api/seva-bookings/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify(values),
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to update booking");
-      }
+      const response = await apiRequest("PATCH", `/api/seva-bookings/${id}`, values);
       return response.json();
     },
     onSuccess: () => {
@@ -143,13 +129,7 @@ export default function SevaBookingsManager() {
   // Delete booking mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest(`/api/seva-bookings/${id}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to delete booking");
-      }
+      const response = await apiRequest("DELETE", `/api/seva-bookings/${id}`);
       return response.json();
     },
     onSuccess: () => {
@@ -177,9 +157,9 @@ export default function SevaBookingsManager() {
       bookingDate: new Date().toISOString().split('T')[0],
       sevaDate: "",
       sevaTime: "",
-      amount: 0,
+      amount: "0",
       paymentType: "",
-      transactionId: "",
+      transactionId: undefined,
     },
   });
 
@@ -315,7 +295,7 @@ export default function SevaBookingsManager() {
                           type="number"
                           placeholder="Enter amount"
                           {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
+                          onChange={(e) => field.onChange(e.target.value)}
                         />
                       </FormControl>
                       <FormMessage />
@@ -355,6 +335,7 @@ export default function SevaBookingsManager() {
                         <Input
                           placeholder="Enter transaction ID or cheque number"
                           {...field}
+                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormDescription>
