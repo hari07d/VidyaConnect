@@ -29,9 +29,9 @@ const profileRegistrationSchema = z.object({
   pincode: z.string().optional(),
   mobileNumber: z.string().min(10, "Mobile number must be at least 10 digits"),
   whatsappNumber: z.string().optional(),
-  rashi: z.string().min(1, "Please select rashi"),
-  nakshatra: z.string().min(1, "Please select nakshatra"),
-  gotra: z.string().min(1, "Please select gotra"),
+  rashi: z.string().optional(),
+  nakshatra: z.string().optional(),
+  gotra: z.string().optional(),
   specialNotes: z.string().optional(),
 });
 
@@ -156,6 +156,8 @@ export default function ProfileRegistration() {
   });
 
   const onSubmit = async (data: ProfileRegistrationForm) => {
+    console.log("Form submitted with data:", data);
+    console.log("Form errors:", form.formState.errors);
     await mutation.mutateAsync(data);
   };
 
