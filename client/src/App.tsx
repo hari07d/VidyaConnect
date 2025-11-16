@@ -36,6 +36,9 @@ import OnlinePujaBookingPage from "@/pages/OnlinePujaBookingPage";
 import SevaBookingPage from "@/pages/SevaBookingPage";
 import SevaGroupPage from "@/pages/SevaGroupPage";
 import DailyPoojaBooking from "@/pages/DailyPoojaBooking";
+import PaymentSuccess from "@/pages/PaymentSuccess";
+import PaymentFailed from "@/pages/PaymentFailed";
+import PaymentCancelled from "@/pages/PaymentCancelled";
 import DonationPage from "@/pages/DonationPage";
 import LiveStreamPage from "@/pages/LiveStreamPage";
 import DevoteesManager from "@/pages/admin/DevoteesManager";
@@ -362,6 +365,9 @@ function Router() {
                     {(params: { id?: string }) => <SevaGroupPage />}
                   </Route>
                   <Route path="/daily-pooja-booking" component={DailyPoojaBooking} />
+                  <Route path="/payment-success" component={PaymentSuccess} />
+                  <Route path="/payment-failed" component={PaymentFailed} />
+                  <Route path="/payment-cancelled" component={PaymentCancelled} />
                   <Route path="/donations" component={DonationPage} />
                   <Route path="/live-stream" component={LiveStreamPage} />
                   <Route path="/gallery" component={GalleryPage} />
