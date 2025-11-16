@@ -32,11 +32,15 @@ export default function MobileNavigation() {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  
+  // Configure gesture navigation - only enabled on home page
   const { isGesturing, currentRouteIndex, totalRoutes } = useGestureNavigation({
-    swipeThreshold: 80,
-    velocityThreshold: 0.3,
+    swipeThreshold: 100, // Increased threshold for less sensitivity
+    velocityThreshold: 0.4, // Adjusted velocity for better control
     enableSwipeBack: true,
-    enableSwipeForward: true
+    enableSwipeForward: true,
+    enabledPaths: ['/'], // Only enable on home page
+    disabled: false // Set to true to disable completely
   });
 
   useEffect(() => {

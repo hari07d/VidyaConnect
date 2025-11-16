@@ -7,6 +7,8 @@ interface GestureConfig {
   enableSwipeBack?: boolean;
   enableSwipeForward?: boolean;
   preventScrollOnSwipe?: boolean;
+  enabledPaths?: string[]; // Only enable gestures on these paths
+  disabled?: boolean; // Completely disable gestures
 }
 
 interface TouchPoint {
@@ -16,7 +18,7 @@ interface TouchPoint {
 }
 
 export function useGestureNavigation(config: GestureConfig = {}) {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const touchStartRef = useRef<TouchPoint | null>(null);
   const touchEndRef = useRef<TouchPoint | null>(null);
   const [isGesturing, setIsGesturing] = useState(false);
@@ -26,7 +28,9 @@ export function useGestureNavigation(config: GestureConfig = {}) {
     velocityThreshold = 0.5,
     enableSwipeBack = true,
     enableSwipeForward = true,
-    preventScrollOnSwipe = true
+    preventScrollOnSwipe = true,
+    enabledPaths = null, // null means enabled on all paths
+    disabled = false
   } = config;
 
   // Navigation routes for gesture navigation
@@ -62,7 +66,15 @@ export function useGestureNavigation(config: GestureConfig = {}) {
     setLocation(navigationRoutes[newIndex]);
   };
 
+  const isGestureEnabledForCurrentPath = () => {
+    if (disabled) return false;
+    if (!enabledPaths) return true; // Enabled on all paths
+    return enabledPaths.some(path => location === path || location.startsWith(path));
+  };
+
   const handleTouchStart = (e: TouchEvent) => {
+    if (!isGestureEnabledForCurrentPath()) return;
+    
     const touch = e.touches[0];
     touchStartRef.current = {
       x: touch.clientX,
@@ -73,7 +85,7 @@ export function useGestureNavigation(config: GestureConfig = {}) {
   };
 
   const handleTouchMove = (e: TouchEvent) => {
-    if (!touchStartRef.current) return;
+    if (!touchStartRef.current || !isGestureEnabledForCurrentPath()) return;
 
     const touch = e.touches[0];
     touchEndRef.current = {
@@ -120,6 +132,8 @@ export function useGestureNavigation(config: GestureConfig = {}) {
   };
 
   useEffect(() => {
+    if (disabled) return;
+    
     const element = document.body;
     
     element.addEventListener('touchstart', handleTouchStart, { passive: false });
@@ -131,7 +145,7 @@ export function useGestureNavigation(config: GestureConfig = {}) {
       element.removeEventListener('touchmove', handleTouchMove);
       element.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [swipeThreshold, velocityThreshold, enableSwipeBack, enableSwipeForward]);
+  }, [swipeThreshold, velocityThreshold, enableSwipeBack, enableSwipeForward, disabled, location, enabledPaths]);
 
   return {
     isGesturing,

@@ -205,9 +205,13 @@ export default function ProfileRegistration() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Personal Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Personal Information Section */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
+                <TranslatedText textKey="personalInformation" defaultText="Personal Information" />
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField
                 control={form.control}
                 name="name"
@@ -290,10 +294,15 @@ export default function ProfileRegistration() {
                   </FormItem>
                 )}
               />
+              </div>
             </div>
 
-            {/* Address Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Address Information Section */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
+                <TranslatedText textKey="addressInformation" defaultText="Address Information" />
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField
                 control={form.control}
                 name="address"
@@ -392,10 +401,15 @@ export default function ProfileRegistration() {
                   </FormItem>
                 )}
               />
+              </div>
             </div>
 
-            {/* Spiritual Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Spiritual Information Section */}
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
+                <TranslatedText textKey="spiritualInformation" defaultText="Spiritual Information" />
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
               <FormField
                 control={form.control}
@@ -563,6 +577,7 @@ export default function ProfileRegistration() {
                   </FormItem>
                 )}
               />
+              </div>
             </div>
 
             {/* Action Buttons */}
