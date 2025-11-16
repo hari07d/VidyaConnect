@@ -8,11 +8,15 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Edit, Save, User, UserCheck } from "lucide-react";
+import { Edit, Save, User, UserCheck, Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import TranslatedText from "@/components/TranslatedText";
+import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP, NAKSHATRA_RASHI_MAP } from "@shared/schema";
 
 // Profile registration schema
 const profileRegistrationSchema = z.object({
@@ -33,32 +37,31 @@ const profileRegistrationSchema = z.object({
 
 type ProfileRegistrationForm = z.infer<typeof profileRegistrationSchema>;
 
-const gotraOptions = [
-  "Angirasa", "Atri", "Bharadwaja", "Bhrigu", "Gautama", "Jamadagni", "Kashyapa", "Vashishtha",
-  "Agastya", "Ashtamantra", "Alambhuyana", "Chitraketu", "Gargya", "Hariti", "Kanva", "Kapadhwaja",
-  "Kaushika", "Kaundinya", "Kutsa", "Mandavya", "Maudgalya", "Parasar", "Pulaha", "Pulastya",
-  "Sandilya", "Savarnya", "Upamanyava", "Yaska", "Other"
-];
-
-const rashiOptions = [
-  "Mesha (Aries)", "Vrishabha (Taurus)", "Mithuna (Gemini)", "Kataka (Cancer)",
-  "Simha (Leo)", "Kanya (Virgo)", "Tula (Libra)", "Vrishchika (Scorpio)",
-  "Dhanus (Sagittarius)", "Makara (Capricorn)", "Kumbha (Aquarius)", "Meena (Pisces)"
-];
-
-const nakshatraOptions = [
-  "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu",
-  "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta",
-  "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha",
-  "Uttara Ashadha", "Shravana", "Dhanishtha", "Shatabhisha", "Purva Bhadrapada",
-  "Uttara Bhadrapada", "Revati"
-];
-
 export default function ProfileRegistration() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [hasProfile, setHasProfile] = useState(false);
+
+  // Initialize form first
+  const form = useForm<ProfileRegistrationForm>({
+    resolver: zodResolver(profileRegistrationSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      address: "",
+      city: "",
+      state: "",
+      country: "India",
+      pincode: "",
+      mobileNumber: "",
+      whatsappNumber: "",
+      rashi: "",
+      nakshatra: "",
+      gotra: "",
+      specialNotes: "",
+    },
+  });
 
   // Query to check if user already has a profile
   const { data: existingProfile, isLoading } = useQuery({
@@ -66,10 +69,45 @@ export default function ProfileRegistration() {
     retry: false,
   });
 
+  // Bidirectional Rashi-Nakshatra filtering
+  const selectedRashi = form.watch("rashi");
+  const selectedNakshatra = form.watch("nakshatra");
+  
+  // Only apply filtering when ONE field is selected, not both
+  const filteredNakshatras = selectedRashi && !selectedNakshatra
+    ? RASHI_NAKSHATRA_MAP[selectedRashi] || NAKSHATRAS
+    : NAKSHATRAS;
+  
+  const filteredRashis = selectedNakshatra && !selectedRashi
+    ? NAKSHATRA_RASHI_MAP[selectedNakshatra] || RASHIS
+    : RASHIS;
+
+  // Clear Nakshatra if it's not valid for the selected Rashi
+  useEffect(() => {
+    const currentNakshatra = form.getValues("nakshatra");
+    if (selectedRashi && currentNakshatra) {
+      const isValidNakshatra = filteredNakshatras.includes(currentNakshatra as any);
+      if (!isValidNakshatra) {
+        form.setValue("nakshatra", "");
+      }
+    }
+  }, [selectedRashi, filteredNakshatras, form]);
+
+  // Clear Rashi if it's not valid for the selected Nakshatra
+  useEffect(() => {
+    const currentRashi = form.getValues("rashi");
+    if (selectedNakshatra && currentRashi) {
+      const isValidRashi = filteredRashis.includes(currentRashi as any);
+      if (!isValidRashi) {
+        form.setValue("rashi", "");
+      }
+    }
+  }, [selectedNakshatra, filteredRashis, form]);
+
+  // Pre-populate form with existing profile data
   useEffect(() => {
     if (existingProfile) {
       setHasProfile(true);
-      // Pre-populate form with existing data
       form.reset({
         name: existingProfile.name || "",
         email: existingProfile.email || "",
@@ -89,26 +127,7 @@ export default function ProfileRegistration() {
       setHasProfile(false);
       setIsEditing(true); // Start in editing mode if no profile exists
     }
-  }, [existingProfile, isLoading]);
-
-  const form = useForm<ProfileRegistrationForm>({
-    resolver: zodResolver(profileRegistrationSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      address: "",
-      city: "",
-      state: "",
-      country: "India",
-      pincode: "",
-      mobileNumber: "",
-      whatsappNumber: "",
-      rashi: "",
-      nakshatra: "",
-      gotra: "",
-      specialNotes: "",
-    },
-  });
+  }, [existingProfile, isLoading, form]);
 
   const mutation = useMutation({
     mutationFn: async (data: ProfileRegistrationForm) => {
@@ -380,6 +399,90 @@ export default function ProfileRegistration() {
 
               <FormField
                 control={form.control}
+                name="gotra"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>
+                      <TranslatedText textKey="gotra" defaultText="Gotra" /> *
+                    </FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            disabled={!isEditing}
+                            className={cn(
+                              "justify-between font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                            data-testid="select-gotra"
+                          >
+                            {field.value || "Select or type your Gotra"}
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-full p-0" align="start">
+                        <Command>
+                          <CommandInput 
+                            placeholder="Search or type your Gotra..." 
+                            onValueChange={(value) => {
+                              // Allow typing custom gotra
+                              if (value && !(GOTRAS as readonly string[]).includes(value)) {
+                                field.onChange(value);
+                              }
+                            }}
+                          />
+                          <CommandList>
+                            <CommandEmpty>
+                              <div className="p-2 text-sm">
+                                <p className="text-muted-foreground mb-2">No matching Gotra found.</p>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    const input = document.querySelector('[placeholder="Search or type your Gotra..."]') as HTMLInputElement;
+                                    if (input?.value) {
+                                      field.onChange(input.value);
+                                    }
+                                  }}
+                                  className="w-full"
+                                >
+                                  Use custom Gotra
+                                </Button>
+                              </div>
+                            </CommandEmpty>
+                            <CommandGroup>
+                              {GOTRAS.map((gotra) => (
+                                <CommandItem
+                                  key={gotra}
+                                  value={gotra}
+                                  onSelect={() => {
+                                    field.onChange(gotra);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      field.value === gotra ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                  {gotra}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="rashi"
                 render={({ field }) => (
                   <FormItem>
@@ -388,16 +491,16 @@ export default function ProfileRegistration() {
                     </FormLabel>
                     <Select 
                       onValueChange={field.onChange} 
-                      defaultValue={field.value}
+                      value={field.value}
                       disabled={!isEditing}
                     >
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select rashi" />
+                        <SelectTrigger data-testid="select-rashi">
+                          <SelectValue placeholder="Select Rashi" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {rashiOptions.map((rashi) => (
+                        {filteredRashis.map((rashi) => (
                           <SelectItem key={rashi} value={rashi}>
                             {rashi}
                           </SelectItem>
@@ -419,49 +522,18 @@ export default function ProfileRegistration() {
                     </FormLabel>
                     <Select 
                       onValueChange={field.onChange} 
-                      defaultValue={field.value}
+                      value={field.value}
                       disabled={!isEditing}
                     >
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select nakshatra" />
+                        <SelectTrigger data-testid="select-nakshatra">
+                          <SelectValue placeholder="Select Nakshatra" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {nakshatraOptions.map((nakshatra) => (
+                        {filteredNakshatras.map((nakshatra) => (
                           <SelectItem key={nakshatra} value={nakshatra}>
                             {nakshatra}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="gotra"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      <TranslatedText textKey="gotra" defaultText="Gotra" /> *
-                    </FormLabel>
-                    <Select 
-                      onValueChange={field.onChange} 
-                      defaultValue={field.value}
-                      disabled={!isEditing}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select gotra" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {gotraOptions.map((gotra) => (
-                          <SelectItem key={gotra} value={gotra}>
-                            {gotra}
                           </SelectItem>
                         ))}
                       </SelectContent>
