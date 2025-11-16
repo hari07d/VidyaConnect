@@ -52,7 +52,7 @@ const bookingFormSchema = z.object({
   nakshatra: z.string().min(1, "Please select a Nakshatra"),
   whatsappNumber: z.string().regex(/^[+]?[0-9]{10,15}$/, "Please enter a valid WhatsApp number"),
   sevaDate: z.date({ required_error: "Please select a date" }),
-  paymentType: z.enum(["CASH", "ONLINE"]),
+  paymentType: z.enum(["ONLINE"]),
 });
 
 type BookingFormData = z.infer<typeof bookingFormSchema>;
@@ -70,7 +70,7 @@ export default function DailyPoojaBooking() {
       rashi: "",
       nakshatra: "",
       whatsappNumber: "",
-      paymentType: "CASH",
+      paymentType: "ONLINE",
     },
   });
 
@@ -644,8 +644,7 @@ export default function DailyPoojaBooking() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="CASH">Cash</SelectItem>
-                            <SelectItem value="ONLINE">Online Payment</SelectItem>
+                            <SelectItem value="ONLINE">Online Payment (CC Avenue)</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
