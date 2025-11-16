@@ -17,6 +17,7 @@ import { Edit, Save, User, UserCheck, Check, ChevronsUpDown } from "lucide-react
 import { cn } from "@/lib/utils";
 import TranslatedText from "@/components/TranslatedText";
 import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP, NAKSHATRA_RASHI_MAP } from "@shared/schema";
+import FamilyMembersSection from "@/components/profile/FamilyMembersSection";
 
 // Profile registration schema
 const profileRegistrationSchema = z.object({
@@ -64,7 +65,7 @@ export default function ProfileRegistration() {
   });
 
   // Query to check if user already has a profile
-  const { data: existingProfile, isLoading } = useQuery({
+  const { data: existingProfile, isLoading } = useQuery<ProfileRegistrationForm>({
     queryKey: ['/api/my-profile'],
     retry: false,
   });
@@ -157,6 +158,32 @@ export default function ProfileRegistration() {
 
   const onSubmit = async (data: ProfileRegistrationForm) => {
     await mutation.mutateAsync(data);
+  };
+
+  const handleCancel = () => {
+    console.log("[ProfileRegistration] Cancel clicked - resetting form");
+    // Reset form to original values from existingProfile
+    if (existingProfile) {
+      console.log("[ProfileRegistration] Resetting to:", existingProfile);
+      form.reset({
+        name: existingProfile.name || "",
+        email: existingProfile.email || "",
+        address: existingProfile.address || "",
+        city: existingProfile.city || "",
+        state: existingProfile.state || "",
+        country: existingProfile.country || "India",
+        pincode: existingProfile.pincode || "",
+        mobileNumber: existingProfile.mobileNumber || "",
+        whatsappNumber: existingProfile.whatsappNumber || "",
+        rashi: existingProfile.rashi || "",
+        nakshatra: existingProfile.nakshatra || "",
+        gotra: existingProfile.gotra || "",
+        specialNotes: existingProfile.specialNotes || "",
+      });
+    }
+    console.log("[ProfileRegistration] Setting isEditing to false");
+    setIsEditing(false);
+    console.log("[ProfileRegistration] Cancel complete");
   };
 
   if (isLoading) {
@@ -614,7 +641,8 @@ export default function ProfileRegistration() {
                   <Button 
                     type="button" 
                     variant="outline" 
-                    onClick={() => setIsEditing(false)}
+                    onClick={handleCancel}
+                    data-testid="button-cancel"
                   >
                     <TranslatedText textKey="cancel" defaultText="Cancel" />
                   </Button>
@@ -639,6 +667,13 @@ export default function ProfileRegistration() {
               </div>
             </form>
           </Form>
+        )}
+
+        {/* Family Members Section - Show in view mode */}
+        {hasProfile && !isEditing && (
+          <div className="mt-6">
+            <FamilyMembersSection />
+          </div>
         )}
       </CardContent>
     </Card>
