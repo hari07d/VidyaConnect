@@ -4,6 +4,26 @@
 This full-stack temple management system serves a multi-lingual temple community, offering features for seva bookings, donations, live streaming, and comprehensive administrative controls. It aims to integrate various temple operations into a streamlined digital platform, enhancing community engagement and administrative efficiency. The system includes full devotee management functionality, from registration and profiles to spiritual journey tracking.
 
 ## Recent Changes (November 16, 2025)
+- **CC Avenue Payment Gateway Integration**: Implemented secure online payment processing for Daily Pooja bookings
+  - **Backend Infrastructure**: Created CC Avenue configuration module with encryption/decryption utilities using node-ccavenue package
+  - **Payment Flow**: 
+    1. User submits booking → Creates booking record
+    2. System initiates CC Avenue payment → Encrypts order data
+    3. Redirects to CC Avenue gateway for payment
+    4. Handles payment response → Updates booking status
+    5. Redirects to success/failure pages
+  - **API Endpoints**:
+    - POST `/api/ccavenue/initiate-payment` - Creates encrypted payment request
+    - POST `/api/ccavenue/response` - Handles payment gateway callback
+    - POST `/api/ccavenue/cancel` - Handles payment cancellation
+  - **Frontend Updates**:
+    - Removed CASH payment option (only ONLINE via CC Avenue)
+    - Auto-redirects to CC Avenue after booking creation
+    - Payment pages: /payment-success, /payment-failed, /payment-cancelled
+  - **Environment Variables**: CCAVENUE_MERCHANT_ID, CCAVENUE_WORKING_KEY, CCAVENUE_ACCESS_CODE
+  - **Test vs Production**: Automatically selects test/production gateway URL based on NODE_ENV
+
+## Previous Changes (November 16, 2025)
 - **Daily Pooja Booking Auto-Fill Feature**: Implemented intelligent auto-fill functionality that populates booking details based on mobile number.
   - **Form Reordering**: WhatsApp Number field now appears FIRST, followed by Seva Kartha Name
   - **Auto-Fill API**: GET `/api/booking-details-by-mobile/:mobile` endpoint fetches previous booking details
