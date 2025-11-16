@@ -12,11 +12,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, Plus, Trash2, Gift, IndianRupee } from "lucide-react";
+import { Calendar as CalendarIcon, Plus, Trash2, Gift, IndianRupee, Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { GOTRAS, RASHIS, NAKSHATRAS } from "@shared/schema";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 interface SevaGroup {
   id: number;
@@ -78,9 +79,15 @@ export default function DailyPoojaBooking() {
     // Update the form field
     form.setValue("whatsappNumber", mobile);
 
-    // Clear all fields first (prevent stale data)
+    // Check if current gotra is a custom value (not in predefined list)
+    const currentGotra = form.getValues("gotra");
+    const isCustomGotra = currentGotra && !(GOTRAS as readonly string[]).includes(currentGotra);
+
+    // Clear all fields first (prevent stale data) EXCEPT custom gotras
     form.setValue("sevaKarthaName", "");
-    form.setValue("gotra", "");
+    if (!isCustomGotra) {
+      form.setValue("gotra", ""); // Only clear if not custom
+    }
     form.setValue("rashi", "");
     form.setValue("nakshatra", "");
 
@@ -99,13 +106,18 @@ export default function DailyPoojaBooking() {
         
         // Auto-fill the form fields only if found
         form.setValue("sevaKarthaName", data.sevaKarthaName || "");
-        form.setValue("gotra", data.gotra || "");
+        // Only auto-fill gotra if user hasn't entered a custom one
+        if (!isCustomGotra) {
+          form.setValue("gotra", data.gotra || "");
+        }
         form.setValue("rashi", data.rashi || "");
         form.setValue("nakshatra", data.nakshatra || "");
         
         toast({
           title: "Details Loaded",
-          description: "Your previous booking details have been auto-filled!",
+          description: isCustomGotra 
+            ? "Your previous booking details have been auto-filled! (Custom Gotra preserved)"
+            : "Your previous booking details have been auto-filled!",
         });
       } else {
         // No previous booking found - fields already cleared above
@@ -314,22 +326,78 @@ export default function DailyPoojaBooking() {
                       control={form.control}
                       name="gotra"
                       render={({ field }) => (
-                        <FormItem>
+                        <FormItem className="flex flex-col">
                           <FormLabel>Gotra *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger data-testid="select-gotra">
-                                <SelectValue placeholder="Select Gotra" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {GOTRAS.map((gotra) => (
-                                <SelectItem key={gotra} value={gotra}>
-                                  {gotra}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  className={cn(
+                                    "justify-between font-normal",
+                                    !field.value && "text-muted-foreground"
+                                  )}
+                                  data-testid="select-gotra"
+                                >
+                                  {field.value || "Select or type your Gotra"}
+                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-full p-0" align="start">
+                              <Command>
+                                <CommandInput 
+                                  placeholder="Search or type your Gotra..." 
+                                  onValueChange={(value) => {
+                                    // Allow typing custom gotra
+                                    if (value && !(GOTRAS as readonly string[]).includes(value)) {
+                                      field.onChange(value);
+                                    }
+                                  }}
+                                />
+                                <CommandList>
+                                  <CommandEmpty>
+                                    <div className="p-2 text-sm">
+                                      <p className="text-muted-foreground mb-2">No matching Gotra found.</p>
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => {
+                                          const input = document.querySelector('[placeholder="Search or type your Gotra..."]') as HTMLInputElement;
+                                          if (input?.value) {
+                                            field.onChange(input.value);
+                                          }
+                                        }}
+                                        className="w-full"
+                                      >
+                                        Use custom Gotra
+                                      </Button>
+                                    </div>
+                                  </CommandEmpty>
+                                  <CommandGroup>
+                                    {GOTRAS.map((gotra) => (
+                                      <CommandItem
+                                        key={gotra}
+                                        value={gotra}
+                                        onSelect={() => {
+                                          field.onChange(gotra);
+                                        }}
+                                      >
+                                        <Check
+                                          className={cn(
+                                            "mr-2 h-4 w-4",
+                                            field.value === gotra ? "opacity-100" : "opacity-0"
+                                          )}
+                                        />
+                                        {gotra}
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
+                                </CommandList>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
                           <FormMessage />
                         </FormItem>
                       )}

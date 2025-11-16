@@ -14,6 +14,12 @@ This full-stack temple management system serves a multi-lingual temple community
   - **Privacy Protection**: Fields are cleared when switching to a different mobile number (prevents stale data leak)
   - **Manual Entry Supported**: Users with no previous bookings can still enter details manually
   - **User Tracking**: All bookings now linked to logged-in user's OAuth ID for profile page display
+- **Manual Gotra Entry**: Enhanced Gotra field with searchable combobox allowing custom Gotra entry
+  - **Dual Mode**: Users can select from 108 predefined gotras OR type custom gotras
+  - **Search Functionality**: Real-time filtering of predefined gotras as user types
+  - **Custom Gotra Protection**: Custom gotras are preserved during auto-fill and never overwritten
+  - **Smart Auto-Fill**: Predefined gotras are overwritten by auto-fill, custom gotras are preserved
+  - **User Feedback**: Toast message confirms when custom Gotra is preserved during auto-fill
 
 ## Previous Changes (November 14, 2025)
 - **Daily Pooja Multi-Seva Booking System**: Implemented comprehensive booking functionality allowing devotees to book multiple daily pooja sevas in a single transaction with complete personal details.
