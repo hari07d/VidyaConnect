@@ -205,12 +205,13 @@ export default function ProfileRegistration() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* Personal Information Section */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
-                <TranslatedText textKey="personalInformation" defaultText="Personal Information" />
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Personal Information Section - Only shown when editing */}
+            {isEditing && (
+              <div className="space-y-4">
+                <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
+                  <TranslatedText textKey="personalInformation" defaultText="Personal Information" />
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField
                 control={form.control}
                 name="name"
@@ -293,15 +294,17 @@ export default function ProfileRegistration() {
                   </FormItem>
                 )}
               />
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Address Information Section */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
-                <TranslatedText textKey="addressInformation" defaultText="Address Information" />
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Address Information Section - Only shown when editing */}
+            {isEditing && (
+              <div className="space-y-4">
+                <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
+                  <TranslatedText textKey="addressInformation" defaultText="Address Information" />
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField
                 control={form.control}
                 name="address"
@@ -400,10 +403,11 @@ export default function ProfileRegistration() {
                   </FormItem>
                 )}
               />
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Spiritual Information Section */}
+            {/* Spiritual Information Section - Always visible */}
             <div className="space-y-4">
               <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
                 <TranslatedText textKey="spiritualInformation" defaultText="Spiritual Information" />
@@ -556,26 +560,28 @@ export default function ProfileRegistration() {
                 )}
               />
 
-
-              <FormField
-                control={form.control}
-                name="specialNotes"
-                render={({ field }) => (
-                  <FormItem className="md:col-span-2">
-                    <FormLabel>
-                      <TranslatedText textKey="specialNotes" defaultText="Special Notes" />
-                    </FormLabel>
-                    <FormControl>
-                      <Textarea 
-                        placeholder="Any special notes or requirements" 
-                        {...field} 
-                        disabled={!isEditing}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {/* Special Notes - Only shown when editing */}
+              {isEditing && (
+                <FormField
+                  control={form.control}
+                  name="specialNotes"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>
+                        <TranslatedText textKey="specialNotes" defaultText="Special Notes" />
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Any special notes or requirements" 
+                          {...field} 
+                          disabled={!isEditing}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               </div>
             </div>
 
