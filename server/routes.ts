@@ -48,6 +48,7 @@ import {
 import Stripe from "stripe";
 import { notificationCenter } from "./services/notificationCenter";
 import bcryptjs from 'bcryptjs';
+import { ccav, CCAVENUE_CONFIG, buildCCAvenuOrderParams, paramsToQueryString } from "./ccavenue-config";
 
 // Initialize Stripe with API key if available
 let stripe: Stripe | null = null;
@@ -1550,6 +1551,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching booking details by mobile:", error);
       res.status(500).json({ message: "Failed to fetch booking details" });
+    }
+  });
+
+  // CC Avenue Payment Routes
+  
+  // Initiate payment and get encrypted order data
+  app.post("/api/ccavenue/initiate-payment", async (req, res) => {
+    try {
+      const { 
+        orderId, 
+        amount, 
+        billingName, 
+        billingEmail, 
+        billingTel,
+        merchantParam1 // Can be used to store booking ID or other reference
+      } = req.body;
+
+      // Validate required fields
+      if (!orderId || !amount || !billingName || !billingEmail || !billingTel) {
+        return res.status(400).json({ 
+          message: "Missing required fields: orderId, amount, billingName, billingEmail, billingTel" 
+        });
+      }
+
+      // Get the current domain for redirect URLs
+      const protocol = req.protocol;
+      const host = req.get('host');
+      const baseUrl = `${protocol}://${host}`;
+
+      // Build order parameters
+      const orderParams = buildCCAvenuOrderParams({
+        orderId,
+        amount: amount.toString(),
+        billingName,
+        billingEmail,
+        billingTel,
+        redirectUrl: `${baseUrl}/api/ccavenue/response`,
+        cancelUrl: `${baseUrl}/api/ccavenue/cancel`,
+        merchantParam1: merchantParam1 || orderId
+      });
+
+      // Convert to query string
+      const orderData = paramsToQueryString(orderParams);
+
+      // Encrypt the order data
+      const encryptedOrder = ccav.encrypt(orderData);
+
+      console.log("Payment initiated for order:", orderId, "Amount:", amount);
+
+      res.json({
+        encRequest: encryptedOrder,
+        accessCode: CCAVENUE_CONFIG.accessCode,
+        gatewayUrl: CCAVENUE_CONFIG.gatewayUrl
+      });
+    } catch (error) {
+      console.error("Error initiating CC Avenue payment:", error);
+      res.status(500).json({ 
+        message: "Failed to initiate payment",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Handle payment response from CC Avenue
+  app.post("/api/ccavenue/response", async (req, res) => {
+    try {
+      const { encResp } = req.body;
+
+      if (!encResp) {
+        console.error("No encrypted response received from CC Avenue");
+        return res.redirect('/payment-failed?error=no-response');
+      }
+
+      // Decrypt the response
+      const decryptedData = ccav.decrypt(encResp);
+      
+      // Parse the decrypted data
+      const params = new URLSearchParams(decryptedData);
+      const response: Record<string, string> = {};
+      for (const [key, value] of params.entries()) {
+        response[key] = value;
+      }
+
+      const { order_status, order_id, tracking_id, amount, merchant_param1 } = response;
+
+      console.log("Payment response received:", {
+        orderStatus: order_status,
+        orderId: order_id,
+        trackingId: tracking_id,
+        amount
+      });
+
+      if (order_status === 'Success') {
+        // Update booking status to completed
+        if (merchant_param1) {
+          try {
+            const bookingId = parseInt(merchant_param1);
+            if (!isNaN(bookingId)) {
+              await storage.updateSevaBooking(bookingId, { 
+                status: 'confirmed',
+                paymentType: 'ONLINE'
+              });
+              console.log(`Booking ${bookingId} marked as confirmed`);
+            }
+          } catch (error) {
+            console.error("Error updating booking status:", error);
+          }
+        }
+
+        // Redirect to success page with order details
+        res.redirect(`/payment-success?order_id=${order_id}&tracking_id=${tracking_id}&amount=${amount}`);
+      } else if (order_status === 'Failure') {
+        res.redirect(`/payment-failed?order_id=${order_id}&reason=${response.failure_message || 'unknown'}`);
+      } else if (order_status === 'Aborted') {
+        res.redirect(`/payment-cancelled?order_id=${order_id}`);
+      } else {
+        res.redirect(`/payment-failed?order_id=${order_id}&status=${order_status}`);
+      }
+    } catch (error) {
+      console.error("Error processing CC Avenue response:", error);
+      res.redirect('/payment-failed?error=processing-error');
+    }
+  });
+
+  // Handle payment cancellation
+  app.post("/api/ccavenue/cancel", async (req, res) => {
+    try {
+      console.log("Payment cancelled by user");
+      res.redirect('/payment-cancelled');
+    } catch (error) {
+      console.error("Error handling payment cancellation:", error);
+      res.redirect('/payment-failed?error=cancel-error');
     }
   });
 
