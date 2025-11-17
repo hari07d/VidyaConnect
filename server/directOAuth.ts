@@ -34,9 +34,12 @@ async function upsertOAuthUserAndLink(
   const name = profile.displayName || profile.name?.givenName || profile.username || "";
   const profileImageUrl = profile.photos?.[0]?.value || profile.profile_image_url || "";
 
-  // Create or update OAuth user
+  // Check if OAuth user already exists
+  const existingOAuthUser = await storage.getOAuthUserByProviderId(provider, providerId);
+  
+  // Create or update OAuth user - only generate new ID if user doesn't exist
   const oauthUser = await storage.upsertOAuthUser({
-    id: randomUUID(),
+    id: existingOAuthUser?.id || randomUUID(),
     provider,
     providerId,
     email,
