@@ -911,6 +911,7 @@ export const insertFitnessRecommendationSchema = createInsertSchema(fitnessRecom
 
 // Add insert schemas for new tables
 export const insertDevoteeSchema = createInsertSchema(devotees).pick({
+  userId: true,
   name: true,
   email: true,
   dateOfBirth: true,
