@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import TranslatedText from "@/components/TranslatedText";
 import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP, NAKSHATRA_RASHI_MAP } from "@shared/schema";
 import FamilyMembersSection from "@/components/profile/FamilyMembersSection";
+import { PasswordCreation } from "@/components/profile/PasswordCreation";
 
 // Profile registration schema
 const profileRegistrationSchema = z.object({
@@ -43,6 +44,7 @@ export default function ProfileRegistration() {
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [hasProfile, setHasProfile] = useState(false);
+  const [showPasswordCreation, setShowPasswordCreation] = useState(false);
 
   // Initialize form first
   const form = useForm<ProfileRegistrationForm>({
@@ -134,18 +136,24 @@ export default function ProfileRegistration() {
     mutationFn: async (data: ProfileRegistrationForm) => {
       const method = hasProfile ? 'PUT' : 'POST';
       const response = await apiRequest(method, '/api/my-profile', data);
-      return response;
+      return { response, wasUpdate: hasProfile };
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      const wasUpdate = data.wasUpdate;
       toast({
-        title: hasProfile ? "Profile Updated" : "Profile Created",
-        description: hasProfile 
+        title: wasUpdate ? "Profile Updated" : "Profile Created",
+        description: wasUpdate 
           ? "Your profile has been updated successfully!" 
           : "Your profile has been created successfully!",
       });
       setIsEditing(false);
       setHasProfile(true);
       queryClient.invalidateQueries({ queryKey: ['/api/my-profile'] });
+      
+      // Show password creation for new profiles only (not updates)
+      if (!wasUpdate) {
+        setShowPasswordCreation(true);
+      }
     },
     onError: (error: any) => {
       toast({
@@ -195,6 +203,18 @@ export default function ProfileRegistration() {
           </div>
         </CardContent>
       </Card>
+    );
+  }
+
+  // Show password creation step after new profile creation
+  if (showPasswordCreation) {
+    return (
+      <div className="space-y-6">
+        <PasswordCreation 
+          onComplete={() => setShowPasswordCreation(false)}
+          onSkip={() => setShowPasswordCreation(false)}
+        />
+      </div>
     );
   }
 
