@@ -19,6 +19,7 @@ import TranslatedText from "@/components/TranslatedText";
 import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP, NAKSHATRA_RASHI_MAP } from "@shared/schema";
 import FamilyMembersSection from "@/components/profile/FamilyMembersSection";
 import { PasswordCreation } from "@/components/profile/PasswordCreation";
+import { ChangePassword } from "@/components/profile/ChangePassword";
 
 // Profile registration schema
 const profileRegistrationSchema = z.object({
@@ -45,6 +46,8 @@ export default function ProfileRegistration() {
   const [isEditing, setIsEditing] = useState(false);
   const [hasProfile, setHasProfile] = useState(false);
   const [showPasswordCreation, setShowPasswordCreation] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [hasPassword, setHasPassword] = useState(false);
 
   // Initialize form first
   const form = useForm<ProfileRegistrationForm>({
@@ -72,11 +75,28 @@ export default function ProfileRegistration() {
     retry: false,
   });
 
+  // Query to check if OAuth user has a linked password account
+  const { data: oauthUserData } = useQuery<any>({
+    queryKey: ['/api/auth/oauth/user'],
+    retry: false,
+  });
+
+  // Update hasPassword state when oauthUserData changes
+  useEffect(() => {
+    if (oauthUserData?.linkedUserId) {
+      setHasPassword(true);
+    } else {
+      setHasPassword(false);
+    }
+  }, [oauthUserData]);
+
   console.log("[ProfileRegistration] Query state:", { 
     hasData: !!existingProfile, 
     isLoading, 
     hasError: !!error,
-    profileName: existingProfile?.name 
+    profileName: existingProfile?.name,
+    hasPassword,
+    linkedUserId: oauthUserData?.linkedUserId 
   });
 
   // Bidirectional Rashi-Nakshatra filtering
@@ -233,6 +253,17 @@ export default function ProfileRegistration() {
     );
   }
 
+  // Show change password step when user clicks change password
+  if (showChangePassword) {
+    return (
+      <div className="space-y-6">
+        <ChangePassword 
+          onClose={() => setShowChangePassword(false)}
+        />
+      </div>
+    );
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -248,16 +279,29 @@ export default function ProfileRegistration() {
           </div>
           {hasProfile && !isEditing && (
             <div className="flex items-center gap-2">
-              <Button 
-                size="sm" 
-                variant="outline"
-                onClick={() => setShowPasswordCreation(true)}
-                className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
-                data-testid="button-create-password"
-              >
-                <KeyRound className="h-4 w-4" />
-                <span className="hidden sm:inline">Create Password</span>
-              </Button>
+              {hasPassword ? (
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => setShowChangePassword(true)}
+                  className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+                  data-testid="button-change-password"
+                >
+                  <KeyRound className="h-4 w-4" />
+                  <span className="hidden sm:inline">Change Password</span>
+                </Button>
+              ) : (
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => setShowPasswordCreation(true)}
+                  className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+                  data-testid="button-create-password"
+                >
+                  <KeyRound className="h-4 w-4" />
+                  <span className="hidden sm:inline">Create Password</span>
+                </Button>
+              )}
               <Button 
                 size="sm" 
                 onClick={() => setIsEditing(true)}

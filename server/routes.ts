@@ -842,6 +842,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Change password for users who already have a password
+  app.put("/api/my-profile/change-password", async (req: any, res) => {
+    try {
+      let oauthUser: any;
+      
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          oauthUser = oauthData.oauthUser;
+        }
+      }
+      
+      if (!oauthUser) {
+        return res.status(401).json({ message: "Not authenticated via OAuth" });
+      }
+      
+      // Check if user has a linked password account
+      if (!oauthUser.linkedUserId) {
+        return res.status(400).json({ message: "No password account found. Please create a password first." });
+      }
+      
+      // Validate passwords
+      const { currentPassword, newPassword } = req.body;
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current and new passwords are required" });
+      }
+      
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "New password must be at least 6 characters" });
+      }
+      
+      // Get linked user account
+      const linkedUser = await storage.getUserById(oauthUser.linkedUserId);
+      if (!linkedUser) {
+        return res.status(404).json({ message: "User account not found" });
+      }
+      
+      // Verify current password
+      const isValidPassword = await bcryptjs.compare(currentPassword, linkedUser.password);
+      if (!isValidPassword) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+      
+      // Hash new password
+      const hashedPassword = await bcryptjs.hash(newPassword, 10);
+      
+      // Update password in users table
+      await storage.updateUser(linkedUser.id, { password: hashedPassword });
+      
+      console.log(`✅ Changed password for user ${linkedUser.id}`);
+      res.json({ message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Failed to change password" });
+    }
+  });
+
   // Update family members for current user
   app.put("/api/my-profile/family-members", async (req: any, res) => {
     try {
