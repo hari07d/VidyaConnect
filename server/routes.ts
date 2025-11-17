@@ -639,14 +639,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user's profile
   app.get("/api/my-profile", async (req: any, res) => {
     try {
-      const sessionUserId = req.session?.userId || "1";
+      let userId: string | undefined;
+      
+      console.log("=== MY PROFILE GET DEBUG ===");
+      console.log("req.isAuthenticated:", req.isAuthenticated?.());
+      console.log("req.user:", req.user);
+      console.log("req.session:", req.session);
+      
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        console.log("OAuth data:", oauthData);
+        if (oauthData?.oauthUser) {
+          userId = oauthData.oauthUser.id;
+          console.log("Found OAuth userId:", userId);
+        }
+      }
+      
+      // If not OAuth, check regular session
+      if (!userId && req.session?.user) {
+        userId = req.session.user.id;
+        console.log("Found session userId:", userId);
+      }
+      
+      // Also check legacy userId field
+      if (!userId && req.session?.userId) {
+        userId = req.session.userId;
+        console.log("Found legacy userId:", userId);
+      }
+      
+      console.log("Final userId:", userId);
+      
+      if (!userId) {
+        console.log("❌ No userId found - returning 401");
+        return res.status(401).json({ message: "Not authenticated" });
+      }
       
       const allDevotees = await storage.getAllDevotees();
-      const profile = allDevotees.find(d => d.userId === sessionUserId || d.id.toString() === sessionUserId);
+      const profile = allDevotees.find(d => d.userId === userId || d.id.toString() === userId);
       
       if (!profile) {
+        console.log("No profile found for userId:", userId);
         return res.status(404).json({ message: "Profile not found" });
       }
+      
+      console.log("✅ Found profile for user:", userId, "Profile:", profile.name);
       res.json(profile);
     } catch (error) {
       console.error("Error fetching profile:", error);
@@ -657,10 +694,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create current user's profile
   app.post("/api/my-profile", async (req: any, res) => {
     try {
-      const sessionUserId = req.session?.userId || "1";
+      let userId: string | undefined;
+      
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          userId = oauthData.oauthUser.id;
+        }
+      }
+      
+      // If not OAuth, check regular session
+      if (!userId && req.session?.user) {
+        userId = req.session.user.id;
+      }
+      
+      // Also check legacy userId field
+      if (!userId && req.session?.userId) {
+        userId = req.session.userId;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
       
       const allDevotees = await storage.getAllDevotees();
-      const existingProfile = allDevotees.find(d => d.userId === sessionUserId);
+      const existingProfile = allDevotees.find(d => d.userId === userId);
       
       if (existingProfile) {
         return res.status(400).json({ message: "Profile already exists" });
@@ -668,11 +727,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const data = insertDevoteeSchema.parse({
         ...req.body,
-        userId: sessionUserId,
+        userId: userId,
         devoteeGroup: req.body.devoteeGroup || "member"
       });
       
       const profile = await storage.createDevotee(data);
+      console.log("✅ Created profile for user:", userId);
       res.status(201).json(profile);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -687,10 +747,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Update current user's profile
   app.put("/api/my-profile", async (req: any, res) => {
     try {
-      const sessionUserId = req.session?.userId || "1";
+      let userId: string | undefined;
+      
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          userId = oauthData.oauthUser.id;
+        }
+      }
+      
+      // If not OAuth, check regular session
+      if (!userId && req.session?.user) {
+        userId = req.session.user.id;
+      }
+      
+      // Also check legacy userId field
+      if (!userId && req.session?.userId) {
+        userId = req.session.userId;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
       
       const allDevotees = await storage.getAllDevotees();
-      const profile = allDevotees.find(d => d.userId === sessionUserId);
+      const profile = allDevotees.find(d => d.userId === userId);
       
       if (!profile) {
         return res.status(404).json({ message: "Profile not found" });
@@ -698,6 +780,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const data = insertDevoteeSchema.partial().parse(req.body);
       const updatedProfile = await storage.updateDevotee(profile.id, data);
+      console.log("✅ Updated profile for user:", userId);
       res.json(updatedProfile);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -712,10 +795,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Update family members for current user
   app.put("/api/my-profile/family-members", async (req: any, res) => {
     try {
-      const userId = req.session?.userId || 1;
+      let userId: string | undefined;
+      
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          userId = oauthData.oauthUser.id;
+        }
+      }
+      
+      // If not OAuth, check regular session
+      if (!userId && req.session?.user) {
+        userId = req.session.user.id;
+      }
+      
+      // Also check legacy userId field
+      if (!userId && req.session?.userId) {
+        userId = req.session.userId;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      
+      const allDevotees = await storage.getAllDevotees();
+      const profile = allDevotees.find(d => d.userId === userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
       const { familyMembers } = req.body;
-      const profile = await storage.updateDevotee(userId, { familyMembers });
-      res.json(profile);
+      const updatedProfile = await storage.updateDevotee(profile.id, { familyMembers });
+      res.json(updatedProfile);
     } catch (error) {
       console.error("Error updating family members:", error);
       res.status(500).json({ message: "Failed to update family members" });
@@ -789,7 +902,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user's donations
   app.get("/api/my-donations", async (req: any, res) => {
     try {
-      const userId = req.session?.userId || 1;
+      let userId: string | undefined;
+      
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          userId = oauthData.oauthUser.id;
+        }
+      }
+      
+      // If not OAuth, check regular session
+      if (!userId && req.session?.user) {
+        userId = req.session.user.id;
+      }
+      
+      // Also check legacy userId field
+      if (!userId && req.session?.userId) {
+        userId = req.session.userId;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      
       // For demo, return user's donations (implement based on your donation system)
       const donations = await storage.getDonationsByDevoteeId(userId);
       res.json(donations);
