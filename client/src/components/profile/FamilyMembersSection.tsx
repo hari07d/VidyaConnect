@@ -213,9 +213,42 @@ export default function FamilyMembersSection() {
             ) : (
               <div className="space-y-4">
                 {fields.map((field, index) => (
-                  <Card key={field.id} className="bg-gray-50">
+                  <Card key={field.id} className={isEditing ? "bg-gray-50" : "bg-gradient-to-r from-orange-50 to-amber-50 border-orange-200"}>
                     <CardContent className="pt-6">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* View Mode - Single Line Display */}
+                      {!isEditing && (
+                        <div className="text-center text-base font-medium text-gray-800 py-2">
+                          <span className="font-semibold text-orange-600">{watchedMembers[index]?.name}</span>
+                          {watchedMembers[index]?.relation && (
+                            <>
+                              <span className="mx-2 text-gray-400">•</span>
+                              <span className="text-gray-700">{watchedMembers[index]?.relation}</span>
+                            </>
+                          )}
+                          {watchedMembers[index]?.gotra && (
+                            <>
+                              <span className="mx-2 text-gray-400">•</span>
+                              <span className="text-gray-700">{watchedMembers[index]?.gotra}</span>
+                            </>
+                          )}
+                          {watchedMembers[index]?.rashi && (
+                            <>
+                              <span className="mx-2 text-gray-400">•</span>
+                              <span className="text-gray-700">{watchedMembers[index]?.rashi}</span>
+                            </>
+                          )}
+                          {watchedMembers[index]?.nakshatra && (
+                            <>
+                              <span className="mx-2 text-gray-400">•</span>
+                              <span className="text-gray-700">{watchedMembers[index]?.nakshatra}</span>
+                            </>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Edit Mode - Full Form */}
+                      {isEditing && (
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <FormField
                           control={form.control}
                           name={`familyMembers.${index}.name`}
@@ -438,6 +471,7 @@ export default function FamilyMembersSection() {
                           }}
                         />
                       </div>
+                      )}
                     </CardContent>
                   </Card>
                 ))}
