@@ -13,7 +13,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Edit, Save, User, UserCheck, Check, ChevronsUpDown } from "lucide-react";
+import { Edit, Save, User, UserCheck, Check, ChevronsUpDown, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import TranslatedText from "@/components/TranslatedText";
 import { GOTRAS, RASHIS, NAKSHATRAS, RASHI_NAKSHATRA_MAP, NAKSHATRA_RASHI_MAP } from "@shared/schema";
@@ -67,9 +67,16 @@ export default function ProfileRegistration() {
   });
 
   // Query to check if user already has a profile
-  const { data: existingProfile, isLoading } = useQuery<ProfileRegistrationForm>({
+  const { data: existingProfile, isLoading, error } = useQuery<ProfileRegistrationForm>({
     queryKey: ['/api/my-profile'],
     retry: false,
+  });
+
+  console.log("[ProfileRegistration] Query state:", { 
+    hasData: !!existingProfile, 
+    isLoading, 
+    hasError: !!error,
+    profileName: existingProfile?.name 
   });
 
   // Bidirectional Rashi-Nakshatra filtering
@@ -109,7 +116,14 @@ export default function ProfileRegistration() {
 
   // Pre-populate form with existing profile data
   useEffect(() => {
+    console.log("[ProfileRegistration] useEffect triggered", { 
+      hasExistingProfile: !!existingProfile, 
+      isLoading,
+      profileName: existingProfile?.name 
+    });
+    
     if (existingProfile) {
+      console.log("[ProfileRegistration] Setting hasProfile to TRUE");
       setHasProfile(true);
       form.reset({
         name: existingProfile.name || "",
@@ -127,6 +141,7 @@ export default function ProfileRegistration() {
         specialNotes: existingProfile.specialNotes || "",
       });
     } else if (!isLoading) {
+      console.log("[ProfileRegistration] Setting hasProfile to FALSE");
       setHasProfile(false);
       setIsEditing(true); // Start in editing mode if no profile exists
     }
@@ -232,14 +247,27 @@ export default function ProfileRegistration() {
             </CardTitle>
           </div>
           {hasProfile && !isEditing && (
-            <Button 
-              size="sm" 
-              onClick={() => setIsEditing(true)}
-              className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
-            >
-              <Edit className="h-4 w-4" />
-              <TranslatedText textKey="edit" defaultText="Edit" />
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button 
+                size="sm" 
+                variant="outline"
+                onClick={() => setShowPasswordCreation(true)}
+                className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+                data-testid="button-create-password"
+              >
+                <KeyRound className="h-4 w-4" />
+                <span className="hidden sm:inline">Create Password</span>
+              </Button>
+              <Button 
+                size="sm" 
+                onClick={() => setIsEditing(true)}
+                className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
+                data-testid="button-edit-profile"
+              >
+                <Edit className="h-4 w-4" />
+                <TranslatedText textKey="edit" defaultText="Edit" />
+              </Button>
+            </div>
           )}
         </div>
         <CardDescription>
