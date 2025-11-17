@@ -792,6 +792,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create password for OAuth user (enables email/password login)
+  app.post("/api/my-profile/create-password", async (req: any, res) => {
+    try {
+      let oauthUser: any;
+      
+      // Check if authenticated via Passport (OAuth)
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const oauthData = req.user as any;
+        if (oauthData?.oauthUser) {
+          oauthUser = oauthData.oauthUser;
+        }
+      }
+      
+      if (!oauthUser) {
+        return res.status(401).json({ message: "Not authenticated via OAuth" });
+      }
+      
+      // Check if already linked to a user account
+      if (oauthUser.linkedUserId) {
+        return res.status(400).json({ message: "Password already exists" });
+      }
+      
+      // Validate password
+      const { password } = req.body;
+      if (!password || password.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+      
+      // Hash password
+      const hashedPassword = await bcryptjs.hash(password, 10);
+      
+      // Create user account in users table
+      const newUser = await storage.createUser({
+        email: oauthUser.email,
+        password: hashedPassword,
+        name: oauthUser.name || "User",
+        mobileNumber: null
+      });
+      
+      // Link OAuth user to new user account
+      await storage.linkOAuthToUser(oauthUser.id, newUser.id);
+      
+      console.log(`✅ Created password for OAuth user ${oauthUser.id}, linked to user ${newUser.id}`);
+      res.status(201).json({ message: "Password created successfully" });
+    } catch (error) {
+      console.error("Error creating password:", error);
+      res.status(500).json({ message: "Failed to create password" });
+    }
+  });
+
   // Update family members for current user
   app.put("/api/my-profile/family-members", async (req: any, res) => {
     try {
