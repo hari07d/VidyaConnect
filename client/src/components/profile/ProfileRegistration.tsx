@@ -81,14 +81,32 @@ export default function ProfileRegistration() {
     retry: false,
   });
 
-  // Update hasPassword state when oauthUserData changes
+  // Query to check current session status (including regular login)
+  const { data: authStatus } = useQuery<any>({
+    queryKey: ['/api/auth/status'],
+    retry: false,
+  });
+
+  // Update hasPassword state when authStatus or oauthUserData changes
   useEffect(() => {
-    if (oauthUserData?.linkedUserId) {
-      setHasPassword(true);
-    } else {
-      setHasPassword(false);
-    }
-  }, [oauthUserData]);
+    // A user has a password if:
+    // 1. They are logged in via email/password (authStatus.isAuthenticated is true and NOT an OAuth user)
+    // 2. They are an OAuth user linked to a password account (oauthUserData.linkedUserId exists)
+    const isRegularAuth = authStatus?.isAuthenticated && !authStatus?.userInfo?.provider;
+    const isLinkedOAuth = !!oauthUserData?.linkedUserId;
+    
+    // DEBUG: Log password check details
+    console.log("[ProfileRegistration] Password visibility check:", {
+      isRegularAuth,
+      isLinkedOAuth,
+      isAuthenticated: authStatus?.isAuthenticated,
+      provider: authStatus?.userInfo?.provider,
+      linkedUserId: oauthUserData?.linkedUserId
+    });
+    
+    const passwordExists = isRegularAuth || isLinkedOAuth;
+    setHasPassword(passwordExists);
+  }, [authStatus, oauthUserData]);
 
   console.log("[ProfileRegistration] Query state:", { 
     hasData: !!existingProfile, 
@@ -279,29 +297,24 @@ export default function ProfileRegistration() {
           </div>
           {hasProfile && !isEditing && (
             <div className="flex items-center gap-2">
-              {hasPassword ? (
-                <Button 
-                  size="sm" 
-                  variant="outline"
-                  onClick={() => setShowChangePassword(true)}
-                  className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
-                  data-testid="button-change-password"
-                >
-                  <KeyRound className="h-4 w-4" />
-                  <span className="hidden sm:inline">Change Password</span>
-                </Button>
-              ) : (
-                <Button 
-                  size="sm" 
-                  variant="outline"
-                  onClick={() => setShowPasswordCreation(true)}
-                  className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
-                  data-testid="button-create-password"
-                >
-                  <KeyRound className="h-4 w-4" />
-                  <span className="hidden sm:inline">Create Password</span>
-                </Button>
-              )}
+              <Button 
+                size="sm" 
+                variant="outline"
+                onClick={() => {
+                  if (hasPassword) {
+                    setShowChangePassword(true);
+                  } else {
+                    setShowPasswordCreation(true);
+                  }
+                }}
+                className="flex items-center gap-2 border-orange-300 text-orange-600 hover:bg-orange-50"
+                data-testid={hasPassword ? "button-change-password" : "button-create-password"}
+              >
+                <KeyRound className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  {hasPassword ? "Change Password" : "Create Password"}
+                </span>
+              </Button>
               <Button 
                 size="sm" 
                 onClick={() => setIsEditing(true)}

@@ -658,14 +658,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // If not OAuth, check regular session
       if (!userId && req.session?.user) {
-        userId = req.session.user.id;
+        userId = String(req.session.user.id);
         console.log("Found session userId:", userId);
       }
       
       // Also check legacy userId field
       if (!userId && req.session?.userId) {
-        userId = req.session.userId;
+        userId = String(req.session.userId);
         console.log("Found legacy userId:", userId);
+      }
+
+      console.log("Final userId for lookup:", userId);
+      
+      if (!userId) {
+        console.log("No userId found in session or OAuth data");
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      // Special case: check if we're looking for the OAuth user's internal linked ID
+      // so the frontend can determine if a password exists
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const user = req.user as any;
+        if (user?.oauthUser?.linkedUserId) {
+          console.log("User is authenticated via OAuth and has linkedUserId:", user.oauthUser.linkedUserId);
+        }
       }
       
       console.log("Final userId:", userId);
@@ -965,14 +981,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // If not OAuth, check regular session
       if (!userId && req.session?.user) {
-        userId = req.session.user.id;
+        userId = String(req.session.user.id);
         console.log("Found session userId:", userId);
       }
       
       // Also check legacy userId field
       if (!userId && req.session?.userId) {
-        userId = req.session.userId;
+        userId = String(req.session.userId);
         console.log("Found legacy userId:", userId);
+      }
+
+      console.log("Final userId for lookup:", userId);
+      
+      if (!userId) {
+        console.log("No userId found in session or OAuth data");
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      // Special case: check if we're looking for the OAuth user's internal linked ID
+      // so the frontend can determine if a password exists
+      if (req.isAuthenticated && req.isAuthenticated()) {
+        const user = req.user as any;
+        if (user?.oauthUser?.linkedUserId) {
+          console.log("User is authenticated via OAuth and has linkedUserId:", user.oauthUser.linkedUserId);
+        }
       }
       
       console.log("Final userId:", userId);
